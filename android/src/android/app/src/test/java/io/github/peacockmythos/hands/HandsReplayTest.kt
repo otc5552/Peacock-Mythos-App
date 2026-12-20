@@ -15,7 +15,7 @@ class HandsReplayTest {
     @Test fun runCommandDetectionRequiresAnExecutedHandsRunSegment() {
         fun args(command: String) = JSONObject().put("command", command).toString()
         assertTrue(HandsReplay.isRunCommand("shell_execute", args("peacock-mythos-hands run --task test")))
-        assertTrue(HandsReplay.isRunCommand("shell_execute", args("cd /tmp && timeout 30 /usr/bin/nanomuse-hands run --task test")))
+        assertTrue(HandsReplay.isRunCommand("shell_execute", args("cd /tmp && timeout 30 /usr/bin/peacock-mythos-hands run --task test")))
         assertFalse(HandsReplay.isRunCommand("shell_execute", args("echo 'peacock-mythos-hands run --task test'")))
         assertFalse(HandsReplay.isRunCommand("shell_execute", args("peacock-mythos-hands status")))
         assertFalse(HandsReplay.isRunCommand("file_read", args("peacock-mythos-hands run --task test")))
@@ -30,7 +30,7 @@ class HandsReplayTest {
         assertNull(HandsReplay.receiptId("file_read", args, body(id, path)))
         assertNull(HandsReplay.receiptId("shell_execute", """{"command":"ls"}""", body(id, path)))
         assertNull(HandsReplay.receiptId("shell_execute", """{"command":"echo 'peacock-mythos-hands run --task test'"}""", body(id, path)))
-        assertEquals(id, HandsReplay.receiptId("shell_execute", """{"command":"cd /tmp && timeout 30 /usr/bin/nanomuse-hands run --task 'look'"}""", body(id, path)))
+        assertEquals(id, HandsReplay.receiptId("shell_execute", """{"command":"cd /tmp && timeout 30 /usr/bin/peacock-mythos-hands run --task 'look'"}""", body(id, path)))
         assertNull(HandsReplay.receiptId("shell_execute", args, body(id, null)))
         assertNull(HandsReplay.receiptId("shell_execute", args, body(id, "/tmp/trace.jsonl")))
         assertNull(HandsReplay.receiptId("shell_execute", args, body("../other", path)))

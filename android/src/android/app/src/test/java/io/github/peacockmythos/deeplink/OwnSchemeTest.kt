@@ -22,7 +22,7 @@ class OwnSchemeTest {
     @Test
     fun `the system's name reads as the app's own`() {
         assertEquals("minis", OwnScheme.internal("peacock-mythos"))
-        assertEquals("minis", OwnScheme.internal("NANOMUSE"))
+        assertEquals("minis", OwnScheme.internal("PEACOCK-MYTHOS"))
         assertEquals("minis", OwnScheme.internal("minis"))
         assertEquals("https", OwnScheme.internal("https"))
         assertEquals(null, OwnScheme.internal(null))

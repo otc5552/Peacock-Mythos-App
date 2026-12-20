@@ -25,23 +25,28 @@ object OwnScheme {
     /** The activity that takes every deep link, named so no scheme resolution is involved. */
     const val ACTIVITY = "com.openminis.app.MainActivity"
 
-    /** Whether [scheme] is one of the app's own two names. */
+    /** Whether [scheme] is one of the app's own names: `minis`, or the system name either spelling. */
     fun isOwn(scheme: String?): Boolean {
         val s = scheme?.lowercase() ?: return false
-        return s == INTERNAL || s == SYSTEM
+        return s == INTERNAL || isSystem(s)
     }
 
+    /** `peacock-mythos` and `peacockmythos` are the same name; a scheme never carries an underscore. */
+    private fun isSystem(scheme: String): Boolean = scheme.replace("-", "") == SYSTEM.replace("-", "")
+
     /** `peacock-mythos://x` read as `minis://x`; any other scheme is left as written. */
-    fun internal(scheme: String?): String? = if (scheme?.lowercase() == SYSTEM) INTERNAL else scheme
+    fun internal(scheme: String?): String? =
+        if (scheme != null && isSystem(scheme.lowercase())) INTERNAL else scheme
 
     /** The `minis://…` form of [url] when it is a `peacock-mythos://…` link; otherwise [url] itself. */
     fun internalUrl(url: String): String {
-        val prefix = "$SYSTEM://"
-        return if (url.regionMatches(0, prefix, 0, prefix.length, ignoreCase = true)) {
-            "$INTERNAL://" + url.substring(prefix.length)
-        } else {
-            url
+        // the system name is written with or without the hyphen, in any case
+        for (prefix in listOf("$SYSTEM://", "${SYSTEM.replace("-", "")}://")) {
+            if (url.regionMatches(0, prefix, 0, prefix.length, ignoreCase = true)) {
+                return "$INTERNAL://" + url.substring(prefix.length)
+            }
         }
+        return url
     }
 
     /** A VIEW intent for [uri] addressed to the app's own activity; [flags] as the caller needs. */

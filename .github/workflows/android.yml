@@ -17,6 +17,7 @@ concurrency:
 permissions:
   contents: read
   pull-requests: read
+# `debug-apk` widens `contents` to write on main only, for the rolling release below.
 
 env:
   NDK_VERSION: 27.2.12479018
@@ -50,6 +51,8 @@ jobs:
     if: needs.changes.outputs.android == 'true' || github.event_name == 'workflow_dispatch'
     runs-on: ubuntu-24.04
     timeout-minutes: 75
+    permissions:
+      contents: write # the rolling release `apk-latest`
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -123,3 +126,32 @@ jobs:
           path: android/src/android/app/build/outputs/apk/debug/app-debug.apk
           retention-days: 14
           if-no-files-found: error
+
+      # A public download link that always holds the newest APK from main: a rolling release
+      # tagged `apk-latest`, replaced on every green build. `gh` is on the runner, so this
+      # needs no third-party action. Debug-signed: it installs on a phone, it is not a store
+      # build; `scripts/release-apk.sh` makes the signed one on a developer machine.
+      - name: Publish the APK to the rolling release
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          apk=android/src/android/app/build/outputs/apk/debug/app-debug.apk
+          ls -l "$apk"
+          sha256sum "$apk" | tee apk.sha256
+          notes="$(printf '%s\n' \
+            'Debug-signed APK for arm64-v8a phones.' \
+            '' \
+            "Built from \`${{ github.sha }}\` by [run ${{ github.run_id }}](https://github.com/${{ github.repository }}/actions/runs/${{ github.run_id }})." \
+            '' \
+            'Install with `adb install -r app-debug.apk`, or open the file on the phone and' \
+            'allow installing from this source. Debug-signed: not a Play Store build.')"
+          if gh release view apk-latest >/dev/null 2>&1; then
+            gh release upload apk-latest "$apk" apk.sha256 --clobber
+            gh release edit apk-latest --title "Peacock Mythos APK (latest)" --notes "$notes"
+          else
+            gh release create apk-latest "$apk" apk.sha256 \
+              --title "Peacock Mythos APK (latest)" --notes "$notes"
+          fi
+          gh release view apk-latest --json url,assets \
+            --jq '{url, assets: [.assets[] | {name, size}]}'
