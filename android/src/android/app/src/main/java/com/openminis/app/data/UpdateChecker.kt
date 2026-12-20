@@ -154,6 +154,12 @@ object UpdateChecker {
                     if (r.optBoolean("draft", false)) continue
                     val tag = r.optString("tag_name")
                     if (tag.isEmpty()) continue
+                    // Peacock Mythos: only versioned tags (v1.0.27) are
+                    // update candidates. The rolling `apk-latest` release
+                    // also carries an APK, and normalizeTag turns it into
+                    // "apk", which string-compares as newer than any
+                    // numeric version and would prompt forever.
+                    if (!normalizeTag(tag).matches(Regex("""\d+(\.\d+)*"""))) continue
                     val (apkUrl, apkSize) = findApkAsset(r.optJSONArray("assets"))
                     candidates += ReleaseInfo(
                         tagName = tag,
