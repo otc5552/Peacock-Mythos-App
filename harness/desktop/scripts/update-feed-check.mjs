@@ -47,11 +47,15 @@ function readMetadata() {
   const text = readFileSync(YML, "utf8");
   const version = /^version:\s*(\S+)\s*$/m.exec(text)?.[1];
   const files = /^files:\s*$/m.exec(text);
-  const entry = files ? /^  - url:\s*(\S+)\s*\n    sha512:\s*(\S+)\s*\n    size:\s*(\d+)\s*$/m.exec(text) : null;
+  // the installer's name is the product's, and that has a space in it: take the rest of the
+  // line, quoted or not, rather than a run of non-space characters
+  const entry = files
+    ? /^ {2}- url:\s*(?:"([^"]+)"|(.+?))\s*\n\s+sha512:\s*(\S+)\s*\n\s+size:\s*(\d+)\s*$/m.exec(text)
+    : null;
   if (!version || !entry) {
     throw new Error(`latest.yml is not in the shape electron-updater writes (version ${JSON.stringify(version)}, files entry ${Boolean(entry)})`);
   }
-  return { version, installer: entry[1], sha512: entry[2], size: Number(entry[3]) };
+  return { version, installer: (entry[1] ?? entry[2]).trim(), sha512: entry[3], size: Number(entry[4]) };
 }
 
 function hash(path, algorithm) {

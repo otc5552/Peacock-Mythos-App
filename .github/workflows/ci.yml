@@ -142,7 +142,7 @@ jobs:
 
       - name: Ruff format
         if: env.RUN == 'true'
-        run: uv run ruff format --check peacock-mythos tests scripts
+        run: uv run ruff format --check peacock_mythos tests scripts
 
       - name: Mypy
         if: env.RUN == 'true'
