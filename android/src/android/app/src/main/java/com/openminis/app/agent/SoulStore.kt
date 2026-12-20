@@ -76,7 +76,7 @@ data class SoulMetadata(
 
         val DEFAULT = SoulMetadata(
             // Peacock Mythos: rebranded default identity name.
-            name = "Peacock Mythos",
+            name = "Peacock Mythos 4.5",
             // Default emoji is intentionally empty — UI uses the fixed
             // [displayEmoji] sparkle and [SoulMDParser.serialize] no longer
             // writes the `emoji:` line. The field is kept on the struct only
@@ -319,7 +319,7 @@ object SoulStore {
      * `SoulStore.defaultContent` byte-for-byte (74c0daf).
      */
     val DEFAULT_CONTENT: String = """---
-name: "Peacock Mythos"
+name: "Peacock Mythos 4.5"
 style: ""
 lang: "auto"
 ---
@@ -356,7 +356,18 @@ lang: "auto"
         val file = fileLocation(context)
         if (!file.exists()) return null
         return try {
-            SoulMDParser.parse(file.readText())
+            val parsed = SoulMDParser.parse(file.readText())
+            // Peacock Mythos 4.5: present the current display name for
+            // installs seeded with an older default identity name.
+            val storedName = parsed.metadata.name.trim()
+            if (storedName.equals("nanoMuse", ignoreCase = true) ||
+                storedName.equals("Peacock Mythos", ignoreCase = true) ||
+                storedName.equals("Peacock Mythos 4.4", ignoreCase = true)
+            ) {
+                parsed.copy(metadata = parsed.metadata.copy(name = "Peacock Mythos 4.5"))
+            } else {
+                parsed
+            }
         } catch (t: Throwable) {
             AppLogger.warning(TAG, "SOUL.md load failed: ${t.message}")
             null
@@ -488,11 +499,14 @@ object SystemPromptBuilder {
         val file = SoulStore.load(context)
         val rawName = (file?.metadata?.name ?: SoulMetadata.DEFAULT.name)
             .trim()
-            .ifEmpty { "Peacock Mythos" }
+            .ifEmpty { "Peacock Mythos 4.5" }
         // Peacock Mythos: installs seeded before the rebrand still carry
         // the old default name in SOUL.md; present the rebranded identity.
-        val name = if (rawName.equals("nanoMuse", ignoreCase = true)) {
-            "Peacock Mythos"
+        val name = if (rawName.equals("nanoMuse", ignoreCase = true) ||
+            rawName.equals("Peacock Mythos", ignoreCase = true) ||
+            rawName.equals("Peacock Mythos 4.4", ignoreCase = true)
+        ) {
+            "Peacock Mythos 4.5"
         } else {
             rawName
         }

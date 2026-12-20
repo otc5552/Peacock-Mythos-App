@@ -525,7 +525,33 @@ class ProviderRepository(private val context: Context) {
                 )
                 return
             }
-            _config.value = loaded
+            // Peacock Mythos 4.5: rename the seeded local model/provider
+            // for display on existing installs; routing id stays
+            // peacock-mythos-4.4 so the bridge keeps resolving it.
+            _config.value = loaded.copy(
+                instances = loaded.instances.map { instance ->
+                    if (instance.label == "Peacock Mythos 4.4 (local)" ||
+                        instance.label == "Peacock Mythos 4.4"
+                    ) {
+                        instance.copy(label = "Peacock Mythos 4.5 (local)")
+                    } else {
+                        instance
+                    }
+                }.toMutableList(),
+                modelEntries = loaded.modelEntries.map { entry ->
+                    if (entry.baseModel.id == "peacock-mythos-4.4" &&
+                        entry.baseModel.displayName == "Peacock Mythos 4.4"
+                    ) {
+                        entry.copy(
+                            baseModel = entry.baseModel.copy(
+                                displayName = "Peacock Mythos 4.5",
+                            ),
+                        )
+                    } else {
+                        entry
+                    }
+                }.toMutableList(),
+            )
             _configLoaded.value = true
         }
         // [T-android-thinking-rules-phase2] Warm the resolver's custom-rule cache once
@@ -666,7 +692,7 @@ class ProviderRepository(private val context: Context) {
             instance.label.contains("Peacock", ignoreCase = true)
         if (isPeacock) {
             config.modelEntries.add(ModelEntry(providerInstanceId = instance.id,
-                baseModel = LLMModel(id = "peacock-mythos-4.4", displayName = "Peacock Mythos 4.4", provider = "peacock-mythos", contextWindow = 32768, maxOutputTokens = 8192, supportsReasoning = true)))
+                baseModel = LLMModel(id = "peacock-mythos-4.4", displayName = "Peacock Mythos 4.5", provider = "peacock-mythos", contextWindow = 32768, maxOutputTokens = 8192, supportsReasoning = true)))
         }
         val shouldSeed = !isPeacock && (instance.credentialType == ProviderCredential.oauth ||
             !isThirdPartyOpenAICompat(instance))

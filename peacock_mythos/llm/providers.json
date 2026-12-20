@@ -19,8 +19,8 @@
   "providers": [
     {
       "id": "peacock-mythos",
-      "name": "Peacock Mythos 4.4 (local)",
-      "name_zh": "Peacock Mythos 4.4",
+      "name": "Peacock Mythos 4.5 (local)",
+      "name_zh": "Peacock Mythos 4.5",
       "protocol": "openai",
       "base_url": "http://127.0.0.1:8080/v1",
       "key_url": "",
@@ -38,8 +38,8 @@
       "defaults": {
         "chat": "peacock-mythos-4.4"
       },
-      "note": "Local Peacock Mythos 4.4 on the machine that serves it. The default is loopback (http://127.0.0.1:8080/v1); set your own address in provider settings. No cloud model, no key required by default.",
-      "note_zh": "Peacock Mythos 4.4 local.",
+      "note": "Local Peacock Mythos 4.5 on the machine that serves it. The default is loopback (http://127.0.0.1:8080/v1); set your own address in provider settings. No cloud model, no key required by default.",
+      "note_zh": "Peacock Mythos 4.5 local.",
       "verified": "2026-12"
     },
     {
