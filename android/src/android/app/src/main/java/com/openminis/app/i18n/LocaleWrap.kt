@@ -39,13 +39,13 @@ object LocaleWrap {
      * API 33+, returns [base] unchanged.
      */
     fun wrap(base: Context): Context {
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) return base
+        // Peacock: Arabic RTL is the default language.
         val code = base
             .getSharedPreferences(PREF_APPEARANCE, Context.MODE_PRIVATE)
-            .getString(KEY_LANGUAGE, "")
+            .getString(KEY_LANGUAGE, "ar")
             .orEmpty()
-        if (code.isEmpty()) return base
-        val locale = parseLocale(code) ?: return base
+        val effectiveCode = code.ifEmpty { "ar" }
+        val locale = parseLocale(effectiveCode) ?: Locale("ar")
         val config = Configuration(base.resources.configuration)
         Locale.setDefault(locale)
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) {

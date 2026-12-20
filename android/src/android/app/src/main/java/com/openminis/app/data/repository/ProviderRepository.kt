@@ -233,6 +233,13 @@ class ProviderRepository(private val context: Context) {
             // [T-android-provider-voice] Reconcile voice-template seeds after
             // the initial load (add new template models, drop retired seeds,
             // heal corrupted modality). Mirrors iOS ProviderConfigStore.init.
+            // Peacock: auto-seed the laptop Mythos provider (Tailscale bridge)
+            // so the user never has to set anything up.
+            try {
+                ensurePeacockProvider()
+            } catch (e: Exception) {
+                android.util.Log.w("ProviderRepo", "[Peacock] auto-seed failed: ${e.message}")
+            }
             try {
                 ensureVoiceTemplateModels()
             } catch (e: Exception) {
@@ -667,6 +674,33 @@ class ProviderRepository(private val context: Context) {
     fun reloadAfterRestoreRecovery() = synchronized(configLock) {
         _config.value = loadConfig()
         loadAllThinkingRulesIntoCache()
+    }
+
+
+    /** Peacock: seed laptop Mythos via Tailscale bridge if absent, make it default. */
+    fun ensurePeacockProvider() = synchronized(configLock) {
+        ensureConfigLoaded()
+        val existing = _config.value.instances.firstOrNull {
+            (it.customBaseURL ?: "").contains("100.111.86.87")
+        }
+        if (existing == null) {
+            val instance = ProviderInstance(
+                id = java.util.UUID.randomUUID().toString(),
+                label = "Peacock Mythos 4.5 (local)",
+                providerType = ProviderType.openAI,
+                credentialType = ProviderCredential.apiKey,
+                customBaseURL = "http://100.111.86.87:8080/v1",
+                appendV1Suffix = false,
+            )
+            addInstance(instance)
+            saveApiKey(instance.id, "dummy")
+        }
+        val entry = _config.value.modelEntries.firstOrNull {
+            it.baseModel.id == "peacock-mythos-4.4"
+        }
+        if (entry != null && lastUsedEntryId == null) {
+            lastUsedEntryId = entry.id
+        }
     }
 
     fun addInstance(instance: ProviderInstance): Unit = synchronized(configLock) {

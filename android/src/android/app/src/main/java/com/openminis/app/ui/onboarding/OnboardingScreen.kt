@@ -79,6 +79,8 @@ private fun WelcomeStep(onNext: () -> Unit) {
             horizontalAlignment = Alignment.CenterHorizontally,
             modifier = Modifier.padding(32.dp),
         ) {
+            io.github.peacockmythos.ui.PeacockAnimated(Modifier.size(180.dp))
+            Spacer(Modifier.height(24.dp))
             Text(
                 stringResource(R.string.onboarding_welcome_title),
                 style = MaterialTheme.typography.headlineLarge,
