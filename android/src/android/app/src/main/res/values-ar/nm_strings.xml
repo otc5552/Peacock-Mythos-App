@@ -714,7 +714,6 @@
         <string name="nm_welcome_skip">تخطي الآن</string>
         <string name="nm_welcome_hands_fine_print">كل شيء آخر يعمل بدونها. وهي في الإعدادات ← اليدان متى شئت.</string>
         <string name="nm_welcome_meet_fine_print">قبل أي شيء لا يمكن التراجع عنه (حذف، إرسال، دفع) يتوقف ويسألك أولًا.</string>
-        <string name="nm_cloud_title">Peacock Mythos Cloud</string>
         <string name="nm_cloud_signin_title">ابدأ مع Peacock Mythos Cloud</string>
         <string name="nm_cloud_signin_subtitle">رمز إلى هاتفك أو بريدك، أو كلمة مرورك بعد تعيينها.</string>
         <string name="nm_cloud_mode_code">برمز</string>
@@ -731,7 +730,6 @@
     <!-- Your own relay (0.1.38): the sign-in screen's server form and the account page's row -->
         <string name="nm_cloud_other_server">استخدام خادم آخر</string>
         <string name="nm_cloud_server_url">عنوان المرحّل</string>
-        <string name="nm_cloud_server_hint">https://relay.example.org</string>
         <string name="nm_cloud_server_check">تحقق</string>
         <string name="nm_cloud_server_use">استخدام هذا الخادم</string>
         <string name="nm_cloud_server_now">الخادم: %1$s</string>
