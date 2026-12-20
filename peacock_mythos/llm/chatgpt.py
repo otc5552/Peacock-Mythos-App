@@ -700,7 +700,8 @@ class Auth:
                 self.store.clear()
                 logger.warning("ChatGPT refresh refused ({}); signed out", r.status_code)
                 raise ChatGPTError(
-                    "not_signed_in", "ChatGPT sign-in no longer valid; run peacock-mythos chatgpt login"
+                    "not_signed_in",
+                    "ChatGPT sign-in no longer valid; run peacock-mythos chatgpt login",
                 )
             if r.status_code != 200:
                 raise ChatGPTError(

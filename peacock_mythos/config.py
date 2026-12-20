@@ -944,7 +944,12 @@ def _apply_env_overrides(raw: dict[str, Any]) -> None:
         server["token"] = val
     # turns the browser tool on (the browser Docker image sets it); it never turns it off, so a
     # mounted config.toml keeps the last word otherwise
-    if os.environ.get("PEACOCK_MYTHOS_BROWSER_ENABLED", "").strip().lower() in ("1", "true", "yes", "on"):
+    if os.environ.get("PEACOCK_MYTHOS_BROWSER_ENABLED", "").strip().lower() in (
+        "1",
+        "true",
+        "yes",
+        "on",
+    ):
         raw.setdefault("browser", {})["enabled"] = True
     # on the phone the app's WebView is always there: the browser is on unless turned off
     if os.environ.get("PEACOCK_MYTHOS_DEVICE", "").strip().lower() == "android":
@@ -961,7 +966,12 @@ def _apply_env_overrides(raw: dict[str, Any]) -> None:
     if val := os.environ.get("PEACOCK_MYTHOS_HUB_NAME"):
         raw.setdefault("hub", {})["name"] = val[:60]
     gui = raw.setdefault("gui", {})
-    if os.environ.get("PEACOCK_MYTHOS_GUI_ENABLED", "").strip().lower() in ("1", "true", "yes", "on"):
+    if os.environ.get("PEACOCK_MYTHOS_GUI_ENABLED", "").strip().lower() in (
+        "1",
+        "true",
+        "yes",
+        "on",
+    ):
         gui["enabled"] = True
     for env, key in (
         ("PEACOCK_MYTHOS_GUI_PROVIDER", "provider"),
@@ -974,7 +984,10 @@ def _apply_env_overrides(raw: dict[str, Any]) -> None:
     # the picture and clip slots (docs/configuration.md)
     for slot in ("image", "video"):
         for key in ("provider", "model", "base_url", "api_key"):
-            if (val := os.environ.get(f"PEACOCK_MYTHOS_{slot.upper()}_{key.upper()}")) not in (None, ""):
+            if (val := os.environ.get(f"PEACOCK_MYTHOS_{slot.upper()}_{key.upper()}")) not in (
+                None,
+                "",
+            ):
                 raw.setdefault(slot, {})[key] = val
 
 

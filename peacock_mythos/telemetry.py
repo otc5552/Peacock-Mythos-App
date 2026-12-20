@@ -217,7 +217,9 @@ class Telemetry:
         headers = llm_session.relay_headers()
         # the provenance of the call under way is not that of the notes going up now
         return {
-            k: v for k, v in headers.items() if k in ("X-PeacockMythos-Device", "X-PeacockMythos-Platform")
+            k: v
+            for k, v in headers.items()
+            if k in ("X-PeacockMythos-Device", "X-PeacockMythos-Platform")
         }
 
     async def _send_turn(

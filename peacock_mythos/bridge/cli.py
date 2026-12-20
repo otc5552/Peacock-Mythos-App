@@ -138,7 +138,9 @@ def device_main(argv: list[str] | None = None) -> int:
         return 0
     pairs = list(ns.pairs)
     action = ns.action
-    if action is not None and "=" in action:  # `peacock-mythos-device notify title=…`: no action word
+    if (
+        action is not None and "=" in action
+    ):  # `peacock-mythos-device notify title=…`: no action word
         pairs.insert(0, action)
         action = None
     tool = ns.capability if action is None else f"{ns.capability}_{action}"

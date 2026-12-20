@@ -127,7 +127,9 @@ def test_usage_counts_partial_reports() -> None:
 
 
 @pytest.mark.live
-@pytest.mark.skipif(os.environ.get("PEACOCK_MYTHOS_LIVE") != "1", reason="set PEACOCK_MYTHOS_LIVE=1 to run")
+@pytest.mark.skipif(
+    os.environ.get("PEACOCK_MYTHOS_LIVE") != "1", reason="set PEACOCK_MYTHOS_LIVE=1 to run"
+)
 async def test_live_tasks(tmp_path: Path) -> None:
     settings = load_settings()
     settings.llm.max_retries = 0

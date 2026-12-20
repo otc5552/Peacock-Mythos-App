@@ -18,10 +18,13 @@ def test_is_arabic():
 @pytest.mark.asyncio
 async def test_docx_roundtrip_arabic(docs):
     pytest.importorskip("docx")
-    await docs.execute(action="create_docx", path="تقرير.docx", title="تقرير",
-                       paragraphs=["مرحبا بالعالم", "Hello"])
-    await docs.execute(action="replace_docx", path="تقرير.docx",
-                       find="العالم", replace="مصطفى")
+    await docs.execute(
+        action="create_docx",
+        path="تقرير.docx",
+        title="تقرير",
+        paragraphs=["مرحبا بالعالم", "Hello"],
+    )
+    await docs.execute(action="replace_docx", path="تقرير.docx", find="العالم", replace="مصطفى")
     result = await docs.execute(action="read", path="تقرير.docx")
     assert "مرحبا بمصطفى" in result.output
 

@@ -1003,7 +1003,9 @@ class Connections:
             # relay 0.10: a member's list carries, after the menu, the usable models under the
             # operator's key (`peacock_mythos.catalog`); the pickers show them as a second group
             listed = {
-                str(m["id"]) for m in hub.models if (m.get("peacock-mythos") or {}).get("listed", True)
+                str(m["id"])
+                for m in hub.models
+                if (m.get("peacock-mythos") or {}).get("listed", True)
             }
             vision = [
                 str(m["id"])

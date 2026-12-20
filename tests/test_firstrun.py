@@ -20,7 +20,9 @@ ASK = (
     "Lin it is. What would you like to call me?\n"
     '```peacock-mythos-naming\n{"user_address": "Lin", "suggest": ["Pip", "Wren"]}\n```'
 )
-NAMED = 'Juno it is.\n\n- one\n- two\n- three\n\n```peacock-mythos-naming\n{"agent_name": "Juno"}\n```'
+NAMED = (
+    'Juno it is.\n\n- one\n- two\n- three\n\n```peacock-mythos-naming\n{"agent_name": "Juno"}\n```'
+)
 
 
 # ----------------------------------------------------------------------------- the fence
@@ -78,7 +80,10 @@ def test_strip_fences_removes_the_block_and_a_cut_off_one():
     assert strip_fences(ASK, FENCE_NAMING) == "Lin it is. What would you like to call me?"
     assert strip_fences("plain words", FENCE_NAMING) == "plain words"
     # streaming: the fence has begun but not ended — nothing of it shows
-    assert strip_fences('Juno it is.\n```peacock-mythos-naming\n{"agent_', FENCE_NAMING) == "Juno it is."
+    assert (
+        strip_fences('Juno it is.\n```peacock-mythos-naming\n{"agent_', FENCE_NAMING)
+        == "Juno it is."
+    )
     # another tag's fence is left alone
     code = "see:\n```python\nprint(1)\n```"
     assert strip_fences(code, FENCE_NAMING) == code

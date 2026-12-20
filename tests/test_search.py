@@ -22,7 +22,11 @@ from peacock_mythos.tools import WebSearch
 from peacock_mythos.vault import CredentialVault
 
 DDG_ROWS = [
-    {"title": "Peacock Mythos", "href": "https://github.com/nano-muse/nanoMuse", "body": "An agent."},
+    {
+        "title": "Peacock Mythos",
+        "href": "https://github.com/nano-muse/nanoMuse",
+        "body": "An agent.",
+    },
     {"title": "Muse", "href": "https://example.com/muse", "body": "Something else."},
 ]
 
@@ -229,7 +233,8 @@ async def test_you_with_a_key(wire: Wire, ddg):
     assert note == "" and ddg == [] and results[0].title == "K"
     req = wire.requests[0]
     assert (
-        req.method == "GET" and req.url == "https://ydc-index.io/v1/search?query=peacock-mythos&count=2"
+        req.method == "GET"
+        and req.url == "https://ydc-index.io/v1/search?query=peacock-mythos&count=2"
     )
     assert req.headers["X-API-Key"] == "ydc-key"
     assert req.headers["User-Agent"] == "youdotcom-integration/nano-muse-nanomuse"
@@ -289,7 +294,9 @@ async def test_parallel_without_a_key(wire: Wire, ddg):
     call = json.loads(req.content)
     assert call["method"] == "tools/call" and call["params"]["name"] == "web_search"
     args = call["params"]["arguments"]
-    assert args["objective"] == "peacock-mythos agent" and args["search_queries"] == ["peacock-mythos agent"]
+    assert args["objective"] == "peacock-mythos agent" and args["search_queries"] == [
+        "peacock-mythos agent"
+    ]
     # one session id for the provider's life: Parallel counts its free tier by it
     await p.search("other", 2, "")
     again = json.loads(wire.requests[1].content)["params"]["arguments"]
@@ -600,7 +607,11 @@ async def test_specstream_without_a_key_sends_nothing(wire: Wire, ddg):
 
 
 AIMLAPI_ROWS = [
-    {"url": "https://github.com/nano-muse/nanoMuse", "title": "Peacock Mythos", "snippet": "An\n agent."},
+    {
+        "url": "https://github.com/nano-muse/nanoMuse",
+        "title": "Peacock Mythos",
+        "snippet": "An\n agent.",
+    },
     {"url": "https://nanomuse.cn/docs/", "title": "Docs", "snippet": "d" * 500},
     "not a result",
     {"url": "https://example.com/three", "title": "Three", "snippet": "third"},

@@ -20,5 +20,5 @@ __all__ = ["__version__"]
 _LEGACY = "NANOMUSE_"
 for _old, _val in list(os.environ.items()):
     if _old.startswith(_LEGACY):
-        os.environ.setdefault("PEACOCK_MYTHOS_" + _old[len(_LEGACY):], _val)
+        os.environ.setdefault("PEACOCK_MYTHOS_" + _old[len(_LEGACY) :], _val)
 del _old, _val

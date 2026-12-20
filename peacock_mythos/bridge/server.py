@@ -141,7 +141,8 @@ class Bridge:
             name = str(body.get("tool") or "").strip().replace("-", "_").replace(".", "_")
             if not name or not name.replace("_", "").isalnum():
                 raise BridgeError(
-                    400, "peacock-mythos-device needs a capability and an action, e.g. `clipboard read`"
+                    400,
+                    "peacock-mythos-device needs a capability and an action, e.g. `clipboard read`",
                 )
             device_args = body.get("args") or {}
             if not isinstance(device_args, dict):

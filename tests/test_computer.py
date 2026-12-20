@@ -79,7 +79,9 @@ def fake_screen(monkeypatch: pytest.MonkeyPatch) -> list[dict[str, Any]]:
 
     monkeypatch.setattr("peacock_mythos.computer.link.mac_frontmost_pid", lambda: 501)
     monkeypatch.setattr("peacock_mythos.computer.link.capture", capture)
-    monkeypatch.setattr("peacock_mythos.computer.link.active_window", lambda: ("firefox", "Firefox"))
+    monkeypatch.setattr(
+        "peacock_mythos.computer.link.active_window", lambda: ("firefox", "Firefox")
+    )
     monkeypatch.setattr("peacock_mythos.computer.link.screen_size", lambda: (1920, 1080))
     return screens
 
@@ -541,7 +543,10 @@ async def test_operator_runs_on_the_computer(settings: Settings, fake_screen) ->
     assert outcome.status == "done" and outcome.message == "Saved the note." and outcome.steps == 5
     assert hands.calls[0] == ("open", "gedit")
     assert hands.calls[1] == ("click", 959.0, 539.5, "left", 1)  # 999-grid → 1920×1080
-    assert ("type", "hello from Peacock Mythos") in hands.calls and ("key", ("ctrl", "s")) in hands.calls
+    assert ("type", "hello from Peacock Mythos") in hands.calls and (
+        "key",
+        ("ctrl", "s"),
+    ) in hands.calls
     # The screenshot-only click has no trusted node, and saving is independently sensitive.
     assert [r.summary for r in ui.requests] == [
         'computer_act: click "Click in the document" at (959,539.5) in Firefox (firefox)',

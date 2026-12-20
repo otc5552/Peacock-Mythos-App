@@ -938,7 +938,9 @@ async def test_the_login_flow_against_a_local_fake(tmp_path: Path):
         assert await flow.listen() is True
         query = parse_qs(urlparse(flow.url).query)
         assert query["code_challenge_method"] == ["S256"] and query["state"] == [flow.state]
-        assert query["originator"] == ["peacock-mythos"] and query["redirect_uri"] == [flow.redirect_uri]
+        assert query["originator"] == ["peacock-mythos"] and query["redirect_uri"] == [
+            flow.redirect_uri
+        ]
         port = flow._server.sockets[0].getsockname()[1]  # type: ignore[union-attr]
 
         async def browser() -> None:

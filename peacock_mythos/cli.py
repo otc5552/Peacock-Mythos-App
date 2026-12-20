@@ -189,7 +189,11 @@ def _agent_name(settings: Settings) -> str:
 
 def _banner(settings: Settings) -> None:
     name = _agent_name(settings)
-    who = f"  ·  [bold]{name}[/bold]" if name and name not in ("Peacock Mythos", "Peacock Mythos") else ""
+    who = (
+        f"  ·  [bold]{name}[/bold]"
+        if name and name not in ("Peacock Mythos", "Peacock Mythos")
+        else ""
+    )
     console.print(
         f"[bold magenta]Peacock Mythos[/bold magenta] v{__version__}{who}  ·  model [cyan]{settings.llm.model}[/cyan] "
         f"via {settings.llm.provider}  ·  sentinel [yellow]{settings.sentinel.mode}[/yellow]  ·  "
@@ -1143,7 +1147,9 @@ def triggers_add(
         if not CredentialVault(s.vault_file, s.vault_key_file).get(CLOUD_KEY):
             # the same gate as the app and the server (NanoMuseApp.trigger_kinds): with no
             # Cloud key no hub session opens, so the trigger would never fire
-            console.print("[red]join the hub first: sign in to Peacock Mythos Cloud in the app[/red]")
+            console.print(
+                "[red]join the hub first: sign in to Peacock Mythos Cloud in the app[/red]"
+            )
             raise typer.Exit(1)
     try:
         item = TriggerStore(s.triggers_db).create(kind, text, match=match, lead_minutes=lead)
@@ -1623,7 +1629,9 @@ def config_init(
             'api_key = "${DEEPSEEK_API_KEY}"\n\n[sentinel]\nmode = "ask"\n',
             "utf-8",
         )
-    console.print(f"wrote [cyan]{path}[/cyan]; edit llm.api_key / model, then run `peacock-mythos chat`")
+    console.print(
+        f"wrote [cyan]{path}[/cyan]; edit llm.api_key / model, then run `peacock-mythos chat`"
+    )
 
 
 @config_app.command("show")

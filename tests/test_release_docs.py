@@ -82,7 +82,9 @@ def test_a_milestone_line_keeps_its_words_through_two_releases(release_docs: Mod
 
 
 def test_a_page_without_news_only_moves_the_version(release_docs: ModuleType) -> None:
-    page = "Download [v1.0.0](…/tag/v1.0.0) · 1.0.0 Keel · Peacock Mythos-1.0.0-arm64.apk · 1.0.0-win"
+    page = (
+        "Download [v1.0.0](…/tag/v1.0.0) · 1.0.0 Keel · Peacock Mythos-1.0.0-arm64.apk · 1.0.0-win"
+    )
     text, left = release_docs.edit_page(page, "1.0.0", "1.0.1", "Keel", "Still")
     assert (
         text

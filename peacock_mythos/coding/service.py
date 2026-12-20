@@ -240,7 +240,9 @@ class CodingService:
         if running:
             raise CodingError("busy", "that session already has a message running")
         if scope == "chats" and not session_id:
-            workspace = str(agents.home() / "Documents" / "Peacock Mythos" / "Chats" / uuid.uuid4().hex)
+            workspace = str(
+                agents.home() / "Documents" / "Peacock Mythos" / "Chats" / uuid.uuid4().hex
+            )
             Path(workspace).mkdir(parents=True, exist_ok=False)
         if workspace:
             if not Path(workspace).is_dir():

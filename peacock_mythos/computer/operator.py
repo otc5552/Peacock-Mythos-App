@@ -210,7 +210,9 @@ class OperatorHands:
     def from_env(cls, env: dict[str, str] | None = None) -> OperatorHands:
         found = operator_env(env)
         if found is None:
-            raise HandsUnavailable("the desktop operator is not running (no PEACOCK_MYTHOS_OPERATOR_URL)")
+            raise HandsUnavailable(
+                "the desktop operator is not running (no PEACOCK_MYTHOS_OPERATOR_URL)"
+            )
         return cls(OperatorClient(*found))
 
     def size(self) -> tuple[int, int]:

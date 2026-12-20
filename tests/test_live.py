@@ -16,7 +16,9 @@ from peacock_mythos.ui import HeadlessUI
 pytestmark = pytest.mark.live
 
 
-@pytest.mark.skipif(os.environ.get("PEACOCK_MYTHOS_LIVE") != "1", reason="set PEACOCK_MYTHOS_LIVE=1 to run")
+@pytest.mark.skipif(
+    os.environ.get("PEACOCK_MYTHOS_LIVE") != "1", reason="set PEACOCK_MYTHOS_LIVE=1 to run"
+)
 async def test_live_tool_use(tmp_path):
     settings = load_settings()
     settings.data_dir = tmp_path / "data"

@@ -309,7 +309,11 @@ def test_cloud_urls() -> None:
         },
         {
             "id": "qwen3.8-27b",
-            "peacock-mythos": {"for": ["gui", "chat"], "recommended": True, "recommended_for": ["gui"]},
+            "peacock-mythos": {
+                "for": ["gui", "chat"],
+                "recommended": True,
+                "recommended_for": ["gui"],
+            },
         },
         {"id": "qwen3.8-flash", "peacock-mythos": {"for": ["chat"], "recommended": False}},
         {"id": "qwen-image-3.0", "peacock-mythos": {"for": [], "kind": "image"}},

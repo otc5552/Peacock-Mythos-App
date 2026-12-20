@@ -40,7 +40,9 @@ def fake_screen(monkeypatch: pytest.MonkeyPatch) -> list[dict[str, Any]]:
 
     monkeypatch.setattr("peacock_mythos.computer.link.mac_frontmost_pid", lambda: 501)
     monkeypatch.setattr("peacock_mythos.computer.link.capture", capture)
-    monkeypatch.setattr("peacock_mythos.computer.link.active_window", lambda: ("firefox", "Firefox"))
+    monkeypatch.setattr(
+        "peacock_mythos.computer.link.active_window", lambda: ("firefox", "Firefox")
+    )
     monkeypatch.setattr("peacock_mythos.computer.link.screen_size", lambda: (1920, 1080))
     return screens
 

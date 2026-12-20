@@ -43,7 +43,9 @@ def test_resolve_client_credentials_requires_user_supplied_values(
     assert exc.value.code == "missing_client_credentials"
     assert "June 18, 2026" in exc.value.message
 
-    monkeypatch.setenv("PEACOCK_MYTHOS_GEMINI_OAUTH_CLIENT_ID", "test-cid.apps.googleusercontent.com")
+    monkeypatch.setenv(
+        "PEACOCK_MYTHOS_GEMINI_OAUTH_CLIENT_ID", "test-cid.apps.googleusercontent.com"
+    )
     monkeypatch.setenv("PEACOCK_MYTHOS_GEMINI_OAUTH_CLIENT_SECRET", "test-secret-value")
     creds = resolve_client_credentials()
     assert creds.client_id == "test-cid.apps.googleusercontent.com"

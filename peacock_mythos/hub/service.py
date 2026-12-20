@@ -236,7 +236,12 @@ class HubService:
         elif not (llm.api_key or (self.data.get("llm") or {}).get("api_key")):
             with contextlib.suppress(CloudError, Exception):
                 await self.use_as_model()
-        if os.environ.get("PEACOCK_MYTHOS_ONBOARDED", "").strip().lower() in ("1", "true", "yes", "on"):
+        if os.environ.get("PEACOCK_MYTHOS_ONBOARDED", "").strip().lower() in (
+            "1",
+            "true",
+            "yes",
+            "on",
+        ):
             self.data["onboarded"] = True
         self._save()
         logger.info("cloud account seeded from the environment")

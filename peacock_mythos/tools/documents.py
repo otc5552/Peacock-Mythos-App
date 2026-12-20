@@ -57,9 +57,17 @@ class Documents(BaseTool):
             "action": {
                 "type": "string",
                 "enum": [
-                    "create_docx", "create_pptx", "create_xlsx", "create_pdf",
-                    "append_docx", "replace_docx", "add_slide", "set_cells",
-                    "read", "zip", "unzip",
+                    "create_docx",
+                    "create_pptx",
+                    "create_xlsx",
+                    "create_pdf",
+                    "append_docx",
+                    "replace_docx",
+                    "add_slide",
+                    "set_cells",
+                    "read",
+                    "zip",
+                    "unzip",
                 ],
             },
             "path": {"type": "string", "description": "Target file path in the workspace."},
@@ -144,8 +152,9 @@ class Documents(BaseTool):
         return ToolResult(output=f"wrote {target} ({target.stat().st_size} bytes)")
 
     # ------------------------------------------------------------------ docx
-    def _docx_paragraph(self, doc: Any, text: str, style: str | None = None,
-                        rtl: bool | None = None) -> None:
+    def _docx_paragraph(
+        self, doc: Any, text: str, style: str | None = None, rtl: bool | None = None
+    ) -> None:
         from docx.enum.text import WD_ALIGN_PARAGRAPH
         from docx.oxml.ns import qn
 
@@ -220,7 +229,9 @@ class Documents(BaseTool):
         from pptx import Presentation
 
         prs = Presentation()
-        slides = kw.get("slides") or [{"title": kw.get("title", ""), "bullets": kw.get("bullets") or []}]
+        slides = kw.get("slides") or [
+            {"title": kw.get("title", ""), "bullets": kw.get("bullets") or []}
+        ]
         for slide in slides:
             self._slide(prs, str(slide.get("title", "")), list(slide.get("bullets") or []))
         prs.save(str(target))

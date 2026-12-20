@@ -1102,5 +1102,7 @@ def test_coding_clis_get_a_scrubbed_environment_plus_their_own_keys() -> None:
     assert "PEACOCK_MYTHOS_CLOUD_TOKEN" not in dsh and dsh["CI"] == "1"
     # and it runs in the store the readers list, whatever DSH_HOME it inherited (the desktop
     # app points it at its own home)
-    moved = agent_env("dsh", {**parent, "DSH_HOME": "/app/home", "PEACOCK_MYTHOS_CODING_HOME": "/h"})
+    moved = agent_env(
+        "dsh", {**parent, "DSH_HOME": "/app/home", "PEACOCK_MYTHOS_CODING_HOME": "/h"}
+    )
     assert moved["DSH_HOME"] == str(Path("/h") / ".dsh")

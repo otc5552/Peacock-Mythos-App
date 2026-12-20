@@ -453,7 +453,8 @@ def pick_backend(preference: str = "auto") -> HandsBackend:
             return backend
     if preference == "desktop":
         raise HandsUnavailable(
-            operator_reason or "the desktop operator is not running (no PEACOCK_MYTHOS_OPERATOR_URL)"
+            operator_reason
+            or "the desktop operator is not running (no PEACOCK_MYTHOS_OPERATOR_URL)"
         )
     if operator_reason and operator_owns_the_screen():
         # macOS under the desktop app: the operator or nothing. pyautogui here would ask
