@@ -159,6 +159,8 @@ class MainActivity : ComponentActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        // Peacock Mythos: check GitHub releases on launch and offer the update in-app.
+        io.github.peacockmythos.update.PeacockUpdatePrompt.checkOnLaunch(this)
         // Peacock Mythos: startup reconciled an interrupted restore before opening the repositories.
         io.github.peacockmythos.backup.AndroidRestoreRecovery.showNotice(this)
 

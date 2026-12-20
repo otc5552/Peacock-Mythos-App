@@ -57,8 +57,8 @@ android {
         applicationId = "com.peacockai.mythos" // Peacock Mythos: independent app id; Kotlin package/namespace kept upstream per AGENTS.md
         minSdk = 26
         targetSdk = 35
-        versionCode = 58
-        versionName = "1.0.11"
+        versionCode = (System.getenv("PEACOCK_VERSION_CODE")?.toIntOrNull() ?: 58) // Peacock Mythos: CI raises this every release
+        versionName = System.getenv("PEACOCK_VERSION_NAME") ?: "1.0.11"
 
         testInstrumentationRunner = "io.github.peacockmythos.testing.AccessibilityPreservingRunner"
 
