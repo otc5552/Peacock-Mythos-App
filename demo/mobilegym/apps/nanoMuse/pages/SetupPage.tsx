@@ -1,8 +1,8 @@
 import { useEffect, useRef, useState, type FocusEvent, type FormEvent, type ReactNode } from 'react';
 import { useKeyboard } from '@/os/keyboard';
 import { dragonIdle, IcBack, IcChat, IcCloud, IcHands, IcKey, IcReach, IcRetry } from '../res/icons';
-import { parseServerInput, usePeacockMythosStore } from '../state';
-import { usePeacockMythosGestures } from '../hooks/usePeacockMythosGestures';
+import { parseServerInput, useNanoMuseStore } from '../state';
+import { useNanoMuseGestures } from '../hooks/useNanoMuseGestures';
 import { PEACOCK_MYTHOS_CONFIG } from '../data';
 import { setStarter } from '../host';
 import {
@@ -16,7 +16,7 @@ import {
   type DemoInfo,
   type DemoProvider,
 } from '../demo';
-import { fmt, usePeacockMythosStrings } from '../res/strings';
+import { fmt, useNanoMuseStrings } from '../res/strings';
 
 /**
  * The first page — the Android app's welcome page (ui/onboarding/FirstRunSetup.kt), with the
@@ -31,8 +31,8 @@ import { fmt, usePeacockMythosStrings } from '../res/strings';
  * the whole page.
  */
 export default function SetupPage() {
-  const current = usePeacockMythosStore((s) => s.serverUrl);
-  const demo = usePeacockMythosStore((s) => s.demo);
+  const current = useNanoMuseStore((s) => s.serverUrl);
+  const demo = useNanoMuseStore((s) => s.demo);
   const gateway = PEACOCK_MYTHOS_CONFIG.demoGateway;
   const [own, setOwn] = useState(!gateway || Boolean(current && !demo));
 
@@ -55,12 +55,12 @@ type Step = 'welcome' | 'signin' | 'meet';
  * the browser remembers goes straight from the welcome page to a Muse.
  */
 function ShowcaseFlow({ gateway, onOwnServer }: { gateway: string; onOwnServer: () => void }) {
-  const configure = usePeacockMythosStore((s) => s.configure);
-  const ticket = usePeacockMythosStore((s) => s.ticket);
-  const visitor = usePeacockMythosStore((s) => s.visitor);
-  const setVisitor = usePeacockMythosStore((s) => s.setVisitor);
-  const { go } = usePeacockMythosGestures();
-  const s = usePeacockMythosStrings();
+  const configure = useNanoMuseStore((s) => s.configure);
+  const ticket = useNanoMuseStore((s) => s.ticket);
+  const visitor = useNanoMuseStore((s) => s.visitor);
+  const setVisitor = useNanoMuseStore((s) => s.setVisitor);
+  const { go } = useNanoMuseGestures();
+  const s = useNanoMuseStrings();
   const [info, setInfo] = useState<DemoInfo | null>(null);
   const [step, setStep] = useState<Step>('welcome');
   const [phase, setPhase] = useState<Phase>('idle');
@@ -261,7 +261,7 @@ function SignInPage({
   onBack: () => void;
   onSignedIn: (ticket: string, visitor: { hint: string; channel: string }) => void;
 }) {
-  const s = usePeacockMythosStrings();
+  const s = useNanoMuseStrings();
   const [mode, setMode] = useState<SignInMode>('code');
   const [identifier, setIdentifier] = useState('');
   const [code, setCode] = useState('');
@@ -397,12 +397,12 @@ function SignInPage({
 
 /** The form for a Peacock Mythos of one's own: the link `peacock-mythos serve` prints, or address + token. */
 function OwnServerPage({ onBack }: { onBack?: () => void }) {
-  const current = usePeacockMythosStore((s) => s.serverUrl);
-  const currentToken = usePeacockMythosStore((s) => s.token);
-  const demo = usePeacockMythosStore((s) => s.demo);
-  const configure = usePeacockMythosStore((s) => s.configure);
-  const { go } = usePeacockMythosGestures();
-  const s = usePeacockMythosStrings();
+  const current = useNanoMuseStore((s) => s.serverUrl);
+  const currentToken = useNanoMuseStore((s) => s.token);
+  const demo = useNanoMuseStore((s) => s.demo);
+  const configure = useNanoMuseStore((s) => s.configure);
+  const { go } = useNanoMuseGestures();
+  const s = useNanoMuseStrings();
 
   // a hosted session's address is not something to type back
   const [address, setAddress] = useState(current && !demo ? current : 'http://127.0.0.1:8787');

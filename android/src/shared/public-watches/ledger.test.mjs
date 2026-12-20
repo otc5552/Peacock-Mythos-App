@@ -17,7 +17,7 @@ function phone() {
     now = 1770000000000,
     sequence = 0;
   const run = (op = "view", fields = {}) => {
-    const view = JSON.parse(engine.PeacockMythosWatch(JSON.stringify({ op, state, now, ...fields })));
+    const view = JSON.parse(engine.NanoMuseWatch(JSON.stringify({ op, state, now, ...fields })));
     state = JSON.parse(JSON.stringify(view.state)); // persist across processes
     return view;
   };

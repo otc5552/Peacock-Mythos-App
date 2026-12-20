@@ -160,9 +160,9 @@ export const strings = {
   hands_wait: '等 %d 秒',
 };
 
-export type PeacockMythosStringKey = keyof typeof strings;
+export type NanoMuseStringKey = keyof typeof strings;
 
-export const stringsEn: Record<PeacockMythosStringKey, string> = {
+export const stringsEn: Record<NanoMuseStringKey, string> = {
   setup_title: 'Welcome to Peacock Mythos',
   welcome_tagline: 'An open-source personal agent for every device you own.',
   welcome_feat_chat: 'Chat, pictures, video',
@@ -308,12 +308,12 @@ export const stringsEn: Record<PeacockMythosStringKey, string> = {
 };
 
 /** The strings for React: they follow the phone's language setting. */
-export function usePeacockMythosStrings() {
+export function useNanoMuseStrings() {
   return useAppStrings(strings, stringsEn);
 }
 
 /** The current set, for code that is not a component. */
-export function current(): Record<PeacockMythosStringKey, string> {
+export function current(): Record<NanoMuseStringKey, string> {
   return getLocale() === 'zh-Hans' ? strings : stringsEn;
 }
 
@@ -323,7 +323,7 @@ export function fmt(template: string, ...args: Array<string | number>): string {
   return template.replace(/%[sd]/g, () => String(args[i++] ?? ''));
 }
 
-const ACTION_KEYS: Record<string, PeacockMythosStringKey> = {
+const ACTION_KEYS: Record<string, NanoMuseStringKey> = {
   tap: 'hands_tap',
   double_tap: 'hands_double_tap',
   long_press: 'hands_long_press',
@@ -335,7 +335,7 @@ const ACTION_KEYS: Record<string, PeacockMythosStringKey> = {
   recents: 'hands_recents',
 };
 
-const SCROLL_KEYS: Record<string, PeacockMythosStringKey> = {
+const SCROLL_KEYS: Record<string, NanoMuseStringKey> = {
   up: 'hands_scroll_up',
   down: 'hands_scroll_down',
   left: 'hands_scroll_left',

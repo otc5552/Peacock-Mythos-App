@@ -19,7 +19,7 @@ import { stage } from './stage';
  * true}` and answers the server's `device_request` messages — its screen as a picture, one
  * action by coordinates, or a `task` event (`begin` / `end` / `notice`) for the capsule — with
  * `device_result`. **Stop** on the capsule fails the request under way, and every one after
- * it until the next task, with the `'peacock-mythos':stop` marker the server reads as "the person
+ * it until the next task, with the `peacock-mythos:stop` marker the server reads as "the person
  * stopped it on the phone" — the Android app's contract (docs/gui.md).
  *
  * While the hands work, the person stays in the operated app: an `approval` the run raises

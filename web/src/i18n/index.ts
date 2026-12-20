@@ -18,7 +18,7 @@ export const LOCALES: Array<{ value: LocaleSetting; label: string }> = [
   { value: "zh-CN", label: "简体中文" },
 ];
 
-const STORAGE_KEY = "peacockMythos_locale";
+const STORAGE_KEY = "peacock-mythos_locale";
 const DICTS: Record<Locale, Record<string, string>> = { en: {}, "zh-CN": zhCN };
 
 function load(): LocaleSetting {

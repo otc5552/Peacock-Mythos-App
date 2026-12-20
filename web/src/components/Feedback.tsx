@@ -10,7 +10,7 @@ import { cx } from "../util";
  * (`POST /api/threads/{id}/feedback`), which keeps the mark on the reply and tells the account's
  * record one word (`turn.feedback`, `turn.stopped`) when it is signed in. Nothing here reads the
  * reply or sends a word of the conversation. Android: ui/feedback/FeedbackCards.kt; desktop:
- * src/client/Feedback.tsx; iOS: PeacockMythosFeedback.swift.
+ * src/client/Feedback.tsx; iOS: NanoMuseFeedback.swift.
  */
 
 export const DOWN_REASONS = ["wrong", "unhelpful", "unsafe", "slow", "other"] as const;
