@@ -1,0 +1,172 @@
+name: desktop windows
+
+# The Windows build of Peacock Mythos Desktop (harness/desktop, Electron) on windows-latest,
+# attached to the same rolling release as the Android APK (`apk-latest`), so there is one page
+# with both downloads. Same steps as the windows-x64 leg of desktop-app.yml, without the other
+# three platforms: that workflow keeps its all-or-nothing four-platform release, this one is the
+# Windows download people actually take.
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "harness/desktop/**"
+      - "harness/dsh-peacock-mythos/**"
+      - "scripts/desktop-app/**"
+      - ".github/workflows/windows-desktop.yml"
+  workflow_dispatch:
+
+concurrency:
+  group: desktop-windows-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+env:
+  RELEASE_TAG: apk-latest
+
+jobs:
+  windows:
+    name: windows-x64
+    runs-on: windows-latest
+    timeout-minutes: 120
+    permissions:
+      contents: write # the rolling release `apk-latest`
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: harness/desktop/package-lock.json
+
+      # The pinned pnpm package is JavaScript and runs on the Node above; see desktop-app.yml
+      # for why this is not pnpm/action-setup.
+      - name: pnpm
+        shell: bash
+        run: npm install --global pnpm@11.29.0
+
+      - name: pnpm store path
+        id: pnpm-store
+        shell: bash
+        run: echo "path=$(pnpm store path --silent)" >> "$GITHUB_OUTPUT"
+
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ${{ steps.pnpm-store.outputs.path }}
+          key: pnpm-store-Windows-X64-${{ hashFiles('harness/dsh-peacock-mythos/pnpm-lock.yaml') }}
+          restore-keys: pnpm-store-Windows-X64-
+
+      - name: The bundle
+        working-directory: harness/dsh-peacock-mythos
+        shell: bash
+        run: |
+          pnpm install --frozen-lockfile
+          pnpm build
+          pnpm typecheck
+          pnpm test
+          VERSION=$(node -p "require('./package.json').version")
+          SHELL_VERSION=$(node -p "require('../desktop/package.json').version")
+          if [ "$VERSION" != "$SHELL_VERSION" ]; then
+            echo "harness/dsh-peacock-mythos is $VERSION, harness/desktop is $SHELL_VERSION; the release recipe bumps both" >&2
+            exit 1
+          fi
+
+      - name: The harness, staged
+        working-directory: harness/desktop
+        shell: bash
+        run: node scripts/prepare-dsh.mjs
+
+      - name: The hooks styles.ts leans on are in the staged dsh
+        working-directory: harness/desktop
+        shell: bash
+        run: node scripts/check-hooks.mjs
+
+      - name: The runtime for the hands
+        shell: bash
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install -e ".[hands]" pyinstaller
+          python scripts/desktop-app/build-runtime.py --check --target harness/desktop/runtime
+
+      - name: The app
+        working-directory: harness/desktop
+        shell: bash
+        run: |
+          npm ci
+          npm run typecheck
+          npm test
+          npm run dist
+
+      - name: Boot the packaged harness once
+        working-directory: harness/desktop
+        shell: bash
+        run: node scripts/smoke.mjs --app dist/win-unpacked
+
+      # The unpacked app is complete whatever the installer does; the installer is what people
+      # get. The archive inside it must list the face's clips (electron-builder.yml,
+      # nsis.preCompressedFileExtensions).
+      - name: The installer carries the face's clips
+        working-directory: harness/desktop
+        shell: bash
+        run: |
+          7z e -y -r -onsis-check dist/*.exe app-64.7z > /dev/null
+          7z l nsis-check/app-64.7z > nsis-check/list.txt
+          for mood in idle working waiting happy; do
+            grep -Eq "dsh-peacock-mythos[/\\\\]assets[/\\\\]dragon-$mood\.mp4" nsis-check/list.txt || { echo "the installer's archive lacks dsh-peacock-mythos/assets/dragon-$mood.mp4" >&2; exit 1; }
+          done
+          echo "the installer's archive carries the four clips"
+
+      - name: The update library takes and verifies the update assets
+        working-directory: harness/desktop
+        shell: bash
+        run: node scripts/update-feed-check.mjs
+
+      # A folder someone can unzip anywhere and run without installing: the same unpacked app
+      # the installer wraps, zipped.
+      - name: The portable folder
+        working-directory: harness/desktop
+        shell: bash
+        run: |
+          VERSION=$(node -p "require('./package.json').version")
+          out="Peacock Mythos-Desktop-$VERSION-win-x64-portable.zip"
+          7z a -tzip -mx=5 "$out" ./dist/win-unpacked/* > /dev/null
+          ls -l "$out"
+
+      - name: What was built
+        working-directory: harness/desktop
+        shell: bash
+        run: ls -la dist | grep -Ev "^total|builder-" || true
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: peacock-mythos-desktop-windows-x64
+          path: |
+            harness/desktop/dist/*.exe
+            harness/desktop/dist/*.exe.blockmap
+            harness/desktop/dist/latest.yml
+            harness/desktop/Peacock Mythos-Desktop-*-win-x64-portable.zip
+          if-no-files-found: error
+
+      - name: Publish to the rolling release
+        shell: bash
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          cd harness/desktop
+          sha256sum dist/*.exe dist/latest.yml *-portable.zip > SHA256SUMS-windows.txt
+          cat SHA256SUMS-windows.txt
+          if ! gh release view "$RELEASE_TAG" >/dev/null 2>&1; then
+            gh release create "$RELEASE_TAG" --title "Peacock Mythos (latest builds)" \
+              --notes-file "$GITHUB_WORKSPACE/.github/release-notes.md"
+          fi
+          gh release upload "$RELEASE_TAG" dist/*.exe dist/*.exe.blockmap dist/latest.yml \
+            *-portable.zip SHA256SUMS-windows.txt --clobber
+          gh release view "$RELEASE_TAG" --json url,assets \
+            --jq '{url, assets: [.assets[] | {name, size}]}'
