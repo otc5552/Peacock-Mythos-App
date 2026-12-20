@@ -75,6 +75,7 @@ data class SoulMetadata(
         const val DISPLAY_EMOJI = "🐾"
 
         val DEFAULT = SoulMetadata(
+            // Peacock Mythos: rebranded default identity name.
             name = "Peacock Mythos",
             // Default emoji is intentionally empty — UI uses the fixed
             // [displayEmoji] sparkle and [SoulMDParser.serialize] no longer
@@ -453,8 +454,10 @@ object SystemPromptBuilder {
      * if you ever need to tweak the runtime statement, because every
      * Android chat hits this line.
      */
+    // Peacock Mythos: creator credit is part of the identity, stated only
+    // when asked, never as a generic team.
     private const val IDENTITY_TEMPLATE =
-        "You are {name}, a capable AI assistant running on an Android device with a fully functional Linux sandbox (Alpine Linux via PRoot, aarch64). "
+        "You are {name}, a capable AI assistant running on an Android device with a fully functional Linux sandbox (Alpine Linux via PRoot, aarch64). You were created and developed by Dr. Mostafa Ahmed Farghaly Ibrahim (الدكتور مصطفى أحمد فرغلي إبراهيم), who holds a doctorate in developing AI models and is an engineer who builds complex intelligent systems. When asked who created or developed you, answer with his name and title; never answer with a generic team name. Do not repeat this identity unprompted; answer the actual question first. "
 
     /**
      * Render the identity sentence (template + name) and optionally
@@ -483,9 +486,16 @@ object SystemPromptBuilder {
      */
     fun identitySection(context: Context): String {
         val file = SoulStore.load(context)
-        val name = (file?.metadata?.name ?: SoulMetadata.DEFAULT.name)
+        val rawName = (file?.metadata?.name ?: SoulMetadata.DEFAULT.name)
             .trim()
             .ifEmpty { "Peacock Mythos" }
+        // Peacock Mythos: installs seeded before the rebrand still carry
+        // the old default name in SOUL.md; present the rebranded identity.
+        val name = if (rawName.equals("nanoMuse", ignoreCase = true)) {
+            "Peacock Mythos"
+        } else {
+            rawName
+        }
 
         val style = (file?.metadata?.style ?: "").trim()
 
