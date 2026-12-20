@@ -167,7 +167,7 @@ def test_the_bridge_does_not_send_its_call_through_the_environment_s_proxy(dead_
             calls.append(
                 {
                     "path": self.path,
-                    "token": self.headers.get("X-Nanomuse-Bridge"),
+                    "token": self.headers.get("X-Peacock-Mythos-Bridge"),
                     "body": json.loads(self.rfile.read(length) or b"{}"),
                 }
             )
@@ -350,7 +350,7 @@ def test_a_command_reaches_the_phone_through_the_bridge(settings: Settings):
         assert anon.get("/api/bridge/tools").status_code == 401
         # `list` names the device's tools without the prefix
         grant = service.bridge.tokens.mint("x", "shell", 5)
-        auth = {"X-Nanomuse-Bridge": grant.token}
+        auth = {"X-Peacock-Mythos-Bridge": grant.token}
         r = anon.get("/api/bridge/tools", headers=auth)
         assert r.json()["tools"] == [
             {"name": "clipboard_read", "description": "Read the phone's clipboard."}

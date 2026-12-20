@@ -48,7 +48,7 @@ class BridgeClient:
             self.url + path,
             data=data,
             method=method,
-            headers={"Content-Type": "application/json", "X-Nanomuse-Bridge": self.token},
+            headers={"Content-Type": "application/json", "X-Peacock-Mythos-Bridge": self.token},
         )
         try:
             with local_open(req, timeout=self.timeout) as resp:
