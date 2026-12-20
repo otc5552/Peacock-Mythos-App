@@ -58,7 +58,7 @@ writeFileSync(join(home, "peacock-mythos", "cloud.json"), JSON.stringify({
 mkdirSync(join(profile, "node_modules"), { recursive: true });
 writeFileSync(
   join(profile, "package.json"),
-  `${JSON.stringify({ name: "dsh-profile-nanomuse", private: true, dependencies: { "dsh-peacock-mythos": "*" }, dsh: { profile: { bundles: ["@deepseek-ai/dsh-base", "@deepseek-ai/dsh-web-app", "@deepseek-ai/dsh-experimental-schedule-bundle", "dsh-peacock-mythos"] } } }, null, 2)}\n`,
+  `${JSON.stringify({ name: "dsh-profile-peacock-mythos", private: true, dependencies: { "dsh-peacock-mythos": "*" }, dsh: { profile: { bundles: ["@deepseek-ai/dsh-base", "@deepseek-ai/dsh-web-app", "@deepseek-ai/dsh-experimental-schedule-bundle", "dsh-peacock-mythos"] } } }, null, 2)}\n`,
 );
 writeFileSync(join(profile, "cordis.yml"), "[]\n");
 writeFileSync(join(profile, "cordis.patch.yml"), "[]\n");

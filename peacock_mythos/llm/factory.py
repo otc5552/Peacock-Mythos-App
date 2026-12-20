@@ -6,7 +6,12 @@ from pathlib import Path
 from typing import TYPE_CHECKING
 from urllib.parse import urlparse
 
-from peacock_mythos.config import CHATGPT_PROVIDER, GEMINI_OAUTH_PROVIDER, LLMSettings, resolve_provider
+from peacock_mythos.config import (
+    CHATGPT_PROVIDER,
+    GEMINI_OAUTH_PROVIDER,
+    LLMSettings,
+    resolve_provider,
+)
 from peacock_mythos.llm.base import BaseLLM
 from peacock_mythos.llm.openai_chat import OpenAIChatLLM
 from peacock_mythos.llm.openai_responses import OpenAIResponsesLLM

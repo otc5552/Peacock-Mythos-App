@@ -10,7 +10,12 @@ from typing import Any
 
 from peacock_mythos.server.context_sources import connected_candidates
 from peacock_mythos.server.preparations import fingerprint
-from peacock_mythos.server.public_watches import add_candidates, edit_choices, observe_text, refresh_row
+from peacock_mythos.server.public_watches import (
+    add_candidates,
+    edit_choices,
+    observe_text,
+    refresh_row,
+)
 from peacock_mythos.server.watch_discovery import reference_watches
 
 _LIMIT = 8 * 1024 * 1024

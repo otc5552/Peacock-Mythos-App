@@ -89,5 +89,5 @@ coll = COLLECT(
     a.datas,
     strip=False,
     upx=False,
-    name=("peacock_mythos" if sys.platform == "win32" else "peacock-mythos"),
+    name="peacock-mythos",
 )

@@ -12,7 +12,13 @@ from typing import Any
 
 import pytest
 
-from peacock_mythos.bridge.cli import BridgeClient, browser_main, device_main, open_main, parse_pairs
+from peacock_mythos.bridge.cli import (
+    BridgeClient,
+    browser_main,
+    device_main,
+    open_main,
+    parse_pairs,
+)
 from peacock_mythos.bridge.server import Bridge, BridgeError
 from peacock_mythos.bridge.tokens import BRIDGE_TOKEN_ENV, BRIDGE_URL_ENV, BridgeTokens
 from peacock_mythos.config import Settings

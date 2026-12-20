@@ -13,7 +13,15 @@ from peacock_mythos.config import Settings, TaskBudgetSettings
 from peacock_mythos.llm import MockLLM
 from peacock_mythos.llm import budget as budgets
 from peacock_mythos.logger import logger
-from peacock_mythos.schema import AgentState, Function, LLMResponse, Message, Role, ToolCall, ToolResult
+from peacock_mythos.schema import (
+    AgentState,
+    Function,
+    LLMResponse,
+    Message,
+    Role,
+    ToolCall,
+    ToolResult,
+)
 from peacock_mythos.sentinel import AuditLog, Sentinel
 from peacock_mythos.tools.base import BaseTool, ToolCollection
 from peacock_mythos.ui import HeadlessUI

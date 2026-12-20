@@ -20,8 +20,8 @@ from __future__ import annotations
 import codecs
 import json
 import os
-import shutil
 import re
+import shutil
 import tomllib
 from collections.abc import Mapping
 from pathlib import Path

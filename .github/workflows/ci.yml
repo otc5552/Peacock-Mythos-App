@@ -138,7 +138,7 @@ jobs:
 
       - name: Ruff lint
         if: env.RUN == 'true'
-        run: uv run ruff check peacock-mythos tests scripts
+        run: uv run ruff check peacock_mythos tests scripts
 
       - name: Ruff format
         if: env.RUN == 'true'

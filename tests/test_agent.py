@@ -12,7 +12,15 @@ from peacock_mythos.config import Settings
 from peacock_mythos.goals import GoalStore
 from peacock_mythos.llm import MockLLM
 from peacock_mythos.memory import MemoryStore
-from peacock_mythos.schema import Function, LLMResponse, Message, RiskLevel, Role, ToolCall, ToolResult
+from peacock_mythos.schema import (
+    Function,
+    LLMResponse,
+    Message,
+    RiskLevel,
+    Role,
+    ToolCall,
+    ToolResult,
+)
 from peacock_mythos.sentinel import AuditLog, Sentinel
 from peacock_mythos.tools import Goals, Remember, Terminate, ToolCollection
 from peacock_mythos.tools.base import BaseTool
