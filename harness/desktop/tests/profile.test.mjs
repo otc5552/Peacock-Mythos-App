@@ -110,7 +110,7 @@ test("metadata and app-link repairs preserve plugin selections and patch files",
   ensureProfile(f.home, moved, () => {});
   assert.deepEqual(f.read(), {
     ...manifest,
-    name: "dsh-profile-nanomuse",
+    name: "dsh-profile-peacock-mythos",
     dependencies: { ...manifest.dependencies, "dsh-peacock-mythos": "*" },
   });
   assert.equal(readFileSync(join(f.dir, "cordis.yml"), "utf8"), root);
@@ -122,7 +122,7 @@ test("metadata and app-link repairs preserve plugin selections and patch files",
 test("a profile without a bundle list gets defaults without losing other metadata", (t) => {
   const f = fixture(t);
   f.write({
-    name: "dsh-profile-nanomuse",
+    name: "dsh-profile-peacock-mythos",
     dependencies: { "dsh-peacock-mythos": "*", "custom-bundle": "1.0.0" },
     dsh: { profile: { custom: true } },
   });

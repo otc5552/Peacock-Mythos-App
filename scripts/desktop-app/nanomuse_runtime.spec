@@ -71,7 +71,7 @@ exe = EXE(
     a.scripts,
     [],
     exclude_binaries=True,
-    name="peacock-mythos",
+    name=("peacock_mythos" if sys.platform == "win32" else "peacock-mythos"),
     debug=False,
     bootloader_ignore_signals=False,
     strip=False,
@@ -89,5 +89,5 @@ coll = COLLECT(
     a.datas,
     strip=False,
     upx=False,
-    name="peacock-mythos",
+    name=("peacock_mythos" if sys.platform == "win32" else "peacock-mythos"),
 )

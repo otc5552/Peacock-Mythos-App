@@ -266,7 +266,7 @@ test("denied: /screenshot's 403 comes through with its code; status says denied"
   assert.equal(await helper.ready(), true);
   assert.equal(helper.cachedStatus().screen, "denied");
   assert.equal(helper.cachedStatus().accessibility, false);
-  await assert.rejects(helper.screenshot(), (exc) => exc instanceof MacHelperError && exc.status === 403 && exc.code === "screen_denied" && /nanoMuse Computer Use/.test(exc.message));
+  await assert.rejects(helper.screenshot(), (exc) => exc instanceof MacHelperError && exc.status === 403 && exc.code === "screen_denied" && /Peacock Mythos Computer Use/.test(exc.message));
   await helper.stop();
 });
 
@@ -382,7 +382,7 @@ test("operator: without the helper's Screen Recording grant the refusal names th
     await assert.rejects(operator.screenshot(), (exc) => exc instanceof OperatorError && exc.status === 403 && exc.message === `no screenshot: ${HELPER_SCREEN_PERMISSION_TEXT}`);
     assert.equal(electronFake.captures, 0);
     assert.equal(operator.info().available, false);
-    assert.match(operator.info().reason, /nanoMuse Computer Use/);
+    assert.match(operator.info().reason, /Peacock Mythos Computer Use/);
   });
 });
 
@@ -659,8 +659,8 @@ for (const route of ["status", "request"]) {
 
 test("defaultHelperPath: the env override, Contents/Helpers when packaged, the build dir in development", () => {
   assert.equal(defaultHelperPath("/x/nanoMuse.app/Contents/MacOS/nanomuse-desktop", true, "/proj", { PEACOCK_MYTHOS_COMPUTER_USE_APP: "/elsewhere/Helper.app" }), "/elsewhere/Helper.app");
-  assert.equal(posix(defaultHelperPath("/x/nanoMuse.app/Contents/MacOS/nanomuse-desktop", true, "/proj", {})), "/x/nanoMuse.app/Contents/Helpers/nanoMuse Computer Use.app");
-  assert.equal(posix(defaultHelperPath("/usr/bin/electron", false, "/proj", {})), "/proj/mac/computer-use/build/nanoMuse Computer Use.app");
+  assert.equal(posix(defaultHelperPath("/x/nanoMuse.app/Contents/MacOS/nanomuse-desktop", true, "/proj", {})), "/x/nanoMuse.app/Contents/Helpers/Peacock Mythos Computer Use.app");
+  assert.equal(posix(defaultHelperPath("/usr/bin/electron", false, "/proj", {})), "/proj/mac/computer-use/build/Peacock Mythos Computer Use.app");
 });
 
 test("describeAction: the glow's words, as the operator phrases them", () => {
