@@ -41,6 +41,13 @@ dependencies = [
   "python-dateutil>=2.9",
   "pillow>=10",
   "pypdf>=4",
+  # office documents tool (Word/PowerPoint/Excel/PDF, Arabic RTL)
+  "python-docx>=1.1",
+  "python-pptx>=1.0",
+  "openpyxl>=3.1",
+  "reportlab>=4",
+  "arabic-reshaper>=3",
+  "python-bidi>=0.4",
   # reading a dsh session store; its own compression.zstd arrives in Python 3.14, and this
   # project supports 3.11 and up
   "zstandard>=0.22",

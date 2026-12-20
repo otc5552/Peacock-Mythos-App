@@ -8,6 +8,8 @@ All notable changes to nanoMuse. The format follows [Keep a Changelog](https://k
 
 ### Runtime
 
+- Added a documents tool and skill: create, edit, read and export Word, PowerPoint, Excel and PDF files with Arabic right-to-left and English text, and compress or extract ZIP archives (Peacock Mythos).
+
 ### Web
 
 ### Desktop
