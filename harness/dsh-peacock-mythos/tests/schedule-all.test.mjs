@@ -25,7 +25,7 @@ test('a chat whose title cannot be read still lists its tasks', () => {
 
 // Exercise the registered tools, including suspension points where the account or task changes.
 import { apply } from '../lib/rooms-tools.js'
-import NanomuseCloud from '../lib/cloud.js'
+import PeacockMythosCloud from '../lib/cloud.js'
 
 function fixture(entries = [entry('a', 'session-other')], options = {}) {
   const tools = new Map()
@@ -35,8 +35,8 @@ function fixture(entries = [entry('a', 'session-other')], options = {}) {
   let active = true
   let rows = entries
   const ctx = {
-    peacock-mythosRooms: {},
-    peacock-mythosCloud: {
+    peacockMythosRooms: {},
+    peacockMythosCloud: {
       scheduleSessionAccess: () => (id) => active && Boolean(id) && !hidden.has(id),
       requestScheduleDeletionApproval: (_request, ask) => ask(),
       async chatTitle(id) { await options.title?.(id); return `Chat ${id}` },
@@ -124,7 +124,7 @@ test('changed or moved tasks need new approval, while next-run advancement does 
 })
 
 function cloudScope() {
-  const cloud = Object.create(NanomuseCloud.prototype)
+  const cloud = Object.create(PeacockMythosCloud.prototype)
   cloud.accountEpoch = 1
   cloud.changingAccount = false
   cloud.sessionStateLoaded = true

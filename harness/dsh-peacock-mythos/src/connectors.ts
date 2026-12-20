@@ -195,11 +195,11 @@ const EMPTY: Store = { connections: [], registrations: {} }
 
 declare module '@deepseek-ai/cordis' {
   interface Context {
-    peacock-mythosConnectors: NanomuseConnectors
+    peacockMythosConnectors: PeacockMythosConnectors
   }
 }
 
-export default class NanomuseConnectors extends Service {
+export default class PeacockMythosConnectors extends Service {
   private store: Store = structuredClone(EMPTY)
   private readonly flows = new Map<string, Flow>()
   private readonly listeners = new Set<() => void>()
@@ -212,7 +212,7 @@ export default class NanomuseConnectors extends Service {
   private registryCache: { q: string; at: number; hits: RegistryHit[] } | undefined
 
   constructor(ctx: Context) {
-    super(ctx, 'peacock-mythosConnectors')
+    super(ctx, 'peacockMythosConnectors')
   }
 
   async [Service.init](): Promise<void> {
@@ -470,7 +470,7 @@ export default class NanomuseConnectors extends Service {
     this.changed()
     if (!existing && followOffer && c.state === 'ok') {
       // Resource discovery is optional. A service can still connect when its resource list is offline.
-      await this.ctx.get('peacock-mythosRooms')?.watchNewConnection(followOffer, c.id, c.version).catch(() => undefined)
+      await this.ctx.get('peacockMythosRooms')?.watchNewConnection(followOffer, c.id, c.version).catch(() => undefined)
     }
     return c.id
   }
@@ -569,7 +569,7 @@ export default class NanomuseConnectors extends Service {
     const state = url.searchParams.get('state') ?? ''
     const flow = [...this.flows.values()].find((f) => f.state === state && f.status === 'pending')
     // The page's language: the agent's, when the rooms know it; else the system's. Never Chinese by assumption.
-    const lang = (this.ctx.get('peacock-mythosRooms') as { lang?: string } | undefined)?.lang ?? Intl.DateTimeFormat().resolvedOptions().locale
+    const lang = (this.ctx.get('peacockMythosRooms') as { lang?: string } | undefined)?.lang ?? Intl.DateTimeFormat().resolvedOptions().locale
     const zh = lang.toLowerCase().startsWith('zh')
     if (!flow || Date.now() - flow.createdAt > FLOW_TTL_MS) {
       return page(res, 400, zh ? '这次授权已经过期' : 'This authorization has expired', zh ? '回到 Peacock Mythos，再点一次「连接」。' : 'Go back to Peacock Mythos and press Connect again.')

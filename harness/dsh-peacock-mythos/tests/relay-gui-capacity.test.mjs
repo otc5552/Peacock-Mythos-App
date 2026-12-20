@@ -22,8 +22,8 @@ test('the GUI trajectory and inherited output budget reach the relay together, w
   const offered = { id: 'test-cloud-chat', context_length: 1_048_576, max_output_tokens: 131_072 }
   const relay = new Relay('https://relay.invalid', async () => Response.json({ data: [offered] }))
   const models = await relay.models('test-key')
-  const effective = inheritCloudCapacity({ peacock-mythos: { models: [{ id: offered.id }] } }, models)
-  const capacity = effective.peacock_mythos.models[0]
+  const effective = inheritCloudCapacity({ 'peacock-mythos': { models: [{ id: offered.id }] } }, models)
+  const capacity = effective['peacock-mythos'].models[0]
   const provenance = new Provenance()
   const trajectory = new Trajectory()
   provenance.hands((sessionId) => {

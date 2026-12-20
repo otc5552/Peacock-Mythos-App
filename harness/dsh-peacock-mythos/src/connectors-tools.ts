@@ -12,10 +12,10 @@ import * as mcpClient from '@deepseek-ai/dsh-mcp-client'
 import type {} from './connectors.ts'
 
 export const name = 'peacock-mythos-connectors-tools'
-export const inject = ['tools', 'peacock-mythosConnectors']
+export const inject = ['tools', 'peacockMythosConnectors']
 
 export function apply(ctx: Context): void {
-  const connectors = ctx.nanomuseConnectors
+  const connectors = ctx.peacockMythosConnectors
   const mounted = new Map<string, { version: number; fiber: Fiber }>()
 
   const sync = () => {

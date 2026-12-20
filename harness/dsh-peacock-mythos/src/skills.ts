@@ -16,7 +16,7 @@ export const SKILLS_PREFIX = '/peacock_mythos/skills'
 export interface ManagedSkill extends SkillFlags { name: string; description: string; source: string; provider: string; path?: string }
 export interface SkillsCatalog { workspace: string | null; complete: boolean; managed: boolean; policyError?: string; skills: ManagedSkill[] }
 
-export class NanoMuseSkills extends SkillRegistry {
+export class PeacockMythosSkills extends SkillRegistry {
   constructor(ctx: Context, readonly preferences: SkillPreferences, config: RegistryConfig = {}) {
     super(ctx, config)
     // This public provider lifecycle supplies invalidation without reaching into registry internals.
@@ -97,7 +97,7 @@ interface Presets {
 }
 
 /** Like the native catalog endpoint, inspect cold sessions without activating an Agent. */
-export async function catalogForSession(ctx: Context, registry: NanoMuseSkills, sessionId?: string): Promise<SkillsCatalog> {
+export async function catalogForSession(ctx: Context, registry: PeacockMythosSkills, sessionId?: string): Promise<SkillsCatalog> {
   let cwd: string | undefined
   let preset: string | undefined
   let live: Agent | undefined
@@ -120,7 +120,7 @@ export async function catalogForSession(ctx: Context, registry: NanoMuseSkills, 
       try { lease = await presets.acquireScope(preset) } catch { /* report an incomplete catalog */ }
     }
     const selected = (live ? presets?.serviceFor(live, 'skills') : undefined) ?? registry
-    if (!(selected instanceof NanoMuseSkills) || selected.preferences !== registry.preferences) return { workspace: null, complete: false, managed: false, skills: [] }
+    if (!(selected instanceof PeacockMythosSkills) || selected.preferences !== registry.preferences) return { workspace: null, complete: false, managed: false, skills: [] }
     const scope = live ?? lease?.key
     const catalog = await selected.managementCatalog({ ...(cwd === undefined ? {} : { cwd }), ...(scope === undefined ? {} : { scope }) })
     // A cold lease identifies registry layers, not an isolated service instance. The SDK
@@ -130,7 +130,7 @@ export async function catalogForSession(ctx: Context, registry: NanoMuseSkills, 
   } finally { await lease?.[Symbol.asyncDispose]() }
 }
 
-export function skillsHandler(ctx: Context, registry: NanoMuseSkills) {
+export function skillsHandler(ctx: Context, registry: PeacockMythosSkills) {
   return async (req: IncomingMessage, res: ServerResponse): Promise<void> => {
     if (!sameOrigin(req)) { send(res, 403, { error: { code: 'forbidden', message: 'Request not allowed' } }); return }
     const url = new URL(req.url ?? '/', 'http://127.0.0.1')
@@ -172,6 +172,6 @@ export function skillsHandler(ctx: Context, registry: NanoMuseSkills) {
 export async function apply(ctx: Context, config: RegistryConfig = {}): Promise<void> {
   const preferences = new SkillPreferences(join(resolveDshHome(), 'peacock-mythos', 'skills.json'))
   await preferences.load()
-  const registry = new NanoMuseSkills(ctx, preferences, config)
+  const registry = new PeacockMythosSkills(ctx, preferences, config)
   mountGuarded(ctx, SKILLS_PREFIX, skillsHandler(ctx, registry), 'Peacock Mythos skill settings')
 }

@@ -8,7 +8,7 @@ import { build } from 'esbuild'
 
 let dir, bundle
 const fetchBefore = globalThis.fetch
-const bridgeBefore = globalThis.nanomuseHarness
+const bridgeBefore = globalThis.peacockMythosHarness
 
 before(async () => {
   dir = await mkdtemp(join(tmpdir(), 'nm-helper-relaunch-'))
@@ -33,13 +33,13 @@ before(async () => {
 
 after(async () => {
   globalThis.fetch = fetchBefore
-  if (bridgeBefore === undefined) delete globalThis.nanomuseHarness
-  else globalThis.nanomuseHarness = bridgeBefore
+  if (bridgeBefore === undefined) delete globalThis.peacockMythosHarness
+  else globalThis.peacockMythosHarness = bridgeBefore
   if (dir) await rm(dir, { recursive: true, force: true })
 })
 
 function desktop(relaunch) {
-  globalThis.nanomuseHarness = { permissions: async () => ({}), relaunch }
+  globalThis.peacockMythosHarness = { permissions: async () => ({}), relaunch }
   const clears = []
   globalThis.fetch = async (url, options) => {
     clears.push({ url, method: options.method })
@@ -69,7 +69,7 @@ test('failed, unavailable and older shell restarts do not clear the notice', asy
   const clears = desktop(async () => { throw new Error('no port after 10 s') })
   await assert.rejects(bundle.relaunchHands(), /no port after 10 s/)
   assert.deepEqual(clears, [])
-  delete globalThis.nanomuseHarness
+  delete globalThis.peacockMythosHarness
   assert.equal(await bundle.relaunchHands(), false)
 })
 

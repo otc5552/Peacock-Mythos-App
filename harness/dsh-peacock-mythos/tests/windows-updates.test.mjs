@@ -81,11 +81,11 @@ test('paused automatic downloads explain network cost and keep a manual action a
 
 test('menu actions reach the shell bridge rather than opening an external installer', async () => {
   const actions = []
-  globalThis.nanomuseHarness = { platform: 'win32', permissions: () => undefined,
+  globalThis.peacockMythosHarness = { platform: 'win32', permissions: () => undefined,
     updates: Object.fromEntries(['check', 'download', 'restart'].map((action) => [action, async () => { actions.push(action); return null }])) }
   try {
     for (const action of ['check', 'download', 'restart']) view.requestWindowsUpdate(action)
     await Promise.resolve()
     assert.deepEqual(actions, ['check', 'download', 'restart'])
-  } finally { delete globalThis.nanomuseHarness }
+  } finally { delete globalThis.peacockMythosHarness }
 })

@@ -11,7 +11,7 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { Readable } from 'node:stream'
 import { Service } from '@deepseek-ai/cordis'
-import NanomuseCloud, { API_PREFIX, LLM_ROW, PROVIDER_ID, TOKEN_REF } from '../lib/cloud.js'
+import PeacockMythosCloud, { API_PREFIX, LLM_ROW, PROVIDER_ID, TOKEN_REF } from '../lib/cloud.js'
 
 process.env.PEACOCK_MYTHOS_PY = join(tmpdir(), 'peacock-mythos-runtime-that-does-not-exist')
 
@@ -122,7 +122,7 @@ async function cloud(origin, { staleDoor = false, again } = {}) {
   await fake.ctx.credentials.set(TOKEN_REF, 'account-key')
   if (staleDoor) fake.settings[LLM_ROW].providers[PROVIDER_ID] = { displayName: 'Peacock Mythos Cloud', api: 'openai-completions', baseURL: 'http://127.0.0.1:1/v1', apiKeyEnv: 'x', models: [{ id: 'deepseek-v4.1-flash' }] }
   if (!again) await writeFile(statePath, JSON.stringify({ deviceId: 'pc-dsh-test01', account: { id: 'acct-1', channel: 'email', hint: 'a***@example.org', member: false, region: 'intl' }, models: ACCOUNT_MODELS, update: { checkedAt: Date.now() } }))
-  const svc = new NanomuseCloud(fake.ctx, { baseURL: origin, deviceName: 'test-desktop', statePath })
+  const svc = new PeacockMythosCloud(fake.ctx, { baseURL: origin, deviceName: 'test-desktop', statePath })
   svc.hub.start = () => undefined
   svc.refresh = async () => svc.status()
   await initWithin(svc)
@@ -208,7 +208,7 @@ test('#701: init returns while a stale row still waits for the loader; the row i
   // the row 1.0.7 wrote: the relay itself, no door
   fake.settings[LLM_ROW].providers[PROVIDER_ID] = { displayName: 'Peacock Mythos Cloud', api: 'openai-completions', baseURL: `${r.origin}/v1`, apiKeyEnv: 'x', models: [{ id: 'deepseek-v4.1-flash' }] }
   await writeFile(join(home, 'cloud.json'), JSON.stringify({ deviceId: 'pc-dsh-test01', account: { id: 'acct-1', channel: 'email', hint: 'a***@example.org', member: false, region: 'intl' }, models: ACCOUNT_MODELS, update: { checkedAt: Date.now() } }))
-  const svc = new NanomuseCloud(fake.ctx, { baseURL: r.origin, deviceName: 'test-desktop', statePath: join(home, 'cloud.json') })
+  const svc = new PeacockMythosCloud(fake.ctx, { baseURL: r.origin, deviceName: 'test-desktop', statePath: join(home, 'cloud.json') })
   svc.hub.start = () => undefined
   svc.refresh = async () => svc.status()
   try {

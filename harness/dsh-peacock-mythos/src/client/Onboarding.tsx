@@ -108,7 +108,7 @@ function link(url: string, label: string): ReactNode {
 }
 
 export function makeOnboarding(t: Translate, _actions: OnboardingActions) {
-  return function NanomuseOnboarding(props: OnboardingOwnerProps): ReactNode {
+  return function PeacockMythosOnboarding(props: OnboardingOwnerProps): ReactNode {
     const { complete, openSection, explicit = false, hasSessions = false } = props
     const live = useLive()
     const rooms = useRooms()

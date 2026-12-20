@@ -15,18 +15,18 @@ test('relay capacities survive parsing and manual values win over defaults', asy
   const models = await relay.models('test-key')
   assert.equal(models[0].contextWindow, 98304)
   assert.equal(models[0].maxTokens, 4096)
-  const raw = { peacock-mythos: { models: [{ id: 'test-chat' }] }, own: { models: [{ id: 'test-chat' }] } }
+  const raw = { 'peacock-mythos': { models: [{ id: 'test-chat' }] }, own: { models: [{ id: 'test-chat' }] } }
   const effective = inheritCloudCapacity(raw, models)
-  assert.equal(effective.peacock_mythos.models[0].contextWindow, 98304)
-  assert.equal(effective.peacock_mythos.models[0].maxTokens, 4096)
-  assert.equal(raw.peacock_mythos.models[0].contextWindow, undefined)
+  assert.equal(effective['peacock-mythos'].models[0].contextWindow, 98304)
+  assert.equal(effective['peacock-mythos'].models[0].maxTokens, 4096)
+  assert.equal(raw['peacock-mythos'].models[0].contextWindow, undefined)
   assert.equal(effective.own, raw.own)
-  const manual = { peacock-mythos: { models: [{ id: 'test-chat', contextWindow: 32000, maxTokens: 1024 }] } }
-  assert.deepEqual(inheritCloudCapacity(manual, models).peacock_mythos.models, manual.peacock_mythos.models)
+  const manual = { 'peacock-mythos': { models: [{ id: 'test-chat', contextWindow: 32000, maxTokens: 1024 }] } }
+  assert.deepEqual(inheritCloudCapacity(manual, models)['peacock-mythos'].models, manual['peacock-mythos'].models)
   const changed = [{ ...models[0], contextWindow: 65536, maxTokens: 8192 }]
-  assert.equal(inheritCloudCapacity(raw, changed).peacock_mythos.models[0].contextWindow, 65536)
-  assert.equal(inheritCloudCapacity(raw, changed).peacock_mythos.models[0].maxTokens, 8192)
-  assert.equal(inheritCloudCapacity(raw, []).peacock_mythos.models[0].contextWindow, undefined)
+  assert.equal(inheritCloudCapacity(raw, changed)['peacock-mythos'].models[0].contextWindow, 65536)
+  assert.equal(inheritCloudCapacity(raw, changed)['peacock-mythos'].models[0].maxTokens, 8192)
+  assert.equal(inheritCloudCapacity(raw, [])['peacock-mythos'].models[0].contextWindow, undefined)
 })
 
 test('the staged adapter uses live server defaults without changing editable settings', async (t) => {
@@ -43,10 +43,10 @@ test('the staged adapter uses live server defaults without changing editable set
   const { apply, Config } = await import(pathToFileURL(join(folder, 'index.mjs')).href)
   let models = [{ id: 'test-chat', contextWindow: 98304, maxTokens: 4096 }]
   let adapter
-  let raw = { peacock-mythos: { api: 'openai-completions', baseURL: 'https://relay.invalid/v1', models: [{ id: 'test-chat' }] } }
+  let raw = { 'peacock-mythos': { api: 'openai-completions', baseURL: 'https://relay.invalid/v1', models: [{ id: 'test-chat' }] } }
   const ctx = {
     fiber: { entry: { options: { id: 'llm-pi-ai' } } },
-    get: (key) => key === 'peacock-mythosCloud' ? { providerDefaults: (providers) => inheritCloudCapacity(providers, models) } : undefined,
+    get: (key) => key === 'peacockMythosCloud' ? { providerDefaults: (providers) => inheritCloudCapacity(providers, models) } : undefined,
     inject() {}, on() {},
     llm: {
       registerConfigurableProviders() { return { replace() {} } },
@@ -62,13 +62,13 @@ test('the staged adapter uses live server defaults without changing editable set
   info = await adapter.resolveModel('peacock-mythos', 'test-chat')
   assert.equal(info.context.contextWindow, 65536)
   assert.equal(info.defaultMaxTokens, 8192)
-  raw = { peacock-mythos: { ...raw.nanomuse, models: [{ id: 'test-chat', contextWindow: 32000, maxTokens: 1024 }] } }
+  raw = { 'peacock-mythos': { ...raw['peacock-mythos'], models: [{ id: 'test-chat', contextWindow: 32000, maxTokens: 1024 }] } }
   info = await adapter.resolveModel('peacock-mythos', 'test-chat')
   assert.equal(info.context.contextWindow, 32000)
   assert.equal(info.defaultMaxTokens, 1024)
-  raw = { peacock-mythos: { ...raw.nanomuse, models: [{ id: 'test-chat' }] } }
+  raw = { 'peacock-mythos': { ...raw['peacock-mythos'], models: [{ id: 'test-chat' }] } }
   assert.equal((await adapter.resolveModel('peacock-mythos', 'test-chat')).context.contextWindow, 65536)
-  assert.equal(raw.peacock_mythos.models[0].contextWindow, undefined)
+  assert.equal(raw['peacock-mythos'].models[0].contextWindow, undefined)
   models = []
   assert.equal((await adapter.resolveModel('peacock-mythos', 'test-chat')).context.contextWindow, 262144)
 })

@@ -113,7 +113,7 @@ test('host paths follow DSH home expansion instead of treating a tilde or blank 
     for (const [value, expected] of [
       ['', join(homedir(), '.dsh')],
       ['   ', join(homedir(), '.dsh')],
-      ['~/nanomuse-profile', join(homedir(), 'peacock-mythos-profile')],
+      ['~/peacock-mythos-profile', join(homedir(), 'peacock-mythos-profile')],
       ['~\\peacock-mythos-profile', join(homedir(), 'peacock-mythos-profile')],
     ]) {
       process.env.DSH_HOME = value

@@ -6,7 +6,7 @@
  */
 import { useSyncExternalStore } from "react";
 
-const STORAGE_KEY = "peacock-mythos_devtools";
+const STORAGE_KEY = "peacockMythos_devtools";
 
 function load(): boolean {
   try {

@@ -5,7 +5,7 @@ import assert from 'node:assert/strict'
 import { mkdir, mkdtemp, readFile, readdir, rm, stat, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import NanomuseCloud, { LLM_ROW, TOKEN_REF } from '../lib/cloud.js'
+import PeacockMythosCloud, { LLM_ROW, TOKEN_REF } from '../lib/cloud.js'
 
 process.env.PEACOCK_MYTHOS_PY = join(tmpdir(), 'peacock-mythos-runtime-that-does-not-exist')
 
@@ -43,7 +43,7 @@ function fakeContext() {
 async function service(statePath) {
   const fake = fakeContext()
   await fake.ctx.credentials.set(TOKEN_REF, 'account-key')
-  const svc = new NanomuseCloud(fake.ctx, { baseURL: 'https://relay.invalid', deviceName: 'test-desktop', statePath })
+  const svc = new PeacockMythosCloud(fake.ctx, { baseURL: 'https://relay.invalid', deviceName: 'test-desktop', statePath })
   svc.hub.start = () => undefined
   svc.refresh = async () => svc.status()
   return svc

@@ -12,12 +12,12 @@ function onState(listener: Listener): () => void {
   return () => ipcRenderer.off("peacock-mythos:overlay:state", handler);
 }
 
-contextBridge.exposeInMainWorld("peacock-mythosGlow", {
+contextBridge.exposeInMainWorld("peacockMythosGlow", {
   onState,
   platform: process.platform,
   leak: (x: number, y: number, type: string) => ipcRenderer.send("peacock-mythos:overlay:leak", { x, y, type }),
 });
-contextBridge.exposeInMainWorld("peacock-mythosCapsule", {
+contextBridge.exposeInMainWorld("peacockMythosCapsule", {
   onState,
   act: (card: string, action: string) => ipcRenderer.send("peacock-mythos:overlay:act", { card, action }),
   resize: (height: number) => ipcRenderer.send("peacock-mythos:overlay:resize", height),

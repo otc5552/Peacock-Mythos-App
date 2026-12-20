@@ -59,7 +59,7 @@ import type {
 import { signedParams } from "./ticket";
 import { readStorage, writeStorage } from "./util";
 
-const TOKEN_KEY = "peacock-mythos_token";
+const TOKEN_KEY = "peacockMythos_token";
 
 export class AuthError extends Error {
   constructor() {

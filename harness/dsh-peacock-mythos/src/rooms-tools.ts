@@ -63,10 +63,10 @@ function scheduleIdentity(entry: ScheduleCatalogEntryLike): string {
 }
 
 export const name = 'peacock-mythos-rooms-tools'
-export const inject = ['tools', 'peacock-mythosRooms', 'peacock-mythosCloud']
+export const inject = ['tools', 'peacockMythosRooms', 'peacockMythosCloud']
 
 export function apply(ctx: Context): void {
-  const rooms = ctx.nanomuseRooms
+  const rooms = ctx.peacockMythosRooms
 
   ctx.effect(
     () =>
@@ -302,11 +302,11 @@ export function apply(ctx: Context): void {
             const schedule = scheduler()
             if (!schedule) throw new Error('Scheduled tasks are not available on this computer.')
             const caller = String(exec.agent?.session.id ?? '')
-            const access = ctx.nanomuseCloud.scheduleSessionAccess(caller)
+            const access = ctx.peacockMythosCloud.scheduleSessionAccess(caller)
             if (!access(caller)) throw new Error('This chat cannot read scheduled tasks.')
             const entries = (await schedule.catalog()).filter((entry) => access(entry.sessionId))
             const titles = new Map<string, string>()
-            for (const id of new Set(entries.filter((e) => e.status === 'active').map((e) => e.sessionId))) titles.set(id, await ctx.nanomuseCloud.chatTitle(id))
+            for (const id of new Set(entries.filter((e) => e.status === 'active').map((e) => e.sessionId))) titles.set(id, await ctx.peacockMythosCloud.chatTitle(id))
             if (!access(caller) || exec.signal.aborted) throw new Error('The scheduled-task request is no longer active.')
             return { tasks: scheduleRows(entries.filter((entry) => access(entry.sessionId)), caller, titles) }
           },
@@ -333,7 +333,7 @@ export function apply(ctx: Context): void {
             const schedule = scheduler()
             if (!schedule) throw new Error('Scheduled tasks are not available on this computer.')
             const caller = String(exec.agent?.session.id ?? '')
-            const access = ctx.nanomuseCloud.scheduleSessionAccess(caller)
+            const access = ctx.peacockMythosCloud.scheduleSessionAccess(caller)
             if (!access(caller)) throw new Error('This chat cannot delete scheduled tasks.')
             const entry = (await schedule.catalog()).find((e) => e.id === args.id && e.status === 'active' && access(e.sessionId))
             if (!entry) return { id: args.id, deleted: false, title: '' }
@@ -346,7 +346,7 @@ export function apply(ctx: Context): void {
               reason, displayReason: { en: reason, zh: `删除对话 ${entry.sessionId} 中的定时任务「${entry.title}」。` },
               signal: exec.signal,
             }
-            const answer = await ctx.nanomuseCloud.requestScheduleDeletionApproval(request, () => approval.request(request))
+            const answer = await ctx.peacockMythosCloud.requestScheduleDeletionApproval(request, () => approval.request(request))
             if (answer !== 'allowed-once') throw new Error('Scheduled-task deletion was not approved.')
             if (!access(entry.sessionId) || exec.signal.aborted) throw new Error('The scheduled-task request is no longer active.')
             const current = (await schedule.catalog()).find((e) => e.id === entry.id && e.status === 'active' && e.sessionId === entry.sessionId)

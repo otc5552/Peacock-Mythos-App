@@ -1,6 +1,6 @@
 /**
  * The one bridge between the harness's web client and the Electron shell. The
- * Peacock Mythos client bundle looks for `window.nanomuseHarness`; in a plain
+ * Peacock Mythos client bundle looks for `window.peacockMythosHarness`; in a plain
  * browser (dsh on its own) it is absent and the bundle shows nothing that
  * needs it. Everything here is a request to the main process — the renderer
  * stays sandboxed with no Node access of its own.
@@ -100,9 +100,9 @@ export interface DesktopPrefs {
   supports: { openAtLogin: boolean; menuBar: boolean; quickChat: boolean };
 }
 
-export type NanomuseHarnessBridge = typeof bridge;
+export type PeacockMythosHarnessBridge = typeof bridge;
 
-contextBridge.exposeInMainWorld("peacock-mythosHarness", bridge);
+contextBridge.exposeInMainWorld("peacockMythosHarness", bridge);
 
 // The window has no title bar on macOS (the traffic lights sit over the rail, as in
 // Muse's window), so the page marks the platform on the document and the Peacock Mythos

@@ -219,7 +219,7 @@ test('the update check reads the nanomuse.cn index first, GitHub second, and nev
   assert.equal(a.source, 'nanomuse.cn')
   assert.equal(a.latest, '0.1.33')
   assert.equal(a.newer, false)
-  assert.equal(a.assets[0].url, 'https://github.com/nano-muse/nanoMuse/releases/download/v0.1.33/nanoMuse-Desktop-0.1.33-linux-x64.AppImage')
+  assert.equal(a.assets[0].url, 'https://github.com/nano-muse/nanoMuse/releases/download/v0.1.33/Peacock Mythos-Desktop-0.1.33-linux-x64.AppImage')
   assert.deepEqual(asked, ['https://nanomuse.cn/dl/index.json'])
 
   // the index does not answer: GitHub

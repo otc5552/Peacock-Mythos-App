@@ -41,8 +41,8 @@ function fakeRelay() {
     if (req.url === '/v1/models') {
       return json(200, {
         data: [
-          { id: 'qwen-a', name: 'Qwen A', architecture: { input_modalities: ['text', 'image'] }, peacock-mythos: { kind: 'chat', recommended: true, recommended_for: ['chat', 'gui'] } },
-          { id: 'wan-v', name: 'Wan (video)', architecture: { input_modalities: ['text'] }, peacock-mythos: { kind: 'video', recommended: false } },
+          { id: 'qwen-a', name: 'Qwen A', architecture: { input_modalities: ['text', 'image'] }, 'nanomuse': { kind: 'chat', recommended: true, recommended_for: ['chat', 'gui'] } },
+          { id: 'wan-v', name: 'Wan (video)', architecture: { input_modalities: ['text'] }, 'nanomuse': { kind: 'video', recommended: false } },
           { id: 'bare' },
         ],
       })

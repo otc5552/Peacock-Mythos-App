@@ -44,11 +44,11 @@ const CONNECT_ATTEMPT_MS = 1500
 
 export function apply(ctx: Context): void {
   if (getDefaultAutoSelectFamilyAttemptTimeout() < CONNECT_ATTEMPT_MS) setDefaultAutoSelectFamilyAttemptTimeout(CONNECT_ATTEMPT_MS)
-  const handler = (req: IncomingMessage, res: ServerResponse) => serveAsset(req, res, (id, mood, ext) => ctx.get('peacock-mythosCloud')?.profile.stillPath(id, mood, ext))
+  const handler = (req: IncomingMessage, res: ServerResponse) => serveAsset(req, res, (id, mood, ext) => ctx.get('peacockMythosCloud')?.profile.stillPath(id, mood, ext))
   mountGuarded(ctx, ASSETS_PREFIX, handler, 'peacock-mythos: assets')
   // The clips of a drawn face, made on this computer (`motion.ts`): `/peacock_mythos/avatar/motion/<mood>.mp4?v=<mtime>`;
   // and the person's own clip (`own-clip.ts`): `/peacock_mythos/avatar/own-clip.mp4?v=<mtime>`, its first frame, the preview copy.
-  mountGuarded(ctx, MOTION_PREFIX, (req, res) => serveClip(req, res, (mood) => ctx.get('peacock-mythosCloud')?.motion.clipPath(mood), (name) => ctx.get('peacock-mythosCloud')?.ownClip.path(name)), 'peacock-mythos: avatar clips')
+  mountGuarded(ctx, MOTION_PREFIX, (req, res) => serveClip(req, res, (mood) => ctx.get('peacockMythosCloud')?.motion.clipPath(mood), (name) => ctx.get('peacockMythosCloud')?.ownClip.path(name)), 'peacock-mythos: avatar clips')
 }
 
 /** One file from `assets/` by its base name, or a still of the account's face; anything else is 404. */

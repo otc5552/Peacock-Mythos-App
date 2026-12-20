@@ -102,7 +102,7 @@ export interface HarnessBridge {
 }
 
 export function bridge(): HarnessBridge | undefined {
-  const candidate = (globalThis as { peacock-mythosHarness?: HarnessBridge }).nanomuseHarness
+  const candidate = (globalThis as { peacockMythosHarness?: HarnessBridge }).peacockMythosHarness
   return candidate && typeof candidate.permissions === 'function' ? candidate : undefined
 }
 

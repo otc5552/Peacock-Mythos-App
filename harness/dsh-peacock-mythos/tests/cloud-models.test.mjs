@@ -1,4 +1,4 @@
-// Settings → Models (0.1.41, "Choice"), the host's half, through `NanomuseCloud` itself: the
+// Settings → Models (0.1.41, "Choice"), the host's half, through `PeacockMythosCloud` itself: the
 // resolution order of the four slots (the person's choice, then the chat provider's defaults,
 // then Peacock Mythos Cloud, then the first own row that can), `GET /models` for the page, the
 // "Use it for" card's offer and `POST /providers/adopt`, the hands' environment for the MCP
@@ -12,7 +12,7 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { Readable } from 'node:stream'
 import { Service } from '@deepseek-ai/cordis'
-import NanomuseCloud, { API_PREFIX, LLM_ROW, PROVIDER_ID, TOKEN_REF, relayMediaEnabled } from '../lib/cloud.js'
+import PeacockMythosCloud, { API_PREFIX, LLM_ROW, PROVIDER_ID, TOKEN_REF, relayMediaEnabled } from '../lib/cloud.js'
 import { editImage, generateImage, imageShapeOf } from '../lib/images.js'
 import { clientConfig } from '../lib/hands-tools.js'
 
@@ -82,7 +82,7 @@ async function cloud({ signedIn = false, defaultModel, baseURL = 'https://relay.
   } else {
     await writeFile(statePath, JSON.stringify({ update: { checkedAt: Date.now() } }))
   }
-  const svc = new NanomuseCloud(fake.ctx, { baseURL, deviceName: 'test-desktop', statePath })
+  const svc = new PeacockMythosCloud(fake.ctx, { baseURL, deviceName: 'test-desktop', statePath })
   svc.hub.start = () => undefined
   svc.refresh = async () => svc.status()
   await svc[Service.init]()
@@ -114,19 +114,19 @@ test('Cloud refresh persists capacity-only changes and preserves editable model 
     out.settings[LLM_ROW].providers[PROVIDER_ID] = {
       models: [{ id: models[0].id, contextWindow: 32000, maxTokens: 1024 }],
     }
-    await NanomuseCloud.prototype.refresh.call(out.svc)
+    await PeacockMythosCloud.prototype.refresh.call(out.svc)
     assert.equal(out.svc.capacityModels()[0].contextWindow, 98304)
     assert.equal(out.settings[LLM_ROW].providers[PROVIDER_ID].models[0].contextWindow, 32000)
     assert.equal(out.settings[LLM_ROW].providers[PROVIDER_ID].models[0].maxTokens, 1024)
     assert.equal((await out.state()).models[0].contextWindow, 98304)
-    const raw = { peacock-mythos: { models: [{ id: models[0].id }] } }
+    const raw = { 'peacock-mythos': { models: [{ id: models[0].id }] } }
     const first = out.svc.providerDefaults(raw)
-    assert.equal(first.peacock_mythos.models[0].contextWindow, 98304)
+    assert.equal(first['peacock-mythos'].models[0].contextWindow, 98304)
     assert.equal(out.svc.providerDefaults(raw), first)
     models = models.map((m, i) => i === 0 ? { ...m, contextWindow: 65536 } : m)
-    await NanomuseCloud.prototype.refresh.call(out.svc)
+    await PeacockMythosCloud.prototype.refresh.call(out.svc)
     assert.equal((await out.state()).models[0].contextWindow, 65536)
-    assert.equal(out.svc.providerDefaults(raw).peacock_mythos.models[0].contextWindow, 65536)
+    assert.equal(out.svc.providerDefaults(raw)['peacock-mythos'].models[0].contextWindow, 65536)
     assert.notEqual(out.svc.providerDefaults(raw), first)
     assert.equal(out.settings[LLM_ROW].providers[PROVIDER_ID].models[0].contextWindow, 32000)
   } finally { await out.done() }
@@ -614,7 +614,7 @@ test('the hands row says why: the mount’s outcome reaches hands/runtime, with 
     let plugins = 0
     const effects = []
     const ctx = {
-      peacock-mythosCloud: out.svc,
+      peacockMythosCloud: out.svc,
       logger: { info() {}, warn() {}, debug() {}, error() {} },
       plugin() {
         plugins++

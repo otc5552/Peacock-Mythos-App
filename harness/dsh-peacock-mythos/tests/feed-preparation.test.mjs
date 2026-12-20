@@ -43,7 +43,7 @@ async function fixture(t) {
     },
   }
   function host() {
-    const rooms = new Rooms({ reflect: { provide() {} }, get: () => undefined, peacock-mythosCloud: cloud, logger: { warn() {} } })
+    const rooms = new Rooms({ reflect: { provide() {} }, get: () => undefined, peacockMythosCloud: cloud, logger: { warn() {} } })
     rooms.broadcast = () => {}
     rooms.syncReady = async () => true
     return rooms

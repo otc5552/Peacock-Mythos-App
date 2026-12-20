@@ -67,7 +67,7 @@ export function adaptWindowsAclExecution(
 }
 
 /** PowerShell sandbox provider for Peacock Mythos Desktop's Electron-hosted Windows process. */
-export class NanomuseWindowsPwshSandbox extends SandboxPwshExecutor {
+export class PeacockMythosWindowsPwshSandbox extends SandboxPwshExecutor {
   constructor(
     ctx: ConstructorParameters<typeof SandboxPwshExecutor>[0],
     config: PwshConfig,
@@ -110,4 +110,4 @@ export class NanomuseWindowsPwshSandbox extends SandboxPwshExecutor {
   }
 }
 
-export default NanomuseWindowsPwshSandbox
+export default PeacockMythosWindowsPwshSandbox

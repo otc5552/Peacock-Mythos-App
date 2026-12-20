@@ -1,5 +1,5 @@
 /**
- * Peacock Mythos Cloud for the harness: `ctx.nanomuseCloud`.
+ * Peacock Mythos Cloud for the harness: `ctx.peacockMythosCloud`.
  *
  * One account, every device. A person signs in with a mainland phone number or
  * an e-mail and a six-digit code; the relay answers with this device's key.
@@ -80,7 +80,7 @@ const EMPTY_RELAY_MODELS: readonly RelayModel[] = []
 
 declare module '@deepseek-ai/cordis' {
   interface Context {
-    peacock-mythosCloud: NanomuseCloud
+    peacockMythosCloud: PeacockMythosCloud
   }
 }
 
@@ -776,7 +776,7 @@ export function unattendedRefusal(reason: string): ToolExecutionResult {
 
 const ARG_KEYS = ['action', 'label', 'text', 'device', 'command', 'task', 'path', 'url'] as const
 
-export default class NanomuseCloud extends Service {
+export default class PeacockMythosCloud extends Service {
   static inject = ['credentials', 'settings']
   static Config = Config
 
@@ -895,7 +895,7 @@ export default class NanomuseCloud extends Service {
   readonly coding: CodingService
 
   constructor(ctx: Context, private readonly config: Config) {
-    super(ctx, 'peacock-mythosCloud')
+    super(ctx, 'peacockMythosCloud')
     this.relay = new Relay(config.baseURL)
     this.chatgpt = new ChatGptDesk({
       command: async () => {
@@ -910,7 +910,7 @@ export default class NanomuseCloud extends Service {
     this.profile = new ProfileStore(this.dir(), this.relay)
     this.docsSync = new DocsSync(
       this.relay,
-      () => this.ctx.get('peacock-mythosRooms') as LocalDocsAdapter | undefined,
+      () => this.ctx.get('peacockMythosRooms') as LocalDocsAdapter | undefined,
       () => this.state.deviceId ?? '',
       () => this.token(),
       (level, text) => this.ctx.logger[level](text),
@@ -1237,7 +1237,7 @@ export default class NanomuseCloud extends Service {
           },
           lines: async sessionId => [
             ...await this.sessionLines(ctx, sessionId),
-            ...(this.ctx.get('peacock-mythosRooms')?.publicWatchSyncLines?.(sessionId) ?? []),
+            ...(this.ctx.get('peacockMythosRooms')?.publicWatchSyncLines?.(sessionId) ?? []),
           ],
           create: (title, sessionId) => this.createSyncedSession(ctx, title, sessionId),
           rename: async (sessionId, title) => {
@@ -1256,7 +1256,7 @@ export default class NanomuseCloud extends Service {
         deviceId: () => this.state.deviceId ?? '',
         isTaskSession: (sessionId) => Object.values(this.state.taskSessions ?? {}).includes(sessionId),
         // the rooms come up after this service, so they are looked up at the time of asking
-        isBatchSession: (sessionId) => (this.ctx.get('peacock-mythosRooms') as { isBatch?(id: string): boolean } | undefined)?.isBatch?.(sessionId) === true,
+        isBatchSession: (sessionId) => (this.ctx.get('peacockMythosRooms') as { isBatch?(id: string): boolean } | undefined)?.isBatch?.(sessionId) === true,
         load: () => this.state.sync,
         save: async (state) => {
           this.state.sync = state
@@ -1305,8 +1305,8 @@ export default class NanomuseCloud extends Service {
 
     mountGuarded(this.ctx, API_PREFIX, this.handle, 'peacock-mythos cloud: api')
     // The account's other devices see what is connected here (C3): on every change and at start.
-    this.ctx.inject(['peacock-mythosConnectors'], (ctx) => {
-      ctx.effect(() => ctx.nanomuseConnectors.onChange(() => void this.publishConnectors().catch((error: unknown) => this.ctx.logger.warn('peacock-mythos cloud: connectors not shared: %s', message(error)))), 'peacock-mythos cloud: share connectors')
+    this.ctx.inject(['peacockMythosConnectors'], (ctx) => {
+      ctx.effect(() => ctx.peacockMythosConnectors.onChange(() => void this.publishConnectors().catch((error: unknown) => this.ctx.logger.warn('peacock-mythos cloud: connectors not shared: %s', message(error)))), 'peacock-mythos cloud: share connectors')
       void this.publishConnectors().catch((error: unknown) => this.ctx.logger.warn('peacock-mythos cloud: connectors not shared: %s', message(error)))
     })
     this.ctx.inject(['systemPrompt'], (ctx) => {
@@ -3022,7 +3022,7 @@ export default class NanomuseCloud extends Service {
 
   /** Write this device's connections to the account's profile (ids, labels, where; never a credential). */
   private async publishConnectors(): Promise<void> {
-    const connectors = (this.ctx as unknown as { get(name: string): unknown }).get('peacock-mythosConnectors') as { view(): { connections: Parameters<typeof sharedConnectors>[0] } } | undefined
+    const connectors = (this.ctx as unknown as { get(name: string): unknown }).get('peacockMythosConnectors') as { view(): { connections: Parameters<typeof sharedConnectors>[0] } } | undefined
     const token = await this.token()
     if (!connectors || !token || !this.state.account) return
     const rows = sharedConnectors(connectors.view().connections, this.deviceName(), this.state.deviceId ?? '')
@@ -3065,7 +3065,7 @@ export default class NanomuseCloud extends Service {
   }
 
   private defaultModelService(): { currentSelection(): { provider: string; model: string }; saveSelection(next: { provider: string; model: string }): Promise<void> } | undefined {
-    return (this.ctx as unknown as { get(name: string): unknown }).get('agentDefaultModel') as ReturnType<NanomuseCloud['defaultModelService']>
+    return (this.ctx as unknown as { get(name: string): unknown }).get('agentDefaultModel') as ReturnType<PeacockMythosCloud['defaultModelService']>
   }
 
   /** The account model new chats answer through, when the default is ours; empty when another provider is chosen. */
@@ -3290,7 +3290,7 @@ export default class NanomuseCloud extends Service {
       this.sessionCtx?.emit('api-session/removed', id as SessionId)
       this.logCache.delete(id)
     }
-    const rooms = this.ctx.get('peacock-mythosRooms') as { clearActivity?(ids: string[]): Promise<void> } | undefined
+    const rooms = this.ctx.get('peacockMythosRooms') as { clearActivity?(ids: string[]): Promise<void> } | undefined
     await rooms?.clearActivity?.([...blocked])
     if (failure) throw failure
   }
@@ -4838,7 +4838,7 @@ export default class NanomuseCloud extends Service {
     sessionId: string,
     includeRemote = true,
   ): Promise<{ lines: Array<RemoteLine & { id: string; before: string | null }>; prompts: string[] }> {
-    const notes = ctx.get('peacock-mythosRooms')?.checkInMessages(sessionId) ?? []
+    const notes = ctx.get('peacockMythosRooms')?.checkInMessages(sessionId) ?? []
     const lines = [...(includeRemote ? this.kept?.linesOf(sessionId) ?? [] : []), ...notes.map(n => ({
       mid: n.id, text: n.text, at: n.at, keptAt: n.at, role: 'assistant' as const, device: '', deviceName: '', localCheckIn: true,
     }))].sort((a, b) => a.at - b.at)

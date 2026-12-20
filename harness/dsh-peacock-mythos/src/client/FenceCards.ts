@@ -1,6 +1,6 @@
 /**
  * The app fences the agent writes in a chat, shown as cards instead of code (the
- * phone's `NanoMuseBlock`): "Goal created" with the title, why, steps and cadence
+ * phone's `PeacockMythosBlock`): "Goal created" with the title, why, steps and cadence
  * and a See in Goals button; "Goal update" with a progress bar and the note;
  * "Posted to your feed" with the tile and title; the new look, with its words.
  *

@@ -8,7 +8,7 @@ import { Readable } from 'node:stream'
 import { pathToFileURL } from 'node:url'
 import { Context } from '@deepseek-ai/cordis'
 import SkillRegistry from '@deepseek-ai/dsh-skill'
-import { NanoMuseSkills, catalogForSession, skillsHandler } from '../lib/skills.js'
+import { PeacockMythosSkills, catalogForSession, skillsHandler } from '../lib/skills.js'
 import { SkillPreferences, skillWorkspace } from '../lib/skills-policy.js'
 
 const require = createRequire(import.meta.url)
@@ -19,7 +19,7 @@ async function fixture(t, writer) {
   const preferences = new SkillPreferences(join(directory, 'skills.json'), writer)
   await preferences.load()
   const ctx = new Context()
-  await ctx.plugin({ apply: (host) => { new NanoMuseSkills(host, preferences) } })
+  await ctx.plugin({ apply: (host) => { new PeacockMythosSkills(host, preferences) } })
   t.after(async () => { await ctx.fiber.dispose(); await rm(directory, { recursive: true, force: true }) })
   return { directory, preferences, ctx, registry: ctx.skills }
 }
@@ -281,7 +281,7 @@ test('management refuses an unmanaged isolated registry', async (t) => {
     if (name === 'agentPresets') return { serviceFor: () => separate.skills }
   } }
   assert.equal((await catalogForSession(host, registry, 'synthetic-session')).managed, false)
-  assert.ok(ctx.skills instanceof NanoMuseSkills)
+  assert.ok(ctx.skills instanceof PeacockMythosSkills)
 })
 
 test('management refuses another managed registry with a different preference owner', async (t) => {

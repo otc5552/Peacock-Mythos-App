@@ -6,7 +6,7 @@
  * `peacock_mythos/tools/devices.py` — `devices`, `device_screen`, `device_shell`,
  * `device_files`, `device_open`, `device_notify` and `delegate`, a whole job in
  * words for the other device's own Muse — speaking the frames in `docs/hub.md`
- * through `ctx.nanomuseCloud.hub`. Commands are judged where they are typed: a
+ * through `ctx.peacockMythosCloud.hub`. Commands are judged where they are typed: a
  * `device_shell` or `device_open` asks the person here first through the
  * harness's own approval card, and when the remote Muse hits something that
  * needs approval while it works on a `delegate`, that question travels back as
@@ -34,7 +34,7 @@ import { HubError, type HubDevice } from './hub.ts'
 
 export const name = 'peacock-mythos-reach'
 /** The tool registry and the account; approval, attachments, llm and the system prompt are used when present. */
-export const inject = ['tools', 'peacock-mythosCloud']
+export const inject = ['tools', 'peacockMythosCloud']
 
 const DEVICE = {
   type: 'string',
@@ -44,7 +44,7 @@ const DEVICE = {
 const IMAGE_TYPES = new Set<string>(['image/png', 'image/jpeg', 'image/webp', 'image/gif'])
 
 export function apply(ctx: Context): void {
-  const cloud = ctx.nanomuseCloud
+  const cloud = ctx.peacockMythosCloud
   const hub = cloud.hub
 
   const describe = (d: HubDevice) =>
@@ -421,6 +421,6 @@ async function admitImage(ctx: Context, exec: ToolRunContext, base64: string, mi
 
 /** The BCP-47 tag of this computer's screens: what the client last said (`navigator.language`), else the process locale. */
 export function uiLanguage(ctx: Context): string {
-  const said = (ctx.get('peacock-mythosRooms') as { lang?: string } | undefined)?.lang
+  const said = (ctx.get('peacockMythosRooms') as { lang?: string } | undefined)?.lang
   return said || Intl.DateTimeFormat().resolvedOptions().locale || 'en'
 }

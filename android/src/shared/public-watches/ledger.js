@@ -1,6 +1,6 @@
 // Offline phone state machine. The host scopes and serializes state per account.
 // The only text retained from conversations is a validated public selector.
-var NanoMuseWatch = (function () {
+var PeacockMythosWatch = (function () {
   "use strict";
   var hour = 3600000,
     day = 24 * hour,

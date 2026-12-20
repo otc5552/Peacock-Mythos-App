@@ -1,7 +1,7 @@
 /**
  * About Peacock Mythos and the version (C2). The installed line reads
  * "Peacock Mythos Desktop <app> · harness <bundle>": the app's number from the Electron
- * shell (`peacock-mythos:info`), the bundle's from package.json at build time. The host
+ * shell (`'peacock-mythos':info`), the bundle's from package.json at build time. The host
  * reads the latest release from peacock_mythos.cn's index (GitHub when the index is out of
  * reach), compares, and the second line says "0.1.x is out" with Update — the
  * installer for this computer — or "Latest 0.1.x — you have it". The host checks once

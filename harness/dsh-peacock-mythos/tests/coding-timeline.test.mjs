@@ -56,8 +56,8 @@ test('pages reject stale, malformed and negative cursors, and bound large output
 })
 
 test('rootless scopes have directory boundaries; deleted patch counts stay unknown', () => {
-  assert.equal(sessionMetadata({ workspace: '/home/Documents/nanoMuse/Chats/a' }, '/home').scope, 'chats')
-  assert.equal(sessionMetadata({ workspace: '/home/Documents/nanoMuse/Chats-extra' }, '/home').scope, 'projects')
+  assert.equal(sessionMetadata({ workspace: '/home/Documents/Peacock Mythos/Chats/a' }, '/home').scope, 'chats')
+  assert.equal(sessionMetadata({ workspace: '/home/Documents/Peacock Mythos/Chats-extra' }, '/home').scope, 'projects')
   assert.equal(patchFiles('*** Begin Patch\n*** Delete File: a.py\n*** End Patch')[0].deletions, undefined)
 })
 

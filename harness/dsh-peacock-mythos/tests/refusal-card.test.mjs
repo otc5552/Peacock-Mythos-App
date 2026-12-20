@@ -141,7 +141,7 @@ test('401: the sign-in expired — one sentence and Sign in; 5xx and a timeout: 
   assert.match(signedOut, />Sign in</)
   assert.doesNotMatch(signedOut, /401|bad_key/)
   const down = render('en', nodeFor(502, { message: 'The model provider did not answer.', code: 'upstream' }, 'SERVER'))
-  assert.match(down, /nanoMuse Cloud did not answer/)
+  assert.match(down, /Peacock Mythos Cloud did not answer/)
   assert.match(down, />Try again</)
   const timeout = relayFailure({ message: 'No chunk received for 60 s (idle timeout).', code: 'TIMEOUT' })
   const unreachable = render('zh', { kind: 'turn-error', data: { message: timeout.failure.message, code: timeout.failure.code } })
@@ -172,7 +172,7 @@ test('relay 0.22: the allowance paused by the operator — the same card, saying
 
   const service = render('en', nodeFor(503, { message: 'Peacock Mythos Cloud is paused by its operator for now; your sign-in and your data are kept. Try again later.', code: 'service_paused', paused: true }, 'SERVER'))
   assert.match(service, /data-kind="service_paused"/)
-  assert.match(service, /nanoMuse Cloud is paused by its operator for now; your sign-in and your data are kept\./)
+  assert.match(service, /Peacock Mythos Cloud is paused by its operator for now; your sign-in and your data are kept\./)
   assert.match(service, />Try again</)
   assert.doesNotMatch(service, /503|did not answer|The relay said/)
   const sync = render('zh', nodeFor(503, { message: 'Conversation sync is paused …', code: 'sync_paused', paused: true }, 'SERVER'))

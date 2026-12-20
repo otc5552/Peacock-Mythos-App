@@ -11,7 +11,7 @@ function fixture(t) {
     scheduleSessionAccess() { const owner = this.feedOwner; return () => owner === this.feedOwner },
     hasRemoteReplySince: () => false,
     prepareFeed: async () => '{"notify":false}' }
-  const ctx = { peacock-mythosCloud: cloud, reflect: { provide() {} }, logger: { warn() {} },
+  const ctx = { peacockMythosCloud: cloud, reflect: { provide() {} }, logger: { warn() {} },
     get: key => key === 'workspaceRegistry' ? { archivedSessionIds: [] } : undefined }
   const rooms = new Rooms(ctx)
   rooms.save = async () => {}

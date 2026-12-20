@@ -9,7 +9,7 @@ import { mkdtemp, rm, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { Service } from '@deepseek-ai/cordis'
-import NanomuseCloud, { BUNDLE_VERSION, LLM_ROW, updateForThisVersion } from '../lib/cloud.js'
+import PeacockMythosCloud, { BUNDLE_VERSION, LLM_ROW, updateForThisVersion } from '../lib/cloud.js'
 import { UPDATE_EVERY_MS, UPDATE_RETRY_MS, updateCacheFresh } from '../lib/desk.js'
 
 process.env.PEACOCK_MYTHOS_PY = join(tmpdir(), 'peacock-mythos-runtime-that-does-not-exist')
@@ -42,7 +42,7 @@ async function cloudWith(update) {
   const home = await mkdtemp(join(tmpdir(), 'nm-update-cache-'))
   const statePath = join(home, 'cloud.json')
   await writeFile(statePath, JSON.stringify({ deviceId: 'pc-dsh-test', update }))
-  const svc = new NanomuseCloud(fakeContext(), { baseURL: 'https://relay.invalid', deviceName: 'test-desktop', statePath })
+  const svc = new PeacockMythosCloud(fakeContext(), { baseURL: 'https://relay.invalid', deviceName: 'test-desktop', statePath })
   svc.hub.start = () => undefined
   svc.refresh = async () => svc.status()
   await svc[Service.init]()

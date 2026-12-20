@@ -54,7 +54,7 @@ import type { Session, SessionEvent, SessionId } from '@deepseek-ai/dsh-session'
 declare module '@deepseek-ai/dsh-llm' {
   interface MessageSourceMap {
     /** A message the rooms put in a chat for the agent (an idea picked, a goal begun): a compact notice row, not a bubble. */
-    peacock-mythos: { kind: 'peacock-mythos' } & ContextFormed
+    'peacock-mythos': { kind: 'peacock-mythos' } & ContextFormed
   }
 }
 import type {} from '@deepseek-ai/dsh-api-session-controller'
@@ -145,7 +145,7 @@ const PEACOCK_MYTHOS_EXPORT_ALLOWED = new Set([
   'sync-remote.json',
 ])
 
-export function skipNanomuseExportEntry(name: string, rel: string): boolean {
+export function skipPeacockMythosExportEntry(name: string, rel: string): boolean {
   const lower = name.toLowerCase()
   if (lower.endsWith('.tmp') || lower.endsWith('.bak')) return true
   const top = rel.split(/[\\/]/, 1)[0]?.toLowerCase() ?? lower
@@ -197,7 +197,7 @@ export async function scanExportRoot(root: string, under: string, budget: Export
 /** Assemble the zip entries for "download your agent data" from one dsh home directory. */
 export async function collectExportEntries(home: string, budget: ExportBudget = { files: 0, bytes: 0 }): Promise<ExportSource[]> {
   const entries: ExportSource[] = [
-    ...await scanExportRoot(join(home, 'peacock-mythos'), 'peacock_mythos/', budget, skipNanomuseExportEntry),
+    ...await scanExportRoot(join(home, 'peacock-mythos'), 'peacock_mythos/', budget, skipPeacockMythosExportEntry),
     ...await scanExportRoot(join(home, 'sessions'), 'sessions/', budget),
   ]
   const prefs = join(home, 'desktop.json')
@@ -422,7 +422,7 @@ interface Store {
   /**
    * The chats of the batches run so far (the feed's), newest first: a batch is the agent's
    * workbench, not a chat of the person's, so these are kept out of the conversation sync
-   * (`NanomuseCloud`, through `isBatch`) and never reach the account's other devices.
+   * (`PeacockMythosCloud`, through `isBatch`) and never reach the account's other devices.
    */
   batches: string[]
 }
@@ -551,12 +551,12 @@ export async function freePath(folder: string, stem: string, ext: string): Promi
 
 declare module '@deepseek-ai/cordis' {
   interface Context {
-    peacock-mythosRooms: NanomuseRooms
+    peacockMythosRooms: PeacockMythosRooms
   }
 }
 
-export default class NanomuseRooms extends Service {
-  static inject = ['peacock-mythosCloud']
+export default class PeacockMythosRooms extends Service {
+  static inject = ['peacockMythosCloud']
 
   private store: Store = structuredClone(EMPTY)
   private readonly streams = new Set<ServerResponse>()
@@ -619,7 +619,7 @@ export default class NanomuseRooms extends Service {
   private fetchingNudges = false
 
   constructor(ctx: Context) {
-    super(ctx, 'peacock-mythosRooms')
+    super(ctx, 'peacockMythosRooms')
   }
 
   async [Service.init](): Promise<void> {
@@ -639,9 +639,9 @@ export default class NanomuseRooms extends Service {
     for (const goal of this.store.goals) this.goalBySession.set(goal.sessionId, goal.id)
     this.ctx.effect(() => this.ctx.on('session/event', (session: Session, event: SessionEvent) => this.onEvent(session, event)), 'peacock-mythos rooms: session events')
     this.ctx.effect(() => this.ctx.on('schedule/changed' as never, (() => void this.refreshAutomations()) as never), 'peacock-mythos rooms: schedule changes')
-    let feedOwner = this.ctx.nanomuseCloud.feedOwner
-    this.ctx.effect(() => this.ctx.nanomuseCloud.onChange(() => {
-      const owner = this.ctx.nanomuseCloud.feedOwner
+    let feedOwner = this.ctx.peacockMythosCloud.feedOwner
+    this.ctx.effect(() => this.ctx.peacockMythosCloud.onChange(() => {
+      const owner = this.ctx.peacockMythosCloud.feedOwner
       if (owner !== feedOwner) {
         feedOwner = owner
         this.resetWatchWork()
@@ -671,18 +671,18 @@ export default class NanomuseRooms extends Service {
     }, 'peacock-mythos rooms: stop')
     // the schedule service may come up after us: read the automations once it is there, and again on demand
     this.ctx.inject(['schedule' as never], () => void this.refreshAutomations().catch(() => undefined))
-    this.ctx.effect(() => this.onDocChange((doc) => this.ctx.nanomuseCloud.docsSync.schedulePush(doc)), 'peacock-mythos rooms: docs sync push')
-    void this.ctx.nanomuseCloud.docsSync.syncAll().catch((error: unknown) => this.warn('docs sync', error))
+    this.ctx.effect(() => this.onDocChange((doc) => this.ctx.peacockMythosCloud.docsSync.schedulePush(doc)), 'peacock-mythos rooms: docs sync push')
+    void this.ctx.peacockMythosCloud.docsSync.syncAll().catch((error: unknown) => this.warn('docs sync', error))
   }
 
   // ---- the view --------------------------------------------------------------------
 
   view(): RoomsView {
     // the records travel without their steps' texts; `/activity?session=` has one in full
-    const activity = this.store.activity.filter((r) => !this.ctx.nanomuseCloud.isClearedSession(r.sessionId)).map(({ commitments: _private, requestOwner: _owner, ...r }) => ({ ...r, steps: r.steps.map((s) => ({ ...s, detail: '', result: '' })) }))
+    const activity = this.store.activity.filter((r) => !this.ctx.peacockMythosCloud.isClearedSession(r.sessionId)).map(({ commitments: _private, requestOwner: _owner, ...r }) => ({ ...r, steps: r.steps.map((s) => ({ ...s, detail: '', result: '' })) }))
     const goals = this.goals
     const now = Date.now()
-    const accessibleGoals = new Set(currentFeedGoals(goals, this.store.activity, this.ctx.nanomuseCloud.feedOwner, now).map(goal => goal.id))
+    const accessibleGoals = new Set(currentFeedGoals(goals, this.store.activity, this.ctx.peacockMythosCloud.feedOwner, now).map(goal => goal.id))
     const prepSources = this.store.feed.posts.some(p => p.preparation) ? this.prepSources(now, this.store.feed.posts) : []
     const visible = this.store.feed.posts.filter(post => this.prepVisible(post, prepSources))
     const { preparation: _ledger, ...publicFeed } = this.store.feed
@@ -696,7 +696,7 @@ export default class NanomuseRooms extends Service {
       ...publicStore,
       goals,
       checkIns: this.checkInMessages().map(({ id, sessionId, at, unread }) => ({ id, sessionId, at, unread })),
-      feed: { ...publicFeed, posts, routine: { ...publicFeed.routine, chatCheckIns: Boolean(this.ctx.nanomuseCloud.feedOwner && box?.enabledSince !== 0), newResourceOffer: this.newResourceOffer(), ...(contextResource ? { contextResource } : {}), checkInScope: this.checkInScope() } },
+      feed: { ...publicFeed, posts, routine: { ...publicFeed.routine, chatCheckIns: Boolean(this.ctx.peacockMythosCloud.feedOwner && box?.enabledSince !== 0), newResourceOffer: this.newResourceOffer(), ...(contextResource ? { contextResource } : {}), checkInScope: this.checkInScope() } },
       ideas: { ...this.store.ideas, items: this.ideaItems() },
       activity,
       busy: { ...this.busy },
@@ -722,7 +722,7 @@ export default class NanomuseRooms extends Service {
   /** What the model is told for the first conversation in `sessionId`; empty elsewhere and once it is over. */
   firstRunAddendum(sessionId: string | undefined): string {
     if (!sessionId || !boundTo(this.firstRun, sessionId)) return ''
-    return promptAddendum(this.firstRun, this.lang, this.ctx.nanomuseCloud.profile.current().name) ?? ''
+    return promptAddendum(this.firstRun, this.lang, this.ctx.peacockMythosCloud.profile.current().name) ?? ''
   }
 
   /** The setup pages' choices, as they are made. */
@@ -746,11 +746,11 @@ export default class NanomuseRooms extends Service {
     if (!sc) throw new RelayError(503, 'no_sessions', 'Chats are not available yet')
     // One thread (C8): signed in before Start, the account's main conversation may already live in
     // a session here (pulled from the relay) — the first conversation is that session.
-    const synced = this.ctx.nanomuseCloud.syncMainSession()
+    const synced = this.ctx.peacockMythosCloud.syncMainSession()
     if (synced && (await this.alive(synced))) {
       // A conversation already underway on another device of the account (its turns are here)
       // is not begun again: no opening, no name to choose — the thread simply continues.
-      const underway = this.ctx.nanomuseCloud.syncRemoteLines(synced) > 0
+      const underway = this.ctx.peacockMythosCloud.syncRemoteLines(synced) > 0
       const base: FirstRunState = this.firstRun.phase === 'done' ? this.firstRun : { ...this.firstRun, phase: underway ? 'done' : 'none' }
       this.firstRun = startConversation(base, synced)
       await this.saveFirstRun()
@@ -762,7 +762,7 @@ export default class NanomuseRooms extends Service {
     this.firstRun = startConversation(this.firstRun.phase === 'done' ? this.firstRun : { ...this.firstRun, phase: 'none' }, created.sessionId)
     await this.saveFirstRun()
     // the main chat from its first turn: pushed as the account's main conversation (C8)
-    await this.ctx.nanomuseCloud.setSyncMain(String(created.sessionId)).catch((error: unknown) => this.warn('sync main', error))
+    await this.ctx.peacockMythosCloud.setSyncMain(String(created.sessionId)).catch((error: unknown) => this.warn('sync main', error))
     return { sessionId: created.sessionId }
   }
 
@@ -783,7 +783,7 @@ export default class NanomuseRooms extends Service {
     if (!next) throw new RelayError(409, 'not_now', 'No name is being chosen right now')
     this.firstRun = next
     await this.saveFirstRun()
-    await this.ctx.nanomuseCloud.writeProfile({ name })
+    await this.ctx.peacockMythosCloud.writeProfile({ name })
     const sessionId = this.firstRun.sessionId
     if (sessionId) await this.say(sessionId as SessionId, name)
   }
@@ -808,7 +808,7 @@ export default class NanomuseRooms extends Service {
       for (const item of this.store.memory.filter((m) => /^call them:/i.test(m.text))) await this.forget(item.id)
       await this.remember(`Call them: ${outcome.addressGiven}`, 'agent')
     }
-    if (outcome.named) await this.ctx.nanomuseCloud.writeProfile({ name: outcome.named }).catch((error: unknown) => this.warn('first name', error))
+    if (outcome.named) await this.ctx.peacockMythosCloud.writeProfile({ name: outcome.named }).catch((error: unknown) => this.warn('first name', error))
     if (this.firstRun.phase === 'done') this.onFirstConversationOver()
   }
 
@@ -887,7 +887,7 @@ export default class NanomuseRooms extends Service {
     if (!force && Date.now() - this.nudges.fetchedAt < NUDGES_EVERY_MS) return
     this.fetchingNudges = true
     try {
-      const status = await this.ctx.nanomuseCloud.status().catch(() => undefined)
+      const status = await this.ctx.peacockMythosCloud.status().catch(() => undefined)
       const origin = (status?.baseURL || NUDGES_ORIGIN).replace(/\/+$/, '')
       const controller = new AbortController()
       const timer = setTimeout(() => controller.abort(), NUDGES_TIMEOUT_MS)
@@ -958,7 +958,7 @@ export default class NanomuseRooms extends Service {
   }
 
   activityOf(sessionId: string): ActivityRecord | undefined {
-    if (this.ctx.nanomuseCloud.isClearedSession(sessionId)) return undefined
+    if (this.ctx.peacockMythosCloud.isClearedSession(sessionId)) return undefined
     const record = this.store.activity.find((r) => r.sessionId === sessionId)
     if (!record) return
     const { commitments: _private, requestOwner: _owner, ...activity } = record
@@ -969,7 +969,7 @@ export default class NanomuseRooms extends Service {
 
   /** The four documents as the editor shows them; the templates are ours, in the person's language. */
   docs(): Record<DocName, { text: string; updatedAt: number; template: boolean }> {
-    const profile = this.ctx.nanomuseCloud.profile.current()
+    const profile = this.ctx.peacockMythosCloud.profile.current()
     const zh = this.lang.startsWith('zh')
     const identity = this.store.docs.identity || identityTemplate(profile.name, profile.description, zh)
     const soul = this.store.docs.soul || soulTemplate(profile.name, zh)
@@ -1067,7 +1067,7 @@ export default class NanomuseRooms extends Service {
     for (const line of lines.slice(0, MEMORY_MAX)) {
       if (have.has(memoryKey(line))) continue
       have.add(memoryKey(line))
-      this.store.memory.push({ id: newId('mem'), at: Date.now(), text: line.slice(0, MEMORY_LINE), source: 'person', prepOwner: this.ctx?.nanomuseCloud?.feedOwner })
+      this.store.memory.push({ id: newId('mem'), at: Date.now(), text: line.slice(0, MEMORY_LINE), source: 'person', prepOwner: this.ctx?.peacockMythosCloud?.feedOwner })
     }
     if (this.store.memory.length !== before || lines.length) await this.save()
   }
@@ -1114,14 +1114,14 @@ export default class NanomuseRooms extends Service {
   }
 
   private commitmentOwner(record: ActivityRecord, goal: Goal | undefined): string | undefined {
-    const owner = this.ctx.nanomuseCloud.feedOwner
+    const owner = this.ctx.peacockMythosCloud.feedOwner
     if (owner !== undefined && this.store.feed.routine.on && !this.isBatch(record.sessionId) &&
         (!goal || (!goal.feedMuted && goal.status === 'tracking')) &&
-        this.ctx.nanomuseCloud.scheduleSessionAccess('peacock-mythos-feed')(record.sessionId)) return owner
+        this.ctx.peacockMythosCloud.scheduleSessionAccess('peacock-mythos-feed')(record.sessionId)) return owner
   }
 
   private trackActivity(session: Session, event: SessionEvent): void {
-    if (this.ctx.nanomuseCloud.isClearedSession(String(session.id))) return
+    if (this.ctx.peacockMythosCloud.isClearedSession(String(session.id))) return
     const type: string = event.type
     if (type === 'turn/start') {
       const record = this.recordFor(session.id, true)!
@@ -1165,9 +1165,9 @@ export default class NanomuseRooms extends Service {
               if (asked) state.focus = asked.request
             }
             if (record.sessionId === this.watchMainSession()) {
-              const access = this.ctx.nanomuseCloud.scheduleSessionAccess(record.sessionId)
+              const access = this.ctx.peacockMythosCloud.scheduleSessionAccess(record.sessionId)
               this.queueWatchInput(textOf(event.data.content), true, createHash('sha256').update(JSON.stringify([record.sessionId, record.turns, record.startedAt])).digest('hex'), () =>
-                owner === this.ctx.nanomuseCloud.feedOwner && record.sessionId === this.watchMainSession() && access(record.sessionId))
+                owner === this.ctx.peacockMythosCloud.feedOwner && record.sessionId === this.watchMainSession() && access(record.sessionId))
             }
             noteCommitment(state, text.slice(0, 200), at, goal)
             state.turn = record.turns
@@ -1178,7 +1178,7 @@ export default class NanomuseRooms extends Service {
           }
           record.request = text.slice(0, 200)
           record.requestAt = at
-          record.requestOwner = this.ctx.nanomuseCloud.feedOwner ?? ''
+          record.requestOwner = this.ctx.peacockMythosCloud.feedOwner ?? ''
         }
         this.activityChanged(record, true)
         return
@@ -1222,7 +1222,7 @@ export default class NanomuseRooms extends Service {
         record.current = null
         record.endedAt = Date.now()
         const state = record.commitments
-        const focus = state?.owner === this.ctx.nanomuseCloud.feedOwner ? state?.items.find(i => i.request === state.focus) : undefined
+        const focus = state?.owner === this.ctx.peacockMythosCloud.feedOwner ? state?.items.find(i => i.request === state.focus) : undefined
         if (record.status === 'done' && state?.turn === record.turns && focus && !focus.closed && asksForDraft(focus.request) &&
             record.steps.some(s => s.kind === 'answer' && draftDelivered(s.detail))) {
           focus.closed = true
@@ -1249,7 +1249,7 @@ export default class NanomuseRooms extends Service {
 
   /** The goals, for the agent's prompt context. */
   get goals(): Goal[] {
-    return this.store.goals.filter((goal) => !this.ctx.nanomuseCloud.isClearedSession(goal.sessionId))
+    return this.store.goals.filter((goal) => !this.ctx.peacockMythosCloud.isClearedSession(goal.sessionId))
   }
 
   /** The agent asks the window to open the avatar studio with these words (the person draws from there). */
@@ -1271,11 +1271,11 @@ export default class NanomuseRooms extends Service {
     const existing = this.store.memory.find((m) => memoryKey(m.text) === key)
     if (existing) {
       existing.at = Date.now()
-      if (source === 'person') { existing.prepOwner = this.ctx?.nanomuseCloud?.feedOwner; existing.source = source }
+      if (source === 'person') { existing.prepOwner = this.ctx?.peacockMythosCloud?.feedOwner; existing.source = source }
       await this.save()
       return existing
     }
-    const item: MemoryItem = { id: newId('mem'), at: Date.now(), text: line, source, prepOwner: this.ctx?.nanomuseCloud?.feedOwner }
+    const item: MemoryItem = { id: newId('mem'), at: Date.now(), text: line, source, prepOwner: this.ctx?.peacockMythosCloud?.feedOwner }
     this.store.memory.push(item)
     if (this.store.memory.length > MEMORY_MAX) this.store.memory.splice(0, this.store.memory.length - MEMORY_MAX)
     await this.save()
@@ -1323,7 +1323,7 @@ export default class NanomuseRooms extends Service {
       const key = memoryKey(line)
       if (known.has(key)) continue
       known.add(key)
-      incoming.push({ id: newId('mem'), at: Date.now(), text: line, source: 'import', prepOwner: this.ctx?.nanomuseCloud?.feedOwner })
+      incoming.push({ id: newId('mem'), at: Date.now(), text: line, source: 'import', prepOwner: this.ctx?.peacockMythosCloud?.feedOwner })
     }
     if (this.store.memory.length + incoming.length > MEMORY_MAX) throw new RelayError(409, 'memory_import_capacity', 'Memory holds 400 entries. Remove unneeded entries or import fewer new lines. Nothing was imported.')
     if (lines.length) {
@@ -1395,7 +1395,7 @@ export default class NanomuseRooms extends Service {
     this.store = { ...structuredClone(EMPTY), lang: this.store.lang }
     this.automations = {}
     await this.save()
-    await this.ctx.nanomuseCloud.signOut().catch(() => undefined)
+    await this.ctx.peacockMythosCloud.signOut().catch(() => undefined)
     await rm(join(dshHome(), 'peacock-mythos', 'profile.json'), { force: true }).catch(() => undefined)
     await rm(join(dshHome(), 'peacock-mythos', 'faces'), { recursive: true, force: true }).catch(() => undefined)
   }
@@ -1458,7 +1458,7 @@ export default class NanomuseRooms extends Service {
   }
 
   private prepSources(now: number, posts?: FeedPost[]): Source[] {
-    const cloud = this.ctx.nanomuseCloud
+    const cloud = this.ctx.peacockMythosCloud
     const owner = cloud.feedOwner
     if (owner === undefined) return []
     const accessible = cloud.scheduleSessionAccess('peacock-mythos-feed')
@@ -1469,7 +1469,7 @@ export default class NanomuseRooms extends Service {
 
   private prepVisible(post: FeedPost, sources: Source[]): boolean {
     const p = post.preparation
-    return !p || (p.owner === this.ctx.nanomuseCloud.feedOwner && p.expiresAt > Date.now() && p.sources.every(ref => sources.some(s => s.id === ref.id)))
+    return !p || (p.owner === this.ctx.peacockMythosCloud.feedOwner && p.expiresAt > Date.now() && p.sources.every(ref => sources.some(s => s.id === ref.id)))
   }
 
   /** One read-only model call. Recheck the sources after the await: a goal may have finished
@@ -1480,7 +1480,7 @@ export default class NanomuseRooms extends Service {
     const day = localDateKey(now)
     if (this.busy.feed) return 'busy'
     if (!manual && (!feed.routine.on || !routineDue(feed.routine.time, 0, now))) return 'quiet'
-    const cloud = this.ctx.nanomuseCloud
+    const cloud = this.ctx.peacockMythosCloud
     const owner = cloud.feedOwner
     if (owner === undefined) return 'quiet'
     const access = cloud.scheduleSessionAccess('peacock-mythos-feed')
@@ -1591,7 +1591,7 @@ export default class NanomuseRooms extends Service {
     }
     if (post.goalId) {
       const goal = this.store.goals.find((g) => g.id === post.goalId)
-      if (!goal || goal.feedMuted || goal.status !== 'tracking' || (post.goalExpiresAt ?? 0) <= Date.now() || this.ctx.nanomuseCloud.isClearedSession(goal.sessionId)) throw new RelayError(404, 'not_found', 'This goal is unavailable')
+      if (!goal || goal.feedMuted || goal.status !== 'tracking' || (post.goalExpiresAt ?? 0) <= Date.now() || this.ctx.peacockMythosCloud.isClearedSession(goal.sessionId)) throw new RelayError(404, 'not_found', 'This goal is unavailable')
       return goal.sessionId
     }
     if (post.sessionId && (await this.alive(post.sessionId))) return post.sessionId
@@ -2107,7 +2107,7 @@ export default class NanomuseRooms extends Service {
   private async run(title: string, prompt: string, summary: string): Promise<string> {
     const sc = this.ctx.get('sessionController')
     if (!sc) throw new Error('chats are not available yet')
-    if (!(await this.ctx.nanomuseCloud.status()).ready) throw new Error('no model is set up')
+    if (!(await this.ctx.peacockMythosCloud.status()).ready) throw new Error('no model is set up')
     const created = await sc.create(await homeWorkspace(this.ctx, (error) => this.warn('home workspace', error)))
     // remembered before a word is said, so the sync never sees the chat as one of the person's
     this.store.batches = [String(created.sessionId), ...this.store.batches.filter((id) => id !== String(created.sessionId))].slice(0, BATCHES_KEEP)
@@ -2247,7 +2247,7 @@ export default class NanomuseRooms extends Service {
 
   /** Whether a model can answer right now (signed in, or another provider set up). */
   private async syncReady(): Promise<boolean> {
-    const status = await this.ctx.nanomuseCloud.status().catch(() => undefined)
+    const status = await this.ctx.peacockMythosCloud.status().catch(() => undefined)
     const ready = status?.ready === true
     // the relay sends the nudge policy with the account (`/v1/me`): the same copy `/v1/nudges` would give
     if (status?.account?.nudges) this.adoptNudges(status.account.nudges)
@@ -2274,7 +2274,7 @@ export default class NanomuseRooms extends Service {
     const previousCount = feed.posts.length
     feed.posts = feed.posts.filter((post) => !post.goalId || (feed.routine.on && (post.goalExpiresAt ?? 0) > now))
     const due = feed.routine.on && (!feed.lastGoalFollowUpDay || feed.lastGoalFollowUpDay < day) && routineDue(feed.routine.time, 0, now)
-    const candidate = due ? nextGoalFollowUp(currentFeedGoals(this.goals, this.store.activity, this.ctx.nanomuseCloud.feedOwner, now), day, now) : undefined
+    const candidate = due ? nextGoalFollowUp(currentFeedGoals(this.goals, this.store.activity, this.ctx.peacockMythosCloud.feedOwner, now), day, now) : undefined
     if (candidate) {
       const { goal, stage, reason } = candidate
       goal.followUpSeen ??= {}
@@ -2302,12 +2302,12 @@ export default class NanomuseRooms extends Service {
   }
 
   private checkInScope(): string {
-    const owner = this.ctx.nanomuseCloud.feedOwner
+    const owner = this.ctx.peacockMythosCloud.feedOwner
     return owner ? createHash('sha256').update(owner).digest('hex').slice(0, 24) : ''
   }
 
   private checkInMailbox(): CheckInMailbox | undefined {
-    const owner = this.ctx.nanomuseCloud.feedOwner
+    const owner = this.ctx.peacockMythosCloud.feedOwner
     return owner ? this.store.mailboxes[owner] : undefined
   }
 
@@ -2326,13 +2326,13 @@ export default class NanomuseRooms extends Service {
   checkInMessages(sessionId?: string): ChatCheckIn[] {
     const box = this.checkInMailbox()
     if (!box?.messages.length) return []
-    const access = this.ctx.nanomuseCloud.scheduleSessionAccess('peacock-mythos-feed')
+    const access = this.ctx.peacockMythosCloud.scheduleSessionAccess('peacock-mythos-feed')
     return box.messages.filter(m => m.id !== this.unpublishedCheckIn && (!sessionId || m.sessionId === sessionId) && access(m.sessionId))
   }
 
   /** Supply a separate public-only wire message. No private check-in text or context is exported. */
   publicWatchSyncLines(session: string): SessionLine[] {
-    const cloud = this.ctx.nanomuseCloud
+    const cloud = this.ctx.peacockMythosCloud
     const box = this.checkInMailbox(), ledger = box?.publicWatches
     if (!cloud.feedOwner?.startsWith('account:') || !box || !ledger || !publicShareGrant(ledger, cloud.feedOwner, cloud.baseURL) || session !== cloud.syncMainSession() ||
         !cloud.publicWatchSyncAvailable(session)) return []
@@ -2352,14 +2352,14 @@ export default class NanomuseRooms extends Service {
     return this.publishingCheckIn ??= this.save(true, true).then(() => {
       const msg = this.checkInMailbox()?.messages.find(m => m.id === this.unpublishedCheckIn)
       this.unpublishedCheckIn = undefined
-      if (msg?.publicShare) this.ctx.nanomuseCloud.publicWatchReady(msg.sessionId)
+      if (msg?.publicShare) this.ctx.peacockMythosCloud.publicWatchReady(msg.sessionId)
       this.broadcast()
     }).finally(() => { this.publishingCheckIn = undefined })
   }
 
   private async writeChatCheckIn(now: number): Promise<void> {
     if (this.unpublishedCheckIn) return this.persistChatCheckIn()
-    const cloud = this.ctx.nanomuseCloud
+    const cloud = this.ctx.peacockMythosCloud
     const owner = cloud.feedOwner
     const box = this.checkInMailbox()
     const routine = this.store.feed.routine
@@ -2397,7 +2397,7 @@ You planned this for today. Would you like help preparing the next step?`
   }
 
   resourceConnections(): { id: string; label: string; generation: number }[] {
-    return this.ctx.get('peacock-mythosConnectors')?.resourceConnections() ?? []
+    return this.ctx.get('peacockMythosConnectors')?.resourceConnections() ?? []
   }
 
   async watchNewConnection(offer: string, connection: string, generation: number): Promise<void> {
@@ -2406,9 +2406,9 @@ You planned this for today. Would you like help preparing the next step?`
   }
 
   async selectResource(scope: string, connection: string, generation: number, key: string, save: boolean, offer?: string): Promise<ResourceChoice[]> {
-    const owner = this.ctx.nanomuseCloud.feedOwner
+    const owner = this.ctx.peacockMythosCloud.feedOwner
     if (!owner || scope !== this.checkInScope()) throw new RelayError(409, 'account_changed', 'Reopen Feed settings.')
-    const access = this.ctx.nanomuseCloud.scheduleSessionAccess('peacock-mythos-feed')
+    const access = this.ctx.peacockMythosCloud.scheduleSessionAccess('peacock-mythos-feed')
     if (save) {
       this.watchPoll?.abort()
       if (!offer) this.newResourceRevision++
@@ -2419,7 +2419,7 @@ You planned this for today. Would you like help preparing the next step?`
     const signal = AbortSignal.any([abort.signal, AbortSignal.timeout(18_000)])
     const current = () => !signal.aborted && scope === this.checkInScope() && (!offer || offer === this.newResourceOffer()) && access('peacock-mythos-feed')
     try {
-      const connectors = this.ctx.get('peacock-mythosConnectors')
+      const connectors = this.ctx.get('peacockMythosConnectors')
       if (connection && !connectors) throw new RelayError(409, 'no_connector', 'Connector is unavailable.')
       const result = connection ? await connectors!.inspectResource(connection, generation, signal, current, offer ? { single: true } : save ? key : undefined) : { choices: [] }
       if (!current()) throw new RelayError(409, 'account_changed', 'Reopen Feed settings.')
@@ -2449,9 +2449,9 @@ You planned this for today. Would you like help preparing the next step?`
   }
 
   private async checkResource(now: number): Promise<void> {
-    const cloud = this.ctx.nanomuseCloud, box = this.checkInMailbox(), watch = box?.resource
+    const cloud = this.ctx.peacockMythosCloud, box = this.checkInMailbox(), watch = box?.resource
     if (!watch || !box || this.resourceAbort || this.resourceChoiceAbort || this.unpublishedCheckIn) return
-    const connectors = this.ctx.get('peacock-mythosConnectors')
+    const connectors = this.ctx.get('peacockMythosConnectors')
     const day = localDateKey(now)
     const session = cloud.syncMainSession()
     const access = cloud.scheduleSessionAccess('peacock-mythos-feed')
@@ -2525,7 +2525,7 @@ You planned this for today. Would you like help preparing the next step?`
   }
 
   private watchMainSession(): string {
-    const cloud = this.ctx.nanomuseCloud
+    const cloud = this.ctx.peacockMythosCloud
     return cloud.syncMainSession?.() || (cloud.feedOwner === 'local' ? this.firstRun.sessionId ?? '' : '')
   }
 
@@ -2542,7 +2542,7 @@ You planned this for today. Would you like help preparing the next step?`
 
   private async publicWatchSettings(body: Record<string, unknown>) {
     const scope = this.checkInScope()
-    const cloud = this.ctx.nanomuseCloud, owner = cloud.feedOwner
+    const cloud = this.ctx.peacockMythosCloud, owner = cloud.feedOwner
     const stale = () => new RelayError(409, 'account_changed', 'Reopen Feed settings.')
     if (!owner || !scope || body.scope !== scope) throw stale()
     const box = this.ensureMailbox(owner)
@@ -2578,7 +2578,7 @@ You planned this for today. Would you like help preparing the next step?`
   private watchWorker = runWatchWorker
 
   private async checkPublicWatches(now: number, observeOnly = false): Promise<void> {
-    const cloud = this.ctx.nanomuseCloud, owner = cloud.feedOwner
+    const cloud = this.ctx.peacockMythosCloud, owner = cloud.feedOwner
     if (!owner || !this.store.feed.routine.on || this.watchPoll || this.watchEdit || this.unpublishedCheckIn) return
     const box = this.ensureMailbox(owner)
     const state = box.publicWatches
@@ -2703,7 +2703,7 @@ You planned this for today. Would you like help preparing the next step?`
   async setFeedRoutine(patch: { on?: boolean; time?: string; reading?: boolean; chatCheckIns?: boolean; checkInScope?: string }): Promise<FeedRoutine> {
     const routine = { ...this.store.feed.routine, ensuredAt: this.store.feed.routine.ensuredAt || Date.now() }
     if (typeof patch.chatCheckIns === 'boolean') {
-      const owner = this.ctx.nanomuseCloud.feedOwner
+      const owner = this.ctx.peacockMythosCloud.feedOwner
       if (!owner || patch.checkInScope !== this.checkInScope()) throw new RelayError(409, 'account_changed', 'Reopen Feed settings for the current account.')
       const box = this.ensureMailbox(owner)
       this.newResourceRevision++
@@ -2722,14 +2722,14 @@ You planned this for today. Would you like help preparing the next step?`
 
   /** Something to write from: instructions, a goal, or a profile the person shaped. */
   private known(): boolean {
-    const profile = this.ctx.nanomuseCloud.profile.current()
+    const profile = this.ctx.peacockMythosCloud.profile.current()
     return Boolean(this.store.feed.instructions || this.store.goals.length || profile.description || Object.values(this.store.ideas.marks).some((m) => m.started))
   }
 
   // ---- prompts ---------------------------------------------------------------------------
 
   private context(): string {
-    const profile = this.ctx.nanomuseCloud.profile.current()
+    const profile = this.ctx.peacockMythosCloud.profile.current()
     const lines: string[] = []
     lines.push(`- the agent's name, as the person chose it: ${profile.name}`)
     if (profile.description) lines.push(`- the agent's look, as the person drew it: ${profile.description.slice(0, 200)}`)
@@ -2801,7 +2801,7 @@ You planned this for today. Would you like help preparing the next step?`
   private save(propagateErrors = false, publishAfterWrite = false): Promise<void> {
     const posts = this.store.feed.posts
     if (posts.some(post => post.preparation)) {
-      const owner = this.ctx.nanomuseCloud.feedOwner
+      const owner = this.ctx.peacockMythosCloud.feedOwner
       const sources = this.prepSources(Date.now(), posts)
       this.store.feed.posts = posts.filter(post => !post.preparation || (post.preparation.owner !== owner && post.preparation.expiresAt > Date.now()) || this.prepVisible(post, sources))
     }
@@ -2910,7 +2910,7 @@ You planned this for today. Would you like help preparing the next step?`
         case '/goals/begin':
           return send(res, 200, await this.beginGoal(goalCategory(body.category), typeof body.seed === 'string' ? body.seed : undefined, typeof body.sessionId === 'string' ? body.sessionId : undefined))
         case '/goals/update':
-          return send(res, 200, await this.updateGoal(String(body.id ?? ''), body as Parameters<NanomuseRooms['updateGoal']>[1]))
+          return send(res, 200, await this.updateGoal(String(body.id ?? ''), body as Parameters<PeacockMythosRooms['updateGoal']>[1]))
         case '/docs/write': {
           const doc = String(body.doc ?? '')
           if (doc !== 'identity' && doc !== 'soul' && doc !== 'user' && doc !== 'memory') return send(res, 400, { error: { code: 'bad_request', message: 'doc is identity, soul, user or memory' } })

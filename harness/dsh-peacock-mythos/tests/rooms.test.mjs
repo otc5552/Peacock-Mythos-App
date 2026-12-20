@@ -408,7 +408,7 @@ test('memory dates follow fixed local calendar boundaries east and west of UTC',
 
 test('cleared chat records are removed and cannot be read or recreated by late events', async () => {
   let saved
-  const ctx = { peacock-mythosCloud: { isClearedSession: id => id === 'old' } }
+  const ctx = { peacockMythosCloud: { isClearedSession: id => id === 'old' } }
   const self = { ctx, store: { goals: [{ id: 'lost-goal', sessionId: 'old' }], feed: { posts: [{ goalId: 'lost-goal' }, { id: 'keep' }] }, activity: [{ sessionId: 'old', request: 'old words' }, { sessionId: 'kept', request: 'kept words' }] }, save: async function () { saved = structuredClone(this.store) } }
   assert.equal(Rooms.prototype.activityOf.call(self, 'old'), undefined)
   assert.equal(Rooms.prototype.activityOf.call(self, 'kept').request, 'kept words')

@@ -50,11 +50,11 @@ async function fixture(t) {
   let model
   const asks = []
   cloud.prepareFeed = async (system, input, signal) => { assert.equal(signal.aborted, false); assert.match(system, /untrusted/); const records = JSON.parse(input); asks.push(records); return JSON.stringify(await model(records)) }
-  const ctx = { reflect: { provide() {} }, logger: { warn() {} }, peacock-mythosCloud: cloud,
-    get: key => key === 'workspaceRegistry' ? { archivedSessionIds: [] } : key === 'peacock-mythosConnectors' ? connector : undefined }
+  const ctx = { reflect: { provide() {} }, logger: { warn() {} }, peacockMythosCloud: cloud,
+    get: key => key === 'workspaceRegistry' ? { archivedSessionIds: [] } : key === 'peacockMythosConnectors' ? connector : undefined }
   const make = () => { const r = new Rooms(ctx); r.broadcast = () => {}; r.syncReady = async () => false; r.store.lang = 'en'; return r }
   const rooms = make()
-  connector.ctx.get = key => key === 'peacock-mythosRooms' ? rooms : undefined
+  connector.ctx.get = key => key === 'peacockMythosRooms' ? rooms : undefined
   let now = new Date(2026, 4, 5, 10).getTime()
   t.mock.method(Date, 'now', () => now)
   return { data, asks, dir, rooms, cloud, connector, ctx, make, id, url, model(fn) { model = fn }, advance(min) { now += min * 60_000 },
@@ -67,7 +67,7 @@ test('an unseen real MCP text change starts a main chat, stays out of the system
   const watch = await f.enable()
   await rooms.tick()
   assert.equal(asks.length, 0)
-  const baseline = await readFile(join(f.dir, 'peacock_mythos/rooms.json'), 'utf8')
+  const baseline = await readFile(join(f.dir, 'peacock-mythos/rooms.json'), 'utf8')
   assert.ok(!baseline.includes(data.text) && !baseline.includes('project:rehearsal'))
   f.advance(30)
   const change = 'The rehearsal venue can no longer accommodate the full ensemble.'
@@ -84,7 +84,7 @@ test('an unseen real MCP text change starts a main chat, stays out of the system
   assert.deepEqual([...new Set(data.calls.filter(c => c[0] === 'resources/read').map(c => c[1]))], ['project:rehearsal'])
   const tools = []
   const sections = []
-  mountTools({ peacock-mythosRooms: rooms, peacock-mythosCloud: f.cloud, effect(fn) { fn() }, tools: { register(tool) { tools.push(tool) } },
+  mountTools({ peacockMythosRooms: rooms, peacockMythosCloud: f.cloud, effect(fn) { fn() }, tools: { register(tool) { tools.push(tool) } },
     inject(names, fn) { if (names.includes('systemPrompt')) fn({ systemPrompt: { context(s) { sections.push(s) } }, effect(fn) { fn() } }) } })
   const prompt = sections.find(s => s.name === 'peacock-mythos-rooms').text({ agent: { session: { id: 'main' } } })
   assert.match(prompt, /read_context_checkin/)

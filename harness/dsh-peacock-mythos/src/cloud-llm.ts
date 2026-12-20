@@ -7,10 +7,10 @@ export type CapacityProviders = Record<string, { readonly models?: readonly Capa
 export function inheritCloudCapacity<T extends CapacityProviders>(
   providers: T, models: readonly RelayModel[],
 ): T {
-  const ours = providers.nanomuse
+  const ours = providers['peacock-mythos']
   if (!ours?.models) return providers
   const defaults = new Map(models.map((model) => [model.id, model]))
-  return { ...providers, peacock-mythos: { ...ours, models: ours.models.map((model) => {
+  return { ...providers, 'peacock-mythos': { ...ours, models: ours.models.map((model) => {
     const server = defaults.get(model.id)
     return { ...model,
       ...(model.contextWindow == null && server?.contextWindow != null ? { contextWindow: server.contextWindow } : {}),

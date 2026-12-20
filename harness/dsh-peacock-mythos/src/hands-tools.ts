@@ -22,7 +22,7 @@ import { homedir } from 'node:os'
 import type {} from './cloud.ts'
 
 export const name = 'peacock-mythos-hands-tools'
-export const inject = ['tools', 'peacock-mythosCloud']
+export const inject = ['tools', 'peacockMythosCloud']
 
 /** The names the harness drops from a child's inherited environment (credential-shaped), so they are passed by name. */
 const INHERITED = ['DISPLAY', 'PEACOCK_MYTHOS_MCP_CONFIRM', 'PEACOCK_MYTHOS_OPERATOR_URL', 'PEACOCK_MYTHOS_OPERATOR_TOKEN'] as const
@@ -59,7 +59,7 @@ export function mountError(error: unknown): string {
 }
 
 export function apply(ctx: Context): void {
-  const cloud = ctx.nanomuseCloud
+  const cloud = ctx.peacockMythosCloud
   let mounted: { key: string; fiber: Fiber } | undefined
   let disposed = false
   let pending: Promise<void> = Promise.resolve()

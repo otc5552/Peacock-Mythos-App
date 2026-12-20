@@ -12,7 +12,7 @@ const ast = ts.createSourceFile('controller.js', patched, ts.ScriptTarget.Latest
 const classes = new Map(), helpers = []
 function walk(n) {
   if (ts.isClassExpression(n) || ts.isClassDeclaration(n)) classes.set(n.name?.text ?? n.parent.name?.text, n)
-  if (ts.isFunctionDeclaration(n) && n.name?.text.startsWith('peacock-mythosSession')) helpers.push(n.getText())
+  if (ts.isFunctionDeclaration(n) && n.name?.text.startsWith('peacockMythosSession')) helpers.push(n.getText())
   ts.forEachChild(n, walk)
 }
 walk(ast)
@@ -22,7 +22,7 @@ walk(ts.createSourceFile('upload.js', clearedFileUploadSource(uploadSource), ts.
 function setup() {
   const ids = new Set(), listeners = new Set()
   const cloud = { isClearedSession: id => ids.has(id), onChange: f => { listeners.add(f); return () => listeners.delete(f) } }
-  const ctx = { get: name => name === 'peacock-mythosCloud' ? cloud : undefined, sessions: { get: id => ({ id, header: {} }) } }
+  const ctx = { get: name => name === 'peacockMythosCloud' ? cloud : undefined, sessions: { get: id => ({ id, header: {} }) } }
   const sandbox = vm.createContext({ AbortController, AbortSignal, Symbol, RemoteError: class extends Error { constructor(code, message) { super(message); this.code = code } }, hasApiSessionSubagentOwner: () => false })
   vm.runInContext(helpers.join('\n'), sandbox)
   const method = (name, owner = 'SessionController') => {

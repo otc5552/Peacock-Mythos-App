@@ -15,7 +15,7 @@ function host() {
     isClearedSession: id => id === 'cleared',
     hasRemoteReplySince: id => id === 'remote-updated',
   }
-  const ctx = { reflect: { provide() {} }, logger: { warn() {} }, peacock-mythosCloud: cloud,
+  const ctx = { reflect: { provide() {} }, logger: { warn() {} }, peacockMythosCloud: cloud,
     get: key => key === 'workspaceRegistry' ? { archivedSessionIds: ['archive'] } : undefined }
   const rooms = new Rooms(ctx)
   rooms.syncReady = async () => false
@@ -68,7 +68,7 @@ test('an offline background tick delivers the due commitment in the original cha
   rooms.store = await rooms.read()
   await rooms.tick()
   assert.deepEqual(rooms.checkInMessages(), [sent])
-  const pc = { get: key => key === 'peacock-mythosRooms' ? rooms : { inspect: async () => ({ events: [
+  const pc = { get: key => key === 'peacockMythosRooms' ? rooms : { inspect: async () => ({ events: [
     { type: 'user/message', time: now + 1, data: { source: { kind: 'user' }, id: 'reply' } },
   ] }) } }
   const projected = await Cloud.prototype.remoteLines.call({ cached: () => ({}) }, pc, 'museum', false)
@@ -76,10 +76,10 @@ test('an offline background tick delivers the due commitment in the original cha
   assert.equal(projected.lines[0].before, '13:input-messagereply')
   assert.equal(projected.lines[0].localCheckIn, true)
   const firstScope = rooms.checkInScope()
-  rooms.ctx.nanomuseCloud.feedOwner = 'account:test'
+  rooms.ctx.peacockMythosCloud.feedOwner = 'account:test'
   assert.deepEqual(rooms.checkInMessages('museum'), [])
   await assert.rejects(rooms.setFeedRoutine({ chatCheckIns: true, checkInScope: firstScope }), /current account/)
-  rooms.ctx.nanomuseCloud.feedOwner = 'local'
+  rooms.ctx.peacockMythosCloud.feedOwner = 'local'
   now += 1
   say(rooms, 'museum', 'Done.')
   const state = rooms.store.activity.find(a => a.sessionId === 'museum').commitments
@@ -146,12 +146,12 @@ test('upgrades and account switches preserve an explicit off, and resuming appli
   await enable(restart)
   await restart.tick()
   assert.equal(restart.checkInMessages().length, 0)
-  restart.ctx.nanomuseCloud.feedOwner = 'account:second'
+  restart.ctx.peacockMythosCloud.feedOwner = 'account:second'
   say(restart, 'active', 'I will contact the printer today.')
   now += 20 * 60_000
   await restart.tick()
   assert.deepEqual(restart.checkInMessages().map(m => m.sessionId), ['active'])
-  restart.ctx.nanomuseCloud.feedOwner = 'local'
+  restart.ctx.peacockMythosCloud.feedOwner = 'local'
   assert.equal(restart.checkInMessages().length, 0)
   await restart.setFeedRoutine({ chatCheckIns: false, checkInScope: restart.checkInScope() })
   assert.equal((await restart.read()).mailboxes.local.enabledSince, 0)

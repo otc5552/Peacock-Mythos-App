@@ -13,7 +13,7 @@ function goal(id, due, extra = {}) {
     createdAt: noon(1), updatedAt: noon(9), summary: '', activity: [], steps: [], progress: -1, attention: false, due, ...extra }
 }
 function host(goals = []) {
-  const ctx = { reflect: { provide() {} }, logger: { warn() {} }, peacock-mythosCloud: { isClearedSession: id => id === 'chat-cleared' } }
+  const ctx = { reflect: { provide() {} }, logger: { warn() {} }, peacockMythosCloud: { isClearedSession: id => id === 'chat-cleared' } }
   const rooms = new Rooms(ctx)
   rooms.store.goals = goals
   rooms.store.lang = 'en'

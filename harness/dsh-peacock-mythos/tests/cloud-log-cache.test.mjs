@@ -9,7 +9,7 @@ import { mkdtemp, rm, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { Service } from '@deepseek-ai/cordis'
-import NanomuseCloud, { LLM_ROW, TOKEN_REF } from '../lib/cloud.js'
+import PeacockMythosCloud, { LLM_ROW, TOKEN_REF } from '../lib/cloud.js'
 
 process.env.PEACOCK_MYTHOS_PY = join(tmpdir(), 'peacock-mythos-runtime-that-does-not-exist')
 
@@ -50,7 +50,7 @@ async function make() {
   await writeFile(statePath, JSON.stringify({}))
   const fake = fakeContext()
   await fake.ctx.credentials.set(TOKEN_REF, 'account-key')
-  const svc = new NanomuseCloud(fake.ctx, { baseURL: 'https://relay.invalid', deviceName: 'test-desktop', statePath })
+  const svc = new PeacockMythosCloud(fake.ctx, { baseURL: 'https://relay.invalid', deviceName: 'test-desktop', statePath })
   svc.hub.start = () => undefined
   svc.refresh = async () => svc.status()
   await svc[Service.init]()

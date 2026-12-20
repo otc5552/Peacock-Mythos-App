@@ -4,7 +4,7 @@ import assert from 'node:assert/strict'
 import { mkdtemp, readFile, rm } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import NanomuseCloud, { TOKEN_REF } from '../lib/cloud.js'
+import PeacockMythosCloud, { TOKEN_REF } from '../lib/cloud.js'
 import { emptyState, SyncEngine } from '../lib/sync.js'
 
 function deferred() {
@@ -29,7 +29,7 @@ async function fixture(t) {
     settings: { async update() {}, async mutate() {}, describe: () => [] },
     get() {}, inject() {}, effect() {}, on() { return () => undefined },
   }
-  const svc = new NanomuseCloud(ctx, { baseURL: 'https://relay.invalid', statePath })
+  const svc = new PeacockMythosCloud(ctx, { baseURL: 'https://relay.invalid', statePath })
   svc.state = { account: account('A'), sync: { ...emptyState(), accountId: 'A', cursor: 7, mainSession: 'chat-A', owners: { 'chat-A': 'A' }, cids: { 'chat-A': 'cid-A' } } }
   const calls = { pulls: [], pushes: [], starts: 0, keptClears: 0 }
   const engines = []

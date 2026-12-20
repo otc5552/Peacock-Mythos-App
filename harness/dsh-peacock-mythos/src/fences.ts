@@ -1,7 +1,7 @@
 /**
  * The app-protocol fences the agent writes in a chat and the clients act on — the same
  * tags, keys and rules as the phone (`goals/GoalFlow.kt`, `feed/FeedFlow.kt`,
- * `ui/chat/NanoMuseBlock.kt`), so one agent behaves the same on every device:
+ * `ui/chat/PeacockMythosBlock.kt`), so one agent behaves the same on every device:
  *
  *   ```peacock-mythos-goal         {"title","why","category","check_every_hours","check_time","steps","first_check"}
  *   ```peacock-mythos-goal-update  {"goal_id","progress","status":"on_track|attention|done","note"}

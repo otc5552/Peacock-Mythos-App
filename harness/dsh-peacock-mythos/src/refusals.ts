@@ -1,6 +1,6 @@
 /**
  * The relay's refusals, read out of a failed model call so the chat can show a card
- * instead of the wire (the phones' `AllowanceSignal` / `NanoMuseCloud.describe`):
+ * instead of the wire (the phones' `AllowanceSignal` / `PeacockMythosCloud.describe`):
  * `allowance_exhausted` with what is left and the ways on, a request too large for the
  * relay, a key the relay no longer knows, a relay that did not answer.
  *

@@ -961,7 +961,7 @@ function registerBridge(): void {
     return windowsUpdates?.snapshot() ?? null;
   });
   for (const action of ["check", "download", "restart"] as const) {
-    ipcMain.handle(`peacock-mythos:updates:${action}`, async () => {
+    ipcMain.handle(`'peacock-mythos':updates:${action}`, async () => {
       await windowsUpdates?.[action]();
       return windowsUpdates?.snapshot() ?? null;
     });

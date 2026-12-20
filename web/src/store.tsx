@@ -72,9 +72,9 @@ export interface CodingLive {
   current: string;
 }
 
-const FEED_SEEN_KEY = "peacock-mythos_feed_seen";
+const FEED_SEEN_KEY = "peacockMythos_feed_seen";
 /** The browser stepped past the sign-in door for a key of its own. */
-const SIGN_IN_SKIPPED_KEY = "peacock-mythos_sign_in_skipped";
+const SIGN_IN_SKIPPED_KEY = "peacockMythos_sign_in_skipped";
 
 export interface Stream {
   id: string;
@@ -770,7 +770,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
 
   // The embedding page learns when the app is up (and which agent it shows), so it can hand
   // over a draft only once there is a composer to put it in — and which colour scheme the app
-  // is in, so the frame around it can match (`peacock-mythos:theme` again whenever that changes).
+  // is in, so the frame around it can match (`'peacock-mythos':theme` again whenever that changes).
   const theme = useTheme();
   useEffect(() => {
     if (!state.loaded) return;

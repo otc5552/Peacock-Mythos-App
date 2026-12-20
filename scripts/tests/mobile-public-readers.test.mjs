@@ -10,7 +10,7 @@ vm.runInContext(readFileSync(bundled, "utf8"), engine);
 const now = Date.UTC(2026,4,17,12);
 const feed = "https://example.org/feed";
 function read(kind,target,responses=[]) {
-  return JSON.parse(engine.NanoMusePublicRead(JSON.stringify({kind,target,now,responses})));
+  return JSON.parse(engine.PeacockMythosPublicRead(JSON.stringify({kind,target,now,responses})));
 }
 function step(kind,target,responses,body,check, finalUrl) {
   const { request } = read(kind,target,responses);

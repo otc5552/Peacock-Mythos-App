@@ -6,14 +6,14 @@ import { applySkinToThemeColors } from '@/os/SkinService';
 import { themeToCssVars } from '@/os/utils/themeToCssVars';
 import { manifest } from './manifest';
 import { useAppNavigate } from './navigation';
-import { useNanoMuseStore } from './state';
+import { usePeacockMythosStore } from './state';
 import MusePage from './pages/MusePage';
 import SetupPage from './pages/SetupPage';
 
 function NavigationHandler() {
   const location = useLocation();
   const { back } = useAppNavigate();
-  const configured = useNanoMuseStore((s) => !!s.serverUrl);
+  const configured = usePeacockMythosStore((s) => !!s.serverUrl);
 
   const onBack = useCallback((): boolean => {
     // setup reached from the app: back returns to the app; setup on first launch: back leaves
@@ -45,7 +45,7 @@ function AppInner() {
   );
 }
 
-export default function NanoMuseApp() {
+export default function PeacockMythosApp() {
   const { isDark } = useDarkMode();
   const colors = isDark ? { ...manifest.theme.colors, ...(manifest.theme.colorsDark ?? {}) } : manifest.theme.colors;
   const cssVars = themeToCssVars(applySkinToThemeColors(colors)) as CSSProperties;

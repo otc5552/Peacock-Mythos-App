@@ -6,45 +6,45 @@ import { join } from "node:path";
 
 const marker = "// Peacock Mythos: cleared conversation access policy v1";
 const helpers = `${marker}
-function peacock-mythosSessionParent(header) {
+function peacockMythosSessionParent(header) {
   return header?.origin === "subagent" ? header.parentSession : undefined;
 }
-function peacock-mythosSessionBlocked(ctx, id) {
+function peacockMythosSessionBlocked(ctx, id) {
   if (!id) return false;
-  const cloud = ctx.get("peacock-mythosCloud");
+  const cloud = ctx.get("peacockMythosCloud");
   return !cloud || typeof cloud.isClearedSession !== "function" || cloud.isClearedSession(String(id));
 }
-function peacock-mythosSessionGuard(ctx, ...ids) {
-  const id = ids.find((id) => peacock-mythosSessionBlocked(ctx, id));
+function peacockMythosSessionGuard(ctx, ...ids) {
+  const id = ids.find((id) => peacockMythosSessionBlocked(ctx, id));
   if (id) throw new RemoteError("session/not-found", \`session "\${id}" not found\`, { sessionId: id });
 }
-function peacock-mythosSessionCall(ctx, ids, read) {
-  peacock-mythosSessionGuard(ctx, ...ids);
+function peacockMythosSessionCall(ctx, ids, read) {
+  peacockMythosSessionGuard(ctx, ...ids);
   const value = read();
   if (value && typeof value.then === "function") return value.then((result) => {
-    peacock-mythosSessionGuard(ctx, ...ids);
+    peacockMythosSessionGuard(ctx, ...ids);
     return result;
   });
   return value;
 }
-async function* peacock-mythosSessionControl(ctx, signal, read) {
+async function* peacockMythosSessionControl(ctx, signal, read) {
   for await (const value of read(signal)) {
     if (value.type === "baseline") {
-      yield { ...value, value: { ...value.value, projections: Object.fromEntries(Object.entries(value.value.projections).filter(([id]) => ctx.sessions.get(id) && !peacock-mythosSessionBlocked(ctx, id))) } };
-    } else if (ctx.sessions.get(value.sessionId) && !peacock-mythosSessionBlocked(ctx, value.sessionId)) yield value;
+      yield { ...value, value: { ...value.value, projections: Object.fromEntries(Object.entries(value.value.projections).filter(([id]) => ctx.sessions.get(id) && !peacockMythosSessionBlocked(ctx, id))) } };
+    } else if (ctx.sessions.get(value.sessionId) && !peacockMythosSessionBlocked(ctx, value.sessionId)) yield value;
   }
 }
-async function* peacock-mythosSessionFollow(ctx, request, signal, read) {
+async function* peacockMythosSessionFollow(ctx, request, signal, read) {
   const ids = [request.address.sessionId, request.address.childSessionId, request.address.parentSessionId];
-  peacock-mythosSessionGuard(ctx, ...ids);
+  peacockMythosSessionGuard(ctx, ...ids);
   const abort = new AbortController();
-  const cloud = ctx.get("peacock-mythosCloud");
+  const cloud = ctx.get("peacockMythosCloud");
   const off = cloud.onChange(() => {
-    if (ids.some((id) => peacock-mythosSessionBlocked(ctx, id))) abort.abort();
+    if (ids.some((id) => peacockMythosSessionBlocked(ctx, id))) abort.abort();
   });
   try {
     for await (const value of read(request, AbortSignal.any([signal, abort.signal]))) {
-      peacock-mythosSessionGuard(ctx, ...ids);
+      peacockMythosSessionGuard(ctx, ...ids);
       yield value;
     }
   } finally { off(); }
@@ -62,63 +62,63 @@ export function clearedSessionAccessSource(source) {
   if (source.includes(marker)) return source;
   let next = source;
   // Ordinary requests, file/media references and the upload resolver share this internal path.
-  next = once(next, "\tasync resolveAgent(sessionId) {", "\tasync resolveAgent(sessionId) {\n\t\tnanomuseSessionGuard(this.ctx, sessionId);", 2);
+  next = once(next, "\tasync resolveAgent(sessionId) {", "\tasync resolveAgent(sessionId) {\n\t\tpeacockMythosSessionGuard(this.ctx, sessionId);", 2);
   for (const [before, id] of [
-    ["\tasync resolveObservedAgent(observation) {", "observation.header.id, peacock-mythosSessionParent(observation.header)"],
+    ["\tasync resolveObservedAgent(observation) {", "observation.header.id, peacockMythosSessionParent(observation.header)"],
     ["\tasync ensureSession(sessionId, cwd, checkPersistedIdentity, presetId) {", "sessionId"],
     ["\tasync createOrAdopt(sessionId, cwd, checkPersistedIdentity, presetId) {", "sessionId"],
     ["\tasync readSessionState(sessionId) {", "sessionId"],
-  ]) next = once(next, before, `${before}\n\t\tnanomuseSessionGuard(this.ctx, ${id});`);
-  next = once(next, "\t\tconst sessionId = addressId(address);", "\t\tconst sessionId = addressId(address);\n\t\tnanomuseSessionGuard(this.ctx, sessionId, address.parentSessionId);");
+  ]) next = once(next, before, `${before}\n\t\tpeacockMythosSessionGuard(this.ctx, ${id});`);
+  next = once(next, "\t\tconst sessionId = addressId(address);", "\t\tconst sessionId = addressId(address);\n\t\tpeacockMythosSessionGuard(this.ctx, sessionId, address.parentSessionId);");
   // Check again after asynchronous admission, immediately before adding work or a fork.
-  next = once(next, "\t\t\t\t\tif (request.mode === \"steer\") agent.steer(message);", "\t\t\t\t\tnanomuseSessionGuard(this.ctx, request.sessionId);\n\t\t\t\t\tif (request.mode === \"steer\") agent.steer(message);");
-  next = once(next, "\t\t\t\tawait this.ctx.agents.create({\n\t\t\t\t\tsessionId: childId,", "\t\t\t\tnanomuseSessionGuard(this.ctx, request.sessionId);\n\t\t\t\tawait this.ctx.agents.create({\n\t\t\t\t\tsessionId: childId,");
-  next = once(next, "\n\t\treturn (await this.ctx.agents.resume({", "\n\t\tnanomuseSessionGuard(this.ctx, sessionId, peacock-mythosSessionParent(observation.header));\n\t\treturn (await this.ctx.agents.resume({");
-  next = once(next, "\t\t\t\treturn (await this.ctx.agents.resume({", "\t\t\t\tnanomuseSessionGuard(this.ctx, sessionId, peacock-mythosSessionParent(observation.header));\n\t\t\t\treturn (await this.ctx.agents.resume({");
-  next = once(next, "\n\t\treturn (await this.ctx.agents.create({", "\n\t\tnanomuseSessionGuard(this.ctx, sessionId);\n\t\treturn (await this.ctx.agents.create({");
-  next = once(next, "\t\t\tconst agent = await resume;", "\t\t\tconst agent = await resume;\n\t\t\tif (peacock-mythosSessionBlocked(this.ctx, sessionId)) agent.cancel({ kind: \"user\" });\n\t\t\tnanomuseSessionGuard(this.ctx, sessionId);");
+  next = once(next, "\t\t\t\t\tif (request.mode === \"steer\") agent.steer(message);", "\t\t\t\t\tpeacockMythosSessionGuard(this.ctx, request.sessionId);\n\t\t\t\t\tif (request.mode === \"steer\") agent.steer(message);");
+  next = once(next, "\t\t\t\tawait this.ctx.agents.create({\n\t\t\t\t\tsessionId: childId,", "\t\t\t\tpeacockMythosSessionGuard(this.ctx, request.sessionId);\n\t\t\t\tawait this.ctx.agents.create({\n\t\t\t\t\tsessionId: childId,");
+  next = once(next, "\n\t\treturn (await this.ctx.agents.resume({", "\n\t\tpeacockMythosSessionGuard(this.ctx, sessionId, peacockMythosSessionParent(observation.header));\n\t\treturn (await this.ctx.agents.resume({");
+  next = once(next, "\t\t\t\treturn (await this.ctx.agents.resume({", "\t\t\t\tpeacockMythosSessionGuard(this.ctx, sessionId, peacockMythosSessionParent(observation.header));\n\t\t\t\treturn (await this.ctx.agents.resume({");
+  next = once(next, "\n\t\treturn (await this.ctx.agents.create({", "\n\t\tpeacockMythosSessionGuard(this.ctx, sessionId);\n\t\treturn (await this.ctx.agents.create({");
+  next = once(next, "\t\t\tconst agent = await resume;", "\t\t\tconst agent = await resume;\n\t\t\tif (peacockMythosSessionBlocked(this.ctx, sessionId)) agent.cancel({ kind: \"user\" });\n\t\t\tpeacockMythosSessionGuard(this.ctx, sessionId);");
   // The remote entry points are checked both before and after asynchronous work.
   for (const name of ["create", "selectModel", "rename", "fork", "attachment", "updateQueue"]) {
     const before = `\t\t\treturn this.commands.${name}(request);`;
-    next = once(next, before, `\t\t\treturn peacock-mythosSessionCall(this.ctx, [request.sessionId], () => this.commands.${name}(request));`);
+    next = once(next, before, `\t\t\treturn peacockMythosSessionCall(this.ctx, [request.sessionId], () => this.commands.${name}(request));`);
   }
-  next = once(next, "\t\t\treturn this.commands.prompt(request);", "\t\t\treturn peacock-mythosSessionCall(this.ctx, [request.sessionId], () => this.commands.prompt(request));");
-  next = once(next, "\t\tinspect(sessionId, signal) {", "\t\tinspect(sessionId, signal) {\n\t\t\tnanomuseSessionGuard(this.ctx, sessionId);");
-  next = once(next, "\t\t\treturn inspectApiSession(this.ctx, sessionId, signal);", "\t\t\treturn peacock-mythosSessionCall(this.ctx, [sessionId], () => inspectApiSession(this.ctx, sessionId, signal));");
-  next = once(next, "\t\t\treturn { items: await this.listState.list(signal) };", "\t\t\treturn { items: (await this.listState.list(signal)).filter((row) => !peacock-mythosSessionBlocked(this.ctx, row.sessionId) && !peacock-mythosSessionBlocked(this.ctx, (row.origin === 'subagent' ? row.parentSessionId : undefined))) };");
-  next = once(next, "\t\t\treturn this.listState.search(request.query, signal);", "\t\t\treturn this.listState.search(request.query, signal).then((value) => ({ ...value, items: value.items.filter((row) => !peacock-mythosSessionBlocked(this.ctx, row.sessionId)) }));");
-  next = once(next, "\t\t\treturn this.history.page(request, signal);", "\t\t\treturn peacock-mythosSessionCall(this.ctx, [request.address.sessionId, request.address.childSessionId, request.address.parentSessionId], () => this.history.page(request, signal));");
-  next = once(next, "\t\t\treturn this.history.follow(request, signal);", "\t\t\treturn peacock-mythosSessionFollow(this.ctx, request, signal, (request, signal) => this.history.follow(request, signal));");
-  next = once(next, "\t\tasync projections(request, signal) {\n\t\t\tconst { sessionId } = request;", "\t\tasync projections(request, signal) {\n\t\t\tconst { sessionId } = request;\n\t\t\tnanomuseSessionGuard(this.ctx, sessionId);");
-  next = once(next, "\t\t\t\t\tif (projections === void 0)", "\t\t\t\t\tnanomuseSessionGuard(this.ctx, sessionId);\n\t\t\t\t\tif (projections === void 0)");
-  next = once(next, "\t\t\treturn this.controlState.control(signal);", "\t\t\treturn peacock-mythosSessionControl(this.ctx, signal, (signal) => this.controlState.control(signal));");
-  next = once(next, "\t\t\treturn this.agents.resolveAgent(sessionId);", "\t\t\treturn peacock-mythosSessionCall(this.ctx, [sessionId], () => this.agents.resolveAgent(sessionId));");
-  next = once(next, "\t\treturn this.resolve(sessionId);", "\t\treturn peacock-mythosSessionCall(this.ctx, [sessionId], () => this.resolve(sessionId));");
-  next = once(next, "\t\treturn this.resolve(observation.header.id, observation);", "\t\treturn peacock-mythosSessionCall(this.ctx, [observation.header.id, peacock-mythosSessionParent(observation.header)], () => this.resolve(observation.header.id, observation));");
-  next = once(next, "\t\t\tif (observation.header.cwd === void 0) {", "\t\t\tif (peacock-mythosSessionBlocked(this.ctx, peacock-mythosSessionParent(observation.header))) { observation[Symbol.dispose](); peacock-mythosSessionGuard(this.ctx, peacock-mythosSessionParent(observation.header)); }\n\t\t\tif (observation.header.cwd === void 0) {");
-  next = once(next, "\t\t\t\t\tif (!visibleIds.has(hit.header.id)", "\t\t\t\t\tif (peacock-mythosSessionBlocked(this.ctx, hit.header.id) || peacock-mythosSessionBlocked(this.ctx, peacock-mythosSessionParent(hit.header))) continue;\n\t\t\t\t\tif (!visibleIds.has(hit.header.id)");
-  next = once(next, "\t\t\t\titems: authorized.slice(0, 20),", "\t\t\t\titems: authorized.slice(0, 20).filter((row) => !peacock-mythosSessionBlocked(this.ctx, row.sessionId) && !peacock-mythosSessionBlocked(this.ctx, peacock-mythosSessionParent(visible.find((record) => record.header.id === row.sessionId)?.header))),");
-  next = once(next, 'ctx.emit("api-session/added", this.listState.summaryFor(session));', 'if (!peacock-mythosSessionBlocked(ctx, session.id) && !peacock-mythosSessionBlocked(ctx, peacock-mythosSessionParent(session.header))) ctx.emit("api-session/added", this.listState.summaryFor(session));');
-  next = once(next, 'if (ctx.sessions.get(agent.id) === agent.session) ctx.emit("api-session/added",', 'if (!peacock-mythosSessionBlocked(ctx, agent.id) && !peacock-mythosSessionBlocked(ctx, peacock-mythosSessionParent(agent.session.header)) && ctx.sessions.get(agent.id) === agent.session) ctx.emit("api-session/added",');
+  next = once(next, "\t\t\treturn this.commands.prompt(request);", "\t\t\treturn peacockMythosSessionCall(this.ctx, [request.sessionId], () => this.commands.prompt(request));");
+  next = once(next, "\t\tinspect(sessionId, signal) {", "\t\tinspect(sessionId, signal) {\n\t\t\tpeacockMythosSessionGuard(this.ctx, sessionId);");
+  next = once(next, "\t\t\treturn inspectApiSession(this.ctx, sessionId, signal);", "\t\t\treturn peacockMythosSessionCall(this.ctx, [sessionId], () => inspectApiSession(this.ctx, sessionId, signal));");
+  next = once(next, "\t\t\treturn { items: await this.listState.list(signal) };", "\t\t\treturn { items: (await this.listState.list(signal)).filter((row) => !peacockMythosSessionBlocked(this.ctx, row.sessionId) && !peacockMythosSessionBlocked(this.ctx, (row.origin === 'subagent' ? row.parentSessionId : undefined))) };");
+  next = once(next, "\t\t\treturn this.listState.search(request.query, signal);", "\t\t\treturn this.listState.search(request.query, signal).then((value) => ({ ...value, items: value.items.filter((row) => !peacockMythosSessionBlocked(this.ctx, row.sessionId)) }));");
+  next = once(next, "\t\t\treturn this.history.page(request, signal);", "\t\t\treturn peacockMythosSessionCall(this.ctx, [request.address.sessionId, request.address.childSessionId, request.address.parentSessionId], () => this.history.page(request, signal));");
+  next = once(next, "\t\t\treturn this.history.follow(request, signal);", "\t\t\treturn peacockMythosSessionFollow(this.ctx, request, signal, (request, signal) => this.history.follow(request, signal));");
+  next = once(next, "\t\tasync projections(request, signal) {\n\t\t\tconst { sessionId } = request;", "\t\tasync projections(request, signal) {\n\t\t\tconst { sessionId } = request;\n\t\t\tpeacockMythosSessionGuard(this.ctx, sessionId);");
+  next = once(next, "\t\t\t\t\tif (projections === void 0)", "\t\t\t\t\tpeacockMythosSessionGuard(this.ctx, sessionId);\n\t\t\t\t\tif (projections === void 0)");
+  next = once(next, "\t\t\treturn this.controlState.control(signal);", "\t\t\treturn peacockMythosSessionControl(this.ctx, signal, (signal) => this.controlState.control(signal));");
+  next = once(next, "\t\t\treturn this.agents.resolveAgent(sessionId);", "\t\t\treturn peacockMythosSessionCall(this.ctx, [sessionId], () => this.agents.resolveAgent(sessionId));");
+  next = once(next, "\t\treturn this.resolve(sessionId);", "\t\treturn peacockMythosSessionCall(this.ctx, [sessionId], () => this.resolve(sessionId));");
+  next = once(next, "\t\treturn this.resolve(observation.header.id, observation);", "\t\treturn peacockMythosSessionCall(this.ctx, [observation.header.id, peacockMythosSessionParent(observation.header)], () => this.resolve(observation.header.id, observation));");
+  next = once(next, "\t\t\tif (observation.header.cwd === void 0) {", "\t\t\tif (peacockMythosSessionBlocked(this.ctx, peacockMythosSessionParent(observation.header))) { observation[Symbol.dispose](); peacockMythosSessionGuard(this.ctx, peacockMythosSessionParent(observation.header)); }\n\t\t\tif (observation.header.cwd === void 0) {");
+  next = once(next, "\t\t\t\t\tif (!visibleIds.has(hit.header.id)", "\t\t\t\t\tif (peacockMythosSessionBlocked(this.ctx, hit.header.id) || peacockMythosSessionBlocked(this.ctx, peacockMythosSessionParent(hit.header))) continue;\n\t\t\t\t\tif (!visibleIds.has(hit.header.id)");
+  next = once(next, "\t\t\t\titems: authorized.slice(0, 20),", "\t\t\t\titems: authorized.slice(0, 20).filter((row) => !peacockMythosSessionBlocked(this.ctx, row.sessionId) && !peacockMythosSessionBlocked(this.ctx, peacockMythosSessionParent(visible.find((record) => record.header.id === row.sessionId)?.header))),");
+  next = once(next, 'ctx.emit("api-session/added", this.listState.summaryFor(session));', 'if (!peacockMythosSessionBlocked(ctx, session.id) && !peacockMythosSessionBlocked(ctx, peacockMythosSessionParent(session.header))) ctx.emit("api-session/added", this.listState.summaryFor(session));');
+  next = once(next, 'if (ctx.sessions.get(agent.id) === agent.session) ctx.emit("api-session/added",', 'if (!peacockMythosSessionBlocked(ctx, agent.id) && !peacockMythosSessionBlocked(ctx, peacockMythosSessionParent(agent.session.header)) && ctx.sessions.get(agent.id) === agent.session) ctx.emit("api-session/added",');
   for (const [before, id] of [
-    ['\t\t\tctx.on("agent/status", ({ agent, status }) => {', 'agent.id, peacock-mythosSessionParent(agent.session.header)'],
-    ['\t\t\tctx.on("agent/error", ({ agent, error }) => {', 'agent.id, peacock-mythosSessionParent(agent.session.header)'],
-    ['\t\t\tctx.on("session/event", (session, event) => {', 'session.id, peacock-mythosSessionParent(session.header)'],
-  ]) next = once(next, before, before + `\n\t\t\t\tif ([${id}].some((id) => peacock-mythosSessionBlocked(ctx, id))) return;`);
-  next = once(next, "\t\t\tconst attached = this.ctx.sessions.get(sessionId);\n\t\t\tif (attached !== void 0) return Promise.resolve({", "\t\t\tconst attached = this.ctx.sessions.get(sessionId);\n\t\t\tnanomuseSessionGuard(this.ctx, peacock-mythosSessionParent(attached?.header));\n\t\t\tif (attached !== void 0) return Promise.resolve({");
-  next = once(next, "\t\t\tif (observation.header.cwd === void 0) throw new ApiSessionNotFound", "\t\t\tnanomuseSessionGuard(ctx, peacock-mythosSessionParent(observation.header));\n\t\t\tif (observation.header.cwd === void 0) throw new ApiSessionNotFound");
+    ['\t\t\tctx.on("agent/status", ({ agent, status }) => {', 'agent.id, peacockMythosSessionParent(agent.session.header)'],
+    ['\t\t\tctx.on("agent/error", ({ agent, error }) => {', 'agent.id, peacockMythosSessionParent(agent.session.header)'],
+    ['\t\t\tctx.on("session/event", (session, event) => {', 'session.id, peacockMythosSessionParent(session.header)'],
+  ]) next = once(next, before, before + `\n\t\t\t\tif ([${id}].some((id) => peacockMythosSessionBlocked(ctx, id))) return;`);
+  next = once(next, "\t\t\tconst attached = this.ctx.sessions.get(sessionId);\n\t\t\tif (attached !== void 0) return Promise.resolve({", "\t\t\tconst attached = this.ctx.sessions.get(sessionId);\n\t\t\tpeacockMythosSessionGuard(this.ctx, peacockMythosSessionParent(attached?.header));\n\t\t\tif (attached !== void 0) return Promise.resolve({");
+  next = once(next, "\t\t\tif (observation.header.cwd === void 0) throw new ApiSessionNotFound", "\t\t\tpeacockMythosSessionGuard(ctx, peacockMythosSessionParent(observation.header));\n\t\t\tif (observation.header.cwd === void 0) throw new ApiSessionNotFound");
   // Cold list/search must not use cleared logs even when the final visible page is full.
-  next = once(next, "\t\tfor (const record of records) {", "\t\tfor (const record of records) {\n\t\t\tif (peacock-mythosSessionBlocked(this.ctx, record.header.id) || peacock-mythosSessionBlocked(this.ctx, peacock-mythosSessionParent(record.header))) continue;");
-  next = once(next, "visible.filter((record) => record.header.cwd !== void 0)", "visible.filter((record) => record.header.cwd !== void 0 && !peacock-mythosSessionBlocked(this.ctx, record.header.id) && !peacock-mythosSessionBlocked(this.ctx, peacock-mythosSessionParent(record.header)))");
-  next = once(next, "\t\tfor (const session of sessions) {", "\t\tfor (const session of sessions) {\n\t\t\tif (peacock-mythosSessionBlocked(this.ctx, session.id) || peacock-mythosSessionBlocked(this.ctx, peacock-mythosSessionParent(session.header))) continue;");
+  next = once(next, "\t\tfor (const record of records) {", "\t\tfor (const record of records) {\n\t\t\tif (peacockMythosSessionBlocked(this.ctx, record.header.id) || peacockMythosSessionBlocked(this.ctx, peacockMythosSessionParent(record.header))) continue;");
+  next = once(next, "visible.filter((record) => record.header.cwd !== void 0)", "visible.filter((record) => record.header.cwd !== void 0 && !peacockMythosSessionBlocked(this.ctx, record.header.id) && !peacockMythosSessionBlocked(this.ctx, peacockMythosSessionParent(record.header)))");
+  next = once(next, "\t\tfor (const session of sessions) {", "\t\tfor (const session of sessions) {\n\t\t\tif (peacockMythosSessionBlocked(this.ctx, session.id) || peacockMythosSessionBlocked(this.ctx, peacockMythosSessionParent(session.header))) continue;");
   return helpers + next;
 }
 
 export function clearedFileUploadSource(source) {
   if (source.includes(marker)) return source;
-  let next = once(source, "\t\tassertOrdinaryAgent(agent) {", "\t\tassertOrdinaryAgent(agent) {\n\t\t\tnanomuseSessionGuard(this.ctx, agent.id, peacock-mythosSessionParent(agent.session.header));");
-  next = once(next, "\t\tasync resolveAgent(sessionId) {", "\t\tasync resolveAgent(sessionId) {\n\t\t\tnanomuseSessionGuard(this.ctx, sessionId);");
-  next = once(next, "\t\t\tif (this.ctx.agents.get(agent.id) !== agent)", "\t\t\tnanomuseSessionGuard(this.ctx, agent.id, peacock-mythosSessionParent(agent.session.header));\n\t\t\tif (this.ctx.agents.get(agent.id) !== agent)");
+  let next = once(source, "\t\tassertOrdinaryAgent(agent) {", "\t\tassertOrdinaryAgent(agent) {\n\t\t\tpeacockMythosSessionGuard(this.ctx, agent.id, peacockMythosSessionParent(agent.session.header));");
+  next = once(next, "\t\tasync resolveAgent(sessionId) {", "\t\tasync resolveAgent(sessionId) {\n\t\t\tpeacockMythosSessionGuard(this.ctx, sessionId);");
+  next = once(next, "\t\t\tif (this.ctx.agents.get(agent.id) !== agent)", "\t\t\tpeacockMythosSessionGuard(this.ctx, agent.id, peacockMythosSessionParent(agent.session.header));\n\t\t\tif (this.ctx.agents.get(agent.id) !== agent)");
   return helpers + next;
 }
 
