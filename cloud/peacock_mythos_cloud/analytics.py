@@ -1672,7 +1672,11 @@ class Analytics:
             g["disabled"] += int(r["disabled"] or 0)
         last_rows = sorted(
             (
-                {"family": k, **v, "app": k.startswith(("Peacock Mythos-", "deepseek-harness", "Mozilla", "Minis")) or k == "Peacock Mythos"}
+                {
+                    "family": k,
+                    **v,
+                    "app": k.startswith(("Peacock Mythos-", "deepseek-harness", "Mozilla", "Minis")) or k == "Peacock Mythos",
+                }
                 for k, v in last.items()
             ),
             key=lambda r: -r["accounts"],

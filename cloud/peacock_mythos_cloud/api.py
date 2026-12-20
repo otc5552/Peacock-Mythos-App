@@ -2104,7 +2104,11 @@ def create_app(
         finally:
             cloud.settle(caller, request_id)
         return JSONResponse(
-            content={"created": int(time.time()), "data": [{"b64_json": base64.b64encode(png).decode()}], "peacock-mythos": {"charged": charged}},
+            content={
+                "created": int(time.time()),
+                "data": [{"b64_json": base64.b64encode(png).decode()}],
+                "peacock-mythos": {"charged": charged},
+            },
             headers={"x-peacockmythos-charged": str(charged)},
         )
 
@@ -2158,7 +2162,11 @@ def create_app(
         finally:
             cloud.settle(caller, request_id)
         return JSONResponse(
-            content={"created": int(time.time()), "data": [{"b64_json": base64.b64encode(png).decode()}], "peacock-mythos": {"charged": charged}},
+            content={
+                "created": int(time.time()),
+                "data": [{"b64_json": base64.b64encode(png).decode()}],
+                "peacock-mythos": {"charged": charged},
+            },
             headers={"x-peacockmythos-charged": str(charged)},
         )
 

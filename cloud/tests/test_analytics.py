@@ -377,7 +377,8 @@ async def test_every_chat_leaves_a_calls_row_with_its_shape_and_how_it_went(stac
         "ok",
     ]
     assert all(
-        c["account_id"] == aid and c["platform"] == "ios" and c["family"] == "Peacock Mythos" and c["model"] == got[0]["model"] for c in got[:5]
+        c["account_id"] == aid and c["platform"] == "ios" and c["family"] == "Peacock Mythos" and c["model"] == got[0]["model"]
+        for c in got[:5]
     )
     first, streamed, called, rejected, rejected_stream, boom, boom_stream, retried = got
     assert first["stream"] == 0 and first["prompt_tokens"] == 100 and first["completion_tokens"] == 50 and first["messages"] == 1

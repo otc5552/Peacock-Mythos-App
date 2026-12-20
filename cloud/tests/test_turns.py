@@ -135,7 +135,11 @@ def _own(i: str, conversation: str, turn: int, step: int, messages: list, reply:
 async def test_the_record_is_read_one_question_at_a_time(tmp_path):
     app, client, sender, up, cloud = relay(tmp_path)
     data = await sign_up(client, sender, identifier="turns-a@example.com")
-    headers = {"Authorization": f"Bearer {data['api_key']}", "User-Agent": "Peacock Mythos-Desktop/1.0.7", "X-PeacockMythos-Device": "mac-1"}
+    headers = {
+        "Authorization": f"Bearer {data['api_key']}",
+        "User-Agent": "Peacock Mythos-Desktop/1.0.7",
+        "X-PeacockMythos-Device": "mac-1",
+    }
     assert (await client.post("/v1/me/contribute", headers=headers, json={"on": True})).status_code == 200
     r = await client.put(f"/v1/blobs/{PNG_SHA}", headers={**headers, "Content-Type": "image/png"}, content=PNG_1PX)
     assert r.status_code == 200
@@ -266,7 +270,11 @@ async def test_the_record_is_read_one_question_at_a_time(tmp_path):
 async def test_the_rows_kept_before_get_their_keys_from_the_backfill(tmp_path):
     app, client, sender, up, cloud = relay(tmp_path)
     data = await sign_up(client, sender, identifier="turns-b@example.com")
-    headers = {"Authorization": f"Bearer {data['api_key']}", "User-Agent": "Peacock Mythos-Android/1.0.8", "X-PeacockMythos-Conversation": "c-1"}
+    headers = {
+        "Authorization": f"Bearer {data['api_key']}",
+        "User-Agent": "Peacock Mythos-Android/1.0.8",
+        "X-PeacockMythos-Conversation": "c-1",
+    }
     assert (await client.post("/v1/me/contribute", headers=headers, json={"on": True})).status_code == 200
     ask = [{"role": "user", "content": "find the file"}]
     read = {

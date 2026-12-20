@@ -10,7 +10,15 @@ import pytest
 from test_cloud import APP_UA, sign_up
 
 from peacock_mythos_cloud.api import create_app
-from peacock_mythos_cloud.config import PREVIOUS_CLOUD_MODEL, QIANFAN_BASE, QIANFAN_CHAT, QIANFAN_GUI, QIANFAN_IMAGE, QIANFAN_VIDEO, Settings
+from peacock_mythos_cloud.config import (
+    PREVIOUS_CLOUD_MODEL,
+    QIANFAN_BASE,
+    QIANFAN_CHAT,
+    QIANFAN_GUI,
+    QIANFAN_IMAGE,
+    QIANFAN_VIDEO,
+    Settings,
+)
 from peacock_mythos_cloud.db import Database
 from peacock_mythos_cloud.senders import LogSender
 from peacock_mythos_cloud.service import Cloud

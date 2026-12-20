@@ -1413,9 +1413,9 @@ async def test_members_see_the_models_under_the_key_and_pick():
         "image",
     ]
     assert extra["qwen3-vl-plus"]["peacock-mythos"]["verified"] is False  # the name's word, no probe asked
-    assert extra["qwen-image-edit-max"]["peacock-mythos"]["kind"] == "image" and extra["wan2.7-image"]["architecture"]["output_modalities"] == [
-        "image"
-    ]
+    assert extra["qwen-image-edit-max"]["peacock-mythos"]["kind"] == "image" and extra["wan2.7-image"]["architecture"][
+        "output_modalities"
+    ] == ["image"]
     assert listing["peacock-mythos"]["catalog"] == {"models": 5, "error": "", "probing": False}
     # the provider was asked with the operator's key, once; the second read is from the cache
     asked = [q for q in up.state.requests if q[0] == "models"]
