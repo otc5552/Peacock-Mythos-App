@@ -76,7 +76,7 @@
     "bundle": {
       "patch": [
         "./cordis.patch.yml",
-        "./presets/peacock_mythos.patch.yml"
+        "./presets/nanomuse.patch.yml"
       ]
     },
     "client": {
