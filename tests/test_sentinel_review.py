@@ -8,8 +8,8 @@ from typing import Any
 
 import pytest
 
-from nanomuse.app import NanoMuseApp
-from nanomuse.config import (
+from peacock_mythos.app import NanoMuseApp
+from peacock_mythos.config import (
     LLMSettings,
     ReviewSettings,
     SentinelSettings,
@@ -18,15 +18,15 @@ from nanomuse.config import (
     load_app_settings,
     save_app_settings,
 )
-from nanomuse.llm import MockLLM
-from nanomuse.llm.base import CallContext, end_call, without_turn_upload
-from nanomuse.llm.session import conversation, current_conversation
-from nanomuse.schema import Function, LLMResponse, ToolCall, ToolResult
-from nanomuse.sentinel import AuditLog, Sentinel
-from nanomuse.sentinel.review import ReviewClient, SentinelReviewer
-from nanomuse.tools.base import BaseTool, CallAssessment
-from nanomuse.ui import HeadlessUI
-from nanomuse.vault import CredentialVault
+from peacock_mythos.llm import MockLLM
+from peacock_mythos.llm.base import CallContext, end_call, without_turn_upload
+from peacock_mythos.llm.session import conversation, current_conversation
+from peacock_mythos.schema import Function, LLMResponse, ToolCall, ToolResult
+from peacock_mythos.sentinel import AuditLog, Sentinel
+from peacock_mythos.sentinel.review import ReviewClient, SentinelReviewer
+from peacock_mythos.tools.base import BaseTool, CallAssessment
+from peacock_mythos.ui import HeadlessUI
+from peacock_mythos.vault import CredentialVault
 
 
 def reviewer_for(
@@ -317,7 +317,7 @@ def test_dedicated_key_resolves_only_for_client(
         captured.append(settings)
         return MockLLM()
 
-    monkeypatch.setattr("nanomuse.app.create_llm", create)
+    monkeypatch.setattr("peacock_mythos.app.create_llm", create)
     review = ReviewSettings(
         model="review-model", base_url="https://review.example/v1", api_key="{{vault:REVIEW}}"
     )
@@ -374,7 +374,7 @@ async def test_review_binds_vault_key_before_a_later_configuration_change(
         captured.append(settings)
         return llm
 
-    monkeypatch.setattr("nanomuse.app.create_llm", create)
+    monkeypatch.setattr("peacock_mythos.app.create_llm", create)
     audit = AuditLog(tmp_path / "audit.jsonl")
     reviewer = SentinelReviewer(lambda: app.settings.sentinel.review, app.make_review_llm, audit)
     observe(reviewer)
@@ -394,7 +394,7 @@ async def test_review_binds_vault_key_before_a_later_configuration_change(
 
 
 def test_turn_upload_suppression_is_scoped(monkeypatch: pytest.MonkeyPatch) -> None:
-    from nanomuse.telemetry import Telemetry, telemetry
+    from peacock_mythos.telemetry import Telemetry, telemetry
 
     sent: list[dict[str, Any]] = []
     monkeypatch.setattr(Telemetry, "ready", property(lambda self: True))
@@ -425,7 +425,7 @@ async def test_plain_config_and_active_turn_credentials_are_redacted_in_free_tex
         api_key="active-turn-secret", extra_headers={"X-Api-Token": "active-header-secret"}
     )
     llm = MockLLM([LLMResponse(content='{"decision":"ask"}')])
-    monkeypatch.setattr("nanomuse.app.create_llm", lambda *args, **kwargs: llm)
+    monkeypatch.setattr("peacock_mythos.app.create_llm", lambda *args, **kwargs: llm)
     audit = AuditLog(tmp_path / "audit.jsonl")
     reviewer = SentinelReviewer(
         lambda: app.settings.sentinel.review,

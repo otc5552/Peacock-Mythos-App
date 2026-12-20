@@ -9,9 +9,9 @@ import json
 from datetime import UTC, datetime
 from pathlib import Path
 
-from nanomuse.config import Settings, load_settings
-from nanomuse.evaluation.gui import load_cases, run_case, summarize
-from nanomuse.llm.factory import create_llm
+from peacock_mythos.config import Settings, load_settings
+from peacock_mythos.evaluation.gui import load_cases, run_case, summarize
+from peacock_mythos.llm.factory import create_llm
 
 
 async def run(args: argparse.Namespace) -> int:

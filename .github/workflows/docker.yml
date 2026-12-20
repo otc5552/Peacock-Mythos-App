@@ -53,8 +53,8 @@ jobs:
             type=raw,value=latest,enable=${{ startsWith(github.ref, 'refs/tags/v') && !contains(github.ref_name, '-') }}
           # what the image holds, in pyproject.toml's words (the hands are not in it)
           labels: |
-            org.opencontainers.image.title=nanoMuse
-            org.opencontainers.image.description=nanoMuse, an open-source personal agent for every device you own: the runtime in a container, with the agent, the Sentinel that decides what may run, and the web app. Bring your own model.
+            org.opencontainers.image.title=Peacock Mythos
+            org.opencontainers.image.description=Peacock Mythos, an open-source personal agent for every device you own: the runtime in a container, with the agent, the Sentinel that decides what may run, and the web app. Bring your own model.
             org.opencontainers.image.licenses=GPL-3.0-or-later
 
       - name: Build and push
@@ -86,8 +86,8 @@ jobs:
             type=semver,pattern={{major}}.{{minor}}
             type=raw,value=latest,enable=${{ startsWith(github.ref, 'refs/tags/v') && !contains(github.ref_name, '-') }}
           labels: |
-            org.opencontainers.image.title=nanoMuse (with browser)
-            org.opencontainers.image.description=nanoMuse with Chromium bundled for the browser tool.
+            org.opencontainers.image.title=Peacock Mythos (with browser)
+            org.opencontainers.image.description=Peacock Mythos with Chromium bundled for the browser tool.
             org.opencontainers.image.licenses=GPL-3.0-or-later
 
       - name: Build and push (browser)

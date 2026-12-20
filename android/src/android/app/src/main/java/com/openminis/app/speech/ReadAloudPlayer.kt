@@ -61,7 +61,7 @@ import kotlin.coroutines.resume
  *
  * Not thread-safe beyond the channel; call from the main thread.
  */
-// nanoMuse: selection playback and automatic replies have separate enable policies.
+// Peacock Mythos: selection playback and automatic replies have separate enable policies.
 class ReadAloudPlayer(context: Context, private val manualSelection: Boolean = false) {
 
     private val appContext = context.applicationContext
@@ -214,7 +214,7 @@ class ReadAloudPlayer(context: Context, private val manualSelection: Boolean = f
         // isEnabled && !isMuted` gates production. Dropping here rather than at
         // playback keeps a long mute from piling up a backlog that would all
         // blurt out on un-mute.
-        // nanoMuse: keep the same selection/reply policy when resuming after capture.
+        // Peacock Mythos: keep the same selection/reply policy when resuming after capture.
         if (!VoiceOutputState.permitsPlayback(manualSelection)) return
         // [T-android-tts-scope-align] Mic-capture suppression, from iOS
         // canSpeakNow (feedDynamicTTS logs "DROP — read-replies off
@@ -421,7 +421,7 @@ class ReadAloudPlayer(context: Context, private val manualSelection: Boolean = f
                         input = text,
                         model = modelEntry.model.id,
                         voice = modelEntry.model.id,
-                        // nanoMuse: Qwen TTS returns WAV; request the provider's actual format.
+                        // Peacock Mythos: Qwen TTS returns WAV; request the provider's actual format.
                         responseFormat = voice.preferredOutputFormat(modelEntry.model.id),
                     ),
                 )

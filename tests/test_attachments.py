@@ -15,14 +15,14 @@ from fastapi.testclient import TestClient
 from openai import AsyncOpenAI
 from PIL import Image
 
-from nanomuse.agent import Incoming, MuseAgent
-from nanomuse.config import LLMSettings, Settings, apply_app_settings
-from nanomuse.llm import MockLLM
-from nanomuse.llm import openai_chat as chat_mod
-from nanomuse.llm.openai_chat import OpenAIChatLLM
-from nanomuse.llm.openai_responses import _to_input_items
-from nanomuse.llm.prompt_tools import PromptToolAdapter
-from nanomuse.llm.vision import (
+from peacock_mythos.agent import Incoming, MuseAgent
+from peacock_mythos.config import LLMSettings, Settings, apply_app_settings
+from peacock_mythos.llm import MockLLM
+from peacock_mythos.llm import openai_chat as chat_mod
+from peacock_mythos.llm.openai_chat import OpenAIChatLLM
+from peacock_mythos.llm.openai_responses import _to_input_items
+from peacock_mythos.llm.prompt_tools import PromptToolAdapter
+from peacock_mythos.llm.vision import (
     REMOVED_NOTE,
     content_parts,
     image_data_url,
@@ -30,12 +30,12 @@ from nanomuse.llm.vision import (
     says_no_images,
     without_images,
 )
-from nanomuse.schema import Attachment, Function, LLMResponse, Message, ToolCall
-from nanomuse.sentinel import AuditLog, Sentinel
-from nanomuse.server.api import create_app
-from nanomuse.server.service import MuseService
-from nanomuse.tools import Files, Terminate, ToolCollection
-from nanomuse.ui import HeadlessUI
+from peacock_mythos.schema import Attachment, Function, LLMResponse, Message, ToolCall
+from peacock_mythos.sentinel import AuditLog, Sentinel
+from peacock_mythos.server.api import create_app
+from peacock_mythos.server.service import MuseService
+from peacock_mythos.tools import Files, Terminate, ToolCollection
+from peacock_mythos.ui import HeadlessUI
 
 
 def make_pdf(text: str) -> bytes:

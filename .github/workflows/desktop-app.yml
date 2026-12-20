@@ -1,20 +1,20 @@
-# nanoMuse Desktop: the desktop built on DeepSeek Harness (harness/desktop, Electron), with
-# dsh and the nanoMuse bundle staged inside and the runtime for the hands bundled:
+# Peacock Mythos Desktop: the desktop built on DeepSeek Harness (harness/desktop, Electron), with
+# dsh and the Peacock Mythos bundle staged inside and the runtime for the hands bundled:
 #
-#   Windows  nanoMuse-Desktop-<v>-win-x64.exe        (NSIS installer)
+#   Windows  Peacock Mythos-Desktop-<v>-win-x64.exe        (NSIS installer)
 #            + latest.yml and the .exe.blockmap      (what electron-updater reads: the
 #                                                     desktop's in-app update, from the
 #                                                     release or the download mirror)
-#   macOS    nanoMuse-Desktop-<v>-mac-arm64.dmg / -x64.dmg  (+ .zip)
-#   Linux    nanoMuse-Desktop-<v>-linux-x64.AppImage / .deb / .tar.gz, -linux-arm64.deb
+#   macOS    Peacock Mythos-Desktop-<v>-mac-arm64.dmg / -x64.dmg  (+ .zip)
+#   Linux    Peacock Mythos-Desktop-<v>-linux-x64.AppImage / .deb / .tar.gz, -linux-arm64.deb
 #
-# Each platform builds the bundle (harness/dsh-nanomuse: pnpm build, test, pack), stages dsh
+# Each platform builds the bundle (harness/dsh-peacock-mythos: pnpm build, test, pack), stages dsh
 # next to it with npm (scripts/prepare-dsh.mjs, the platform's own native prebuilds), builds
 # the runtime (scripts/desktop-app/build-runtime.py --target harness/desktop/runtime, a
 # PyInstaller build), runs the shell's own tests (harness/desktop: npm test), wraps it all
 # with electron-builder, and then boots the unpacked app's harness once in Node mode (scripts/smoke.mjs) to see the Host
 # come up with the bundle's rows. On macOS the Swift helper that holds the hands' permissions
-# (harness/desktop/mac/computer-use/build.sh → "nanoMuse Computer Use.app") is built first and
+# (harness/desktop/mac/computer-use/build.sh → "Peacock Mythos Computer Use.app") is built first and
 # electron-builder lays out the .app with it inside;
 # scripts/desktop-app/package-mac.sh ad-hoc signs it (or signs and notarizes with the Apple
 # secrets; docs/desktop.md says how they are made) and writes the zip and an APFS dmg.
@@ -132,7 +132,7 @@ jobs:
       - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: ${{ steps.pnpm-store.outputs.path }}
-          key: pnpm-store-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('harness/dsh-nanomuse/pnpm-lock.yaml') }}
+          key: pnpm-store-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('harness/dsh-peacock-mythos/pnpm-lock.yaml') }}
           restore-keys: pnpm-store-${{ runner.os }}-${{ runner.arch }}-
       - name: Linux packages the runtime and the installers need
         if: runner.os == 'Linux'
@@ -144,7 +144,7 @@ jobs:
             sudo apt-get install -y --no-install-recommends xdotool libfuse2 rpm
           fi
       - name: The bundle
-        working-directory: harness/dsh-nanomuse
+        working-directory: harness/dsh-peacock-mythos
         shell: bash
         run: |
           pnpm install --frozen-lockfile
@@ -154,7 +154,7 @@ jobs:
           VERSION=$(node -p "require('./package.json').version")
           SHELL_VERSION=$(node -p "require('../desktop/package.json').version")
           if [ "$VERSION" != "$SHELL_VERSION" ]; then
-            echo "harness/dsh-nanomuse is $VERSION, harness/desktop is $SHELL_VERSION; the release recipe bumps both" >&2
+            echo "harness/dsh-peacock-mythos is $VERSION, harness/desktop is $SHELL_VERSION; the release recipe bumps both" >&2
             exit 1
           fi
       - name: The harness, staged
@@ -202,11 +202,11 @@ jobs:
           else
             npm run dist
           fi
-      - name: The helper that holds the hands' permissions (macOS, nanoMuse Computer Use.app, Swift)
+      - name: The helper that holds the hands' permissions (macOS, Peacock Mythos Computer Use.app, Swift)
         if: runner.os == 'macOS'
         shell: bash
         # a universal bundle (arm64 + x86_64) under harness/desktop/mac/computer-use/build/,
-        # which electron-builder.yml copies into nanoMuse.app/Contents/Helpers
+        # which electron-builder.yml copies into Peacock Mythos.app/Contents/Helpers
         run: harness/desktop/mac/computer-use/build.sh
       - name: The app (macOS, signed and notarized with the Apple secrets, ad-hoc without; zip and APFS dmg by hand)
         if: runner.os == 'macOS'
@@ -219,8 +219,8 @@ jobs:
           APP_STORE_CONNECT_ISSUER_ID: ${{ secrets.APP_STORE_CONNECT_ISSUER_ID }}
           APP_STORE_CONNECT_KEY_P8: ${{ secrets.APP_STORE_CONNECT_KEY_P8 }}
           APP_DIR: harness/desktop
-          APP_NAME: nanoMuse
-          ARTIFACT: nanoMuse-Desktop
+          APP_NAME: Peacock Mythos
+          ARTIFACT: Peacock Mythos-Desktop
         run: |
           npm ci
           npm run typecheck
@@ -251,7 +251,7 @@ jobs:
           7z e -y -r -onsis-check dist/*.exe app-64.7z > /dev/null
           7z l nsis-check/app-64.7z > nsis-check/list.txt
           for mood in idle working waiting happy; do
-            grep -Eq "dsh-nanomuse[/\\\\]assets[/\\\\]dragon-$mood\.mp4" nsis-check/list.txt || { echo "the installer's archive lacks dsh-nanomuse/assets/dragon-$mood.mp4" >&2; exit 1; }
+            grep -Eq "dsh-peacock-mythos[/\\\\]assets[/\\\\]dragon-$mood\.mp4" nsis-check/list.txt || { echo "the installer's archive lacks dsh-peacock-mythos/assets/dragon-$mood.mp4" >&2; exit 1; }
           done
           echo "the installer's archive carries the four clips"
       # The update assets the release must carry (electron-builder.yml, win.publish: latest.yml,
@@ -271,7 +271,7 @@ jobs:
         run: ls -la dist | grep -Ev "^total|builder-" || true
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: nanomuse-desktop-${{ matrix.label }}
+          name: peacock-mythos-desktop-${{ matrix.label }}
           path: |
             harness/desktop/dist/*.AppImage
             harness/desktop/dist/*.deb
@@ -296,7 +296,7 @@ jobs:
     steps:
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
-          pattern: nanomuse-desktop-*
+          pattern: peacock-mythos-desktop-*
           path: packages
           merge-multiple: true
       - name: Attach to the release
@@ -314,17 +314,17 @@ jobs:
           gh release view "$TAG" -R "$REPO" >/dev/null
           VERSION="${TAG#v}"
           required=(
-            "nanoMuse-Desktop-$VERSION-win-x64.exe"
-            "nanoMuse-Desktop-$VERSION-win-x64.exe.blockmap"
+            "Peacock Mythos-Desktop-$VERSION-win-x64.exe"
+            "Peacock Mythos-Desktop-$VERSION-win-x64.exe.blockmap"
             "latest.yml"
-            "nanoMuse-Desktop-$VERSION-mac-arm64.dmg"
-            "nanoMuse-Desktop-$VERSION-mac-arm64.zip"
-            "nanoMuse-Desktop-$VERSION-mac-x64.dmg"
-            "nanoMuse-Desktop-$VERSION-mac-x64.zip"
-            "nanoMuse-Desktop-$VERSION-linux-x64.AppImage"
-            "nanoMuse-Desktop-$VERSION-linux-x64.deb"
-            "nanoMuse-Desktop-$VERSION-linux-x64.tar.gz"
-            "nanoMuse-Desktop-$VERSION-linux-arm64.deb"
+            "Peacock Mythos-Desktop-$VERSION-mac-arm64.dmg"
+            "Peacock Mythos-Desktop-$VERSION-mac-arm64.zip"
+            "Peacock Mythos-Desktop-$VERSION-mac-x64.dmg"
+            "Peacock Mythos-Desktop-$VERSION-mac-x64.zip"
+            "Peacock Mythos-Desktop-$VERSION-linux-x64.AppImage"
+            "Peacock Mythos-Desktop-$VERSION-linux-x64.deb"
+            "Peacock Mythos-Desktop-$VERSION-linux-x64.tar.gz"
+            "Peacock Mythos-Desktop-$VERSION-linux-arm64.deb"
           )
           for asset in "${required[@]}"; do
             test -f "packages/$asset" || {

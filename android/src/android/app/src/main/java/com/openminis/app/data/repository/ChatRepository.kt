@@ -11,10 +11,10 @@ import java.util.UUID
 
 class ChatRepository(internal val dao: ChatDao) {
 
-    // nanoMuse: signed in, the list is the account's: chats synced under another account stay on the phone, out of sight (contract C10);
+    // Peacock Mythos: signed in, the list is the account's: chats synced under another account stay on the phone, out of sight (contract C10);
     // the feed's working conversation is the agent's, not a chat of the person's, and stays out too (FeedFlow.hidden)
     fun observeSessions(): Flow<List<ChatSessionEntity>> =
-        kotlinx.coroutines.flow.combine(dao.observeSessions(), io.github.nanomuse.sync.ConversationSync.hidden, io.github.nanomuse.feed.FeedFlow.hidden) { list, hidden, feed ->
+        kotlinx.coroutines.flow.combine(dao.observeSessions(), io.github.peacockmythos.sync.ConversationSync.hidden, io.github.peacockmythos.feed.FeedFlow.hidden) { list, hidden, feed ->
             if (hidden.isEmpty() && feed.isEmpty()) list else list.filter { it.id !in hidden && it.id !in feed }
         }
 
@@ -38,7 +38,7 @@ class ChatRepository(internal val dao: ChatDao) {
             memoryEnabled = if (memoryEnabled) 1 else 0,
         )
         dao.insertSession(session)
-        io.github.nanomuse.account.AccountData.claim(session.id) // nanoMuse: the chat belongs to whoever is signed in now (contract C12)
+        io.github.peacockmythos.account.AccountData.claim(session.id) // Peacock Mythos: the chat belongs to whoever is signed in now (contract C12)
         return session
     }
 
@@ -98,12 +98,12 @@ class ChatRepository(internal val dao: ChatDao) {
 
     suspend fun updateSessionTitle(id: String, title: String) {
         dao.updateSessionTitle(id, title, System.currentTimeMillis())
-        io.github.nanomuse.sync.ConversationSync.changed() // nanoMuse: the new title reaches the account's other devices
+        io.github.peacockmythos.sync.ConversationSync.changed() // Peacock Mythos: the new title reaches the account's other devices
     }
 
     suspend fun updateSessionTitleAndCategory(id: String, title: String, category: String?) {
         dao.updateSessionTitleAndCategory(id, title, category, System.currentTimeMillis())
-        io.github.nanomuse.sync.ConversationSync.changed() // nanoMuse
+        io.github.peacockmythos.sync.ConversationSync.changed() // Peacock Mythos
     }
 
     suspend fun updateSessionModel(sessionId: String, modelId: String) {
@@ -115,14 +115,14 @@ class ChatRepository(internal val dao: ChatDao) {
     }
 
     suspend fun deleteSession(id: String) {
-        // nanoMuse: deleted history must not reappear as a later Hands run note.
-        io.github.nanomuse.hands.HandsRunMemory.shared.clear(id)
+        // Peacock Mythos: deleted history must not reappear as a later Hands run note.
+        io.github.peacockmythos.hands.HandsRunMemory.shared.clear(id)
         dao.deleteMessages(id)
         dao.deleteSession(id)
-        // nanoMuse: local access metadata must not outlive a deleted conversation.
-        io.github.nanomuse.guard.SessionAccess.deleted(id)
-        io.github.nanomuse.guard.Grants.clearSession(id) // nanoMuse
-        io.github.nanomuse.sync.ConversationSync.changed() // nanoMuse: a tombstone goes to the other devices
+        // Peacock Mythos: local access metadata must not outlive a deleted conversation.
+        io.github.peacockmythos.guard.SessionAccess.deleted(id)
+        io.github.peacockmythos.guard.Grants.clearSession(id) // Peacock Mythos
+        io.github.peacockmythos.sync.ConversationSync.changed() // Peacock Mythos: a tombstone goes to the other devices
     }
 
     // ─── Session groups ("folders") ────────────────────────────────────────
@@ -264,13 +264,13 @@ class ChatRepository(internal val dao: ChatDao) {
      * are prevented by the cap in [appendMessage].
      */
     suspend fun loadMessages(sessionId: String): List<MessageEntity> {
-        // nanoMuse: callers needing a full raw list share the same bounded reader.
+        // Peacock Mythos: callers needing a full raw list share the same bounded reader.
         val out = ArrayList<MessageEntity>()
         visitMessagePages(sessionId) { out.addAll(it) }
         return out
     }
 
-    // nanoMuse: restore can convert each bounded page without retaining the entire raw transcript.
+    // Peacock Mythos: restore can convert each bounded page without retaining the entire raw transcript.
     suspend fun visitMessagePages(
         sessionId: String,
         consume: suspend (List<MessageEntity>) -> Unit,
@@ -335,10 +335,10 @@ class ChatRepository(internal val dao: ChatDao) {
     }
 
     suspend fun deleteMessagesAfter(sessionId: String, keepCount: Int) {
-        // nanoMuse: edited or regenerated history invalidates prior screen-task context.
-        io.github.nanomuse.hands.HandsRunMemory.shared.clear(sessionId)
+        // Peacock Mythos: edited or regenerated history invalidates prior screen-task context.
+        io.github.peacockmythos.hands.HandsRunMemory.shared.clear(sessionId)
         dao.deleteMessagesAfter(sessionId, keepCount)
-        io.github.nanomuse.sync.ConversationSync.changed() // nanoMuse: an edit or regenerate — the cut rows become tombstones
+        io.github.peacockmythos.sync.ConversationSync.changed() // Peacock Mythos: an edit or regenerate — the cut rows become tombstones
     }
 
     /**
@@ -401,7 +401,7 @@ class ChatRepository(internal val dao: ChatDao) {
             partsJson = capped,
             createdAt = now,
             tokenUsage = tokenUsage,
-            sortOrder = 0, // nanoMuse: appendWithPreview assigns the next position inside the transaction
+            sortOrder = 0, // Peacock Mythos: appendWithPreview assigns the next position inside the transaction
             reasoningContent = reasoningContent,
             modelId = modelSnapshot?.modelId,
             modelDisplayName = modelSnapshot?.displayName,
@@ -420,9 +420,9 @@ class ChatRepository(internal val dao: ChatDao) {
         //
         // The row's own timestamp is still worth recording: it is what keeps
         // the session sorted as recently-active while a long tool chain runs.
-        val stored = dao.appendWithPreview(message, extractTextPreview(capped)) // nanoMuse: one commit for row and session metadata
-        // nanoMuse: a moment after the turn's last row, the chat reaches the account's other devices
-        io.github.nanomuse.sync.ConversationSync.changed()
+        val stored = dao.appendWithPreview(message, extractTextPreview(capped)) // Peacock Mythos: one commit for row and session metadata
+        // Peacock Mythos: a moment after the turn's last row, the chat reaches the account's other devices
+        io.github.peacockmythos.sync.ConversationSync.changed()
         return stored
     }
 

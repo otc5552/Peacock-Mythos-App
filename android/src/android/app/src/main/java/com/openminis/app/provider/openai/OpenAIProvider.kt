@@ -22,7 +22,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
-import kotlinx.coroutines.Job // nanoMuse: bind the socket to this request's producer.
+import kotlinx.coroutines.Job // Peacock Mythos: bind the socket to this request's producer.
 import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.job
 import kotlinx.coroutines.flow.Flow
@@ -52,7 +52,7 @@ import java.io.BufferedReader
 import java.io.InputStreamReader
 import java.util.concurrent.TimeUnit
 import com.openminis.app.provider.failOnSilentEmptyCompletion
-import io.github.nanomuse.chat.failOnIncompleteCompletion // nanoMuse: a partial EOF must enter bounded retry.
+import io.github.peacockmythos.chat.failOnIncompleteCompletion // Peacock Mythos: a partial EOF must enter bounded retry.
 
 class OpenAIProvider private constructor(
     private val apiKey: String?,
@@ -176,7 +176,7 @@ class OpenAIProvider private constructor(
 
     companion object {
         /**
-         * nanoMuse: Keep Codex OAuth response requests and model discovery on
+         * Peacock Mythos: Keep Codex OAuth response requests and model discovery on
          * the same compatibility version. A stale 0.144.1 response-client
          * identifier could be rejected even when a newer model catalogue
          * advertised the model as available.
@@ -401,7 +401,7 @@ class OpenAIProvider private constructor(
      * Only meaningful on the Codex OAuth path; everything else (the GPT-5.x
      * Codex models and their existing OAuth flow) is untouched by this gate.
      */
-    // nanoMuse: the OAuth catalogue and routing share the supported image-tool IDs.
+    // Peacock Mythos: the OAuth catalogue and routing share the supported image-tool IDs.
     internal val isCodexImageModel: Boolean get() = isOAuth && OpenAIModelsApi.codexImageModels.any { it.id == model.id }
 
     private suspend fun getToken(): String {
@@ -449,7 +449,7 @@ class OpenAIProvider private constructor(
         // a local proxy got reused on every retry (silent infinite hang).
         .connectionPool(com.openminis.app.network.NetworkMonitor.sharedLLMConnectionPool)
         .eventListenerFactory { OkHttpNetTraceListener() }
-        .proxyAuthenticator(io.github.nanomuse.net.OwnProviderProxy.authenticator) // nanoMuse: Settings → Network, a proxy with a password
+        .proxyAuthenticator(io.github.peacockmythos.net.OwnProviderProxy.authenticator) // Peacock Mythos: Settings → Network, a proxy with a password
         .build()
 
     /** Detect OpenRouter base URL. */
@@ -641,7 +641,7 @@ class OpenAIProvider private constructor(
         thinkingLevel: ThinkingLevel,
     ): Flow<LLMStreamChunk> = rawStreamMessage(
         messages, systemPrompt, maxTokens, temperature, imageParts, tools, thinkingLevel,
-    ).failOnSilentEmptyCompletion(name).failOnIncompleteCompletion() // nanoMuse: include partial stream drops.
+    ).failOnSilentEmptyCompletion(name).failOnIncompleteCompletion() // Peacock Mythos: include partial stream drops.
 
     private fun rawStreamMessage(
         messages: List<LLMMessage>,
@@ -710,8 +710,8 @@ class OpenAIProvider private constructor(
                 memBefore, serStartNs, failure = null,
             )
         }
-        // nanoMuse: OpenCode Go wants one stable id per conversation (io.github.nanomuse.net.OpenCodeSession); the relay's record takes the same id and, with it, where the call sits (io.github.nanomuse.cloud.CloudHeaders)
-        val request = buildRequest(bodyStr, if (io.github.nanomuse.net.OpenCodeSession.wants(basePath) || io.github.nanomuse.cloud.CloudHeaders.isCloud(extraHeaders)) derivePromptCacheKey(messages) else null, messages)
+        // Peacock Mythos: OpenCode Go wants one stable id per conversation (io.github.peacockmythos.net.OpenCodeSession); the relay's record takes the same id and, with it, where the call sits (io.github.peacockmythos.cloud.CloudHeaders)
+        val request = buildRequest(bodyStr, if (io.github.peacockmythos.net.OpenCodeSession.wants(basePath) || io.github.peacockmythos.cloud.CloudHeaders.isCloud(extraHeaders)) derivePromptCacheKey(messages) else null, messages)
         val headerMap = mutableMapOf<String, String>()
         for (name in request.headers.names()) {
             headerMap[name] = request.headers[name] ?: ""
@@ -751,7 +751,7 @@ class OpenAIProvider private constructor(
         // (b) evict THIS ONE connection on timeout.
         val watchState = CallWatchState()
         val call = client.newCall(request.newBuilder().tag(CallWatchState::class.java, watchState).build())
-        // nanoMuse: a blocked execute()/readLine() cannot reach an awaitClose at the end of the
+        // Peacock Mythos: a blocked execute()/readLine() cannot reach an awaitClose at the end of the
         // stream. A child Job with no work completes as soon as its producer is cancelled.
         val transport = Job(coroutineContext.job)
         transport.invokeOnCompletion { cause -> if (cause != null) call.cancel() }
@@ -816,7 +816,7 @@ class OpenAIProvider private constructor(
         val response = try {
             call.execute()
         } catch (e: IOException) {
-            coroutineContext.ensureActive() // nanoMuse: a cancelled decision must not be retried as a network error.
+            coroutineContext.ensureActive() // Peacock Mythos: a cancelled decision must not be retried as a network error.
             if (ttfbTimedOut.get()) {
                 throw LLMError.TransientError(
                     "no response from server (${STREAM_TTFB_TIMEOUT_MS / 1000}s TTFB) — check network/proxy",
@@ -839,7 +839,7 @@ class OpenAIProvider private constructor(
                     "headerKeys=${rh.names()} openAiHeaders=${openAiHdrs.associateWith { rh[it] ?: "" }}"
             )
         }
-        io.github.nanomuse.cloud.CloudHeaders.noteResponse(response) // nanoMuse: the id the relay gave the turn, for the events about it
+        io.github.peacockmythos.cloud.CloudHeaders.noteResponse(response) // Peacock Mythos: the id the relay gave the turn, for the events about it
         if (!response.isSuccessful) {
             val errorBody = response.body?.string() ?: ""
             val retryAfterHeader = response.header("Retry-After")
@@ -1283,14 +1283,14 @@ class OpenAIProvider private constructor(
                     }
                 } else {
                     // Chat Completions API SSE parsing
-                    // Check for inline error (OpenRouter / nanoMuse Cloud sends error inside SSE with empty choices)
+                    // Check for inline error (OpenRouter / Peacock Mythos Cloud sends error inside SSE with empty choices)
                     val inlineError = event.optJSONObject("error")
                     if (inlineError != null) {
                         val code = inlineError.optInt("status", inlineError.optInt("code", 0))
                         val err = mapHttpError(code, event.toString())
                         throw err
                     }
-                    event.optJSONObject("nanomuse")?.let { io.github.nanomuse.cloud.NmStreamStatus.note(it) } // nanoMuse: the relay's "queued, N ahead" before the model speaks (docs/cloud.md)
+                    event.optJSONObject("peacock-mythos")?.let { io.github.peacockmythos.cloud.NmStreamStatus.note(it) } // Peacock Mythos: the relay's "queued, N ahead" before the model speaks (docs/cloud.md)
                     val choices = event.optJSONArray("choices")
                     if (choices != null && choices.length() > 0) {
                         val choice = choices.getJSONObject(0)
@@ -1494,10 +1494,10 @@ class OpenAIProvider private constructor(
                 )
             }
         } catch (e: Exception) {
-            // nanoMuse: a real user cancellation stays cancellation; transport failures
+            // Peacock Mythos: a real user cancellation stays cancellation; transport failures
             // close the channel with an LLMError so retry/error UI can observe them.
             if (e is CancellationException) throw e
-            coroutineContext.ensureActive() // nanoMuse: the blocked SSE read may have been released by cancellation.
+            coroutineContext.ensureActive() // Peacock Mythos: the blocked SSE read may have been released by cancellation.
             // T321: never silently swallow — log message + top-3 stack frames.
             val frames = e.stackTrace.take(3).joinToString(" | ") { "${it.className}.${it.methodName}:${it.lineNumber}" }
             com.openminis.app.logging.AppLogger.error(
@@ -1505,9 +1505,9 @@ class OpenAIProvider private constructor(
                 "[T321] stream parse exception: ${e.javaClass.simpleName}: ${e.message} @ $frames " +
                     "(events=$sseEventCount contentLen=$contentLen reasoningLen=$reasoningLen)"
             )
-            channel.close(mapError(e)) // nanoMuse: do not disguise network failure as cancellation.
+            channel.close(mapError(e)) // Peacock Mythos: do not disguise network failure as cancellation.
         } finally {
-            // nanoMuse: cleanup cannot replace the transport error with a raw close error.
+            // Peacock Mythos: cleanup cannot replace the transport error with a raw close error.
             runCatching { reader.close() }
             runCatching { response.close() }
         }
@@ -2396,7 +2396,7 @@ class OpenAIProvider private constructor(
      * the OAuth byte build, and the OkHttp RequestBody. Per-call peak heap
      * dropped by ~2× the body size (often tens of MB on long agent loops).
      */
-    private suspend fun buildRequest(bodyStr: String, conversationKey: String? = null, messages: List<LLMMessage> = emptyList()): Request { // nanoMuse: + conversationKey (OpenCode's session, the Cloud's conversation) and the messages (the Cloud's turn and step)
+    private suspend fun buildRequest(bodyStr: String, conversationKey: String? = null, messages: List<LLMMessage> = emptyList()): Request { // Peacock Mythos: + conversationKey (OpenCode's session, the Cloud's conversation) and the messages (the Cloud's turn and step)
         val token = getToken()
 
         if (isOAuth && !forceChatCompletions) {
@@ -2465,10 +2465,10 @@ class OpenAIProvider private constructor(
         for ((key, value) in extraHeaders) {
             builder.header(key, value)
         }
-        // nanoMuse: the conversation's id for OpenCode, or for the Cloud's record with where the call sits in it (run, turn, step, trajectory), before the per-call overrides so those still win
+        // Peacock Mythos: the conversation's id for OpenCode, or for the Cloud's record with where the call sits in it (run, turn, step, trajectory), before the per-call overrides so those still win
         conversationKey?.let {
-            if (io.github.nanomuse.net.OpenCodeSession.wants(basePath)) builder.header(io.github.nanomuse.net.OpenCodeSession.HEADER, it)
-            if (io.github.nanomuse.cloud.CloudHeaders.isCloud(extraHeaders)) io.github.nanomuse.cloud.CloudHeaders.forCall(it, messages).forEach { (k, v) -> builder.header(k, v) }
+            if (io.github.peacockmythos.net.OpenCodeSession.wants(basePath)) builder.header(io.github.peacockmythos.net.OpenCodeSession.HEADER, it)
+            if (io.github.peacockmythos.cloud.CloudHeaders.isCloud(extraHeaders)) io.github.peacockmythos.cloud.CloudHeaders.forCall(it, messages).forEach { (k, v) -> builder.header(k, v) }
         }
         // [T-android-model-use-passthrough-mode] Per-call chat header overrides,
         // applied AFTER the ctor extraHeaders → same-name REPLACE over any
@@ -2625,7 +2625,7 @@ class OpenAIProvider private constructor(
      * instruction. The <prompt> is the latest user text — plain string content
      * or the concatenated text parts of the last user message.
      */
-    internal fun buildCodexImageBody(messages: List<LLMMessage>): JSONObject { // nanoMuse: covered by catalogue wire tests
+    internal fun buildCodexImageBody(messages: List<LLMMessage>): JSONObject { // Peacock Mythos: covered by catalogue wire tests
         val lastUser = messages.lastOrNull { it.role == LLMMessage.Role.USER }
         val prompt = lastUser?.let { m ->
             m.content.takeIf { it.isNotBlank() }
@@ -2640,7 +2640,7 @@ class OpenAIProvider private constructor(
                 put("content", "Use the image generation tool to create: $prompt")
             }))
             put("store", false)
-            // nanoMuse: the original image tool uses its default. Variants specify the selected image model.
+            // Peacock Mythos: the original image tool uses its default. Variants specify the selected image model.
             put("tools", JSONArray().put(JSONObject().apply {
                 put("type", "image_generation")
                 if (model.id != "gpt-image-2") put("model", model.id)
@@ -3302,7 +3302,7 @@ class OpenAIProvider private constructor(
                 })
             }
         }
-        // nanoMuse: Responses rejects duplicate function_call call_id values across the
+        // Peacock Mythos: Responses rejects duplicate function_call call_id values across the
         // whole input. Rename later calls deterministically and queue each rewritten id so
         // parallel/repeated function_call_output items keep the same pairing. Deliberately
         // inspect call_id only: reasoning item ids and function_call item ids are untouched.
@@ -3480,22 +3480,22 @@ class OpenAIProvider private constructor(
     }
 
     private fun mapHttpError(statusCode: Int, body: String, retryAfterHeader: String? = null): LLMError {
-        // nanoMuse: the relay's "allowance used up" is a 429 with a structured body, and the
+        // Peacock Mythos: the relay's "allowance used up" is a 429 with a structured body, and the
         // ChatGPT plan's "region not supported" / "sign-in expired" / "nothing left" are a 403,
         // a 401 and a 429 whose bodies the mapping below drops; keep them for the chat's cards.
-        io.github.nanomuse.cloud.AllowanceSignal.noteHttpError(statusCode, body, fromRelay = io.github.nanomuse.net.OwnProviderProxy.isRelay(basePath))
-        io.github.nanomuse.net.ReachSignal.noteHttpError(
+        io.github.peacockmythos.cloud.AllowanceSignal.noteHttpError(statusCode, body, fromRelay = io.github.peacockmythos.net.OwnProviderProxy.isRelay(basePath))
+        io.github.peacockmythos.net.ReachSignal.noteHttpError(
             statusCode, body,
-            host = if (isOAuth && !forceChatCompletions) "chatgpt.com" else io.github.nanomuse.net.OwnProviderProxy.hostOf(basePath),
+            host = if (isOAuth && !forceChatCompletions) "chatgpt.com" else io.github.peacockmythos.net.OwnProviderProxy.hostOf(basePath),
             oauth = isOAuth,
         )
         if (statusCode == 401 || statusCode == 403) return LLMError.InvalidApiKey()
 
-        val errorObj = io.github.nanomuse.cloud.RelayRefusal.errorObject(body)
+        val errorObj = io.github.peacockmythos.cloud.RelayRefusal.errorObject(body)
         val errCode = errorObj?.optString("code", "")?.trim()?.lowercase().orEmpty()
         val errType = errorObj?.optString("type", "")?.trim()?.lowercase().orEmpty()
         val errPaused = errorObj?.optBoolean("paused", false) == true
-        val retryAfterS = io.github.nanomuse.cloud.RelayRefusal.parseRetryAfterSeconds(errorObj, retryAfterHeader)
+        val retryAfterS = io.github.peacockmythos.cloud.RelayRefusal.parseRetryAfterSeconds(errorObj, retryAfterHeader)
 
         val message = try {
             val json = JSONObject(body)
@@ -3507,27 +3507,27 @@ class OpenAIProvider private constructor(
         }
 
         val isPermanentQuota = errPaused ||
-            errCode in io.github.nanomuse.cloud.RelayRefusal.PERMANENT_QUOTA_CODES ||
-            io.github.nanomuse.cloud.RelayRefusal.isPermanentQuotaText(body)
+            errCode in io.github.peacockmythos.cloud.RelayRefusal.PERMANENT_QUOTA_CODES ||
+            io.github.peacockmythos.cloud.RelayRefusal.isPermanentQuotaText(body)
         if (statusCode == 429) {
             return LLMError.RateLimited(retryAfterS = retryAfterS, isPermanentQuota = isPermanentQuota)
         }
 
-        if (io.github.nanomuse.cloud.RelayRefusal.contentCheck(body) || errCode == "content_rejected") {
+        if (io.github.peacockmythos.cloud.RelayRefusal.contentCheck(body) || errCode == "content_rejected") {
             return LLMError.ProviderError(message)
         }
 
-        // nanoMuse: a gateway's 400 that says its own upstream gave nothing ("HTTP 0") is a blip to retry (#640)
-        if (statusCode == 400 && io.github.nanomuse.net.ModelBlip.saysUpstreamGaveNothing(message)) {
+        // Peacock Mythos: a gateway's 400 that says its own upstream gave nothing ("HTTP 0") is a blip to retry (#640)
+        if (statusCode == 400 && io.github.peacockmythos.net.ModelBlip.saysUpstreamGaveNothing(message)) {
             return LLMError.TransientError(message, retryAfterS = retryAfterS)
         }
 
         val isInlineTransient = !isPermanentQuota && (
-            errCode in io.github.nanomuse.cloud.RelayRefusal.TRANSIENT_CODES ||
+            errCode in io.github.peacockmythos.cloud.RelayRefusal.TRANSIENT_CODES ||
                 errCode.startsWith("upstream_5") ||
                 errType == "upstream" ||
                 errorObj?.optBoolean("retryable", false) == true ||
-                (statusCode == 0 && io.github.nanomuse.cloud.RelayRefusal.isTransientErrorText(message))
+                (statusCode == 0 && io.github.peacockmythos.cloud.RelayRefusal.isTransientErrorText(message))
             )
         if (isInlineTransient) {
             return LLMError.TransientError(message, retryAfterS = retryAfterS)

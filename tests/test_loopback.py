@@ -1,4 +1,4 @@
-"""The guarded socketpair: a timeout, the other loopback, an explanation (nanomuse/loopback.py)."""
+"""The guarded socketpair: a timeout, the other loopback, an explanation (peacock_mythos/loopback.py)."""
 
 from __future__ import annotations
 
@@ -6,7 +6,7 @@ import socket
 
 import pytest
 
-from nanomuse import loopback
+from peacock_mythos import loopback
 
 
 @pytest.fixture(autouse=True)

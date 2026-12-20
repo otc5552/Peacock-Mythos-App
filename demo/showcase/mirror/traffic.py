@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""nanomuse-traffic: how many people visit nanomuse.cn and download from it, by day.
+"""peacock-mythos-traffic: how many people visit nanomuse.cn and download from it, by day.
 
 Reads the JSON access log Caddy writes for the site (mirror/nanomuse.cn.caddy, kept for seven
 days) from where the last run stopped, and adds what it finds to a small SQLite database of
@@ -23,7 +23,7 @@ for a week is the only place they exist, and it stays on the box.
                          like the relay's DAY_OFFSET_H)
     GITHUB_TOKEN         optional; more API calls an hour
 
-Idempotent and safe to run by hand: `nanomuse-traffic`, or `nanomuse-traffic --report` for the
+Idempotent and safe to run by hand: `peacock-mythos-traffic`, or `peacock-mythos-traffic --report` for the
 last two weeks in the terminal. The systemd timer runs it every ten minutes.
 """
 
@@ -359,7 +359,7 @@ def ingest(conn: sqlite3.Connection) -> Tally:
 
 def github(url: str) -> object:
     req = urllib.request.Request(
-        url, headers={"Accept": "application/vnd.github+json", "User-Agent": "nanomuse-traffic"}
+        url, headers={"Accept": "application/vnd.github+json", "User-Agent": "peacock-mythos-traffic"}
     )
     if TOKEN:
         req.add_header("Authorization", f"Bearer {TOKEN}")

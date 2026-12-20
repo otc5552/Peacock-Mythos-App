@@ -1,6 +1,6 @@
 # The landing page (legacy)
 
-The nanoMuse homepage now lives in [nano-muse/nano-muse.github.io](https://github.com/nano-muse/nano-muse.github.io)
+The Peacock Mythos homepage now lives in [nano-muse/nano-muse.github.io](https://github.com/nano-muse/nano-muse.github.io)
 and is served at <https://nanomuse.cn/>, with a GitHub Pages copy at <https://nano-muse.github.io/>.
 `site/index.html` here is a redirect to it;
 the page below — the Python line's site with the promo film — is kept as `legacy.html` and

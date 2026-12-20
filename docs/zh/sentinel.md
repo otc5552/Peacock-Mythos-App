@@ -1,13 +1,13 @@
 # 哨兵（Sentinel）
 
-Meta 对 Muse 安全机制的描述是：模型与工具之间有独立的 Sentinel 智能体，负责审批敏感操作、隔离凭据并记录执行过程。nanoMuse 也将提出操作和执行检查分开。智能体不会自行执行工具，而是把调用交给 `Sentinel.guard()`。这里的审批，是让你决定是否允许具体操作：
+Meta 对 Muse 安全机制的描述是：模型与工具之间有独立的 Sentinel 智能体，负责审批敏感操作、隔离凭据并记录执行过程。Peacock Mythos 也将提出操作和执行检查分开。智能体不会自行执行工具，而是把调用交给 `Sentinel.guard()`。这里的审批，是让你决定是否允许具体操作：
 
 ```
 agent ──► Sentinel.guard() ──► policy ──► approval (if needed) ──► vault.resolve ──► execute
 agent ◄── redact(result)   ◄── taint bookkeeping ◄─────────────────────────────────────┘
 ```
 
-相关代码为 `nanomuse/sentinel/gate.py`，负责执行检查；`policy.py`，负责决策；`audit.py`，负责日志。凭据保险库位于 `nanomuse/vault/`。
+相关代码为 `peacock_mythos/sentinel/gate.py`，负责执行检查；`policy.py`，负责决策；`audit.py`，负责日志。凭据保险库位于 `peacock_mythos/vault/`。
 
 ## 风险级别 {#risk-levels}
 
@@ -28,7 +28,7 @@ agent ◄── redact(result)   ◄── taint bookkeeping ◄─────�
 
 工具还会声明 `reads_private_data`，表示调用会读取私密数据并将对话标为已污染；`egress` 表示会向外发送数据；可选的 `egress_target` 给出发送目的地。网络调用的目的地通常是主机名，`shell` 和 `python_execute` 无法确定，手机操作则使用 App ID。这些信息用于污染追踪，也就是在接触私密数据后检查数据可能流向哪里。
 
-`shell` 和 `python_execute` 启动子进程前，会移除可能含凭据的环境变量。包括名称匹配 `*KEY*`、`*TOKEN*`、`*SECRET*`、`*PASSW*`、`*CREDENTIAL*`、`*AUTH*`、`*COOKIE*`、`*SESSION*` 的变量；所有以 `NANOMUSE_`、`AWS_`、`AZURE_`、`GOOGLE_`、`GH_`、`GITHUB_`、`NPM_` 开头的变量；以及 `SSH_AUTH_SOCK`。因此，模型生成的代码无法从 `os.environ` 读取模型自己的 API key 或保险库密钥。API 是程序调用接口，key 是访问服务的密钥。这两个工具也不接受 `{{vault:NAME}}` 占位符，命令带占位符时会被拒绝并说明原因。保险库的真实值只交给已配置使用它们的连接器。编程 CLI，即 `coding_tool` 中的 Codex、Claude Code、Cursor，使用同样清理后的环境，但会补入各自账号变量：`OPENAI_*` / `CODEX_*`、`ANTHROPIC_*` / `CLAUDE_*`、`CURSOR_*`；当 `CLAUDE_CODE_USE_BEDROCK` / `_VERTEX` 指定使用云服务时，也会补入所需云凭据。其他运行时环境变量不会传入。
+`shell` 和 `python_execute` 启动子进程前，会移除可能含凭据的环境变量。包括名称匹配 `*KEY*`、`*TOKEN*`、`*SECRET*`、`*PASSW*`、`*CREDENTIAL*`、`*AUTH*`、`*COOKIE*`、`*SESSION*` 的变量；所有以 `PEACOCK_MYTHOS_`、`AWS_`、`AZURE_`、`GOOGLE_`、`GH_`、`GITHUB_`、`NPM_` 开头的变量；以及 `SSH_AUTH_SOCK`。因此，模型生成的代码无法从 `os.environ` 读取模型自己的 API key 或保险库密钥。API 是程序调用接口，key 是访问服务的密钥。这两个工具也不接受 `{{vault:NAME}}` 占位符，命令带占位符时会被拒绝并说明原因。保险库的真实值只交给已配置使用它们的连接器。编程 CLI，即 `coding_tool` 中的 Codex、Claude Code、Cursor，使用同样清理后的环境，但会补入各自账号变量：`OPENAI_*` / `CODEX_*`、`ANTHROPIC_*` / `CLAUDE_*`、`CURSOR_*`；当 `CLAUDE_CODE_USE_BEDROCK` / `_VERTEX` 指定使用云服务时，也会补入所需云凭据。其他运行时环境变量不会传入。
 
 递归强制删除警告既识别 `rm -rf` 这样的组合参数，也识别 `rm -r -f`、`rm --recursive --force` 这样的分开参数。后续命令的参数、其他长选项或 `--` 后的文件名不会被拼成这一组合。检查危险模式前，会先拼接反斜杠紧接换行的续行，包括被拆开的命令名或参数。审批卡片和实际执行仍使用原始命令。这些检查用于识别常见命令模式，不能覆盖所有 shell 程序；引号中的字面文本也可能触发警告。
 
@@ -39,18 +39,18 @@ agent ◄── redact(result)   ◄── taint bookkeeping ◄─────�
 
 ## 沙箱 {#the-sandbox}
 
-沙箱是限制程序可访问的文件、网络和系统资源的隔离环境。Meta Muse 为每个用户的智能体提供独立 VM（虚拟机）。nanoMuse 运行在你的机器上，在 Linux 上通过 [bubblewrap](https://github.com/containers/bubblewrap) 为每次 `shell` 和 `python_execute` 调用创建独立命名空间。命名空间是 Linux 隔离进程资源视图的机制。bubblewrap 也是 Flatpak 使用的隔离工具，无需特权，可通过 `apt install bubblewrap` 或 `dnf install bubblewrap` 安装。沙箱中的规则如下：
+沙箱是限制程序可访问的文件、网络和系统资源的隔离环境。Meta Muse 为每个用户的智能体提供独立 VM（虚拟机）。Peacock Mythos 运行在你的机器上，在 Linux 上通过 [bubblewrap](https://github.com/containers/bubblewrap) 为每次 `shell` 和 `python_execute` 调用创建独立命名空间。命名空间是 Linux 隔离进程资源视图的机制。bubblewrap 也是 Flatpak 使用的隔离工具，无需特权，可通过 `apt install bubblewrap` 或 `dnf install bubblewrap` 安装。沙箱中的规则如下：
 
 - 只有工作区及 `agent.extra_roots` 可写。`/usr`、`/etc`、`/opt`、`/var` 为只读；`/tmp` 仅属于当前调用；`/proc` 和 `/dev` 单独创建。
-- 默认看不到你的主目录，因此也看不到保险库、数据目录、SSH 密钥、云凭据和浏览器配置。例外包括：以只读方式提供的当前 Python 所在目录，因为 venv 或 `uv` 管理的解释器常位于主目录中，这样 `python_execute` 可以使用与 nanoMuse 相同的解释器和包；以只读方式提供的内置及用户技能目录，供脚本和参考资料使用；以及你明确共享的目录。`[sandbox] share_read_only` 用于程序，例如装有 Node 和飞书 CLI 的 `~/.nvm`；`share` 用于工具需要写入的状态，例如登录目录 `~/.lark-cli`、`~/.local/share/lark-cli`。主目录下的共享目录会映射到沙箱自身 `$HOME` 下的相同位置，方便工具查找，其余主目录内容仍不可见。若数据目录位于工作区内，也会被遮蔽。
+- 默认看不到你的主目录，因此也看不到保险库、数据目录、SSH 密钥、云凭据和浏览器配置。例外包括：以只读方式提供的当前 Python 所在目录，因为 venv 或 `uv` 管理的解释器常位于主目录中，这样 `python_execute` 可以使用与 Peacock Mythos 相同的解释器和包；以只读方式提供的内置及用户技能目录，供脚本和参考资料使用；以及你明确共享的目录。`[sandbox] share_read_only` 用于程序，例如装有 Node 和飞书 CLI 的 `~/.nvm`；`share` 用于工具需要写入的状态，例如登录目录 `~/.lark-cli`、`~/.local/share/lark-cli`。主目录下的共享目录会映射到沙箱自身 `$HOME` 下的相同位置，方便工具查找，其余主目录内容仍不可见。若数据目录位于工作区内，也会被遮蔽。
 - 默认没有外网连接，只有被评估为需要网络的调用才开放。`shell` 运行 `curl`、`wget`、`pip`、`git`、`ssh`、`npm`、`docker` 等网络程序，命令含 URL 或主机名，或明确指定 `network=true` 时，会被视为需要网络。`python_execute` 导入 `requests`、`httpx`、`socket`、`urllib` 等网络模块，或启动其他程序时也如此。其余调用仅有回环接口。因缺少网络而失败时，结果会附带说明；模型可以加 `network=true` 重试，但这会被视为向外发送数据的调用，重新接受检查。
-- 进程树、IPC、UTS 和 cgroup 使用独立命名空间。它们分别涉及进程可见范围、进程间通信、主机名称和资源分组。`HOME`、`TMPDIR` 指向私有 `/tmp`，并设置 `NANOMUSE_SANDBOX=bwrap`，供脚本判断运行环境。
+- 进程树、IPC、UTS 和 cgroup 使用独立命名空间。它们分别涉及进程可见范围、进程间通信、主机名称和资源分组。`HOME`、`TMPDIR` 指向私有 `/tmp`，并设置 `PEACOCK_MYTHOS_SANDBOX=bwrap`，供脚本判断运行环境。
 
 沙箱也改变了 `shell` 的外发判定。没有沙箱时，每条 shell 命令都可能访问网络，因此读取私密数据后的调用会询问；有沙箱时，只有获准使用网络的命令才视为外发。例如读完邮件后，在断网沙箱中运行 `ls` 无法发送数据，因此不会因污染规则而询问。但它仍属于 `sensitive`，在 `ask` 模式下仍与其他 shell 命令一样需要审批。
 
-`[sandbox] mode` 有三种值：`auto` 为默认值，bubblewrap 已安装且能创建命名空间时使用；`bwrap` 表示必须使用，无法创建时 `nanomuse doctor` 失败并在日志中说明原因；`off` 表示关闭。macOS、Windows 和多数 Docker 容器中无法运行 bubblewrap。Docker 默认 seccomp 规则会阻止非特权用户命名空间，而容器本身已经提供隔离。在这些环境中，命令仍使用清理后的环境变量，并以工作区为当前目录运行；设置 → 安全会说明实际情况。`nanomuse doctor` 会显示沙箱状态，设置 API 在 `sandbox` 字段中返回同样信息。
+`[sandbox] mode` 有三种值：`auto` 为默认值，bubblewrap 已安装且能创建命名空间时使用；`bwrap` 表示必须使用，无法创建时 `peacock-mythos doctor` 失败并在日志中说明原因；`off` 表示关闭。macOS、Windows 和多数 Docker 容器中无法运行 bubblewrap。Docker 默认 seccomp 规则会阻止非特权用户命名空间，而容器本身已经提供隔离。在这些环境中，命令仍使用清理后的环境变量，并以工作区为当前目录运行；设置 → 安全会说明实际情况。`peacock-mythos doctor` 会显示沙箱状态，设置 API 在 `sandbox` 字段中返回同样信息。
 
-**Ubuntu 24.04 及其衍生版**通过 AppArmor 限制非特权用户命名空间。开启 `kernel.apparmor_restrict_unprivileged_userns=1` 后，没有专用 AppArmor 配置的程序创建的命名空间不能获得 capabilities，即额外系统权限。这可能使 bubblewrap 直接报 `bwrap: setting up uid map: Permission denied`，也可能允许文件隔离却无法建立网络命名空间，报 `bwrap: loopback: Failed RTM_NEWADDR: Operation not permitted`。后一种情况下，nanoMuse 保留文件系统隔离，放弃网络隔离，状态行显示「网络未被阻断」，并将每条 `shell` 命令都视为可能联网。两种情况都可以通过安装 `/usr/bin/bwrap` 的标准 AppArmor 配置解决。Ubuntu 25.04 的 `apparmor` 自带该配置，24.04 则放在 `apparmor-profiles` 中，因为此前 Flatpak 回归问题使其被移出默认配置集：
+**Ubuntu 24.04 及其衍生版**通过 AppArmor 限制非特权用户命名空间。开启 `kernel.apparmor_restrict_unprivileged_userns=1` 后，没有专用 AppArmor 配置的程序创建的命名空间不能获得 capabilities，即额外系统权限。这可能使 bubblewrap 直接报 `bwrap: setting up uid map: Permission denied`，也可能允许文件隔离却无法建立网络命名空间，报 `bwrap: loopback: Failed RTM_NEWADDR: Operation not permitted`。后一种情况下，Peacock Mythos 保留文件系统隔离，放弃网络隔离，状态行显示「网络未被阻断」，并将每条 `shell` 命令都视为可能联网。两种情况都可以通过安装 `/usr/bin/bwrap` 的标准 AppArmor 配置解决。Ubuntu 25.04 的 `apparmor` 自带该配置，24.04 则放在 `apparmor-profiles` 中，因为此前 Flatpak 回归问题使其被移出默认配置集：
 
 ```bash
 sudo apt install apparmor-profiles
@@ -58,7 +58,7 @@ sudo install -m 0644 /usr/share/apparmor/extra-profiles/bwrap-userns-restrict /e
 sudo apparmor_parser -r /etc/apparmor.d/bwrap-userns-restrict
 ```
 
-`nanomuse doctor` 会识别并说明这种情况。也可以通过 `sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0` 关闭限制，但这会降低整台机器的防护。
+`peacock-mythos doctor` 会识别并说明这种情况。也可以通过 `sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0` 关闭限制，但这会降低整台机器的防护。
 
 ## 决策顺序 {#decision-order}
 
@@ -84,7 +84,7 @@ sudo apparmor_parser -r /etc/apparmor.d/bwrap-userns-restrict
 并发的相同敏感调用会等前一次执行结束后再检查。执行开始后若被取消，结果可能无法确定，重试仍会询问，不能直接认定操作没有发生。工具报告失败时不会记为成功操作；这项保护用于审批，不保证操作只发生一次。
 重复调用的指纹和取消后的未知结果仅保存在内存中，运行时重启后会清空。保存的成功结果标记可在加载对话后重建发给模型的操作提示，但不会恢复审批判重指纹。
 
-`auto` 仍遵守 `deny_tools`、拒绝规则以及第 5、6 步。污染规则在所有模式下都生效：对话读取邮件、日历、联系人等私密来源后，向 `egress_allowlist` 外发送数据必须询问，`auto` 也不例外。`nanomuse daemon`、`--auto`、App 的「放手」设置和后台目标检查使用此模式，因此无人值守任务遇到危险命令或涉及私密数据的外发时，会在「动态」中生成审批卡片。`nanomuse daemon` 没有用户界面可供当场回答，仍需审批的步骤会被拒绝并附上说明，模型则继续处理其他可做的部分。
+`auto` 仍遵守 `deny_tools`、拒绝规则以及第 5、6 步。污染规则在所有模式下都生效：对话读取邮件、日历、联系人等私密来源后，向 `egress_allowlist` 外发送数据必须询问，`auto` 也不例外。`peacock-mythos daemon`、`--auto`、App 的「放手」设置和后台目标检查使用此模式，因此无人值守任务遇到危险命令或涉及私密数据的外发时，会在「动态」中生成审批卡片。`peacock-mythos daemon` 没有用户界面可供当场回答，仍需审批的步骤会被拒绝并附上说明，模型则继续处理其他可做的部分。
 
 ### 免打扰 {#unattended-mode}
 
@@ -108,7 +108,7 @@ Python 运行时执行 `files.write` 失败后，如果目标仍是工作区内�
 |---|---|
 | 拒绝 | 不运行工具，模型收到「Sentinel blocked」结果，并被告知不要重复尝试同一次调用 |
 | 允许一次 | 仅允许当前调用，不保存授权 |
-| 本次对话都允许 | 对发起调用的聊天持续有效，覆盖后续各轮，清空或删除聊天后结束，重启后不保留。这与手机 App 原有的中间授权范围相同。对于 `shell`，覆盖整个工具，不仅是当前命令中的程序。`nanomuse run` 或定时任务等聊天之外的运行，各自视为独立对话 |
+| 本次对话都允许 | 对发起调用的聊天持续有效，覆盖后续各轮，清空或删除聊天后结束，重启后不保留。这与手机 App 原有的中间授权范围相同。对于 `shell`，覆盖整个工具，不仅是当前命令中的程序。`peacock-mythos run` 或定时任务等聊天之外的运行，各自视为独立对话 |
 | 直到重启 | 保留至进程退出 |
 | 24 小时 | 带过期时间保存到 `<data_dir>/approvals.json` |
 | 总是允许 | 持久保留，直到你撤销 |
@@ -117,7 +117,7 @@ Python 运行时执行 `files.write` 失败后，如果目标仍是工作区内�
 
 `shell` 的「本次对话都允许」是特例。因为任务使用 `git` 后通常还会调用 `ls`、`wc` 等程序，这个选项会覆盖当前对话剩余时间内的整个 shell 工具。但收件人、主机等目的地仍按目标限定。没有明确目标的工具，例如 `python_execute` 和 MCP 工具，则按整个工具授权。对于可联网的任意代码，哨兵只提供「允许一次」和「本次对话都允许」。带警告的调用，例如 `rm -rf`、`sudo`、`curl | sh`，必须逐次审批，长期授权不能覆盖。
 
-App 形象下方的「权限」会列出全部授权，每项都可以单独撤销。API 提供 `DELETE /api/approvals/grants/{key}` 和 `DELETE /api/approvals`；终端 `nanomuse chat` 可用 `/forget-approvals` 清除授权。
+App 形象下方的「权限」会列出全部授权，每项都可以单独撤销。API 提供 `DELETE /api/approvals/grants/{key}` 和 `DELETE /api/approvals`；终端 `peacock-mythos chat` 可用 `/forget-approvals` 清除授权。
 
 同一对话同时调用同一工具时，后来的调用会等待当前审批，再重新检查策略和已保存授权。选了可复用的范围后，范围内的调用不再重复弹卡；「允许一次」仍需逐次回答。其他对话不必等待这张卡片，在那里批准同一工具也会保留各自的对话授权。警告、不同目的地和明确拒绝规则仍分别检查。
 
@@ -143,34 +143,34 @@ Python 运行时可以调用模型，观察工具权限决定。在网页版打�
 
 污染状态按对话分别保存。一个旁聊读取了邮件，不会让其他聊天也进入污染状态；清空或删除对话只清除它自身的标记。标记仅存在内存中，重启后不保留；数据如果通过记忆或工作区文件跨对话流动，标记也不会跟随。这项机制用于防范提示注入，即网页等外部内容诱导模型执行用户未要求的指令。例如网页试图让智能体外发你的收件箱时，系统会先要求你查看目的地并确认。
 
-在 `nanomuse chat` 中用 `/tainted` 查看状态；`/reset` 会同时清空当前对话和它的污染标记，不影响其他对话。默认允许列表包含搜索、维基百科、GitHub 和 PyPI，可以修改 `egress_allowlist` 以适应自己的连接器。你在设置中明确指定的目的地，例如 `[connectors.search]` 中的任意搜索服务商，也按允许列表处理，因为模型无法将它改指其他地方。因此读取私密信息后，搜索仍可像使用 DuckDuckGo 时一样执行。
+在 `peacock-mythos chat` 中用 `/tainted` 查看状态；`/reset` 会同时清空当前对话和它的污染标记，不影响其他对话。默认允许列表包含搜索、维基百科、GitHub 和 PyPI，可以修改 `egress_allowlist` 以适应自己的连接器。你在设置中明确指定的目的地，例如 `[connectors.search]` 中的任意搜索服务商，也按允许列表处理，因为模型无法将它改指其他地方。因此读取私密信息后，搜索仍可像使用 DuckDuckGo 时一样执行。
 
 ## 凭据保险库 {#credential-vault}
 
 ```bash
-nanomuse vault set EMAIL_PASSWORD        # prompted; stored Fernet-encrypted in <data_dir>/vault.enc
-nanomuse vault list                      # names only
-nanomuse vault delete EMAIL_PASSWORD
+peacock-mythos vault set EMAIL_PASSWORD        # prompted; stored Fernet-encrypted in <data_dir>/vault.enc
+peacock-mythos vault list                      # names only
+peacock-mythos vault delete EMAIL_PASSWORD
 ```
 
 模型 key、邮件配置、日历和联系人链接、搜索 key 等配置值，可用 `{{vault:NAME}}` 引用机密。模型只看到占位符，连接器初始化时使用真实值。正式内置工具均未启用 `accepts_secrets`，因此工具参数不能携带机密。`shell` 或 `python_execute` 中出现该占位符时，会被拒绝并说明原因。你自己编写的工具可以明确启用该能力，哨兵会在执行前才替换真实值。
 
-任何工具输出中出现保险库机密时，都会在送给模型前替换为 `[REDACTED:NAME]`。保险库采用 Fernet 加密，密钥来自首次使用时创建、权限为 600 的 `<data_dir>/vault.key`，或环境变量 `NANOMUSE_VAULT_KEY`。
+任何工具输出中出现保险库机密时，都会在送给模型前替换为 `[REDACTED:NAME]`。保险库采用 Fernet 加密，密钥来自首次使用时创建、权限为 600 的 `<data_dir>/vault.key`，或环境变量 `PEACOCK_MYTHOS_VAULT_KEY`。
 
 ## 审计日志 {#audit-log}
 
 每条用户消息、每轮模型输出，以及每次决策、审批、工具调用和结果，都会带 UTC 时间戳追加到 `<data_dir>/audit.jsonl`。JSONL 是每行一条 JSON 记录的日志格式：
 
 ```bash
-nanomuse audit -n 50          # table
-nanomuse audit --json         # raw lines
+peacock-mythos audit -n 50          # table
+peacock-mythos audit --json         # raw lines
 ```
 
 点击 App 中的形象打开「活动」面板时，读取的也是同一日志文件。
 
 ## 保护范围与限制 {#what-this-does-and-does-not-protect-against}
 
-Meta Muse 将每位用户的智能体放在独立云端 VM 中，哨兵位于 VM 外。nanoMuse 则以你的用户身份在本机运行，哨兵与智能体位于同一进程。因此，两者的隔离边界不同。下面说明 nanoMuse 可以提供哪些保护，以及哪些问题不在保证范围内。
+Meta Muse 将每位用户的智能体放在独立云端 VM 中，哨兵位于 VM 外。Peacock Mythos 则以你的用户身份在本机运行，哨兵与智能体位于同一进程。因此，两者的隔离边界不同。下面说明 Peacock Mythos 可以提供哪些保护，以及哪些问题不在保证范围内。
 
 **已有保护**
 
@@ -182,7 +182,7 @@ Meta Muse 将每位用户的智能体放在独立云端 VM 中，哨兵位于 VM
 **需要了解的限制**
 
 - *沙箱不可用时，没有操作系统级隔离*。Linux 上有效的 bubblewrap 沙箱只开放工作区，不开放主目录，默认断网，见[沙箱](#the-sandbox)。但命名空间隔离不等同于 VM，不能消除内核漏洞风险，也不会撤销你批准的 `network=true` 访问。其他环境中，`shell` 和 `python_execute` 以你的身份运行，获批命令能执行你有权限执行的任何操作。命令模式检查可以被恶意脚本绕过。如果工作区涉及重要数据，请在容器或专用用户账号中运行；Docker 镜像就是一种这样的配置。
-- *磁盘上的保险库密钥*。默认 Fernet 密钥保存在保险库旁的 `vault.key`，权限为 600。能读取数据目录的人也能解密保险库。如需避免这种情况，请通过密钥管理服务设置 `NANOMUSE_VAULT_KEY`。
+- *磁盘上的保险库密钥*。默认 Fernet 密钥保存在保险库旁的 `vault.key`，权限为 600。能读取数据目录的人也能解密保险库。如需避免这种情况，请通过密钥管理服务设置 `PEACOCK_MYTHOS_VAULT_KEY`。
 - *DNS 重绑定*。`web_fetch` 在请求前检查域名解析结果；如果恶意 DNS 服务器稍后返回另一个地址，请求仍可能被引向内网。污染规则和允许列表会限制这类抓取与其他操作组合的方式。
 - *过宽的授权*。选择「总是允许 `shell:curl`」会持续授权该程序。带警告的调用仍会询问，但系统不会检查 `curl` 的目的地。
 - *App 的网络连接*。API 默认使用 bearer token（请求中携带的访问凭据）验证，传输为明文 HTTP。不要把端口直接开放到互联网，应使用 Tailscale 或 TLS 加密反向代理。在「连接」页面输入的机密也通过这条网络连接传输。

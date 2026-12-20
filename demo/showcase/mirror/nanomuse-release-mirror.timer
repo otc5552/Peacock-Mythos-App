@@ -1,5 +1,5 @@
 [Unit]
-Description=nanoMuse release mirror (nanomuse.cn/dl): every fifteen minutes
+Description=Peacock Mythos release mirror (nanomuse.cn/dl): every fifteen minutes
 
 [Timer]
 OnBootSec=5min

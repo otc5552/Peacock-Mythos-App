@@ -13,15 +13,15 @@ import pytest
 from fastapi import FastAPI, Request
 from fastapi.responses import JSONResponse, StreamingResponse
 
-from nanomuse_cloud.api import create_app
-from nanomuse_cloud.config import Settings
-from nanomuse_cloud.db import Database
-from nanomuse_cloud.identifiers import BadIdentifier, normalize_code, parse
-from nanomuse_cloud.senders import LogSender, SendError
-from nanomuse_cloud.service import Cloud, CloudError
+from peacock_mythos_cloud.api import create_app
+from peacock_mythos_cloud.config import Settings
+from peacock_mythos_cloud.db import Database
+from peacock_mythos_cloud.identifiers import BadIdentifier, normalize_code, parse
+from peacock_mythos_cloud.senders import LogSender, SendError
+from peacock_mythos_cloud.service import Cloud, CloudError
 
 # the tests call the models as one of the apps would; `apps_only` (0.28) refuses other software
-APP_UA = {"User-Agent": "nanoMuse/0.0 (tests)"}
+APP_UA = {"User-Agent": "Peacock Mythos/0.0 (tests)"}
 
 PNG_1PX = base64.b64decode("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==")
 
@@ -416,14 +416,14 @@ async def test_signup_grants_and_lists_models(stack):
     ids = [m["id"] for m in data["models"]]
     assert "qwen3.8-27b" in ids and "qwen-image-3.0" in ids and "wan2.2-i2v-flash" in ids
     video = next(m for m in data["models"] if m["id"] == "wan2.2-i2v-flash")
-    assert video["nanomuse"]["kind"] == "video" and video["architecture"]["output_modalities"] == ["video"]
+    assert video["peacock-mythos"]["kind"] == "video" and video["architecture"]["output_modalities"] == ["video"]
 
     headers = {"Authorization": f"Bearer {data['api_key']}"}
     r = await client.get("/v1/models", headers=headers)
     assert r.status_code == 200
     plus = next(m for m in r.json()["data"] if m["id"] == "qwen3.8-27b")
     assert plus["architecture"]["input_modalities"] == ["text", "image"]
-    assert plus["nanomuse"]["recommended"] is True
+    assert plus["peacock-mythos"]["recommended"] is True
 
     # The same number again: same account, a second key, no second grant.
     again = await sign_up(client, sender, device="tablet")
@@ -469,7 +469,7 @@ def test_a_relay_that_sends_codes_refuses_to_start_without_a_secret():
     """`CODE_SENDER=smtp` with no `CLOUD_SECRET` would hash every identifier with the published
     development key, so whoever holds the database alone reads the member list and any live
     code. The command line exits on this; a relay built any other way is refused as well."""
-    sending = Settings(database=":memory:", sender="smtp", smtp_host="smtp.test", smtp_from="nanoMuse <no-reply@test>")
+    sending = Settings(database=":memory:", sender="smtp", smtp_host="smtp.test", smtp_from="Peacock Mythos <no-reply@test>")
     assert sending.dev_mode
     with pytest.raises(RuntimeError, match="CLOUD_SECRET"):
         Cloud(sending, Database(":memory:"))
@@ -581,7 +581,7 @@ async def test_stream_refused_upstream_is_not_charged(stack):
     lines = [ln for ln in body.split("\n") if ln.startswith("data:")]
     assert lines[-1] == "data: [DONE]"
     payloads = [json.loads(ln[5:]) for ln in lines[:-1]]
-    assert any(p.get("nanomuse", {}).get("phase") == "retrying" for p in payloads)
+    assert any(p.get("peacock-mythos", {}).get("phase") == "retrying" for p in payloads)
     err = next(p["error"] for p in payloads if "error" in p)
     assert err["code"] == "upstream_500" and err["upstream"] == "upstream exploded"
     assert err["retryable"] is True and err["status"] == 500
@@ -673,7 +673,7 @@ async def test_a_rate_limited_picture_is_tried_again_behind_the_gate(stack, monk
     async def no_sleep(seconds: float) -> None:
         naps.append(seconds)
 
-    monkeypatch.setattr("nanomuse_cloud.api.asyncio.sleep", no_sleep)
+    monkeypatch.setattr("peacock_mythos_cloud.api.asyncio.sleep", no_sleep)
 
     up.state.image_429s = 2
     r = await client.post("/v1/images/generations", headers=headers, json={"model": "qwen-image-3.0", "prompt": "a dragon"})
@@ -911,7 +911,7 @@ async def test_open_signup_members_unlimited_everyone_else_has_one_allowance():
     # the allowance is the first line of the statement
     assert guest["recent"][0]["kind"] == "credit" and guest["recent"][0]["detail"] == {"credit_uy": 2000, "from": "signup"}
     # Prices travel with the model list, so the apps can show them.
-    price = next(m for m in guest["models"] if m["id"] == "qwen3.8-27b")["nanomuse"]["price_cny"]
+    price = next(m for m in guest["models"] if m["id"] == "qwen3.8-27b")["peacock-mythos"]["price_cny"]
     assert price["per_m_input"] == 3.0 and price["per_m_output"] == 12.0
 
     headers = {"Authorization": f"Bearer {guest['api_key']}"}
@@ -1183,8 +1183,8 @@ async def test_the_operator_sees_addresses_clients_and_every_line(stack):
     lists the addresses, the statement and the timeline page through to the first line, and
     one address can be looked up across accounts. The training export drops the address."""
     app, client, sender, up, cloud = stack
-    phone = {"X-Forwarded-For": "203.0.113.7, 10.0.0.1", "User-Agent": "nanoMuse-Android/0.1.27 (Pixel 8)"}
-    desk = {"X-Forwarded-For": "198.51.100.2", "User-Agent": "nanoMuse/0.1.27 (linux)"}
+    phone = {"X-Forwarded-For": "203.0.113.7, 10.0.0.1", "User-Agent": "Peacock Mythos-Android/0.1.27 (Pixel 8)"}
+    desk = {"X-Forwarded-For": "198.51.100.2", "User-Agent": "Peacock Mythos/0.1.27 (linux)"}
     r = await client.post("/v1/auth/code", json={"identifier": "13800138000"}, headers=phone)
     assert r.status_code == 204
     code = sender.sent[-1][1]
@@ -1369,7 +1369,7 @@ async def test_the_showcase_visitors_reach_the_admin_page(monkeypatch):
         )
 
     real = httpx.AsyncClient
-    monkeypatch.setattr("nanomuse_cloud.api.httpx.AsyncClient", lambda *a, **kw: real(transport=httpx.MockTransport(gateway)))
+    monkeypatch.setattr("peacock_mythos_cloud.api.httpx.AsyncClient", lambda *a, **kw: real(transport=httpx.MockTransport(gateway)))
     admin = {"X-Admin-Token": "admin"}
     view = (await client.get("/v1/admin/demo?days=7", headers=admin)).json()
     assert view["available"] is True and view["visitors_total"] == 1 and view["days"] == 7
@@ -1402,21 +1402,21 @@ async def test_members_see_the_models_under_the_key_and_pick():
     listing = (await client.get("/v1/models", headers=mh)).json()
     ids = [m["id"] for m in listing["data"]]
     assert ids[: len(menu_ids)] == menu_ids  # the menu first, in its order
-    extra = {m["id"]: m for m in listing["data"] if m["nanomuse"].get("catalog")}
+    extra = {m["id"]: m for m in listing["data"] if m["peacock-mythos"].get("catalog")}
     assert set(extra) == {"deepseek-v4-pro", "qwen3-vl-plus", "vanchin/deepseek-v3", "qwen-image-edit-max", "wan2.7-image"}
-    assert extra["deepseek-v4-pro"]["nanomuse"]["kind"] == "chat" and extra["deepseek-v4-pro"]["nanomuse"]["listed"] is False
-    assert extra["deepseek-v4-pro"]["nanomuse"]["priced_as"] == "qwen3.8-27b"
+    assert extra["deepseek-v4-pro"]["peacock-mythos"]["kind"] == "chat" and extra["deepseek-v4-pro"]["peacock-mythos"]["listed"] is False
+    assert extra["deepseek-v4-pro"]["peacock-mythos"]["priced_as"] == "qwen3.8-27b"
     assert extra["vanchin/deepseek-v3"]["architecture"]["input_modalities"] == ["text"]  # not known to read pictures
-    assert extra["deepseek-v4-pro"]["nanomuse"]["vision"] is False  # by name: only V4.1 and later read pictures
-    assert extra["qwen3-vl-plus"]["nanomuse"]["vision"] is True and extra["qwen3-vl-plus"]["architecture"]["input_modalities"] == [
+    assert extra["deepseek-v4-pro"]["peacock-mythos"]["vision"] is False  # by name: only V4.1 and later read pictures
+    assert extra["qwen3-vl-plus"]["peacock-mythos"]["vision"] is True and extra["qwen3-vl-plus"]["architecture"]["input_modalities"] == [
         "text",
         "image",
     ]
-    assert extra["qwen3-vl-plus"]["nanomuse"]["verified"] is False  # the name's word, no probe asked
-    assert extra["qwen-image-edit-max"]["nanomuse"]["kind"] == "image" and extra["wan2.7-image"]["architecture"]["output_modalities"] == [
+    assert extra["qwen3-vl-plus"]["peacock-mythos"]["verified"] is False  # the name's word, no probe asked
+    assert extra["qwen-image-edit-max"]["peacock-mythos"]["kind"] == "image" and extra["wan2.7-image"]["architecture"]["output_modalities"] == [
         "image"
     ]
-    assert listing["nanomuse"]["catalog"] == {"models": 5, "error": "", "probing": False}
+    assert listing["peacock-mythos"]["catalog"] == {"models": 5, "error": "", "probing": False}
     # the provider was asked with the operator's key, once; the second read is from the cache
     asked = [q for q in up.state.requests if q[0] == "models"]
     assert len(asked) == 1 and asked[0][1]["authorization"] == "Bearer sk-upstream"
@@ -1424,7 +1424,7 @@ async def test_members_see_the_models_under_the_key_and_pick():
     assert len([q for q in up.state.requests if q[0] == "models"]) == 1
     # a guest: the menu, nothing more
     glist = (await client.get("/v1/models", headers=gh)).json()
-    assert [m["id"] for m in glist["data"]] == menu_ids and glist["nanomuse"] == {"any_model": False}
+    assert [m["id"] for m in glist["data"]] == menu_ids and glist["peacock-mythos"] == {"any_model": False}
     # a catalog model chats under its own id, priced as the dearest menu model
     r = await client.post(
         "/v1/chat/completions", json={"model": "vanchin/deepseek-v3", "messages": [{"role": "user", "content": "hi"}]}, headers=mh
@@ -1435,12 +1435,12 @@ async def test_members_see_the_models_under_the_key_and_pick():
     app.state.catalog.fetched_at = 0
     up.state.catalog_ids = None  # the provider answers 503
     listing = (await client.get("/v1/models", headers=mh)).json()
-    assert len([m for m in listing["data"] if m["nanomuse"].get("catalog")]) == 5
-    assert listing["nanomuse"]["catalog"]["models"] == 5 and listing["nanomuse"]["catalog"]["error"]
+    assert len([m for m in listing["data"] if m["peacock-mythos"].get("catalog")]) == 5
+    assert listing["peacock-mythos"]["catalog"]["models"] == 5 and listing["peacock-mythos"]["catalog"]["error"]
 
 
 def test_the_catalog_sorts_ids_by_their_shape():
-    from nanomuse_cloud.catalog import classify
+    from peacock_mythos_cloud.catalog import classify
 
     assert classify("qwen3.8-27b") == ("chat", True)  # the 3.5+ generations read pictures
     assert classify("deepseek-v4.1-flash") == ("chat", True)  # V4.1 reads them on Model Studio (checked)
@@ -1493,7 +1493,7 @@ async def test_the_catalog_asks_each_model_whether_it_answers_and_sees():
 
     first = (await client.get("/v1/models", headers=mh)).json()
     catalog = app.state.catalog
-    assert first["nanomuse"]["catalog"]["probing"] is True or catalog._probing is not None
+    assert first["peacock-mythos"]["catalog"]["probing"] is True or catalog._probing is not None
     await catalog._probing  # the background round
     probes = [q for q in up.state.requests if q[0] == "chat"]
     # the retired model was asked once (its refusal is the answer); the rest twice (text, then the picture)
@@ -1504,19 +1504,19 @@ async def test_the_catalog_asks_each_model_whether_it_answers_and_sees():
     assert "qwen-image-edit-max" not in by_model  # picture models are not asked
 
     listing = (await client.get("/v1/models", headers=mh)).json()
-    extra = {m["id"]: m for m in listing["data"] if m["nanomuse"].get("catalog")}
+    extra = {m["id"]: m for m in listing["data"] if m["peacock-mythos"].get("catalog")}
     assert "qwen-1.8b-chat" not in extra  # the provider's "no" takes it off the list
-    assert extra["qwen-plus"]["nanomuse"]["vision"] is False and extra["qwen-plus"]["nanomuse"]["verified"] is True
+    assert extra["qwen-plus"]["peacock-mythos"]["vision"] is False and extra["qwen-plus"]["peacock-mythos"]["verified"] is True
     assert extra["qwen-plus"]["architecture"]["input_modalities"] == ["text"]
-    assert extra["vanchin/deepseek-v3"]["nanomuse"]["vision"] is False  # the name guessed right; now verified
+    assert extra["vanchin/deepseek-v3"]["peacock-mythos"]["vision"] is False  # the name guessed right; now verified
     # the name said text-only (V4, not 4.1); the probe's word wins
-    assert extra["deepseek-v4-pro"]["nanomuse"]["vision"] is True and extra["deepseek-v4-pro"]["nanomuse"]["verified"] is True
+    assert extra["deepseek-v4-pro"]["peacock-mythos"]["vision"] is True and extra["deepseek-v4-pro"]["peacock-mythos"]["verified"] is True
     assert extra["deepseek-v4-pro"]["architecture"]["input_modalities"] == ["text", "image"]
-    assert listing["nanomuse"]["catalog"]["models"] == 6 and listing["nanomuse"]["catalog"]["probing"] is False
+    assert listing["peacock-mythos"]["catalog"]["models"] == 6 and listing["peacock-mythos"]["catalog"]["probing"] is False
 
     # kept: a second catalog over the same database asks nothing more
     n_before = len([q for q in up.state.requests if q[0] == "chat"])
-    from nanomuse_cloud.catalog import Catalog
+    from peacock_mythos_cloud.catalog import Catalog
 
     again = Catalog(ttl_s=3600, probe_ttl_s=7 * 86400, store=cloud.db)
     await again.get(app.state.http, cloud.s.upstream_base, cloud.s.upstream_key)
@@ -1536,7 +1536,7 @@ async def test_the_catalog_asks_each_model_whether_it_answers_and_sees():
 
 async def test_the_thinking_default_follows_what_the_request_already_says():
     """Model Studio and vLLM use different switches; neither default may override the app."""
-    from nanomuse_cloud.api import apply_chat_defaults, thinking_requested
+    from peacock_mythos_cloud.api import apply_chat_defaults, thinking_requested
 
     d = {"enable_thinking": False}
     for body, wants in (
@@ -1609,7 +1609,7 @@ async def test_the_thinking_default_follows_what_the_request_already_says():
 async def test_an_upstream_refusal_is_written_down_with_the_providers_words():
     """The `upstream.error` event names the model and keeps the provider's message, so the
     admin page says why a request failed — never what was asked."""
-    from nanomuse_cloud.api import upstream_detail
+    from peacock_mythos_cloud.api import upstream_detail
 
     raw = b'{"error":{"message":"\'reasoning_effort\' must be \'none\' when \'enable_thinking\' is false","code":"InvalidParameter"}}'
     assert upstream_detail("chat", 400, "qwen3.8-27b", raw) == (
@@ -1650,7 +1650,7 @@ def test_a_content_check_refusal_is_said_plainly():
     """Bailian's content check says no in two spellings; both become one plain sentence with
     a stable code (`content_rejected`), not the provider's "green net" words — and an image
     prompt it declines is a 400 about the words, not a 502 about the provider."""
-    from nanomuse_cloud.api import content_check_refusal, relay_error_body
+    from peacock_mythos_cloud.api import content_check_refusal, relay_error_body
 
     native = b'{"request_id":"x","code":"DataInspectionFailed","message":"Green net check rejected text (input)"}'
     compat = b'{"error":{"code":"data_inspection_failed","message":"Input data may contain inappropriate content.","type":"invalid_request_error"}}'
@@ -1745,7 +1745,7 @@ async def test_addresses_come_with_where_they_are(tmp_path):
     addresses they show, read from ip2region's file in the data directory (nothing is sent
     anywhere); private addresses are "本地网络"; an address the file does not know is left
     out; a missing file means places stay unknown and the page is told."""
-    from nanomuse_cloud.geo import Geo, Xdb, collect_ips, group_places, parse_region
+    from peacock_mythos_cloud.geo import Geo, Xdb, collect_ips, group_places, parse_region
 
     db = tmp_path / "ip2region_v4.xdb"
     db.write_bytes(
@@ -1824,20 +1824,20 @@ async def test_addresses_come_with_where_they_are(tmp_path):
 
 
 def test_code_mail_has_text_and_html_in_both_languages():
-    from nanomuse_cloud.senders import compose_code_mail
+    from peacock_mythos_cloud.senders import compose_code_mail
 
     msg = compose_code_mail("no-reply@mail.nanomuse.cn", "someone@example.com", "123456", 10)
-    assert msg["From"] == "nanoMuse <no-reply@mail.nanomuse.cn>" and msg["To"] == "someone@example.com"
+    assert msg["From"] == "Peacock Mythos <no-reply@mail.nanomuse.cn>" and msg["To"] == "someone@example.com"
     assert "123456" in msg["Subject"]
     parts = {p.get_content_type(): p.get_content() for p in msg.iter_parts()}
     assert set(parts) == {"text/plain", "text/html"}
-    assert "验证码是 123456" in parts["text/plain"] and "Your nanoMuse code is 123456" in parts["text/plain"]
+    assert "验证码是 123456" in parts["text/plain"] and "Your Peacock Mythos code is 123456" in parts["text/plain"]
     assert "1 2 3 4 5 6" in parts["text/html"] and "10 分钟" in parts["text/html"] and "10 minutes" in parts["text/html"]
     assert "<script" not in parts["text/html"]
 
 
 def test_provider_picture_urls_are_only_fetched_from_the_provider():
-    from nanomuse_cloud.api import _provider_url_ok
+    from peacock_mythos_cloud.api import _provider_url_ok
 
     own = ("dashscope.aliyuncs.com",)
     assert _provider_url_ok("https://dashscope-result-bj.oss-cn-beijing.aliyuncs.com/x/y.png", own)
@@ -1901,7 +1901,7 @@ async def test_data_controls_keep_the_training_view_only_and_are_deletable(stack
     ]
     r = await client.post(
         "/v1/chat/completions",
-        headers={**headers, "User-Agent": "nanoMuse-Android/0.1.27", "Accept-Language": "zh-CN"},
+        headers={**headers, "User-Agent": "Peacock Mythos-Android/0.1.27", "Accept-Language": "zh-CN"},
         json={"model": "qwen3.8-27b", "messages": turn},
     )
     assert r.status_code == 200
@@ -1924,9 +1924,9 @@ async def test_data_controls_keep_the_training_view_only_and_are_deletable(stack
     # 0.10: the address goes with the turn for the operator (the test client has none);
     # 0.31: the kept turn says where it came from — the relay's model (`cloud`), the record's
     # id for it, the script of what the person wrote — and nothing of who started it when
-    # the app did not say (no X-NanoMuse-Run header here)
+    # the app did not say (no X-PeacockMythos-Run header here)
     assert first["meta"] == {
-        "ua": "nanoMuse-Android/0.1.27",
+        "ua": "Peacock Mythos-Android/0.1.27",
         "lang": "zh-CN",
         "ip": first["meta"]["ip"],
         "source": "cloud",
@@ -2046,7 +2046,7 @@ def test_long_samples_are_cut_whole_and_old_cut_rows_still_load():
     """A conversation over the sample limit is shortened message by message (then text by
     text) so that what is stored parses; a row cut at a character count by 0.5.1 gives back
     the messages that are whole instead of failing the list and the export."""
-    from nanomuse_cloud.service import _fit_messages, _load_messages
+    from peacock_mythos_cloud.service import _fit_messages, _load_messages
 
     msgs = [{"role": "system", "content": "be brief"}] + [
         {"role": "user" if i % 2 == 0 else "assistant", "content": f"turn {i} " + "x" * 500} for i in range(40)
@@ -2073,7 +2073,7 @@ def test_database_from_before_0_4_migrates(tmp_path):
     partial unique index on invite_code must not be attempted before they exist."""
     import sqlite3
 
-    from nanomuse_cloud.db import Database
+    from peacock_mythos_cloud.db import Database
 
     path = str(tmp_path / "old.db")
     conn = sqlite3.connect(path)
@@ -2179,13 +2179,13 @@ async def test_members_may_name_any_model_of_the_right_kind():
     assert member["account"]["any_model"] is True and guest["account"]["any_model"] is False
 
     # the menu says who may go beyond it (0.10: and lists what the key has, for members — below)
-    assert (await client.get("/v1/models", headers=mh)).json()["nanomuse"]["any_model"] is True
-    assert (await client.get("/v1/models", headers=gh)).json()["nanomuse"] == {"any_model": False}
+    assert (await client.get("/v1/models", headers=mh)).json()["peacock-mythos"]["any_model"] is True
+    assert (await client.get("/v1/models", headers=gh)).json()["peacock-mythos"] == {"any_model": False}
 
     # a typed id is checked with the kind it is for
     r = await client.get("/v1/models/deepseek-v4-pro", params={"kind": "chat"}, headers=mh)
     assert r.status_code == 200
-    nm = r.json()["nanomuse"]
+    nm = r.json()["peacock-mythos"]
     assert nm["listed"] is False and nm["kind"] == "chat" and nm["priced_as"] == "qwen3.8-27b"
     r = await client.get("/v1/models/deepseek-v4-pro", headers=mh)
     assert r.status_code == 404 and "kind=" in r.json()["error"]["message"]
@@ -2249,7 +2249,7 @@ async def test_requests_under_way_are_held_against_the_allowance():
     """Several requests started together cannot each pass the allowance check and
     together overshoot it: each is reserved while it runs (a picture at its price, a chat
     at a typical turn's), and at most MAX_IN_FLIGHT of one account's run at once."""
-    from nanomuse_cloud.service import InFlight
+    from peacock_mythos_cloud.service import InFlight
 
     app, client, sender, up, cloud = make_stack(
         allowed_identifiers="Me@Example.com", signup_tokens=0, daily_cap_tokens=0, per_minute_requests=0, allowance_cny=0.4, usd_cny=7.0
@@ -2368,12 +2368,12 @@ async def test_admin_health_is_aggregates_only(stack):
 
 
 async def test_session_keys_expire_on_their_own(stack):
-    """nanoMuse Web starts a person's container with a key that stops working by itself,
+    """Peacock Mythos Web starts a person's container with a key that stops working by itself,
     so the gateway keeps no standing key of theirs (0.13)."""
     app, client, sender, up, cloud = stack
     data = await sign_up(client, sender)
     headers = {"Authorization": f"Bearer {data['api_key']}"}
-    r = await client.post("/v1/auth/session-key", headers=headers, json={"device": "nanoMuse Web", "ttl_s": 120})
+    r = await client.post("/v1/auth/session-key", headers=headers, json={"device": "Peacock Mythos Web", "ttl_s": 120})
     assert r.status_code == 200, r.text
     short = r.json()
     assert short["api_key"].startswith("nm_") and short["api_key"] != data["api_key"]
@@ -2382,7 +2382,7 @@ async def test_session_keys_expire_on_their_own(stack):
     me = (await client.get("/v1/me", headers=short_headers)).json()
     assert me["account"]["id"] == data["account"]["id"]
     sessions = {s["device"]: s for s in (await client.get("/v1/me/sessions", headers=headers)).json()["sessions"]}
-    assert sessions["nanoMuse Web"]["expires_at"] == short["expires_at"] and sessions["nanoMuse Web"]["via"] == "session"
+    assert sessions["Peacock Mythos Web"]["expires_at"] == short["expires_at"] and sessions["Peacock Mythos Web"]["via"] == "session"
     assert sessions["pixel"]["expires_at"] is None
     # the ceiling, and a bad ttl
     r = await client.post("/v1/auth/session-key", headers=headers, json={"ttl_s": 10**9})
@@ -2400,7 +2400,7 @@ async def test_session_keys_expire_on_their_own(stack):
     r = await client.get("/v1/me", headers=short_headers)
     assert r.status_code == 401 and r.json()["error"]["code"] == "bad_key"
     sessions = (await client.get("/v1/me/sessions", headers=headers)).json()["sessions"]
-    assert "nanoMuse Web" not in {s["device"] for s in sessions}
+    assert "Peacock Mythos Web" not in {s["device"] for s in sessions}
 
 
 # -- 0.17: lanes, reasoning, region ----------------------------------------------------------
@@ -2411,11 +2411,11 @@ async def test_the_menu_says_which_lane_each_model_is_for(stack, monkeypatch):
     both — and which lane it is the recommended pick in; the apps' pickers filter on it and
     take the recommended one of each lane as the default. Picture and clip models are for
     neither (their `kind` says what they do)."""
-    from nanomuse_cloud.config import DEFAULT_MODELS, ModelSpec, _models_from_env, menu_warnings
+    from peacock_mythos_cloud.config import DEFAULT_MODELS, ModelSpec, _models_from_env, menu_warnings
 
     app, client, sender, up, cloud = stack
     data = await sign_up(client, sender)
-    by_id = {m["id"]: m["nanomuse"] for m in data["models"]}
+    by_id = {m["id"]: m["peacock-mythos"] for m in data["models"]}
     assert by_id["deepseek-v4.1-flash"]["for"] == ["chat"] and by_id["deepseek-v4.1-flash"]["recommended_for"] == ["chat"]
     assert by_id["qwen3.8-27b"]["for"] == ["gui", "chat"] and by_id["qwen3.8-27b"]["recommended_for"] == ["gui"]
     assert by_id["qwen3.8-flash"]["for"] == ["chat"] and by_id["qwen3.8-flash"]["recommended_for"] == []
@@ -2425,8 +2425,8 @@ async def test_the_menu_says_which_lane_each_model_is_for(stack, monkeypatch):
     listing = (await client.get("/v1/models", headers={"Authorization": f"Bearer {data['api_key']}"})).json()
     ds = next(m for m in listing["data"] if m["id"] == "deepseek-v4.1-flash")
     assert ds["name"] == "DeepSeek V4.1 Flash" and ds["architecture"]["input_modalities"] == ["text", "image"]
-    assert ds["nanomuse"]["price_cny"]["per_m_input"] == 2.0 and ds["nanomuse"]["price_cny"]["per_m_output"] == 8.0
-    assert ds["nanomuse"]["in_mult"] == 0.7 and ds["nanomuse"]["out_mult"] == 0.7
+    assert ds["peacock-mythos"]["price_cny"]["per_m_input"] == 2.0 and ds["peacock-mythos"]["price_cny"]["per_m_output"] == 8.0
+    assert ds["peacock-mythos"]["in_mult"] == 0.7 and ds["peacock-mythos"]["out_mult"] == 0.7
     assert [m.id for m in DEFAULT_MODELS] == ["Qwen/Qwen3.6-27B-FP8"]
     assert DEFAULT_MODELS[0].recommended_lanes == ("chat", "gui")
     assert menu_warnings(DEFAULT_MODELS) == []  # exactly one recommended per lane
@@ -2445,7 +2445,7 @@ async def test_the_menu_says_which_lane_each_model_is_for(stack, monkeypatch):
     menu = _models_from_env()
     assert [m.lanes for m in menu] == [("gui",), ("chat",), ()]
     assert [m.recommended_lanes for m in menu] == [("gui",), ("chat",), ()]
-    assert menu[0].to_public()["nanomuse"]["for"] == ["gui"] and menu[2].to_public()["nanomuse"]["for"] == []
+    assert menu[0].to_public()["peacock-mythos"]["for"] == ["gui"] and menu[2].to_public()["peacock-mythos"]["for"] == []
     assert menu_warnings(menu) == []
     assert menu_warnings(menu[:1]) == ["0 chat models recommended for chat (none); the apps expect one"]
     assert menu_warnings((menu[1], menu[1])) == ["2 chat models recommended for chat (b, b); the apps expect one"] + [
@@ -2476,7 +2476,7 @@ async def test_reasoning_passes_through_and_is_paid_for(stack):
     back in the history go upstream as they are, the reasoning in the reply (whole or as
     stream deltas) comes back untouched, and the reasoning tokens are counted as completion
     tokens whichever way the provider reports them."""
-    from nanomuse_cloud.service import Usage, usage_from_json
+    from peacock_mythos_cloud.service import Usage, usage_from_json
 
     # the counting rule on its own: OpenAI's shape has them inside, DashScope's apart
     assert usage_from_json(
@@ -2533,7 +2533,7 @@ async def test_a_chat_starts_while_anything_of_the_allowance_is_left():
     started together from overshooting the allowance; it must not refuse a single, normal
     turn on an account with less than that left. The second turn started on top of the
     first is what it refuses."""
-    from nanomuse_cloud.service import CHAT_RESERVE_COMPLETION_TOKENS, CHAT_RESERVE_PROMPT_TOKENS
+    from peacock_mythos_cloud.service import CHAT_RESERVE_COMPLETION_TOKENS, CHAT_RESERVE_PROMPT_TOKENS
 
     app, client, sender, up, cloud = make_stack(allowance_cny=0.02)
     data = await sign_up(client, sender)
@@ -2562,8 +2562,8 @@ async def test_me_says_where_the_person_is_and_orders_the_ways_on_by_it(tmp_path
     Macao and Taiwan count as elsewhere: Bailian does not sign them up), `unknown` when
     neither is known — and the "ways on" when the allowance is out lead the mainland to
     Bailian first, everyone else to OpenRouter first. The refusal says the same."""
-    from nanomuse_cloud.geo import Place
-    from nanomuse_cloud.service import REGIONS, region_of_place
+    from peacock_mythos_cloud.geo import Place
+    from peacock_mythos_cloud.service import REGIONS, region_of_place
 
     assert REGIONS == ("cn", "intl", "unknown")
     assert region_of_place(None) == "unknown" and region_of_place(Place()) == "unknown"

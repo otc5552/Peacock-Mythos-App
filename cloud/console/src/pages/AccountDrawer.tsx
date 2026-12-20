@@ -552,7 +552,7 @@ function SamplesTab({ id, total }: { id: string; total: number }) {
     void load();
     return () => pending.invalidate();
   }, [load]);
-  const exportAll = () => download(`/v1/admin/samples/export?account_id=${encodeURIComponent(id)}`, `nanomuse-samples-${id.slice(0, 8)}.jsonl`).catch((e) => toast(String(e.message || e), "bad"));
+  const exportAll = () => download(`/v1/admin/samples/export?account_id=${encodeURIComponent(id)}`, `peacock-mythos-samples-${id.slice(0, 8)}.jsonl`).catch((e) => toast(String(e.message || e), "bad"));
   return (
     <Panel
       title={<span>{T.ac.tabs.samples} <span className="hint font-normal">{T.ac.ofTotal(rows.length, total)}</span></span>}

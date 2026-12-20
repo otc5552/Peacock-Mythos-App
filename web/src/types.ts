@@ -5,7 +5,7 @@ interface BaseEvent {
   ts: string;
   thread: string;
   updated_ts?: string;
-  /** "user" for things you said; "goal" / "background" for work your nanoMuse did on its own. */
+  /** "user" for things you said; "goal" / "background" for work your Peacock Mythos did on its own. */
   source?: string;
   /** For background events: the short label of the work being done. */
   about?: string;
@@ -37,7 +37,7 @@ export interface UserEvent extends BaseEvent {
   /** a synced message written on another device of the account */
   via_device?: string;
   via_device_name?: string;
-  /** *Use nanoMuse Cloud this time*: the model id this one turn ran on */
+  /** *Use Peacock Mythos Cloud this time*: the model id this one turn ran on */
   model_used?: string;
 }
 
@@ -47,7 +47,7 @@ export interface AssistantEvent extends BaseEvent {
   reasoning?: string;
   /** A background pass that found nothing worth interrupting you for. */
   quiet?: boolean;
-  /** *Use nanoMuse Cloud this time*: the model id this reply came from */
+  /** *Use Peacock Mythos Cloud this time*: the model id this reply came from */
   model_used?: string;
   /** the device whose Muse said this (a chat addressed to a device) */
   device?: string;
@@ -123,7 +123,7 @@ export interface NoticeEvent extends BaseEvent {
   code?: string;
   /** the raw exception, for bug reports */
   detail?: string;
-  /** the failed turn ran on *Use nanoMuse Cloud this time* already: the model id */
+  /** the failed turn ran on *Use Peacock Mythos Cloud this time* already: the model id */
   model_used?: string;
   /** values for the {placeholders} in `text` */
   vars?: Record<string, string | number>;
@@ -221,7 +221,7 @@ export interface HoldEvent extends BaseEvent {
   stale?: boolean;
 }
 
-/** The avatar studio's card: a new face from a description, drawn in the chat (nanomuse/avatar). */
+/** The avatar studio's card: a new face from a description, drawn in the chat (peacock_mythos/avatar). */
 export interface AvatarEvent extends BaseEvent {
   type: "avatar";
   session: string;
@@ -306,7 +306,7 @@ export interface SyncState {
   side_chats?: boolean;
   /** C9: the other devices' turns under way on synced chats */
   working?: WorkingPresence[];
-  /** signed in to nanoMuse Cloud, so syncing can happen at all */
+  /** signed in to Peacock Mythos Cloud, so syncing can happen at all */
   available: boolean;
   /** the relay refused the key: nothing moves until the next sign-in */
   paused: boolean;
@@ -360,7 +360,7 @@ export interface CloudAccount {
   is_model: boolean;
   /** this runtime insists on an account (self-hosters may turn it off) */
   required?: boolean;
-  /** the account's models as a source (*Use nanoMuse Cloud models*); false leaves them out of the automatic order and the listings */
+  /** the account's models as a source (*Use Peacock Mythos Cloud models*); false leaves them out of the automatic order and the listings */
   models?: boolean;
   has_password?: boolean;
   /** on the operator's list: no spend limit */
@@ -473,21 +473,21 @@ export interface CloudMe {
   /** Relay 0.4/0.5: the account's invite code and what came of it (`earned_cny` since 0.5). */
   invite?: { code: string; url: string; invites: number; bonus_cny: number; invitee_bonus_cny?: number; earned_cny?: number; friends: Array<{ hint: string; joined_at: number }> };
   /**
-   * Data controls: whether "Help improve nanoMuse's AI models" is on for this account, how many
+   * Data controls: whether "Help improve Peacock Mythos's AI models" is on for this account, how many
    * turns the relay keeps, what the relay's default for new accounts is (0.9), what a kept turn
    * holds and where its privacy policy is.
    */
   contribute?: { on: boolean; samples: number; default_on?: boolean; keeps?: { kept: string[]; not_kept: string[] }; privacy_url?: string };
   /** Relay 0.4 counted clips; 0.5 no longer does (always unlimited here). */
   clips?: { unlimited: boolean; allowed: number | null; used: number; left: number | null; per_face: number };
-  models?: Array<{ id: string; name?: string; nanomuse?: { kind?: string; recommended?: boolean } }>;
+  models?: Array<{ id: string; name?: string; peacock-mythos?: { kind?: string; recommended?: boolean } }>;
 }
 
 // ------------------------------------------------------------------ own-key providers (C11)
 
 export type Capability = "chat" | "vision" | "image" | "video";
 
-/** One entry of `nanomuse/llm/providers.json`, the own-key catalogue every client reads. */
+/** One entry of `peacock_mythos/llm/providers.json`, the own-key catalogue every client reads. */
 export interface CatalogueProvider {
   id: string;
   name: string;
@@ -617,7 +617,7 @@ export interface CodingSession {
   runs?: CodingRun[];
 }
 
-/** A message sent into a coding agent through nanoMuse, and how it went. */
+/** A message sent into a coding agent through Peacock Mythos, and how it went. */
 export interface CodingRun {
   id: string;
   agent: string;
@@ -1038,7 +1038,7 @@ export interface ProviderPreset {
   /** the fallback catalogue; the live list comes from /api/llm/models */
   models?: string[];
   no_key?: boolean;
-  /** the nanoMuse Cloud account as the provider: the account key is the key, saved through /api/cloud/use-as-model */
+  /** the Peacock Mythos Cloud account as the provider: the account key is the key, saved through /api/cloud/use-as-model */
   cloud?: boolean;
   /** a key may be left empty (a gateway or local server without one) */
   key_optional?: boolean;
@@ -1048,7 +1048,7 @@ export interface ProviderPreset {
   key_hint?: string;
   /** the hands model the preset suggests beside its chat model (contract C4): one that sees */
   gui_model?: string;
-  /** the account's hands models, recommended first (the nanoMuse Cloud preset) */
+  /** the account's hands models, recommended first (the Peacock Mythos Cloud preset) */
   gui_models?: string[];
   /** "cn": the vendor only signs up accounts from mainland China (contract C5) */
   region?: string;
@@ -1067,7 +1067,7 @@ export interface MediaSlotData {
   /** something is set here (an explicit choice) */
   configured: boolean;
   from_app: boolean;
-  /** what the slot resolves to: a catalogue id, `nanomuse_cloud`, `custom`; "" when nothing draws */
+  /** what the slot resolves to: a catalogue id, `peacock_mythos_cloud`, `custom`; "" when nothing draws */
   effective_provider: string;
   effective_model: string;
   /** `app` / `config` for a choice, `chat` for the chat provider's own model, `cloud` for the relay, "" for none */
@@ -1100,7 +1100,7 @@ export interface ConnectionsData {
     /** vault = key entered in the app; config = from config.toml / env; missing = referenced but not set. */
     key_source: "vault" | "config" | "missing" | "none";
     from_app: boolean;
-    /** the model is the nanoMuse Cloud account's */
+    /** the model is the Peacock Mythos Cloud account's */
     cloud?: boolean;
     /** the avatar studio's picture model at the same host; "" = the runtime's pick */
     image_model?: string;

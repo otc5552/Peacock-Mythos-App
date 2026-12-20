@@ -12,16 +12,16 @@ from typing import Any
 
 import pytest
 
-from nanomuse.bridge.cli import BridgeClient, browser_main, device_main, open_main, parse_pairs
-from nanomuse.bridge.server import Bridge, BridgeError
-from nanomuse.bridge.tokens import BRIDGE_TOKEN_ENV, BRIDGE_URL_ENV, BridgeTokens
-from nanomuse.config import Settings
-from nanomuse.llm import MockLLM
-from nanomuse.runtime import Device, device, device_mcp_server
-from nanomuse.schema import LLMResponse, RiskLevel, ToolResult
-from nanomuse.server import bridge_url, create_app
-from nanomuse.server.service import MuseService
-from nanomuse.tools.base import BaseTool, CallAssessment
+from peacock_mythos.bridge.cli import BridgeClient, browser_main, device_main, open_main, parse_pairs
+from peacock_mythos.bridge.server import Bridge, BridgeError
+from peacock_mythos.bridge.tokens import BRIDGE_TOKEN_ENV, BRIDGE_URL_ENV, BridgeTokens
+from peacock_mythos.config import Settings
+from peacock_mythos.llm import MockLLM
+from peacock_mythos.runtime import Device, device, device_mcp_server
+from peacock_mythos.schema import LLMResponse, RiskLevel, ToolResult
+from peacock_mythos.server import bridge_url, create_app
+from peacock_mythos.server.service import MuseService
+from peacock_mythos.tools.base import BaseTool, CallAssessment
 from tests.test_server import tc, wait_for, wait_idle
 
 
@@ -112,12 +112,12 @@ def test_programs_say_when_the_bridge_is_not_here(monkeypatch, capsys):
     assert device_main(["clipboard", "read"]) == 2
     assert browser_main(["extract"]) == 2
     assert open_main(["https://example.com"]) == 2
-    assert "nanomuse serve" in capsys.readouterr().err
+    assert "peacock-mythos serve" in capsys.readouterr().err
 
 
 def test_device_program_names_the_tool_from_capability_and_action(monkeypatch, capsys):
     """`clipboard read` → clipboard_read; single-word tools take no action word."""
-    import nanomuse.bridge.cli as cli
+    import peacock_mythos.bridge.cli as cli
 
     sent: list[dict[str, Any]] = []
 
@@ -149,7 +149,7 @@ def test_client_reports_an_unreachable_server(monkeypatch):
 def test_the_bridge_does_not_send_its_call_through_the_environment_s_proxy(dead_proxy: str):
     """The call token goes to the server on this machine. ``urllib`` used to read the
     environment's proxy for that request, so the proxy received the token, and with a proxy
-    that answers nothing every ``nanomuse-device`` call failed."""
+    that answers nothing every ``peacock-mythos-device`` call failed."""
     import http.server
     import threading
 
@@ -189,7 +189,7 @@ def test_the_bridge_does_not_send_its_call_through_the_environment_s_proxy(dead_
 
 # ----------------------------------------------------------------------------- where it runs
 def test_a_bridge_program_prints_utf8_whatever_the_console():
-    """The shell tool reads a command's output as UTF-8 (`nanomuse/tools/shell.py`), and a
+    """The shell tool reads a command's output as UTF-8 (`peacock_mythos/tools/shell.py`), and a
     Chinese Windows console is code page 936: the program printed GBK, so a name in Chinese
     reached the model as replacement characters. ``PYTHONIOENCODING=gbk`` is that console on
     any machine."""
@@ -218,11 +218,11 @@ def test_a_bridge_program_prints_utf8_whatever_the_console():
             **os.environ,
             "PYTHONIOENCODING": "gbk",
             "PYTHONUTF8": "0",
-            "NANOMUSE_BRIDGE": f"http://127.0.0.1:{server.server_address[1]}",
-            "NANOMUSE_BRIDGE_TOKEN": "t0k",
+            "PEACOCK_MYTHOS_BRIDGE": f"http://127.0.0.1:{server.server_address[1]}",
+            "PEACOCK_MYTHOS_BRIDGE_TOKEN": "t0k",
         }
         code = (
-            "from nanomuse.bridge.cli import device_main; "
+            "from peacock_mythos.bridge.cli import device_main; "
             "raise SystemExit(device_main(['contacts', 'search', 'q=x']))"
         )
         result = subprocess.run(
@@ -239,11 +239,11 @@ def test_device_is_read_from_the_environment():
     assert device({}) is None
     dev = device(
         {
-            "NANOMUSE_DEVICE": "android",
-            "NANOMUSE_DEVICE_MODEL": "Pixel 8",
-            "NANOMUSE_DEVICE_SDK": "34",
-            "NANOMUSE_HOST_URL": "http://127.0.0.1:41234/",
-            "NANOMUSE_HOST_TOKEN": "h/t",
+            "PEACOCK_MYTHOS_DEVICE": "android",
+            "PEACOCK_MYTHOS_DEVICE_MODEL": "Pixel 8",
+            "PEACOCK_MYTHOS_DEVICE_SDK": "34",
+            "PEACOCK_MYTHOS_HOST_URL": "http://127.0.0.1:41234/",
+            "PEACOCK_MYTHOS_HOST_TOKEN": "h/t",
         }
     )
     assert dev == Device("android", "Pixel 8", "34", "http://127.0.0.1:41234", "h/t")
@@ -278,7 +278,7 @@ class FakeClipboard(BaseTool):
 
 def _bridge_command(*args: str) -> str:
     """Run the program from this interpreter (the venv's bin may not be on PATH here)."""
-    code = f"from nanomuse.bridge.cli import device_main; raise SystemExit(device_main({list(args)!r}))"
+    code = f"from peacock_mythos.bridge.cli import device_main; raise SystemExit(device_main({list(args)!r}))"
     if sys.platform == "win32":
         # the shell tool hands the string to cmd.exe, which does not read POSIX quotes
         return subprocess.list2cmdline([sys.executable, "-c", code])
@@ -287,7 +287,7 @@ def _bridge_command(*args: str) -> str:
 
 def test_a_command_reaches_the_phone_through_the_bridge(settings: Settings):
     """The whole way round, on a real loopback port: the model runs a shell command, the
-    command runs `nanomuse-device clipboard read`, the request comes back in as a tool call
+    command runs `peacock-mythos-device clipboard read`, the request comes back in as a tool call
     in the same chat, and its answer ends up in the command's output."""
     import threading
 

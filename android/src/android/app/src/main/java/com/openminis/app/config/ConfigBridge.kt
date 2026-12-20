@@ -531,12 +531,12 @@ object ConfigBridge {
         // 2. Enqueue confirmation. Suspends until user acts or timeout —
         //    or skipped when the caller already collected user consent
         //    (see [skipConfirmation] doc).
-        // nanoMuse: app settings writes still require consent in Unattended mode.
-        if (!skipConfirmation && io.github.nanomuse.guard.SafetyLevels.unattended) {
+        // Peacock Mythos: app settings writes still require consent in Unattended mode.
+        if (!skipConfirmation && io.github.peacockmythos.guard.SafetyLevels.unattended) {
             return JSONObject().apply {
                 put("ok", false)
                 put("error", "permission_denied")
-                put("reason", io.github.nanomuse.guard.SafetyLevels.NEEDS_PERMISSION)
+                put("reason", io.github.peacockmythos.guard.SafetyLevels.NEEDS_PERMISSION)
             }
         }
         val outcome: ConfirmOutcome = if (skipConfirmation) {

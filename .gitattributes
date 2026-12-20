@@ -18,13 +18,13 @@ harness/**/*.ico binary
 # The phones' copies of the desktop's catalogues and Ideas lists: the desktop's tests compare
 # them with its own byte for byte (tests/fences.test.mjs), so they keep LF the same way.
 android/src/android/app/src/main/assets/nanomuse/*.json text eol=lf
-android/src/ios/NanoMuse/Resources/*.json text eol=lf
+android/src/ios/PeacockMythos/Resources/*.json text eol=lf
 # The shared authoring guide is also checked byte for byte against the desktop copy.
-nanomuse/skills/builtin/skill-creator/SKILL.md text eol=lf
+peacock_mythos/skills/builtin/skill-creator/SKILL.md text eol=lf
 android/src/android/app/src/main/assets/nanomuse/skill-creator.md text eol=lf
 
 # The web app is built on Windows too (`cd web && npm run build` writes the console into
-# nanomuse/server/static), and Vite carries the source's line endings into what it writes: with
+# peacock_mythos/server/static), and Vite carries the source's line endings into what it writes: with
 # a CRLF checkout, a build that changed nothing still rewrote index.html with CRLF and one
 # `\r\r\n`, 32 lines of diff that are not a change. The sources keep LF, so a Windows build
 # produces the same bundle byte for byte; the clips, pictures and fonts are named so that the
@@ -36,7 +36,7 @@ web/**/*.mp4 binary
 web/**/*.woff2 binary
 web/**/*.ico binary
 # The cloud console is built on Windows too (`cd cloud/console && npm run build` writes the
-# admin pages into cloud/nanomuse_cloud/console/admin), and Vite carries the source's line
+# admin pages into cloud/peacock_mythos_cloud/console/admin), and Vite carries the source's line
 # endings into the HTML it writes, same as web/: the console's sources keep LF, so a Windows
 # build produces the same pages byte for byte.
 cloud/console/** text=auto eol=lf

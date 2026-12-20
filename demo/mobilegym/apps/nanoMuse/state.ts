@@ -1,5 +1,5 @@
 import { createAppStoreWithActions } from '@/os/createAppStore';
-import { NANOMUSE_CONFIG } from './data';
+import { PEACOCK_MYTHOS_CONFIG } from './data';
 import { bridge } from './bridge';
 import { installHost } from './host';
 
@@ -14,17 +14,17 @@ export interface DemoRecord {
 }
 
 interface NanoMuseState {
-  /** Origin of the nanoMuse server, no trailing slash: "http://127.0.0.1:8787". */
+  /** Origin of the Peacock Mythos server, no trailing slash: "http://127.0.0.1:8787". */
   serverUrl: string;
-  /** The access token `nanomuse serve` prints (also in the QR code). */
+  /** The access token `peacock-mythos serve` prints (also in the QR code). */
   token: string;
   /** Mirror approvals, questions and background results into the notification shade. */
   notify: boolean;
-  /** Let nanoMuse operate this phone through its screen (its own GUI switch must be on too). */
+  /** Let Peacock Mythos operate this phone through its screen (its own GUI switch must be on too). */
   gui: boolean;
   /** The hosted showcase session this phone is on, if any. */
   demo: DemoRecord | null;
-  /** The showcase's ticket from a nanoMuse Cloud sign-in (demo.ts), and who it is for. */
+  /** The showcase's ticket from a Peacock Mythos Cloud sign-in (demo.ts), and who it is for. */
   ticket: string;
   visitor: { hint: string; channel: string } | null;
   /** Live state of the notification bridge's WebSocket. Not persisted. */
@@ -44,10 +44,10 @@ interface NanoMuseActions {
 }
 
 const initialState: NanoMuseState = {
-  serverUrl: NANOMUSE_CONFIG.serverUrl,
-  token: NANOMUSE_CONFIG.token,
-  notify: NANOMUSE_CONFIG.notify,
-  gui: NANOMUSE_CONFIG.gui,
+  serverUrl: PEACOCK_MYTHOS_CONFIG.serverUrl,
+  token: PEACOCK_MYTHOS_CONFIG.token,
+  notify: PEACOCK_MYTHOS_CONFIG.notify,
+  gui: PEACOCK_MYTHOS_CONFIG.gui,
   demo: null,
   ticket: '',
   visitor: null,
@@ -72,7 +72,7 @@ export function parseServerInput(raw: string): { serverUrl: string; token: strin
 }
 
 export const useNanoMuseStore = createAppStoreWithActions<NanoMuseState, NanoMuseActions>(
-  'nanomuse',
+  'peacock-mythos',
   initialState,
   (set) => ({
     configure(serverUrl, token, demo = null) {

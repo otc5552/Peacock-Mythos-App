@@ -16,40 +16,40 @@ from fastapi import FastAPI, Request
 from fastapi.responses import JSONResponse, StreamingResponse
 from fastapi.testclient import TestClient
 
-from nanomuse_cloud import analytics as an
-from nanomuse_cloud.api import create_app
-from nanomuse_cloud.client import is_app, is_nanomuse_client, platform_of, ua_family
-from nanomuse_cloud.config import Settings
-from nanomuse_cloud.db import Database
-from nanomuse_cloud.senders import LogSender
-from nanomuse_cloud.service import Cloud
+from peacock_mythos_cloud import analytics as an
+from peacock_mythos_cloud.api import create_app
+from peacock_mythos_cloud.client import is_app, is_nanomuse_client, platform_of, ua_family
+from peacock_mythos_cloud.config import Settings
+from peacock_mythos_cloud.db import Database
+from peacock_mythos_cloud.senders import LogSender
+from peacock_mythos_cloud.service import Cloud
 
 # the tests call the models as one of the apps would; `apps_only` (0.28) refuses other software
-APP_UA = {"User-Agent": "nanoMuse/0.0 (tests)"}
+APP_UA = {"User-Agent": "Peacock Mythos/0.0 (tests)"}
 
 ADMIN = {"X-Admin-Token": "admin"}
-PHONE_UA = "nanoMuse/1.0.6 (iOS 27.2; iPhone)"
+PHONE_UA = "Peacock Mythos/1.0.6 (iOS 27.2; iPhone)"
 
 
 # -- the client software's name ------------------------------------------------------------------
 
 
 def test_platform_of_tells_the_apps_apart_and_names_the_rest():
-    assert platform_of("nanoMuse-Android/1.0.6 (Pixel 8)") == "android"
-    assert platform_of("nanoMuse-iOS/1.0.6 (iPhone)") == "ios"
+    assert platform_of("Peacock Mythos-Android/1.0.6 (Pixel 8)") == "android"
+    assert platform_of("Peacock Mythos-iOS/1.0.6 (iPhone)") == "ios"
     # the phones' model calls carry the system in brackets: iOS was "runtime" before 0.28
     assert platform_of(PHONE_UA) == "ios"
-    assert platform_of("nanoMuse/1.0.6 (Android 16; Pixel 8)") == "android"
-    assert platform_of("nanoMuse/0.4.0 (darwin)") == "macos"
-    assert platform_of("nanoMuse/0.4.0 (Windows 11)") == "windows"
-    assert platform_of("nanoMuse/0.4.0") == "runtime"
+    assert platform_of("Peacock Mythos/1.0.6 (Android 16; Pixel 8)") == "android"
+    assert platform_of("Peacock Mythos/0.4.0 (darwin)") == "macos"
+    assert platform_of("Peacock Mythos/0.4.0 (Windows 11)") == "windows"
+    assert platform_of("Peacock Mythos/0.4.0") == "runtime"
     # the runtime of 1.0.6 and earlier called the models with the OpenAI SDK's own string
     assert platform_of("AsyncOpenAI/Python 1.109.1") == "runtime"
     assert platform_of("deepseek-harness/1.2.0-rc.2") == "desktop"
-    assert platform_of("nanoMuse-Desktop/1.0.6 Electron") == "desktop"
+    assert platform_of("Peacock Mythos-Desktop/1.0.6 Electron") == "desktop"
     assert platform_of("Minis/1.14 (iPhone)") == "minis"
     assert platform_of("Mozilla/5.0 (Macintosh)") == "browser"
-    for ua in ("", "python-requests/2.32", "Go-http-client/1.1", "curl/8.4", "OpenAI/Python 1.5", "nanoMuse-Pool-Worker/1.0"):
+    for ua in ("", "python-requests/2.32", "Go-http-client/1.1", "curl/8.4", "OpenAI/Python 1.5", "Peacock Mythos-Pool-Worker/1.0"):
         assert platform_of(ua) == "other", ua
         assert not is_app(platform_of(ua))
     assert is_app("ios") and is_app("browser")
@@ -61,8 +61,8 @@ def test_ua_family_groups_by_the_first_token():
     assert ua_family("") == "(empty)"
     assert ua_family("Mozilla/5.0 (X11; Linux) Chrome/130") == "Mozilla"
     assert ua_family("python-requests/2.32.3") == "python-requests"
-    assert ua_family(PHONE_UA) == "nanoMuse"
-    assert ua_family("nanoMuse-Android/1.0.6 (Pixel 8)") == "nanoMuse-Android"
+    assert ua_family(PHONE_UA) == "Peacock Mythos"
+    assert ua_family("Peacock Mythos-Android/1.0.6 (Pixel 8)") == "Peacock Mythos-Android"
     assert len(ua_family("x" * 100 + "/1")) <= 40
 
 
@@ -180,7 +180,7 @@ def _finish(meter: an.LiveMeter, call: an.InFlightCall, status: str = "ok", **mo
         "account_id": call.account_id,
         "model": call.model,
         "platform": call.platform,
-        "family": "nanoMuse",
+        "family": "Peacock Mythos",
         "status": status,
         "detail": "",
         "stream": 1,
@@ -377,7 +377,7 @@ async def test_every_chat_leaves_a_calls_row_with_its_shape_and_how_it_went(stac
         "ok",
     ]
     assert all(
-        c["account_id"] == aid and c["platform"] == "ios" and c["family"] == "nanoMuse" and c["model"] == got[0]["model"] for c in got[:5]
+        c["account_id"] == aid and c["platform"] == "ios" and c["family"] == "Peacock Mythos" and c["model"] == got[0]["model"] for c in got[:5]
     )
     first, streamed, called, rejected, rejected_stream, boom, boom_stream, retried = got
     assert first["stream"] == 0 and first["prompt_tokens"] == 100 and first["completion_tokens"] == 50 and first["messages"] == 1
@@ -446,12 +446,12 @@ async def test_the_live_view_shows_the_gate_the_queue_and_the_last_hour(stack):
 
 async def test_a_queued_stream_hears_where_it_stands_and_a_slow_one_stays_warm(stack, monkeypatch):
     """0.31: two slots and four streams. The third and fourth wait at the gate and, every tick,
-    get a chunk with no choices and a `nanomuse` field: `queued`, how many are ahead (0 for
+    get a chunk with no choices and a `peacock-mythos` field: `queued`, how many are ahead (0 for
     the third, 1 for the fourth), how long they have waited; then `working` once the slot is
     theirs. While the provider takes its time over the first bytes, a comment line goes out
     every tick, which every SSE parser skips. The words of the reply and the usage are the
     same as without any of it, and the telemetry rows count the wait at the gate."""
-    from nanomuse_cloud import api as api_mod
+    from peacock_mythos_cloud import api as api_mod
 
     monkeypatch.setattr(api_mod, "STATUS_TICK", 0.05)
     monkeypatch.setattr(api_mod, "KEEPALIVE_TICK", 0.05)
@@ -474,8 +474,8 @@ async def test_a_queued_stream_hears_where_it_stands_and_a_slow_one_stays_warm(s
     def statuses(text: str) -> list[dict]:
         out = []
         for line in text.splitlines():
-            if line.startswith("data:") and '"nanomuse"' in line:
-                out.append(json.loads(line[5:].strip())["nanomuse"])
+            if line.startswith("data:") and '"peacock-mythos"' in line:
+                out.append(json.loads(line[5:].strip())["peacock-mythos"])
         return out
 
     def words(text: str) -> str:
@@ -500,7 +500,7 @@ async def test_a_queued_stream_hears_where_it_stands_and_a_slow_one_stays_warm(s
     for text in texts[2:]:
         assert words(text) == "你好，世界" and text.rstrip().endswith("data: [DONE]")
         # a status chunk is a chat chunk with no choices: the shape every parser lets through
-        chunk = json.loads(next(line for line in text.splitlines() if '"nanomuse"' in line)[5:])
+        chunk = json.loads(next(line for line in text.splitlines() if '"peacock-mythos"' in line)[5:])
         assert chunk["object"] == "chat.completion.chunk" and chunk["choices"] == [] and chunk["model"] == "qwen3.8-27b"
     live = (await client.get("/v1/admin/live", headers=ADMIN)).json()
     assert live["gate"] == {"active": 0, "waiting": 0, "limit": 2}
@@ -511,7 +511,7 @@ async def test_a_queued_stream_hears_where_it_stands_and_a_slow_one_stays_warm(s
 async def test_a_waiter_that_leaves_the_queue_gives_its_place_back(stack, monkeypatch):
     """The app closes a stream while it waits at the gate (the person gave up): its place goes,
     the ones behind move up, and the slot it would have taken is handed to the next in line."""
-    from nanomuse_cloud import api as api_mod
+    from peacock_mythos_cloud import api as api_mod
 
     monkeypatch.setattr(api_mod, "STATUS_TICK", 0.05)
     app, client, sender, up, cloud = stack
@@ -539,7 +539,7 @@ def test_the_gate_hands_slots_out_in_arrival_order():
     """The gate on its own: tickets take slots in the order they asked, `ahead` counts the
     queue in front, a ticket released before its turn leaves no hole, and `slot()` is the
     same wait in one piece. A gate with no limit holds nobody."""
-    from nanomuse_cloud.api import UpstreamGate
+    from peacock_mythos_cloud.api import UpstreamGate
 
     async def run():
         gate = UpstreamGate(1)
@@ -654,8 +654,8 @@ async def test_the_analytics_pages_answer_from_the_rows(stack):
 
     abuse = (await client.get("/v1/admin/analytics/abuse?days=7", headers=ADMIN)).json()
     fam = {f["family"]: f for f in abuse["families"]}
-    assert fam["python-requests"]["requests"] == 2 and fam["python-requests"]["app"] is False and fam["nanoMuse"]["app"] is True
-    assert fam["deepseek-harness"]["platform"] == "desktop" and fam["nanoMuse"]["accounts"] == 1
+    assert fam["python-requests"]["requests"] == 2 and fam["python-requests"]["app"] is False and fam["Peacock Mythos"]["app"] is True
+    assert fam["deepseek-harness"]["platform"] == "desktop" and fam["Peacock Mythos"]["accounts"] == 1
     assert abuse["summary"]["non_app_requests"] == 2 and abuse["summary"]["non_app_accounts"] == 1 and abuse["summary"]["requests"] == 6
     assert (
         abuse["suspects"][0]["family"] == "python-requests"
@@ -663,7 +663,7 @@ async def test_the_analytics_pages_answer_from_the_rows(stack):
         and "identifier" in abuse["suspects"][0]
     )
     assert len(abuse["suspects"]) == 1 and abuse["shared_addresses"] == [] and "places" in abuse
-    assert {s["family"] for s in abuse["sign_ins"]} == {"nanoMuse", "deepseek-harness", "python-requests"}
+    assert {s["family"] for s in abuse["sign_ins"]} == {"Peacock Mythos", "deepseek-harness", "python-requests"}
 
     # the clamps
     assert (await client.get("/v1/admin/analytics/usage?days=9999", headers=ADMIN)).json()["days"] == 365
@@ -843,7 +843,7 @@ async def test_the_analytics_loop_warms_the_meter_sweeps_old_calls_and_backfills
         "account_id": aid,
         "model": "m",
         "platform": "ios",
-        "family": "nanoMuse",
+        "family": "Peacock Mythos",
         "status": "ok",
         "detail": "",
         "stream": 1,

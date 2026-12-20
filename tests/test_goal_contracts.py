@@ -14,21 +14,21 @@ from unittest.mock import MagicMock
 import pytest
 from typer.testing import CliRunner
 
-from nanomuse.app import NanoMuseApp
-from nanomuse.cli import app as cli_app
-from nanomuse.config import Settings
-from nanomuse.goals import GoalStore
-from nanomuse.goals.contracts import (
+from peacock_mythos.app import NanoMuseApp
+from peacock_mythos.cli import app as cli_app
+from peacock_mythos.config import Settings
+from peacock_mythos.goals import GoalStore
+from peacock_mythos.goals.contracts import (
     _read_sha256,
     collect_workspace_evidence,
     serialize_contract,
 )
-from nanomuse.goals.evaluation import Contract, Criterion, Run, evaluate
-from nanomuse.goals.shadow import GoalShadowLedger
-from nanomuse.llm import MockLLM
-from nanomuse.schema import Function, LLMResponse, ToolCall
-from nanomuse.tools.goal_tools import Goals
-from nanomuse.ui import HeadlessUI
+from peacock_mythos.goals.evaluation import Contract, Criterion, Run, evaluate
+from peacock_mythos.goals.shadow import GoalShadowLedger
+from peacock_mythos.llm import MockLLM
+from peacock_mythos.schema import Function, LLMResponse, ToolCall
+from peacock_mythos.tools.goal_tools import Goals
+from peacock_mythos.ui import HeadlessUI
 
 
 def _tc(name: str, **args: object) -> ToolCall:
@@ -505,7 +505,7 @@ def test_cli_goals_contract_commands(tmp_path: Path, monkeypatch: pytest.MonkeyP
     goal = store.create("CLI contract test")
     store.close()
 
-    monkeypatch.setattr("nanomuse.cli._settings", MagicMock(return_value=settings))
+    monkeypatch.setattr("peacock_mythos.cli._settings", MagicMock(return_value=settings))
 
     spec_file = tmp_path / "contract.json"
     spec_file.write_text(
@@ -621,9 +621,9 @@ def test_collect_workspace_evidence_rejects_mid_read_file_modification(
             writer.write(b"-mutated")
         return real_read_sha256(fh, st, max_bytes)
 
-    monkeypatch.setattr("nanomuse.goals.contracts._read_sha256", mutating_reader)
+    monkeypatch.setattr("peacock_mythos.goals.contracts._read_sha256", mutating_reader)
     monkeypatch.setitem(
-        __import__("nanomuse.goals.contracts", fromlist=["_COLLECTORS"])._COLLECTORS,
+        __import__("peacock_mythos.goals.contracts", fromlist=["_COLLECTORS"])._COLLECTORS,
         "file.sha256.v1",
         ("sha256", "digest", mutating_reader),
     )
@@ -673,7 +673,7 @@ def test_collect_workspace_evidence_rejects_replaced_parent_after_read(
     fallback: bool,
     replacement: str,
 ) -> None:
-    from nanomuse.goals import contracts
+    from peacock_mythos.goals import contracts
 
     if fallback:
         monkeypatch.setattr(os, "supports_dir_fd", set())
@@ -722,10 +722,10 @@ def test_collect_workspace_evidence_rejects_replaced_parent_after_read(
 
 
 async def test_goal_contract_indirect_tool_boundaries(tmp_path: Path) -> None:
-    from nanomuse.config import SentinelSettings
-    from nanomuse.sentinel import Decision, Policy
-    from nanomuse.tools.files import Files
-    from nanomuse.tools.shell import PythonExecute, Shell
+    from peacock_mythos.config import SentinelSettings
+    from peacock_mythos.sentinel import Decision, Policy
+    from peacock_mythos.tools.files import Files
+    from peacock_mythos.tools.shell import PythonExecute, Shell
 
     data_dir = tmp_path / "data"
     workspace = tmp_path / "workspace"
@@ -768,7 +768,7 @@ async def test_goal_contract_indirect_tool_boundaries(tmp_path: Path) -> None:
     # 3. Indirect shell / python_execute paths require Sentinel approval under ask/strict modes.
     shell_tool = Shell(workspace=workspace)
     python_tool = PythonExecute(workspace=workspace)
-    shell_args = {"command": f"nanomuse goals contract set {goal.id} --file contract.json"}
+    shell_args = {"command": f"peacock-mythos goals contract set {goal.id} --file contract.json"}
     python_args = {"code": f"import sqlite3; sqlite3.connect({str(settings.goals_db)!r})"}
     shell_assess = shell_tool.assess(shell_args)
     python_assess = python_tool.assess(python_args)

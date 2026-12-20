@@ -1,4 +1,4 @@
-# nanoMuse Cloud
+# Peacock Mythos Cloud
 
 The admin console distinguishes an invalid token from a service failure. Only a 401 rejects the token; network and server errors keep the entered token for retry, and a late rejection from an older request cannot lock a newer sign-in.
 
@@ -10,7 +10,7 @@ The admin console counts each demo visit once in its daily chart, including visi
 The admin console classifies legacy Python runtime sessions with an `AsyncOpenAI/Python` user agent as runtime sessions, matching the relay.
 
 The "start now" path: sign up with a phone number (mainland China; the code comes by SMS)
-or an e-mail address, get a free allowance, and use nanoMuse without an API key of your own.
+or an e-mail address, get a free allowance, and use Peacock Mythos without an API key of your own.
 Bringing your own key still works exactly as before: this is one more
 provider, not a replacement.
 
@@ -27,21 +27,21 @@ own (the Cloud) or a key of your own. Codes by SMS reach mainland China numbers
 only (号码认证服务 sends nowhere else); a Hong Kong, Taiwan or overseas number is
 told so at once (`phone_region`) and signs in with an e-mail address instead.
 Signing out brings that screen back
-(self-hosters: `[cloud] required = false` or `NANOMUSE_CLOUD_REQUIRED=0` on the
+(self-hosters: `[cloud] required = false` or `PEACOCK_MYTHOS_CLOUD_REQUIRED=0` on the
 runtime). The screen is a door, not a wall: *Use your own API key instead* steps
 past it into setup's own-key path, and with a key of your own the app works
 signed out (chat, hands, pictures, clips); the sign-in waits under
-*Connections* (phones: *Settings → nanoMuse Cloud*) for the Cloud models, sync
+*Connections* (phones: *Settings → Peacock Mythos Cloud*) for the Cloud models, sync
 and your devices. After the code the app has:
 
-- a provider called **nanoMuse Cloud** under *Settings → Providers*, an
+- a provider called **Peacock Mythos Cloud** under *Settings → Providers*, an
   ordinary OpenAI-compatible provider whose key is the token the relay issued;
 - the account's chat model, `deepseek-v4.1-flash-1017`, and its screen model,
   `qwen3.5-397b-a17b`, under *Settings → Models* (web console: *Connections*).
   The hosted relay calls Baidu Qianfan. Existing sessions and account balances carry over.
   A row you have not set follows one
   order: the chat model's provider when it is a key of yours that can do the
-  job, else nanoMuse Cloud while signed in, else the first key of yours that
+  job, else Peacock Mythos Cloud while signed in, else the first key of yours that
   can; the *Automatic* entry of the row says what that gives right now, and a
   key you add later asks *Use it for* before any row moves
   ([own-key.md](own-key.md#which-model-does-what)).
@@ -52,7 +52,7 @@ For a picture from text, the account uses `musesteamer-air-image` and returns on
 
 To make a short character video, sign in to the [Cloud video page](https://cloud.nanomuse.cn/app/?video=wizshot) with the same account. Describe the action and supply accessible HTTPS links to a portrait and 10 to 60 seconds of reference speech in WAV format. An optional shot image must have a short edge of at least 720 pixels. If omitted, the portrait serves as the shot image. The page requests four seconds of silent performance from `ernie-wizshot-me`. Reopening the page in the same browser checks the same task. Download the finished clip while its link is valid. Older apps that can send only a prompt or an initial frame can use this page or their own video provider.
 
-*Settings → nanoMuse Cloud* (the *Account* screen) shows who is signed in (a
+*Settings → Peacock Mythos Cloud* (the *Account* screen) shows who is signed in (a
 masked hint, never the number) and since when; sets, changes or removes the
 **password** (the relay sets the minimum, eight characters by default; scrypt on the relay; locked for a while
 after repeated wrong attempts, and a fresh code sign-in opens it again); today's
@@ -152,7 +152,7 @@ The relay is the code in [`cloud/`](../cloud/README.md). It stores:
   credential itself stays on the device that holds it; the relay refuses an
   entry that carries anything named like one. Never a key or a setting.
 - the agent's living Markdown documents (`/v1/me/docs`): `SOUL.md` (body only on mobile so local icon frontmatter stays on the device), `USER.md`, `MEMORY.md` (`GLOBAL.md` on mobile), `IDENTITY.md`, and `AGENTS.md`. Each document is versioned with an optimistic `base_rev`, capped at 16 KB (or 32 KB for `memory` and `agents`), and checked against obvious API keys or private keys (`400 no_secrets_in_docs`). When one device saves a change, the Hub broadcasts `{"type": "docs", "rev", "names", "device"}` so other signed-in devices pull it; conflicting `memory` updates merge deterministically by bullet union. Deleting the account deletes all stored documents.
-- the account's **synced own-key API providers** (`/v1/me/providers`, *Sync API providers between my devices*, on by default under Data controls): API-key-based catalogue vendors and custom OpenAI/Anthropic/Gemini-compatible endpoints (label, protocol, base URL, `append_v1`, API key, model list, capabilities, custom User-Agent, Azure mode, enabled flag). Every payload is encrypted at rest with AES-256-GCM using a domain-separated key bound to the account and provider ID (`aad = "<account_id>:provider:<provider_id>"`); local loopback URLs (`localhost`, `127.0.0.0/8`, `::1`, `0.0.0.0`, `*.localhost`), OAuth/device-code subscriptions, and `nanoMuse Cloud` itself are never synced. Changes broadcast `{"type": "providers", "rev", "ids", "device", "enabled"?}` over the Hub. Turning the switch off, calling `DELETE /v1/me/providers`, or deleting the account immediately deletes every encrypted provider row from the relay while leaving local device configurations intact.
+- the account's **synced own-key API providers** (`/v1/me/providers`, *Sync API providers between my devices*, on by default under Data controls): API-key-based catalogue vendors and custom OpenAI/Anthropic/Gemini-compatible endpoints (label, protocol, base URL, `append_v1`, API key, model list, capabilities, custom User-Agent, Azure mode, enabled flag). Every payload is encrypted at rest with AES-256-GCM using a domain-separated key bound to the account and provider ID (`aad = "<account_id>:provider:<provider_id>"`); local loopback URLs (`localhost`, `127.0.0.0/8`, `::1`, `0.0.0.0`, `*.localhost`), OAuth/device-code subscriptions, and `Peacock Mythos Cloud` itself are never synced. Changes broadcast `{"type": "providers", "rev", "ids", "device", "enabled"?}` over the Hub. Turning the switch off, calling `DELETE /v1/me/providers`, or deleting the account immediately deletes every encrypted provider row from the relay while leaving local device configurations intact.
 - since relay 0.19, the **synced conversations** (*Sync conversations between
   my devices*, on by default): the text of the account's chats (each
   conversation's title, kind and which device started it, each message's role,
@@ -170,7 +170,7 @@ The relay is the code in [`cloud/`](../cloud/README.md). It stores:
   their SHA-256, a `blob:sha256:` reference standing where each was; a
   screenshot the app resends with every turn of a screen operation is one
   file. With the turn: the model, the platform, the device and conversation
-  the app named (`X-NanoMuse-Device`, `X-NanoMuse-Conversation`, 1.0.7 on),
+  the app named (`X-PeacockMythos-Device`, `X-PeacockMythos-Conversation`, 1.0.7 on),
   the token counts (from relay 0.31 with the cached part of the prompt), and
   the address and client software like every request. From relay 0.31 also
   where the turn came from as the app says it: who started it (a person, a
@@ -207,7 +207,7 @@ and that the same address signing up again is a new, empty account. See
 
 ## Data controls
 
-*Settings → Data controls → Help improve nanoMuse's AI models* is a switch each
+*Settings → Data controls → Help improve Peacock Mythos's AI models* is a switch each
 person owns, the same on the phone, the web app, the desktop and the console.
 Off, the relay forwards a chat request and keeps nothing of it. On, each turn
 is kept as a training view: what you wrote, what the model answered and the
@@ -277,7 +277,7 @@ guessing from counts. A turn is:
   them with type and size. A screenshot that an app resends with every turn
   of a screen operation is one file however many turns name it;
 - the model, the platform, the device and conversation the app named
-  (`X-NanoMuse-Device`, `X-NanoMuse-Conversation` on the chat request, 1.0.7
+  (`X-PeacockMythos-Device`, `X-PeacockMythos-Conversation` on the chat request, 1.0.7
   on), the token counts, the client software and language, and the address
   the request came from (the operator's view only).
 
@@ -418,14 +418,14 @@ and the relay stores *not said*, never a guess.
 
 | header | body field | what it says |
 | --- | --- | --- |
-| `X-NanoMuse-Run` | `run` | who started the turn: `person` (someone typed or tapped), `schedule` (a scheduled task), `feed` (the feed's daily routine), `goal` (a goal's check or evaluation), `hub` (this device ran it for another device's request). Lower case, `[a-z][a-z0-9_]{0,23}`; a word the relay has not met is kept as said |
-| `X-NanoMuse-Turn` | `turn` | the turn's number in the conversation, from 1: the person's first message is turn 1, the reply to their second message is turn 2 |
-| `X-NanoMuse-Step` | `step` | the model call's number within the turn, from 1: a turn that calls tools makes several |
-| `X-NanoMuse-Trajectory` | `trajectory` | the id of the screen-operation task this call belongs to (`[A-Za-z0-9_.:-]{1,80}`), the same on every step of it |
-| `X-NanoMuse-Trajectory-Step` | `trajectory_step` | the step's number within the task, from 1 |
-| `X-NanoMuse-Platform` | `platform` | the app's own word on its platform when its user agent would not say (the desktop's uploads go out from Node; the runtime's calls from an SDK): one of `android`, `ios`, `desktop`, `windows`, `macos`, `linux`, `runtime`, `browser`. Anything else is ignored and the user agent decides |
+| `X-PeacockMythos-Run` | `run` | who started the turn: `person` (someone typed or tapped), `schedule` (a scheduled task), `feed` (the feed's daily routine), `goal` (a goal's check or evaluation), `hub` (this device ran it for another device's request). Lower case, `[a-z][a-z0-9_]{0,23}`; a word the relay has not met is kept as said |
+| `X-PeacockMythos-Turn` | `turn` | the turn's number in the conversation, from 1: the person's first message is turn 1, the reply to their second message is turn 2 |
+| `X-PeacockMythos-Step` | `step` | the model call's number within the turn, from 1: a turn that calls tools makes several |
+| `X-PeacockMythos-Trajectory` | `trajectory` | the id of the screen-operation task this call belongs to (`[A-Za-z0-9_.:-]{1,80}`), the same on every step of it |
+| `X-PeacockMythos-Trajectory-Step` | `trajectory_step` | the step's number within the task, from 1 |
+| `X-PeacockMythos-Platform` | `platform` | the app's own word on its platform when its user agent would not say (the desktop's uploads go out from Node; the runtime's calls from an SDK): one of `android`, `ios`, `desktop`, `windows`, `macos`, `linux`, `runtime`, `browser`. Anything else is ignored and the user agent decides |
 
-`X-NanoMuse-Device` and `X-NanoMuse-Conversation` (1.0.7) are unchanged and
+`X-PeacockMythos-Device` and `X-PeacockMythos-Conversation` (1.0.7) are unchanged and
 go with these. The relay keeps the six in the turn's row of the record
 (`run`, `turn`, `step`, `trajectory`, `trajectory_step`, read back on `GET
 /v1/turns` when said), in the kept turn's meta when the switch is on, in the
@@ -628,7 +628,7 @@ The admin console's Usage dates, day picker and People sign-up chart follow the
 relay's `DAY_OFFSET_H` calendar. Viewing them from a different browser timezone
 does not shift a day's label or move its sign-ups into an adjacent day.
 
-nanoMuse is a community project and charges nothing. The public relay at
+Peacock Mythos is a community project and charges nothing. The public relay at
 `cloud.nanomuse.cn` is paid for by the developer, so each account has a pool
 to draw on, for its lifetime, not by the day (relay 0.5):
 
@@ -644,7 +644,7 @@ to draw on, for its lifetime, not by the day (relay 0.5):
 
 Chat and screen calls are metered using the provider's token usage. Text-to-image calls are priced per picture. Video uses the provider's reported running time and resolution, which can differ from the requested duration. Model entries in `/v1/models` carry the relay's rates, and `/v1/estimate` previews a media request. The account keeps its existing balance when the relay changes providers.
 
-*Settings → nanoMuse Cloud* shows what was used of the pool in ¥ and $, what
+*Settings → Peacock Mythos Cloud* shows what was used of the pool in ¥ and $, what
 is left, and how the pool grows. At 80 % the app says so once; when the pool
 is spent the relay refuses with `allowance_exhausted` and the app shows the
 ways on: your own key, a plan you already pay for, or an invitation (+¥5 for
@@ -659,7 +659,7 @@ Since relay 0.21 the refusal and `/v1/me` carry the whole card as data, not
 only two links (contract C11): `spend.guidance` (and `guidance` beside the
 `allowance_exhausted` error) lists the region's providers in order with what
 each one's key covers (`covers: chat | vision | image | video`, from the shared
-catalogue [`nanomuse/llm/providers.json`](../nanomuse/llm/providers.json), of
+catalogue [`peacock_mythos/llm/providers.json`](../nanomuse/llm/providers.json), of
 which the relay ships its own copy), the plans a person may already pay for and
 which clients can sign in with them (`plans`: ChatGPT everywhere, Claude and
 Kimi on the phones, OpenRouter on the phones), the local servers (`local`), the
@@ -716,7 +716,7 @@ out, and the route says nothing about whether the number has an account or wheth
 it is off; the person is told `403 account_disabled` when they sign in with a code,
 or with the right password (a wrong one is answered like any wrong password).
 
-nanoMuse asks for one thing in return: a star on
+Peacock Mythos asks for one thing in return: a star on
 [GitHub](https://github.com/nano-muse/nanoMuse), which is what helps the
 project be found. The moments are the relay's to set, not the app's (0.1.35):
 `GET /v1/nudges` says when an ask is fair: after the third, tenth and
@@ -744,7 +744,7 @@ In the admin console, a People table or a Usage day's top accounts expanded with
 shorter, the expansion shrinks with it.
 
 The operator can pause parts of the relay without a restart or a deploy
-(relay 0.22, *Controls* on the admin console; `nanomuse-cloud admin controls
+(relay 0.22, *Controls* on the admin console; `peacock-mythos-cloud admin controls
 …` on the command line; see [`cloud/README.md`](../cloud/README.md#controls-022)).
 Six switches, each on by default, each kept in the database so a restart
 keeps it, each with a line in an audit log saying who flipped it, when and
@@ -764,10 +764,10 @@ before it tries. The apps handle the codes as any refusal: the phones and the
 console show the relay's sentence; the `allowance_exhausted` shape is the one
 they already draw a card for.
 
-The sixth switch, **nanoMuse clients only** (relay 0.28, on by default), works
-the other way round: while it is on, the models answer the nanoMuse apps, the
+The sixth switch, **Peacock Mythos clients only** (relay 0.28, on by default), works
+the other way round: while it is on, the models answer the Peacock Mythos apps, the
 desktop app, the Python runtime and the web console in a browser, and any
-other software calling `/v1/chat/completions` with a nanoMuse key (a pool
+other software calling `/v1/chat/completions` with a Peacock Mythos key (a pool
 worker, an SDK, a script, the unbranded upstream app) gets **403
 `client_not_supported`** with the client's name under `client` and a sentence
 saying to use a key of its own there. The relay reads the `User-Agent` for
@@ -796,7 +796,7 @@ are the first line of the admin dashboard.
 
 ## Running your own
 
-If a hosted runtime starts with an empty vault, it can take its account key from `NANOMUSE_CLOUD_KEY`. A saved Cloud chat model on that relay uses the new key on its first request.
+If a hosted runtime starts with an empty vault, it can take its account key from `PEACOCK_MYTHOS_CLOUD_KEY`. A saved Cloud chat model on that relay uses the new key on its first request.
 An account key already in the vault takes precedence over this environment variable. Own-key models and saved models pointing to another relay are left unchanged.
 
 API and error counters are written through the relay's worker pool. The response awaits these writes, while the event loop remains available if a counter write waits for a database lock.
@@ -908,7 +908,7 @@ relay estimates consumption for its ledger but does not label that estimate as m
 usage in the stream, so conversation statistics may differ from the account ledger.
 
 Everything else is the OpenAI API: `GET /v1/models` (with `architecture`
-modalities so the picture model is recognisable, and a `nanomuse` block per
+modalities so the picture model is recognisable, and a `peacock-mythos` block per
 model with its `kind`, prices, `for` (the lane(s) a chat model is for: `chat`
 and / or `gui`) and `recommended_for`), `GET /v1/models/{id}?kind=chat` (a
 member checks a typed id: `listed`, `priced_as`), `POST /v1/chat/completions`
@@ -919,7 +919,7 @@ with streaming, and `POST /v1/images/generations` for a single picture from text
 
 A provider error or an empty chat reply costs the account nothing. A reply interrupted after delivering text, reasoning or tool calls is charged for the work delivered.
 
-Errors have the form `{"error": {"message", "type": "nanomuse_cloud", "code"}}`.
+Errors have the form `{"error": {"message", "type": "peacock_mythos_cloud", "code"}}`.
 Relay 0.22 adds the codes of the
 operator's [switches](#controls): `403 signup_closed`, `503 service_paused`,
 `503 sync_paused`, `503 hub_paused` (and the hub's close code `4003
@@ -929,7 +929,7 @@ list the switches that are off under `paused`.
 
 **Before the model says anything (relay 0.31).** A streamed chat turn may begin with
 chunks that have no `choices`: `{"object": "chat.completion.chunk", "model", "created",
-"choices": [], "nanomuse": {"phase", "waited_ms", "ahead"?}}`. While the request waits for
+"choices": [], "peacock-mythos": {"phase", "waited_ms", "ahead"?}}`. While the request waits for
 a slot in its provider queue, one comes every five seconds with
 `phase: "queued"` and `ahead`, how many requests are in front of it; when its slot comes,
 one with `phase: "working"`; a request that never waited gets none. While the provider

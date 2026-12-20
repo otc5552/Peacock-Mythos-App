@@ -4,7 +4,7 @@ import { readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 
 const original = "\t\tconst raw = config.providers.get();";
-const patched = "\t\tconst configured = config.providers.get();\n\t\tconst raw = ctx.get(\"nanomuseCloud\")?.providerDefaults?.(configured) ?? configured;";
+const patched = "\t\tconst configured = config.providers.get();\n\t\tconst raw = ctx.get(\"peacock-mythosCloud\")?.providerDefaults?.(configured) ?? configured;";
 
 export function capacityDefaultsSource(source) {
   if (source.includes(patched)) return source;

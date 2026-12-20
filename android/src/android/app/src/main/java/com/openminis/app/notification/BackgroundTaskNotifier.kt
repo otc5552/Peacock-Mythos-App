@@ -81,9 +81,9 @@ class BackgroundTaskNotifier(
                 } else {
                     context.getString(R.string.notif_task_completed_body)
                 }
-                // nanoMuse: the Feed runner owns its notice, including quiet results. Private goals stay in-app.
-                if (io.github.nanomuse.feed.FeedFlow.isFeedSession(context, sessionId) ||
-                    io.github.nanomuse.goals.GoalFlow.isProtectedSession(context, sessionId)) return@launch
+                // Peacock Mythos: the Feed runner owns its notice, including quiet results. Private goals stay in-app.
+                if (io.github.peacockmythos.feed.FeedFlow.isFeedSession(context, sessionId) ||
+                    io.github.peacockmythos.goals.GoalFlow.isProtectedSession(context, sessionId)) return@launch
                 postNotification(sessionId, title, body)
             } catch (t: Throwable) {
                 AppLogger.warning(TAG, "notifyTaskCompleted failed: ${t.message}")
@@ -103,11 +103,11 @@ class BackgroundTaskNotifier(
         }
 
         val deepLink = Uri.parse("minis://session/$sessionId")
-        // nanoMuse: to MainActivity by name, never through the system's choice of an app for the scheme.
+        // Peacock Mythos: to MainActivity by name, never through the system's choice of an app for the scheme.
         // FLAG_ACTIVITY_NEW_TASK because we're posting from a background scope without an Activity
         // context; FLAG_ACTIVITY_CLEAR_TOP so MainActivity (singleTask) reuses the existing instance
         // and routes the deep-link via onNewIntent rather than spawning a duplicate.
-        val launchIntent: Intent = io.github.nanomuse.deeplink.OwnScheme.intent(
+        val launchIntent: Intent = io.github.peacockmythos.deeplink.OwnScheme.intent(
             context, deepLink, Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP,
         )
         val pendingIntent = PendingIntent.getActivity(
@@ -118,8 +118,8 @@ class BackgroundTaskNotifier(
         )
 
         val notification = NotificationCompat.Builder(context, CHANNEL_ID)
-            .setSmallIcon(R.drawable.ic_stat_nanomuse) // nanoMuse: flat status-bar mark
-            .setLargeIcon(io.github.nanomuse.identity.NanoMuseIdentity.face(context)) // nanoMuse: the agent is the sender
+            .setSmallIcon(R.drawable.ic_stat_nanomuse) // Peacock Mythos: flat status-bar mark
+            .setLargeIcon(io.github.peacockmythos.identity.NanoMuseIdentity.face(context)) // Peacock Mythos: the agent is the sender
             .setContentTitle(title)
             .setContentText(body)
             .setStyle(NotificationCompat.BigTextStyle().bigText(body))

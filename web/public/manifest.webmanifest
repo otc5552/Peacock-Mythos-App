@@ -1,6 +1,6 @@
 {
-  "name": "nanoMuse",
-  "short_name": "nanoMuse",
+  "name": "Peacock Mythos",
+  "short_name": "Peacock Mythos",
   "description": "An open-source personal AI agent: it does things for you, keeps working while the app is closed, and asks before anything you could not undo.",
   "start_url": "/",
   "scope": "/",

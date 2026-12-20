@@ -2,19 +2,19 @@ import { defineConfig } from "vitest/config";
 import react from "@vitejs/plugin-react";
 import tailwindcss from "@tailwindcss/vite";
 
-// The relay serves the console at /app/admin/ (api.py mounts nanomuse_cloud/console at
+// The relay serves the console at /app/admin/ (api.py mounts peacock_mythos_cloud/console at
 // /app). The build is written straight into the Python package, under fixed names, so the
 // relay's URLs stay /app/admin/admin.js and /app/admin/admin.css across deploys; the mount
 // answers them with Cache-Control: no-cache, so a deploy reaches the next reload.
-// The dev server proxies the API to a running relay (NANOMUSE_RELAY, default 127.0.0.1:8787,
+// The dev server proxies the API to a running relay (PEACOCK_MYTHOS_RELAY, default 127.0.0.1:8787,
 // the relay's own default port).
-const relay = (process.env.NANOMUSE_RELAY ?? "127.0.0.1:8787").replace(/^https?:\/\//, "");
+const relay = (process.env.PEACOCK_MYTHOS_RELAY ?? "127.0.0.1:8787").replace(/^https?:\/\//, "");
 
 export default defineConfig({
   base: "/app/admin/",
   plugins: [react(), tailwindcss()],
   build: {
-    outDir: "../nanomuse_cloud/console/admin",
+    outDir: "../peacock_mythos_cloud/console/admin",
     emptyOutDir: true,
     sourcemap: false,
     rollupOptions: {

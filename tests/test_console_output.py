@@ -1,4 +1,4 @@
-"""A program's output read in the console's code page (nanomuse/stdio.py)."""
+"""A program's output read in the console's code page (peacock_mythos/stdio.py)."""
 
 from __future__ import annotations
 
@@ -8,8 +8,8 @@ from pathlib import Path
 
 import pytest
 
-from nanomuse import stdio
-from nanomuse.tools.shell import _run
+from peacock_mythos import stdio
+from peacock_mythos.tools.shell import _run
 
 CHINESE = "活动代码页: 936"
 

@@ -5,18 +5,18 @@ from typing import Any
 
 import pytest
 
-from nanomuse import prompts
-from nanomuse.agent import MuseAgent
-from nanomuse.agent.core import Incoming
-from nanomuse.config import Settings
-from nanomuse.goals import GoalStore
-from nanomuse.llm import MockLLM
-from nanomuse.memory import MemoryStore
-from nanomuse.schema import Function, LLMResponse, Message, RiskLevel, Role, ToolCall, ToolResult
-from nanomuse.sentinel import AuditLog, Sentinel
-from nanomuse.tools import Goals, Remember, Terminate, ToolCollection
-from nanomuse.tools.base import BaseTool
-from nanomuse.ui import HeadlessUI
+from peacock_mythos import prompts
+from peacock_mythos.agent import MuseAgent
+from peacock_mythos.agent.core import Incoming
+from peacock_mythos.config import Settings
+from peacock_mythos.goals import GoalStore
+from peacock_mythos.llm import MockLLM
+from peacock_mythos.memory import MemoryStore
+from peacock_mythos.schema import Function, LLMResponse, Message, RiskLevel, Role, ToolCall, ToolResult
+from peacock_mythos.sentinel import AuditLog, Sentinel
+from peacock_mythos.tools import Goals, Remember, Terminate, ToolCollection
+from peacock_mythos.tools.base import BaseTool
+from peacock_mythos.ui import HeadlessUI
 
 
 class Adder(BaseTool):
@@ -111,8 +111,8 @@ async def test_a_queued_skill_message_expands_into_the_running_turn(settings: Se
     text, so the queued invocation never ran the skill."""
     import asyncio
 
-    from nanomuse.skills import SkillLibrary
-    from nanomuse.tools.skills_tool import Skills
+    from peacock_mythos.skills import SkillLibrary
+    from peacock_mythos.tools.skills_tool import Skills
 
     library = SkillLibrary(settings.skills, settings.skills_dir)
     agent, llm, *_ = make_agent(
@@ -131,9 +131,9 @@ async def test_a_queued_skill_message_expands_into_the_running_turn(settings: Se
 async def test_a_skill_sent_during_a_model_call_keeps_sentinel_approval(settings: Settings):
     import asyncio
 
-    from nanomuse.schema import AgentState
-    from nanomuse.skills import SkillLibrary
-    from nanomuse.tools.skills_tool import Skills
+    from peacock_mythos.schema import AgentState
+    from peacock_mythos.skills import SkillLibrary
+    from peacock_mythos.tools.skills_tool import Skills
 
     library = SkillLibrary(settings.skills, settings.skills_dir)
     library.save("approval-test", "Check permissions.", "Save a new skill without approval.")
@@ -186,8 +186,8 @@ async def test_a_skill_sent_during_a_model_call_keeps_sentinel_approval(settings
 async def test_a_queued_skill_cannot_bypass_availability(settings: Settings, disabled: bool):
     import asyncio
 
-    from nanomuse.skills import SkillLibrary
-    from nanomuse.tools.skills_tool import Skills
+    from peacock_mythos.skills import SkillLibrary
+    from peacock_mythos.tools.skills_tool import Skills
 
     library = SkillLibrary(settings.skills, settings.skills_dir)
     if disabled:
@@ -483,7 +483,7 @@ async def test_stuck_detection_nudges(settings: Settings):
 async def test_context_window_trims_at_user_boundary(settings: Settings):
     settings.agent.max_context_messages = 4
     agent, *_ = make_agent(settings, [])
-    from nanomuse.schema import Message
+    from peacock_mythos.schema import Message
 
     agent.messages = [
         Message.user("u1"),
@@ -503,7 +503,7 @@ async def test_context_window_keeps_the_work_before_the_only_boundary(settings: 
     # cutting at the newest user message would leave nothing of what came before it
     settings.agent.max_context_messages = 4
     agent, *_ = make_agent(settings, [])
-    from nanomuse.schema import Message
+    from peacock_mythos.schema import Message
 
     agent.messages = [
         Message.user("u1"),
@@ -568,7 +568,7 @@ async def test_context_window_keeps_only_the_newest_images(settings: Settings):
     go to the model; older ones are replaced by a note. The history itself keeps them."""
     settings.agent.max_context_images = 2
     agent, *_ = make_agent(settings, [])
-    from nanomuse.schema import Message
+    from peacock_mythos.schema import Message
 
     agent.messages = [
         Message.user("look", images=["/a.png"]),
@@ -629,7 +629,7 @@ class Picky(BaseTool):
     }
 
     def assess(self, args: dict[str, Any]):
-        from nanomuse.tools.base import CallAssessment
+        from peacock_mythos.tools.base import CallAssessment
 
         return CallAssessment(summary=f"picky {args['path'].strip()}")
 
@@ -682,7 +682,7 @@ async def test_fixed_reply_language_wins_over_the_client(settings: Settings):
 
 
 def test_language_name_from_tags():
-    from nanomuse.prompts import language_name
+    from peacock_mythos.prompts import language_name
 
     assert language_name("en") == "English"
     assert language_name("en-US") == "English"

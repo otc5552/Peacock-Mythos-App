@@ -13,11 +13,11 @@ from typing import Any
 
 import pytest
 
-from nanomuse.phone import PhoneLink
-from nanomuse.phone.link import DeviceError
-from nanomuse.schema import RiskLevel
-from nanomuse.tools.browser import _ANNOTATE_JS, Browser, BrowserFrame
-from nanomuse.tools.browser_backends import (
+from peacock_mythos.phone import PhoneLink
+from peacock_mythos.phone.link import DeviceError
+from peacock_mythos.schema import RiskLevel
+from peacock_mythos.tools.browser import _ANNOTATE_JS, Browser, BrowserFrame
+from peacock_mythos.tools.browser_backends import (
     PROFILES,
     BrowserBackend,
     BrowserProfile,
@@ -209,7 +209,7 @@ async def test_navigate_refuses_localhost_redirects_and_private_final_urls(
     backend = FakeBackend()
     tool, _ = tool_with(backend, tmp_path)
     monkeypatch.setattr(
-        "nanomuse.tools.browser._is_private_host",
+        "peacock_mythos.tools.browser._is_private_host",
         lambda host: host in {"localhost", "127.0.0.1", "10.0.0.8"},
     )
 
@@ -335,7 +335,7 @@ def test_sentinel_view_of_actions(tmp_path: Path):
 async def test_two_screenshots_in_the_same_second_are_two_files(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ):
-    from nanomuse.tools import browser as browser_module
+    from peacock_mythos.tools import browser as browser_module
 
     backend = FakeBackend()
     tool, _frames = tool_with(backend, tmp_path)
@@ -365,7 +365,7 @@ async def test_user_actions_are_reported_to_the_model_once(tmp_path: Path):
 
 
 def test_backend_choice(tmp_path: Path, monkeypatch: pytest.MonkeyPatch):
-    import nanomuse.tools.browser as mod
+    import peacock_mythos.tools.browser as mod
 
     link = PhoneLink()
 
@@ -406,7 +406,7 @@ async def test_an_embedding_can_supply_the_backend(tmp_path: Path, monkeypatch: 
     new session takes that backend instead of Playwright or the phone, the app is told the
     backend's own kind once it runs, and cleanup closes it like the built-in ones. A running
     backend is kept across actions; the factory is asked again only after it was closed."""
-    import nanomuse.tools.browser as mod
+    import peacock_mythos.tools.browser as mod
 
     monkeypatch.setattr(mod, "playwright_available", lambda: True)
     made: list[FakeBackend] = []
@@ -587,7 +587,7 @@ async def test_fetch_checks_every_redirect_hop(tmp_path: Path, monkeypatch):
 
     monkeypatch.setattr(backend, "fetch", fetch)
     monkeypatch.setattr(
-        "nanomuse.tools.browser._is_private_host", lambda host: host.startswith("169.254.")
+        "peacock_mythos.tools.browser._is_private_host", lambda host: host.startswith("169.254.")
     )
     res = await tool.execute(action="fetch", url="https://shop.example/go")
     assert (

@@ -22,8 +22,8 @@ from pathlib import Path
 name = Path(sys.argv[0]).name
 args = sys.argv[1:]
 with open(os.environ["SETUP_LOG"], "a") as log:
-    log.write(json.dumps([name, args, os.environ.get("NANOMUSE_RUNTIME_BIND"),
-                          os.environ.get("NANOMUSE_RUNTIME_PORT")]) + "\n")
+    log.write(json.dumps([name, args, os.environ.get("PEACOCK_MYTHOS_RUNTIME_BIND"),
+                          os.environ.get("PEACOCK_MYTHOS_RUNTIME_PORT")]) + "\n")
 mode = os.environ.get("SETUP_FAILURE", "")
 if name == "docker":
     if args[:1] == ["compose"]:

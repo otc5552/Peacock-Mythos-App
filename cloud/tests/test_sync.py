@@ -11,12 +11,12 @@ from test_cloud import sign_up
 from test_hub import connect, hello
 from test_hub import sign_up as ws_sign_up
 
-from nanomuse_cloud.api import create_app
-from nanomuse_cloud.config import Settings
-from nanomuse_cloud.db import Database
-from nanomuse_cloud.senders import LogSender
-from nanomuse_cloud.service import Cloud
-from nanomuse_cloud.sync import DETAIL_CAP, LIMITS, clean_attachments, cut_text, valid_id
+from peacock_mythos_cloud.api import create_app
+from peacock_mythos_cloud.config import Settings
+from peacock_mythos_cloud.db import Database
+from peacock_mythos_cloud.senders import LogSender
+from peacock_mythos_cloud.service import Cloud
+from peacock_mythos_cloud.sync import DETAIL_CAP, LIMITS, clean_attachments, cut_text, valid_id
 
 
 def uid() -> str:
@@ -304,7 +304,7 @@ async def test_retention_drops_the_oldest_conversations_messages():
     old, mid_conv, new = uid(), uid(), uid()
     # three conversations, by age; the limit is lowered for the test
     store.push(account_id, "a", [conv(old, created_at=1000), conv(mid_conv, created_at=2000), conv(new, created_at=3000)], [])
-    import nanomuse_cloud.sync as sync_mod
+    import peacock_mythos_cloud.sync as sync_mod
 
     saved = dict(LIMITS)
     try:
@@ -333,7 +333,7 @@ async def test_side_conversations_are_capped_per_account():
     key = await signed_in(client, sender)
     store = app.state.sync
     account_id = cloud.authenticate(key).account_id
-    import nanomuse_cloud.sync as sync_mod
+    import peacock_mythos_cloud.sync as sync_mod
 
     saved = dict(LIMITS)
     try:
@@ -726,7 +726,7 @@ async def test_a_body_over_the_limit_names_both_sizes():
     err = r.json()["error"]
     assert err["code"] == "too_large" and err["message"] == "Request body is 0.0 MB; this relay accepts up to 0 MB"
     # the default is 16 MiB since 0.20
-    from nanomuse_cloud.config import Settings as RelaySettings
+    from peacock_mythos_cloud.config import Settings as RelaySettings
 
     assert RelaySettings(database=":memory:", secret="s").max_request_bytes == 16 * 1024 * 1024
 
@@ -828,7 +828,7 @@ async def test_a_revoked_or_reset_key_is_bad_key_not_account_deleted():
     """Only a deleted account answers `account_deleted`. A key revoked by a sign-out, one the
     relay never issued (a reset), or one whose tombstone has aged out, is `bad_key` — the
     phone keeps the account's data aside and waits for the next sign-in (contract C12)."""
-    from nanomuse_cloud import db as dbmod
+    from peacock_mythos_cloud import db as dbmod
 
     app, client, sender, up, cloud, settings = make()
     first = await sign_up(client, sender, "13800138001", "pixel")

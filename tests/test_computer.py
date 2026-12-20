@@ -13,19 +13,19 @@ from typing import Any
 import pytest
 from fastapi.testclient import TestClient
 
-from nanomuse.computer import hands as hands_mod
-from nanomuse.computer.link import ComputerLink
-from nanomuse.config import GUISettings, HandsSettings, Settings
-from nanomuse.llm import MockLLM
-from nanomuse.phone.link import STOP_MARKER, DeviceError, DeviceStopped, PhoneLink
-from nanomuse.phone.operator import COMPUTER, PhoneOperator, parse_step, to_computer_action
-from nanomuse.phone.screen import Screen
-from nanomuse.schema import Function, LLMResponse, RiskLevel, ToolCall
-from nanomuse.sentinel import AuditLog, Sentinel
-from nanomuse.server import create_app
-from nanomuse.server.service import MuseService
-from nanomuse.tools.computer import ComputerAct, ComputerScreen, ComputerTask
-from nanomuse.tools.phone import PhoneAct
+from peacock_mythos.computer import hands as hands_mod
+from peacock_mythos.computer.link import ComputerLink
+from peacock_mythos.config import GUISettings, HandsSettings, Settings
+from peacock_mythos.llm import MockLLM
+from peacock_mythos.phone.link import STOP_MARKER, DeviceError, DeviceStopped, PhoneLink
+from peacock_mythos.phone.operator import COMPUTER, PhoneOperator, parse_step, to_computer_action
+from peacock_mythos.phone.screen import Screen
+from peacock_mythos.schema import Function, LLMResponse, RiskLevel, ToolCall
+from peacock_mythos.sentinel import AuditLog, Sentinel
+from peacock_mythos.server import create_app
+from peacock_mythos.server.service import MuseService
+from peacock_mythos.tools.computer import ComputerAct, ComputerScreen, ComputerTask
+from peacock_mythos.tools.phone import PhoneAct
 from tests.test_phone import PAY_SCREEN, AutoApproveUI, FakePhone, png
 
 SCREEN_RAW = {
@@ -77,10 +77,10 @@ def fake_screen(monkeypatch: pytest.MonkeyPatch) -> list[dict[str, Any]]:
     def capture(max_width: int = 1600) -> dict[str, Any]:
         return dict(screens[0] if len(screens) == 1 else screens.pop(0))
 
-    monkeypatch.setattr("nanomuse.computer.link.mac_frontmost_pid", lambda: 501)
-    monkeypatch.setattr("nanomuse.computer.link.capture", capture)
-    monkeypatch.setattr("nanomuse.computer.link.active_window", lambda: ("firefox", "Firefox"))
-    monkeypatch.setattr("nanomuse.computer.link.screen_size", lambda: (1920, 1080))
+    monkeypatch.setattr("peacock_mythos.computer.link.mac_frontmost_pid", lambda: 501)
+    monkeypatch.setattr("peacock_mythos.computer.link.capture", capture)
+    monkeypatch.setattr("peacock_mythos.computer.link.active_window", lambda: ("firefox", "Firefox"))
+    monkeypatch.setattr("peacock_mythos.computer.link.screen_size", lambda: (1920, 1080))
     return screens
 
 
@@ -184,7 +184,7 @@ async def test_mac_keyboard_requires_stable_foreground_through_the_last_observat
     hands: FakeHands = link._backend  # type: ignore[assignment]
     monkeypatch.setattr(platform, "system", lambda: "Darwin")
     pid = 501
-    monkeypatch.setattr("nanomuse.computer.link.mac_frontmost_pid", lambda: pid)
+    monkeypatch.setattr("peacock_mythos.computer.link.mac_frontmost_pid", lambda: pid)
     with pytest.raises(DeviceError, match="last screen observation"):
         await link.act({"action": "key", "keys": ["return"]})
     await link.screen()
@@ -193,9 +193,9 @@ async def test_mac_keyboard_requires_stable_foreground_through_the_last_observat
         await link.act({"action": "type", "text": "draft", "clear": True, "submit": True})
     assert not hands.calls
     changed = iter([501, 502])
-    monkeypatch.setattr("nanomuse.computer.link.mac_frontmost_pid", lambda: next(changed))
+    monkeypatch.setattr("peacock_mythos.computer.link.mac_frontmost_pid", lambda: next(changed))
     await link.screen()
-    monkeypatch.setattr("nanomuse.computer.link.mac_frontmost_pid", lambda: pid)
+    monkeypatch.setattr("peacock_mythos.computer.link.mac_frontmost_pid", lambda: pid)
     with pytest.raises(DeviceError, match="last screen observation"):
         await link.act({"action": "key", "keys": ["return"]})
     await link.screen()
@@ -257,7 +257,7 @@ def test_a_black_capture_is_an_error_not_a_picture(monkeypatch: pytest.MonkeyPat
 
     from PIL import Image
 
-    from nanomuse.computer import screen as screen_mod
+    from peacock_mythos.computer import screen as screen_mod
 
     class Grab:
         def __init__(self, w: int, h: int, px: bytes) -> None:
@@ -443,7 +443,7 @@ async def test_local_unattended_allows_screen_hand_over_for_interactive_person_t
 ) -> None:
     import asyncio
 
-    from nanomuse.agent.holds import Holds
+    from peacock_mythos.agent.holds import Holds
 
     link = make_link(settings)
     settings.sentinel.mode = "unattended_local"
@@ -517,7 +517,7 @@ async def test_operator_runs_on_the_computer(settings: Settings, fake_screen) ->
         [
             step("open", "Open the text editor", text="gedit"),
             step("left_click", "Click in the document", coordinate=[499, 499]),
-            step("type", "Type the note", text="hello from nanoMuse"),
+            step("type", "Type the note", text="hello from Peacock Mythos"),
             step("key", "Save with Ctrl+S", keys=["ctrl", "s"]),
             step("answer", "Report", text="Saved the note."),
         ]
@@ -541,7 +541,7 @@ async def test_operator_runs_on_the_computer(settings: Settings, fake_screen) ->
     assert outcome.status == "done" and outcome.message == "Saved the note." and outcome.steps == 5
     assert hands.calls[0] == ("open", "gedit")
     assert hands.calls[1] == ("click", 959.0, 539.5, "left", 1)  # 999-grid → 1920×1080
-    assert ("type", "hello from nanoMuse") in hands.calls and ("key", ("ctrl", "s")) in hands.calls
+    assert ("type", "hello from Peacock Mythos") in hands.calls and ("key", ("ctrl", "s")) in hands.calls
     # The screenshot-only click has no trusted node, and saving is independently sensitive.
     assert [r.summary for r in ui.requests] == [
         'computer_act: click "Click in the document" at (959,539.5) in Firefox (firefox)',
@@ -611,7 +611,7 @@ def test_hands_switch_adds_the_tools_and_the_card_follows_a_task(
     assert client.put("/api/connections/hands", json={"mode": "nope"}).status_code == 400
     assert client.put("/api/connections/hands", json={"mode": "window"}).status_code == 200
     assert service.settings.hands.mode == "window"
-    from nanomuse.config import Settings, apply_app_settings, load_app_settings
+    from peacock_mythos.config import Settings, apply_app_settings, load_app_settings
 
     fresh = Settings()
     apply_app_settings(fresh, load_app_settings(service.data_dir))

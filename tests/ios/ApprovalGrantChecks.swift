@@ -18,16 +18,16 @@ private enum ApprovalGrantChecks {
         precondition(one != nil && two != nil && one?.identity != two?.identity)
         precondition(NanoMuseApprovalGrantTarget(wire: nil) == nil)
         precondition(
-            nanoMuseCanRememberApproval(target: one, wireRisk: "destructive", scheduled: false)
+            Peacock MythosCanRememberApproval(target: one, wireRisk: "destructive", scheduled: false)
         )
         precondition(
-            !nanoMuseCanRememberApproval(target: nil, wireRisk: "destructive", scheduled: false)
+            !Peacock MythosCanRememberApproval(target: nil, wireRisk: "destructive", scheduled: false)
         )
         precondition(
-            !nanoMuseCanRememberApproval(target: one, wireRisk: "payment", scheduled: false)
+            !Peacock MythosCanRememberApproval(target: one, wireRisk: "payment", scheduled: false)
         )
         precondition(
-            !nanoMuseCanRememberApproval(target: one, wireRisk: "outbound", scheduled: true)
+            !Peacock MythosCanRememberApproval(target: one, wireRisk: "outbound", scheduled: true)
         )
         precondition(NanoMuseApprovalGrantTarget(wire: [
             "version": 1, "tool": "shell", "resource": "x", "action": "not-a-digest",

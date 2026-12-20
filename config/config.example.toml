@@ -1,4 +1,4 @@
-# nanoMuse configuration
+# Peacock Mythos configuration
 # Copy to config/config.toml (or ~/.nanomuse/config.toml) and edit.
 # String values may reference environment variables: "${VAR}" or "${VAR:-default}".
 
@@ -40,14 +40,14 @@ api_key = "${DEEPSEEK_API_KEY}"
 # model = "my-app-id"
 # base_url = "https://gateway.example.com/v1"
 # api_key = "${GATEWAY_API_KEY}"
-# extra_headers = { "X-End-User-Id" = "nanomuse" }
+# extra_headers = { "X-End-User-Id" = "peacock-mythos" }
 
-# --- A ChatGPT plan instead of a key (`nanomuse chatgpt login` first) ----------
+# --- A ChatGPT plan instead of a key (`peacock-mythos chatgpt login` first) ----------
 # Covers chat and the hands; not pictures or clips. No base_url, no api_key.
 # provider = "chatgpt"
 # model = ""                        # empty → gpt-5.6-sol
 
-# --- A catalogue id as the provider (nanomuse/llm/providers.json) --------------
+# --- A catalogue id as the provider (peacock_mythos/llm/providers.json) --------------
 # The endpoint and the default model come from the catalogue; only the key is yours.
 # provider = "bailian"
 # api_key = "${DASHSCOPE_API_KEY}"
@@ -73,12 +73,12 @@ pass_reasoning = false
 # extra_body = { "thinking" = { "type" = "enabled" } }
 # An HTTP(S) or SOCKS proxy for this slot's requests only, when this machine's network
 # cannot reach the provider directly; empty, the environment's HTTPS_PROXY applies.
-# Honoured by the ChatGPT sign-in too; never used for nanoMuse Cloud.
+# Honoured by the ChatGPT sign-in too; never used for Peacock Mythos Cloud.
 # proxy = "http://127.0.0.1:7890"
 
 # ------------------------------------------------------------------------------
 [agent]
-name = "nanoMuse"
+name = "Peacock Mythos"
 max_steps = 30
 # workspace = "./workspace"     # the agent's files. Default: ./workspace when the current directory has one, else <data_dir>/workspace
 # Directories outside the workspace the files tool may use. Reads there count as
@@ -177,7 +177,7 @@ imap_port = 993
 smtp_host = "smtp.gmail.com"
 smtp_port = 587
 smtp_starttls = true
-# Store with: nanomuse vault set EMAIL_ADDRESS ; nanomuse vault set EMAIL_PASSWORD
+# Store with: peacock-mythos vault set EMAIL_ADDRESS ; peacock-mythos vault set EMAIL_PASSWORD
 address = "{{vault:EMAIL_ADDRESS}}"
 password = "{{vault:EMAIL_PASSWORD}}"
 scrub_secrets = true     # strip one-time codes / reset links before the model reads mail
@@ -189,7 +189,7 @@ day_start = "09:00"      # working hours, for "when am I free"
 day_end = "18:00"
 # Private .ics links (Google: Settings → Integrate calendar → Secret address in iCal format;
 # Outlook: Shared calendars → Publish; iCloud: Share Calendar → Public Calendar) or .ics files.
-# The link is the secret: nanomuse vault set CALENDAR_WORK
+# The link is the secret: peacock-mythos vault set CALENDAR_WORK
 # [[connectors.calendar.feeds]]
 # name = "Work"
 # url = "{{vault:CALENDAR_WORK}}"
@@ -208,7 +208,7 @@ enabled = true
 # URL of an instance you run (json among its formats). A failed search falls back to
 # DuckDuckGo once, with a note.
 provider = "duckduckgo"               # duckduckgo | brave | tavily | serply | you | searxng
-# api_key = "{{vault:SEARCH_API_KEY}}"  # brave / tavily / serply / you: nanomuse vault set SEARCH_API_KEY
+# api_key = "{{vault:SEARCH_API_KEY}}"  # brave / tavily / serply / you: peacock-mythos vault set SEARCH_API_KEY
 # base_url = "http://127.0.0.1:8080"    # searxng
 # fallback = false                      # a failed search fails instead of going to DuckDuckGo
 
@@ -239,7 +239,7 @@ mail_poll_minutes = 5
 hook_min_seconds = 10
 
 [browser]
-enabled = false          # pip install "nanomuse[browser]" && playwright install chromium
+enabled = false          # pip install "peacock-mythos[browser]" && playwright install chromium
 headless = true
 timeout_ms = 30000
 
@@ -274,7 +274,7 @@ settle_s = 0.6           # pause after each action before the next screenshot
 # Pictures and clips: where the avatar studio draws when it is not the chat model's
 # host. All empty (the default): the chat provider's own picture model when it has one,
 # else the account's when signed in, else none. `provider` is a catalogue id
-# (nanomuse/llm/providers.json); base_url fills in from it. The app sets the same keys
+# (peacock_mythos/llm/providers.json); base_url fills in from it. The app sets the same keys
 # through PUT /api/connections/image and /video (Connections → Making pictures / clips).
 # ------------------------------------------------------------------------------
 # [image]
@@ -306,7 +306,7 @@ settle_s = 0.6           # pause after each action before the next screenshot
 #
 # 高德地图 (Amap): places, routes, weather, distance; twelve tools, no browser, no phone.
 # Get a key at https://console.amap.com (Web 服务), keep it in the vault
-# (`nanomuse vault set AMAP_KEY`); url, args and env accept {{vault:NAME}}.
+# (`peacock-mythos vault set AMAP_KEY`); url, args and env accept {{vault:NAME}}.
 # [[mcp.servers]]
 # name = "amap"
 # url = "https://mcp.amap.com/mcp?key={{vault:AMAP_KEY}}"
@@ -325,7 +325,7 @@ settle_s = 0.6           # pause after each action before the next screenshot
 #
 # 快递100 (parcels): where a parcel is, when it arrives, what shipping costs; the official
 # server (https://github.com/kuaidi100-api/kuaidi100-MCP). Paid per new tracking number, with
-# a free trial; the 授权 key from api.kuaidi100.com goes in the vault (`nanomuse vault set KUAIDI100_KEY`).
+# a free trial; the 授权 key from api.kuaidi100.com goes in the vault (`peacock-mythos vault set KUAIDI100_KEY`).
 # [[mcp.servers]]
 # name = "kuaidi100"
 # url = "https://api.kuaidi100.com/mcp/streamable?key={{vault:KUAIDI100_KEY}}"
@@ -334,7 +334,7 @@ settle_s = 0.6           # pause after each action before the next screenshot
 # reads_private_data = true    # a tracking number and a phone number go out
 
 # ------------------------------------------------------------------------------
-# App server: `nanomuse serve` (the phone app)
+# App server: `peacock-mythos serve` (the phone app)
 # ------------------------------------------------------------------------------
 [server]
 host = "127.0.0.1"       # 0.0.0.0 to open it on your Wi-Fi, then scan the QR code with your phone
@@ -359,12 +359,12 @@ start_grace = 4          # seconds the tools/MCP servers/cloud account may take 
 side_chats = false
 
 # ------------------------------------------------------------------------------
-# nanoMuse Cloud: the relay this runtime signs in to (docs/cloud.md)
+# Peacock Mythos Cloud: the relay this runtime signs in to (docs/cloud.md)
 # ------------------------------------------------------------------------------
 [cloud]
 base_url = "https://cloud.nanomuse.cn"   # a relay you run yourself: its public address (docs/self-hosting.md)
 required = true          # the first run does not finish without an account; false for a runtime with no relay at all
-models = true            # the account's models as a source (the apps' "Use nanoMuse Cloud models" switch); false keeps the sign-in for sync and the devices only
+models = true            # the account's models as a source (the apps' "Use Peacock Mythos Cloud models" switch); false keeps the sign-in for sync and the devices only
 sync = true              # default for the account-wide Data controls → Sync switch (the person's choice, once made, counts)
 
 # ------------------------------------------------------------------------------

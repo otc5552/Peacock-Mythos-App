@@ -59,7 +59,7 @@ import type {
 import { signedParams } from "./ticket";
 import { readStorage, writeStorage } from "./util";
 
-const TOKEN_KEY = "nanomuse_token";
+const TOKEN_KEY = "peacock-mythos_token";
 
 export class AuthError extends Error {
   constructor() {
@@ -142,7 +142,7 @@ export async function request<T>(path: string, init: RequestInit = {}): Promise<
     res = await fetch(path, { ...init, headers });
   } catch {
     // the browser's "Failed to fetch": the runtime is down or the network is
-    throw new Error("Cannot reach your nanoMuse right now.");
+    throw new Error("Cannot reach your Peacock Mythos right now.");
   }
   if (res.status === 401) throw new AuthError();
   if (!res.ok) {
@@ -166,20 +166,20 @@ export async function request<T>(path: string, init: RequestInit = {}): Promise<
 export function failureDetail(status: number, data: unknown): string {
   const detail = data && typeof data === "object" ? (data as { detail?: unknown }).detail : undefined;
   if (typeof detail === "string" && detail.trim()) return detail;
-  return status >= 500 ? "Your nanoMuse hit a problem; try again in a moment." : "Your nanoMuse could not do that.";
+  return status >= 500 ? "Your Peacock Mythos hit a problem; try again in a moment." : "Your Peacock Mythos could not do that.";
 }
 
 const json = (body: unknown): RequestInit => ({ method: "POST", body: JSON.stringify(body) });
 
 export const api = {
   state: () => request<StateSnapshot>("/api/state"),
-  // ---- nanoMuse Cloud (the account) and the hub (the other devices)
+  // ---- Peacock Mythos Cloud (the account) and the hub (the other devices)
   cloud: () => request<CloudAccount>("/api/cloud"),
   cloudCode: (identifier: string) => request<{ ok: boolean }>("/api/cloud/code", json({ identifier })),
   cloudVerify: (identifier: string, code: string, invite = "") =>
     request<CloudAccount>("/api/cloud/verify", json(invite ? { identifier, code, invite } : { identifier, code })),
   cloudSignOut: () => request<CloudAccount>("/api/cloud/sign-out", json({})),
-  /** *Use nanoMuse Cloud models*: the account's models as a source, on or off; `409 chat_on_cloud` while the chat model is the account's */
+  /** *Use Peacock Mythos Cloud models*: the account's models as a source, on or off; `409 chat_on_cloud` while the chat model is the account's */
   cloudModels: (on: boolean) => request<CloudAccount>("/api/cloud/models", json({ on })),
   cloudLogin: (identifier: string, password: string) => request<CloudAccount>("/api/cloud/login", json({ identifier, password })),
   /** set or change the password; "" with the current one removes it */
@@ -264,7 +264,7 @@ export const api = {
       `/api/threads/${thread}/events?limit=${limit}${before ? `&before=${encodeURIComponent(before)}` : ""}`,
     ),
   /** `language` is the locale of this console's screens; the reply is written in it. `via: "cloud"` is
-   * *Use nanoMuse Cloud this time*: this one turn on the account's model (401 `signed_out` when signed out). */
+   * *Use Peacock Mythos Cloud this time*: this one turn on the account's model (401 `signed_out` when signed out). */
   send: (thread: string, text: string, files: string[] = [], language = "", via = "") =>
     request<{ event: TimelineEvent; thread: ThreadMeta }>(`/api/threads/${thread}/send`, json(via ? { text, files, language, via } : { text, files, language })),
   /** A file to attach: the bytes as the body, the name in the query. */
@@ -358,7 +358,7 @@ export const api = {
     if (res.status === 401) throw new AuthError();
     if (!res.ok) throw new Error(failureDetail(res.status, await res.json().catch(() => undefined)));
     const disposition = res.headers.get("content-disposition") ?? "";
-    const name = /filename="([^"]+)"/.exec(disposition)?.[1] ?? "nanomuse-data.zip";
+    const name = /filename="([^"]+)"/.exec(disposition)?.[1] ?? "peacock-mythos-data.zip";
     return { blob: await res.blob(), name };
   },
   /** Installed and latest release (a day's cache on the runtime; `refresh` asks now). */
@@ -376,7 +376,7 @@ export const api = {
    * and returns the page to open; `status` is polled until it is done; `logout` deletes the
    * token store. The routes follow the shared brief; the runtime's CONTRACT-chatgpt.md
    * fixes the CLI and `/api/providers` — a runtime without these routes answers 404, and
-   * the card then names the CLI (`nanomuse chatgpt login`).
+   * the card then names the CLI (`peacock-mythos chatgpt login`).
    */
   chatgptLogin: () => request<ChatGptLogin>("/api/chatgpt/login", json({})),
   chatgptStatus: () => request<ChatGptStatus>("/api/chatgpt/status"),
@@ -393,7 +393,7 @@ export const api = {
       models: string[];
       image_models?: string[];
       video_models?: string[];
-      // nanoMuse Cloud, relay 0.10: the chat models on the menu and the other usable ones under
+      // Peacock Mythos Cloud, relay 0.10: the chat models on the menu and the other usable ones under
       // the operator's key (a member's list), likewise for pictures / clips; which chat models read pictures
       menu?: string[];
       catalog?: string[];

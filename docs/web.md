@@ -10,7 +10,7 @@ The chat `/` menu keeps its loaded skills if a refresh fails and ignores older a
 
 Daily, the setup checklist and the avatar studio ignore older refresh responses and errors from a page you have left. Refreshing the studio preserves your description and current choice; a different drawing session clears the candidate selection so it must be confirmed again.
 
-> The web console is the app `nanomuse serve` serves at `/`, used to operate a
+> The web console is the app `peacock-mythos serve` serves at `/`, used to operate a
 > self-hosted runtime ([app.md](app.md)). Earlier desktop versions also used it;
 > the current [desktop app](desktop.md) uses DeepSeek Harness instead. This page is
 > about one part of it: how it picks the model that answers, and what it offers
@@ -20,7 +20,7 @@ Daily, the setup checklist and the avatar studio ignore older refresh responses 
 ## One catalogue
 
 The console reads the same list of providers as the phones, the desktop and the
-relay: [`nanomuse/llm/providers.json`](../nanomuse/llm/providers.json) (contract
+relay: [`peacock_mythos/llm/providers.json`](../nanomuse/llm/providers.json) (contract
 C11). Each provider says what one key there covers, `chat`, `vision` (the
 hands read screenshots), `image` (the avatar studio's pictures), `video` (its
 clips), and which sign-ins it has besides a key. The console asks the runtime
@@ -43,7 +43,7 @@ model when the provider has no model that sees and you are signed in; a
 provider without `vision` and no account gets the one sentence instead of a
 blind hands model. A *Proxy (optional)* field under them takes an
 `http://host:port`, `https://` or `socks5://` address for this provider's
-requests only (`[llm] proxy`; nanoMuse Cloud never goes through it, a SOCKS
+requests only (`[llm] proxy`; Peacock Mythos Cloud never goes through it, a SOCKS
 address needs `httpx[socks]` on the runtime); a saved password comes back as
 dots, and an emptied field clears it.
 
@@ -126,7 +126,7 @@ chat* (`[llm] provider = "chatgpt"`) and *Sign out of ChatGPT*
 (`POST /api/chatgpt/logout`). The card says what the sign-in covers (chat and
 the hands, not pictures or clips) and carries the honest line about OpenAI's
 terms. A runtime without these routes answers 404; the card then names the
-command to run in a terminal, `nanomuse chatgpt login`, instead of pretending.
+command to run in a terminal, `peacock-mythos chatgpt login`, instead of pretending.
 The sign-in's callback lands on port 1455 of the machine the runtime runs on.
 When the browser cannot reach it (a runtime on another computer, or the port
 taken; `port_bound: false` in the login's answer), the browser ends on an
@@ -168,11 +168,11 @@ on the phones and the desktop (contract C4 in [parity.md](parity.md)):
    chat draws them where the history begins (`GET /api/firstrun?lang=` returns
    them as `intro`).
 2. **The model asks your name** and, when you give it (or decline), reports it
-   in a ```` ```nanomuse-naming ```` block at the end of its reply, the same
+   in a ```` ```peacock-mythos-naming ```` block at the end of its reply, the same
    JSON the desktop and the phones read (`user_address`, `suggest`,
-   `agent_name`; `nanomuse/fences.py`). The runtime owns the phases
+   `agent_name`; `peacock_mythos/fences.py`). The runtime owns the phases
    (`none → ask_user_name → ask_agent_name → named → done`,
-   `nanomuse/server/firstrun.py`, saved as `firstrun.json` next to the
+   `peacock_mythos/server/firstrun.py`, saved as `firstrun.json` next to the
    profile), writes your address to the profile and to memory as *Call them:
    …*, and tells the page over the socket (`firstrun` frame). The block itself
    is never shown, not even half-streamed.
@@ -212,7 +212,7 @@ A *How* link beside each goes to [own-key.md](own-key.md). The provider names
 come from the catalogue in the console's language (`name` / `name_zh`).
 
 **A turn the relay refused** is one sentence too, by the relay's `code`
-(`nanomuse/server/failures.py`; the sentence is the key in `web/src/i18n/zh-CN.ts`,
+(`peacock_mythos/server/failures.py`; the sentence is the key in `web/src/i18n/zh-CN.ts`,
 so the Chinese is looked up from the English): the allowance used up (with the
 ways card under it), the daily cap, a rate limit, a bad key, a disabled account,
 a model the relay does not offer, the provider behind the relay in trouble,
@@ -228,7 +228,7 @@ with an error: …* and the five the operator's switches send
 | `429 provider_busy` | The model provider is busy; try again in a moment. |
 | `429 allowance_exhausted` with `paused: true` | The free allowance is paused on this relay for now, not used up. Your own model key under Connections keeps you going; your sign-in, your devices and what is left stay as they are. (the same ways card as a spent pool, the notice carries `paused`) |
 | `403 signup_closed` | New sign-ups are paused on this relay for now; existing accounts keep working. Try again later. |
-| `503 service_paused` | nanoMuse Cloud is paused by its operator for now; your sign-in and your data are kept. Try again later. |
+| `503 service_paused` | Peacock Mythos Cloud is paused by its operator for now; your sign-in and your data are kept. Try again later. |
 | `503 sync_paused` | Conversation sync is paused on this relay for now; what is stored is kept and your devices keep working on their own. |
 | `503 hub_paused` | The device hub is paused on this relay for now; each device keeps working on its own. |
 
@@ -236,21 +236,21 @@ The raw reply stays under *Details* for a bug report, never as the only thing sh
 
 **A turn your own model failed** (a refused key, a model the endpoint does not
 know, a rate limit, a timeout, no connection) shows its sentence and, when you
-are signed in and the chat is not on the account, *Use nanoMuse Cloud this time*
+are signed in and the chat is not on the account, *Use Peacock Mythos Cloud this time*
 (the own-key models contract, section 4; the desktop and the phones have the
 same). It sends the same words again with `via: "cloud"` (`POST
 /api/threads/{id}/send`, or the socket's `send` frame): the runtime runs that
 one turn on the relay's recommended chat model under the account's key, and the
-next turn is back on your model. `[llm]`, *Use nanoMuse Cloud models* and the
+next turn is back on your model. `[llm]`, *Use Peacock Mythos Cloud models* and the
 conversation stay as they were; with the Cloud models switched off this button
 is the only thing that spends the allowance. The user bubble, the reply and a
 failure of that turn carry `model_used` (the model id); the reply shows
-*Answered by nanoMuse Cloud this time (model)* under it, and a notice that
+*Answered by Peacock Mythos Cloud this time (model)* under it, and a notice that
 carries `model_used` does not offer the button again. Signed out, the runtime
-answers `401 signed_out` with *Sign in to nanoMuse Cloud first.*, shown under the
-button. Switching *Use nanoMuse Cloud models* off while the chat model is the
+answers `401 signed_out` with *Sign in to Peacock Mythos Cloud first.*, shown under the
+button. Switching *Use Peacock Mythos Cloud models* off while the chat model is the
 account's is refused with `409 chat_on_cloud` (*Add a provider of your own
-first; with nanoMuse Cloud off, nothing else could answer.*), shown under the
+first; with Peacock Mythos Cloud off, nothing else could answer.*), shown under the
 switch.
 
 **A connection test that fails** (*Test* under a model, the hands) says the same
@@ -277,5 +277,5 @@ how long the grant lasts and when it was given, and can be revoked on its own.
 cd web && npm run lint && LANG=en_US.UTF-8 npx vitest run && npm run build
 ```
 
-The build writes `nanomuse/server/static/`, which is committed with the change;
+The build writes `peacock_mythos/server/static/`, which is committed with the change;
 `web/tsconfig.tsbuildinfo` is a by-product and is not.

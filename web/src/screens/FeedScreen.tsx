@@ -84,7 +84,7 @@ export function FeedScreen() {
   const { data: posts, setData: setPosts } = postsRequest;
   const upcoming = upcomingRequest.data;
   const calendar = calendarRequest.data;
-  const name = state.profile?.name ?? "nanoMuse";
+  const name = state.profile?.name ?? "Peacock Mythos";
   const t = useT();
   const locale = useLocale();
 
@@ -309,7 +309,7 @@ export function FeedScreen() {
   );
 }
 
-const INTRO_ACK_KEY = "nanomuse.feed.introAck";
+const INTRO_ACK_KEY = "peacock_mythos.feed.introAck";
 
 function todayKey(): string {
   const d = new Date();
@@ -545,7 +545,7 @@ function FeedSettingsSheet({
             onChange={(v) => void routine({ followups: v })} disabled={!data} />
           {data?.followups_enabled !== false &&
             <Toggle label={t("Ask me in the main chat when a reply is due")}
-              hint={t("If you mentioned waiting for something, nanoMuse can check in once a day during daytime. You can reply in the chat.")}
+              hint={t("If you mentioned waiting for something, Peacock Mythos can check in once a day during daytime. You can reply in the chat.")}
               checked={data?.chat_followups === true} disabled={!data}
               onChange={(v) => void routine({ chat_followups: v })} />}
           {data?.followups_enabled !== false &&

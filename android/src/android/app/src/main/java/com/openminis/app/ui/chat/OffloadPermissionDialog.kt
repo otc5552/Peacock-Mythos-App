@@ -47,8 +47,8 @@ import com.openminis.app.ui.components.MinisTextButton
 fun OffloadPermissionDialog() {
     val request by OffloadPermissionManager.pendingRequest.collectAsState()
     val req = request ?: return
-    // nanoMuse: remember only a reason entered by the person who denies the request.
-    val notes = io.github.nanomuse.guard.DeclineNotes
+    // Peacock Mythos: remember only a reason entered by the person who denies the request.
+    val notes = io.github.peacockmythos.guard.DeclineNotes
     var reason by remember(req) { mutableStateOf("") }
 
     AlertDialog(

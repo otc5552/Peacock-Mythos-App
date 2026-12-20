@@ -11,7 +11,7 @@ from dataclasses import asdict
 from pathlib import Path
 from typing import Any
 
-from nanomuse.goals.evaluation import (
+from peacock_mythos.goals.evaluation import (
     EVALUATOR_VERSION,
     Contract,
     Evidence,
@@ -22,7 +22,7 @@ from nanomuse.goals.evaluation import (
     evaluate,
     observation,
 )
-from nanomuse.goals.store import GoalStore
+from peacock_mythos.goals.store import GoalStore
 
 ROOT = Path(__file__).resolve().parents[1]
 FIXTURE = ROOT / "tests/fixtures/goal_eval/benchmark.json"

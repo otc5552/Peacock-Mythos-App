@@ -68,7 +68,7 @@ fun ScheduledTaskRunsScreen(
 
     Scaffold(
         topBar = {
-            io.github.nanomuse.ui.muse.MuseTopAppBar( // nanoMuse: Muse's bar (drop-in for TopAppBar)
+            io.github.peacockmythos.ui.muse.MuseTopAppBar( // Peacock Mythos: Muse's bar (drop-in for TopAppBar)
                 title = {
                     Column {
                         Text(
@@ -159,7 +159,7 @@ private fun RunRow(run: ScheduledRun, onOpenSession: (String) -> Unit) {
                 fontWeight = FontWeight.Medium,
                 fontSize = 14.sp,
             )
-            // nanoMuse: [GH#557] the time this run was scheduled for, when
+            // Peacock Mythos: [GH#557] the time this run was scheduled for, when
             // the firing carried one; runs started by hand carry none.
             run.scheduledForMs?.let { scheduledFor ->
                 Text(
@@ -197,6 +197,6 @@ private fun RunRow(run: ScheduledRun, onOpenSession: (String) -> Unit) {
 private fun formatRunTime(ms: Long): String =
     SimpleDateFormat("MMM d, HH:mm:ss", Locale.getDefault()).format(Date(ms))
 
-// nanoMuse: [GH#557] the wall-clock time a run was scheduled for.
+// Peacock Mythos: [GH#557] the wall-clock time a run was scheduled for.
 private fun formatRunClock(ms: Long): String =
     SimpleDateFormat("HH:mm", Locale.getDefault()).format(Date(ms))

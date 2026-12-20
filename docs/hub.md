@@ -14,7 +14,7 @@ On desktop, each device conversation keeps its own draft while you switch chats.
 
 A message beginning with a device mention uses a separate conversation for that turn. The entry shows the one-off destination. Use `@Device Name [device-id] message` when names are ambiguous. The next ordinary message still goes to the bound device.
 
-A computer running `nanomuse serve` can receive these conversations when remote control is enabled. It records accepted turns in its data directory, scoped to the relay address, verified account and sending device. After a disconnect, the sending device can look up the same conversation and turn IDs. If the computer restarted during a turn, its status is `interrupted`; it does not execute that turn again. Reusing a turn ID with different text, language or first-turn intent returns `conflict`.
+A computer running `peacock-mythos serve` can receive these conversations when remote control is enabled. It records accepted turns in its data directory, scoped to the relay address, verified account and sending device. After a disconnect, the sending device can look up the same conversation and turn IDs. If the computer restarted during a turn, its status is `interrupted`; it does not execute that turn again. Reusing a turn ID with different text, language or first-turn intent returns `conflict`.
 
 The runtime checks that its saved conversation history matches the last checkpoint before accepting a follow-up. A failed session save reports `failed` with `error: "storage"`; cleared, missing or stale history requires a new conversation. Normal local follow-ups update the same checkpoint. During acceptance and execution, local sends and clearing cannot replace the remote input, and deleting or stopping the chat cancels the pending turn. Clearing or deleting also removes cached reply text, retaining a terminal record without reply text to prevent replay. Acceptance and execution share the 15-minute task deadline. These checks do not undo external actions that already finished before a failure or interruption.
 
@@ -28,22 +28,22 @@ After a disconnect, send `task.status {conversation, turn_id}` as a new Hub call
 
 A missing record means delivery is uncertain. An accepted turn without a terminal record after executor restart is interrupted and may already have had effects. Recovery never resends the turn. `stop {conversation, turn_id}` requests cancellation of the exact live turn. Its `stopped` field acknowledges the request, and the terminal state confirms the outcome. Once a stopped turn ends, it is retained as `cancelled`; late answer text cannot change it to `completed`. On Android, a persistent reply must follow the user message saved for that turn and precede the next user message. A busy or compacting session, a send that did not start, or an empty or errored result reports failure instead of reusing an older reply. Approval scopes follow the existing task rules. The relay forwards calls without storing the transcript or results.
 
-Sign in to the same nanoMuse Cloud account on a phone, a computer and a browser,
+Sign in to the same Peacock Mythos Cloud account on a phone, a computer and a browser,
 and they see each other. Each device runs its own Muse with its own hands (the
 phone's apps and sandbox, the computer's shell and screen), and any of them can
 ask any other for something, from any network. The web console has no hands of
 its own; it is a front door to the rest.
 
 ```
-phone ──┐                         ┌── computer (nanoMuse Desktop)
-        ├──▶  nanoMuse Cloud  ◀───┤
+phone ──┐                         ┌── computer (Peacock Mythos Desktop)
+        ├──▶  Peacock Mythos Cloud  ◀───┤
 web  ───┘        /v1/hub          └── another phone / computer
 ```
 
 Every device opens one outbound WebSocket to the relay and keeps it. Nothing
 listens on the device, nothing needs a port forwarded or a shared Wi-Fi; the
 relay only routes frames between devices of one account and never looks inside
-a task. This is the way to add a computer: install nanoMuse Desktop on it and
+a task. This is the way to add a computer: install Peacock Mythos Desktop on it and
 sign in with the same account; nothing to download by hand, no code to type.
 It is the only way in: the stand-alone host script that paired over the local
 network (0.1.13–0.1.23) is gone, so a computer that is missing from the phone's
@@ -63,11 +63,11 @@ calls and results; the current connection can continue normally.
 
 On the phone, in any chat:
 
-- "在我 Mac 上列一下下载文件夹": `nanomuse-pc ls ~/Downloads --on mac`
-- "让电脑把项目编译一遍，把日志发给我": `nanomuse-pc task "…" --on desk`
-- "电脑截个图给我看": `nanomuse-pc screen --on desk`
+- "在我 Mac 上列一下下载文件夹": `peacock-mythos-pc ls ~/Downloads --on mac`
+- "让电脑把项目编译一遍，把日志发给我": `peacock-mythos-pc task "…" --on desk`
+- "电脑截个图给我看": `peacock-mythos-pc screen --on desk`
 
-On the computer, in nanoMuse Desktop (or `nanomuse chat` in a terminal):
+On the computer, in Peacock Mythos Desktop (or `peacock-mythos chat` in a terminal):
 
 - "on my phone, take a screenshot": `device_screen`
 - "tell the phone's Muse to read me the last notification": `delegate`
@@ -108,13 +108,13 @@ Two kinds of request travel over the hub:
   `timeout`, one the target's Muse could not run with `failed`. A task that reached its
   conversation but never started (the step was refused before the model was asked) fails
   too, with `failed`, rather than answering with no words: the asking device shows that
-  sentence and not an empty result. On nanoMuse Desktop a chat of the conversation that
+  sentence and not an empty result. On Peacock Mythos Desktop a chat of the conversation that
   was archived since the last delivery is brought back when a task arrives, as opening the
   chat and typing in it does.
   `stream: true` says the caller draws each `text` in place of the text since the last `tool`;
-  nanoMuse Desktop then also sends `text {text, interim, partial: true}` with the text of the
+  Peacock Mythos Desktop then also sends `text {text, interim, partial: true}` with the text of the
   message the model is writing, at most every 250 ms, and the finished message as before. A
-  caller that does not ask gets each message once (Android's `nanomuse-pc task` lists every
+  caller that does not ask gets each message once (Android's `peacock-mythos-pc task` lists every
   `text` as a step); the runtime ignores `stream` for now.
 
   The runtime and iPhone callers wait up to 15 minutes, matching the desktop and
@@ -168,7 +168,7 @@ Two kinds of request travel over the hub:
   in [the coding contract](coding-agents.md#structured-browsing-protocol-2).
 
 Each device decides what it lets others do. On the phone, *Let other devices
-operate this phone* (*Settings → nanoMuse Cloud → Devices*) off makes the phone
+operate this phone* (*Settings → Peacock Mythos Cloud → Devices*) off makes the phone
 answer `info` and nothing else; it still sees and drives the others. The
 runtime's `info` then names the computer and its system only (no account
 name, home or working directory, no shell) and lists `info` as the one
@@ -177,7 +177,7 @@ With it on, a raw action that does something *to* the device (`shell`, `files`,
 `file.get`, `file.put`, `open`, `screen`, `coding.send`, `coding.stop`) is first
 agreed to by the person at that device: the usual approval card, *once* or
 *always for that device*; the standing answer is a grant
-(`remote_control:<device id>`) under Permissions. nanoMuse Desktop asks with the
+(`remote_control:<device id>`) under Permissions. Peacock Mythos Desktop asks with the
 same card by default; its *Remote control without asking* (*Settings → Devices*)
 lets every device of the account run things there without the card. Nobody there, and the caller
 hears `not_allowed` when the card expires. `info` and `notify` never ask; a
@@ -187,18 +187,18 @@ sent to it, never the card asking whether it may run something; the one exceptio
 computer's own card marked `any_device` ([below](#a-computer-s-own-cards-on-the-phone)), which
 any device of the account may answer.
 
-The Python runtime sends `notify` titles and messages as literal data to the operating system, including quotes, newlines and leading hyphens. It removes NUL characters and limits each field to 400 characters; an empty title uses `nanoMuse`. The response still reports `shown: false` if the operating system cannot display the notification. This does not change notification permissions or the Hub frame format.
+The Python runtime sends `notify` titles and messages as literal data to the operating system, including quotes, newlines and leading hyphens. It removes NUL characters and limits each field to 400 characters; an empty title uses `Peacock Mythos`. The response still reports `shown: false` if the operating system cannot display the notification. This does not change notification permissions or the Hub frame format.
 
 ### A computer's own cards on the phone
 
-A scheduled task on nanoMuse Desktop runs while nobody may be at the computer, so the cards of
+A scheduled task on Peacock Mythos Desktop runs while nobody may be at the computer, so the cards of
 its run also go to the account's phones. No call stands behind such a card, so it travels as a
 push (relay 0.31, [below](#frames)); the computer sends it only when `welcome.server.features`
 lists `event_push`, and the relay passes it only to devices whose `hello` announces
 `approve.any` (the Android app and the iPhone app). That is the whole of it: a card of a
 chat somebody is typing in on the computer or in the web console stays where it was asked (a
 person is there), a card inside a task another device sent goes back to that device inside the
-call ([above](#what-you-can-say)), and the Python runtime (`nanomuse serve`) pushes nothing yet — its
+call ([above](#what-you-can-say)), and the Python runtime (`peacock-mythos serve`) pushes nothing yet — its
 scheduled tasks' cards wait in the web app
 ([#704](https://github.com/nano-muse/nanoMuse/issues/704)):
 
@@ -389,7 +389,7 @@ For one compatibility release, an older client may omit both identity fields.
 Its credential binds on its first accepted `hello`, but only to an unused id.
 It cannot take an id already held by a credential that was bound when issued.
 A session key (`/v1/auth/session-key`) is issued with a server-generated
-`computer` reservation. The nanoMuse Web gateway does not know the installation
+`computer` reservation. The Peacock Mythos Web gateway does not know the installation
 id that its container runtime will create, so the runtime's first `computer`
 hello atomically replaces the reservation with its id only when that id is
 unused. The credential is then fixed to that callable computer identity. It
@@ -401,8 +401,8 @@ The agent's name and look are the account's, not a device's: `GET` / `PUT
 /v1/me/profile` on the relay keep them (the dragon, an emoji on a colour, or a
 face drawn in the avatar studio with its five small stills), last writer wins,
 and a `profile` frame tells the other devices to fetch the new `rev`. The
-runtime does this in `nanomuse/hub/profile.py`, the phone in
-`io.github.nanomuse.cloud.ProfileSync`; the device that wrote it skips its own
+runtime does this in `peacock_mythos/hub/profile.py`, the phone in
+`io.github.peacockmythos.cloud.ProfileSync`; the device that wrote it skips its own
 echo.
 
 The same profile carries **which device connected what** (0.1.34): a
@@ -455,40 +455,40 @@ How the devices' apps are shaped around these frames (the Devices page, a
 side chat addressed to a device, approvals answered on either end, the
 computer's own hands) is in [every-device.md](every-device.md).
 
-- Relay: [`cloud/nanomuse_cloud/hub.py`](../cloud/nanomuse_cloud/hub.py):
+- Relay: [`cloud/peacock_mythos_cloud/hub.py`](../cloud/peacock_mythos_cloud/hub.py):
   per-account registry, routing, `GET /v1/devices`, `DELETE /v1/devices/{id}`;
-  the console under [`cloud/nanomuse_cloud/console/`](../cloud/nanomuse_cloud/console/).
-- Android: `io.github.nanomuse.hub`: `HubClient` (OkHttp, reconnect),
+  the console under [`cloud/peacock_mythos_cloud/console/`](../cloud/peacock_mythos_cloud/console/).
+- Android: `io.github.peacockmythos.hub`: `HubClient` (OkHttp, reconnect),
   `Hub` (state, prefs, `call`/`find`), `HubActions` (what the phone does for
   others, including `task` through the headless chat runner, its `language`
   honoured), `HubService`
-  (foreground, `remoteMessaging`). `nanomuse-pc` (`io.github.nanomuse.reach`)
+  (foreground, `remoteMessaging`). `peacock-mythos-pc` (`io.github.peacockmythos.reach`)
   reaches the hub devices from the phone's sandbox shell.
-- nanoMuse Desktop: [`harness/dsh-nanomuse/src/hub.ts`](../harness/dsh-nanomuse/src/hub.ts)
-  (the socket, reconnect), [`harness/dsh-nanomuse/src/actions.ts`](../harness/dsh-nanomuse/src/actions.ts)
+- Peacock Mythos Desktop: [`harness/dsh-peacock-mythos/src/hub.ts`](../harness/dsh-peacock-mythos/src/hub.ts)
+  (the socket, reconnect), [`harness/dsh-peacock-mythos/src/actions.ts`](../harness/dsh-peacock-mythos/src/actions.ts)
   (what this computer does for others, the card before a remote action); see [desktop.md](desktop.md).
-- iOS: [`NanoMuse/NanoMuseHub.swift`](../android/src/ios/NanoMuse/NanoMuseHub.swift):
+- iOS: [`PeacockMythos/NanoMuseHub.swift`](../android/src/ios/PeacockMythos/NanoMuseHub.swift):
   `info`, `open`, `notify`, `task` (its `language` is honoured), `stop`; `screen` is
   refused (`no_screen`), the shell and files actions with `not_supported`. A step of a
-  `task` that needs approval is not sent back as an `event`: with nanoMuse in front the
+  `task` that needs approval is not sent back as an `event`: with Peacock Mythos in front the
   phone shows its own card, in the background the step is declined and the answer says so.
   The other way round, a `task` the phone sends (`@〈device〉`,
-  [`NanoMuseDeviceMention.swift`](../android/src/ios/NanoMuse/NanoMuseDeviceMention.swift))
+  [`NanoMuseDeviceMention.swift`](../android/src/ios/PeacockMythos/NanoMuseDeviceMention.swift))
   has its `approval` events answered on the phone's card
-  ([`NanoMuseRemoteApproval.swift`](../android/src/ios/NanoMuse/NanoMuseRemoteApproval.swift))
+  ([`NanoMuseRemoteApproval.swift`](../android/src/ios/PeacockMythos/NanoMuseRemoteApproval.swift))
   and `approve` sent back; `approval_result` closes the card. A computer's pushed card
   ([above](#a-computer-s-own-cards-on-the-phone)) lands on the same card with *Allow once*,
   *Always in this task* and *Deny*. The reply is drawn while that
-  device works ([`NanoMuseDeviceReply.swift`](../android/src/ios/NanoMuse/NanoMuseDeviceReply.swift)):
+  device works ([`NanoMuseDeviceReply.swift`](../android/src/ios/PeacockMythos/NanoMuseDeviceReply.swift)):
   `tool`/`tool_result` as step capsules, `text` as it comes; the chat's stop sends `stop {call}`.
-- Runtime (`nanomuse serve`): [`nanomuse/cloud.py`](../nanomuse/cloud.py)
-  (the account), [`nanomuse/hub/client.py`](../nanomuse/hub/client.py) (the
-  socket, reconnect), [`nanomuse/hub/actions.py`](../nanomuse/hub/actions.py)
-  (what this computer does for others), [`nanomuse/hub/service.py`](../nanomuse/hub/service.py)
+- Runtime (`peacock-mythos serve`): [`peacock_mythos/cloud.py`](../nanomuse/cloud.py)
+  (the account), [`peacock_mythos/hub/client.py`](../nanomuse/hub/client.py) (the
+  socket, reconnect), [`peacock_mythos/hub/actions.py`](../nanomuse/hub/actions.py)
+  (what this computer does for others), [`peacock_mythos/hub/service.py`](../nanomuse/hub/service.py)
   (incoming `task`s in a visible side chat, the `tool`/`tool_result`/`approval`/
-  `approval_result` stages both ways, device threads), [`nanomuse/tools/devices.py`](../nanomuse/tools/devices.py)
+  `approval_result` stages both ways, device threads), [`peacock_mythos/tools/devices.py`](../nanomuse/tools/devices.py)
   (`devices`, `device_*`, `delegate`); `/api/cloud/*` and `/api/hub/*` in
-  [`nanomuse/server/api.py`](../nanomuse/server/api.py). Tests:
+  [`peacock_mythos/server/api.py`](../nanomuse/server/api.py). Tests:
   `tests/test_hub.py` with a fake relay.
 - Web app: `DevicesScreen`, the device chats and the relayed approval cards in
   [`web/src/`](../web/src/); see [every-device.md](every-device.md).

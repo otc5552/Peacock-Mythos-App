@@ -1,6 +1,6 @@
 package com.openminis.app.provider.gemini
 
-import io.github.nanomuse.net.await // nanoMuse
+import io.github.peacockmythos.net.await // Peacock Mythos
 import android.util.Base64
 import com.openminis.app.data.model.AgentContentPart
 import com.openminis.app.data.model.AgentToolDefinition
@@ -39,7 +39,7 @@ class GeminiProvider(
     private val apiKey: String,
     override var model: LLMModel = LLMModel.gemini25Flash,
     private val basePath: String = "https://generativelanguage.googleapis.com/v1beta",
-    // nanoMuse: OAuth Bearer + optional Cloud Code Assist routing (mirrors iOS GeminiProvider)
+    // Peacock Mythos: OAuth Bearer + optional Cloud Code Assist routing (mirrors iOS GeminiProvider)
     private val oauthTokenProvider: (suspend () -> String)? = null,
     private val gcpProjectId: String? = null,
 ) : LLMProvider {
@@ -86,7 +86,7 @@ class GeminiProvider(
         // [T-android-stale-conn-retry-hang] Shared pool — see NetworkMonitor.
         // Network-transition eviction must reach provider connections.
         .connectionPool(com.openminis.app.network.NetworkMonitor.sharedLLMConnectionPool)
-        .proxyAuthenticator(io.github.nanomuse.net.OwnProviderProxy.authenticator) // nanoMuse: Settings → Network, a proxy with a password
+        .proxyAuthenticator(io.github.peacockmythos.net.OwnProviderProxy.authenticator) // Peacock Mythos: Settings → Network, a proxy with a password
         .build()
 
     override suspend fun sendMessageClamped(
@@ -99,10 +99,10 @@ class GeminiProvider(
         thinkingLevel: ThinkingLevel,
     ): LLMResponse = withContext(Dispatchers.IO) {
         val body = buildRequestBody(messages, systemPrompt, maxTokens, temperature, imageParts, tools, thinkingLevel)
-        // nanoMuse: support both API key and OAuth Bearer / Cloud Code Assist
+        // Peacock Mythos: support both API key and OAuth Bearer / Cloud Code Assist
         val request = buildAuthorizedRequest("generateContent", body)
 
-        // nanoMuse: cancelling a vision decision closes this call even while its body is being read.
+        // Peacock Mythos: cancelling a vision decision closes this call even while its body is being read.
         val responseBody = client.newCall(request).await { response ->
             val text = response.body?.string().orEmpty()
             if (!response.isSuccessful) throw mapHttpError(response.code, text)
@@ -140,7 +140,7 @@ class GeminiProvider(
         thinkingLevel: ThinkingLevel,
     ): Flow<LLMStreamChunk> = callbackFlow {
         val body = buildRequestBody(messages, systemPrompt, maxTokens, temperature, imageParts, tools, thinkingLevel)
-        // nanoMuse: support both API key and OAuth Bearer / Cloud Code Assist
+        // Peacock Mythos: support both API key and OAuth Bearer / Cloud Code Assist
         val request = buildAuthorizedRequest("streamGenerateContent?alt=sse", body)
 
         val response = try {
@@ -554,17 +554,17 @@ class GeminiProvider(
 
     private fun mapHttpError(statusCode: Int, body: String, retryAfterHeader: String? = null): LLMError {
         if (statusCode == 401 || statusCode == 403) return LLMError.InvalidApiKey()
-        val errorObj = io.github.nanomuse.cloud.RelayRefusal.errorObject(body)
-        val retryAfterS = io.github.nanomuse.cloud.RelayRefusal.parseRetryAfterSeconds(errorObj, retryAfterHeader)
-        // nanoMuse: keep the service's diagnostic visible in chat, including details beyond the preview.
+        val errorObj = io.github.peacockmythos.cloud.RelayRefusal.errorObject(body)
+        val retryAfterS = io.github.peacockmythos.cloud.RelayRefusal.parseRetryAfterSeconds(errorObj, retryAfterHeader)
+        // Peacock Mythos: keep the service's diagnostic visible in chat, including details beyond the preview.
         val diagnostic = if (body.length <= 32_768) body else body.take(32_768) + "…"
         val message = "Gemini API error $statusCode: $diagnostic"
-        val isPermanentQuota = io.github.nanomuse.cloud.RelayRefusal.isPermanentQuotaText(body)
+        val isPermanentQuota = io.github.peacockmythos.cloud.RelayRefusal.isPermanentQuotaText(body)
         if (statusCode == 429) {
             return LLMError.RateLimited(retryAfterS = retryAfterS, isPermanentQuota = isPermanentQuota)
         }
         val transientCodes = setOf(500, 502, 503, 504, 529)
-        if (statusCode in transientCodes || (!isPermanentQuota && io.github.nanomuse.cloud.RelayRefusal.isTransientErrorText(body))) {
+        if (statusCode in transientCodes || (!isPermanentQuota && io.github.peacockmythos.cloud.RelayRefusal.isTransientErrorText(body))) {
             return LLMError.TransientError(message, retryAfterS = retryAfterS)
         }
         return LLMError.ProviderError(message)

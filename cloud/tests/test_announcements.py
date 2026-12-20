@@ -5,9 +5,9 @@ from concurrent.futures import ThreadPoolExecutor
 import pytest
 from test_accounts import make
 
-from nanomuse_cloud.announcements import Announcements
-from nanomuse_cloud.db import Database, now
-from nanomuse_cloud.service import CloudError
+from peacock_mythos_cloud.announcements import Announcements
+from peacock_mythos_cloud.db import Database, now
+from peacock_mythos_cloud.service import CloudError
 
 ADMIN = {"X-Admin-Token": "admin"}
 
@@ -48,7 +48,7 @@ async def test_publish_edit_withdraw_and_authentication():
 
 async def test_schedule_and_expiration(monkeypatch):
     _, client, _, _, _, _ = make()
-    monkeypatch.setattr("nanomuse_cloud.announcements.now", lambda: 200)
+    monkeypatch.setattr("peacock_mythos_cloud.announcements.now", lambda: 200)
     for slug, start, end in [("expired", 100, 200), ("future", 201, None), ("current", 200, 202)]:
         r = await client.put(f"/v1/admin/announcements/{slug}", headers=ADMIN, json=notice(published_at=start, expires_at=end))
         assert r.status_code == 200

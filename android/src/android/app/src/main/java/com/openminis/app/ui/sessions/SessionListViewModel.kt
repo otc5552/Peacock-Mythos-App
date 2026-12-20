@@ -159,9 +159,9 @@ class SessionListViewModel(
     // The list to actually show: search results when searching, otherwise all sessions
     val displayedSessions: StateFlow<List<ChatSessionEntity>> = combine(
         _allSessions, searchResults, searchQuery, isSearchActive,
-        io.github.nanomuse.guard.SessionAccess.protected,
+        io.github.peacockmythos.guard.SessionAccess.protected,
     ) { all, results, q, active, protected ->
-        // nanoMuse: protected message bodies do not participate in visible search results.
+        // Peacock Mythos: protected message bodies do not participate in visible search results.
         if (active && q.isNotBlank()) results.filter { it.id !in protected || it.title.orEmpty().contains(q, true) } else all
     }.stateIn(viewModelScope, SharingStarted.Eagerly, emptyList())
 
@@ -778,8 +778,8 @@ class SessionListViewModel(
 
     fun regenerateTitle(id: String) {
         viewModelScope.launch(Dispatchers.IO) {
-            // nanoMuse: manual title generation reads protected message content too.
-            if (io.github.nanomuse.guard.SessionAccess.isLocked(id)) return@launch
+            // Peacock Mythos: manual title generation reads protected message content too.
+            if (io.github.peacockmythos.guard.SessionAccess.isLocked(id)) return@launch
             withContext(Dispatchers.Main) {
                 regeneratingIds.value = regeneratingIds.value + id
             }
@@ -1099,9 +1099,9 @@ class SessionListViewModel(
 
     fun duplicateSession(id: String) {
         viewModelScope.launch {
-            // nanoMuse: reuse metadata/marker copying and protection instead of a second copy loop.
+            // Peacock Mythos: reuse metadata/marker copying and protection instead of a second copy loop.
             try {
-                io.github.nanomuse.guard.SessionAccess.requireUnlocked(id)
+                io.github.peacockmythos.guard.SessionAccess.requireUnlocked(id)
                 com.openminis.app.data.SessionForkManager(chatRepository, filesDir = context.filesDir).duplicateSession(id)
             } catch (_: SecurityException) {
                 AppLogger.warning(TAG, "Device authentication required before duplicating a protected conversation")

@@ -7,9 +7,9 @@ from typing import Any
 
 import pytest
 
-from nanomuse.cloud import CloudError
-from nanomuse.hub.docs_sync import DocsSyncEngine
-from nanomuse.persona_docs import PersonaDocStore, doc_sha256
+from peacock_mythos.cloud import CloudError
+from peacock_mythos.hub.docs_sync import DocsSyncEngine
+from peacock_mythos.persona_docs import PersonaDocStore, doc_sha256
 
 
 class _FakeCloud:

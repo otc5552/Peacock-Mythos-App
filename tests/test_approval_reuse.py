@@ -7,14 +7,14 @@ from typing import Any
 
 import pytest
 
-from nanomuse.config import SentinelSettings
-from nanomuse.llm.mock import MockLLM
-from nanomuse.schema import Function, RiskLevel, ToolCall, ToolResult
-from nanomuse.sentinel import AuditLog, Sentinel
-from nanomuse.sentinel.gate import current_task
-from nanomuse.sentinel.grants import GrantStore
-from nanomuse.tools.base import BaseTool, CallAssessment
-from nanomuse.ui import ApprovalDecision, ApprovalRequest, ApprovalScope, HeadlessUI
+from peacock_mythos.config import SentinelSettings
+from peacock_mythos.llm.mock import MockLLM
+from peacock_mythos.schema import Function, RiskLevel, ToolCall, ToolResult
+from peacock_mythos.sentinel import AuditLog, Sentinel
+from peacock_mythos.sentinel.gate import current_task
+from peacock_mythos.sentinel.grants import GrantStore
+from peacock_mythos.tools.base import BaseTool, CallAssessment
+from peacock_mythos.ui import ApprovalDecision, ApprovalRequest, ApprovalScope, HeadlessUI
 
 
 class Probe(BaseTool):

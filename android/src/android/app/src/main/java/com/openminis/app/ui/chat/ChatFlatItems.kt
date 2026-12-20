@@ -443,20 +443,20 @@ internal sealed class FlatChatItem {
         override val contentType = "info"
     }
 
-    // nanoMuse: a saved result remains reachable even when intermediate tool calls are hidden.
+    // Peacock Mythos: a saved result remains reachable even when intermediate tool calls are hidden.
     data class HandsReplay(val messageId: String, val runId: String) : FlatChatItem() {
         override val key = "nm_hands_replay:$messageId:$runId"
         override val contentType = "nm_hands_replay"
     }
 
-    // nanoMuse: the first-conversation name chooser; rendered by
-    // io.github.nanomuse.ui.onboarding.NamingCard from the view model's state.
+    // Peacock Mythos: the first-conversation name chooser; rendered by
+    // io.github.peacockmythos.ui.onboarding.NamingCard from the view model's state.
     data class NanoMuseNaming(val messageId: String) : FlatChatItem() {
         override val key = "nm_naming:$messageId"
         override val contentType = "nm_naming"
     }
 
-    // nanoMuse: the "change your avatar" options card (live state in AvatarFlow / AvatarStudio)
+    // Peacock Mythos: the "change your avatar" options card (live state in AvatarFlow / AvatarStudio)
     // and the share card once the new face is done.
     data class NanoMuseAvatarOptions(val messageId: String) : FlatChatItem() {
         override val key = "nm_avatar_options:$messageId"
@@ -468,13 +468,13 @@ internal sealed class FlatChatItem {
         override val contentType = "nm_avatar_share"
     }
 
-    /** nanoMuse: the cost of a new face on the Cloud allowance, asked before drawing (the text is the whole sentence). */
+    /** Peacock Mythos: the cost of a new face on the Cloud allowance, asked before drawing (the text is the whole sentence). */
     data class NanoMuseAvatarConfirm(val messageId: String, val text: String) : FlatChatItem() {
         override val key = "nm_avatar_confirm:$messageId"
         override val contentType = "nm_avatar_confirm"
     }
 
-    /** nanoMuse: the free allowance is spent — the two ways on (own key, invite). */
+    /** Peacock Mythos: the free allowance is spent — the two ways on (own key, invite). */
     data class NanoMuseAllowance(val messageId: String) : FlatChatItem() {
         override val key = "nm_allowance:$messageId"
         override val contentType = "nm_allowance"
@@ -485,7 +485,7 @@ internal sealed class FlatChatItem {
         override val contentType = "typing"
     }
 
-    /** nanoMuse: the two thumbs under a finished reply (io.github.nanomuse.ui.feedback.ThumbsRow decides whether to draw them). */
+    /** Peacock Mythos: the two thumbs under a finished reply (io.github.peacockmythos.ui.feedback.ThumbsRow decides whether to draw them). */
     data class NanoMuseThumbs(val messageId: String) : FlatChatItem() {
         override val key = "nm_thumbs:$messageId"
         override val contentType = "nm_thumbs"
@@ -574,7 +574,7 @@ internal fun buildFlatChatItems(
     // prefix so the defensive key-collision suffixing behaves exactly as a
     // single full build would.
     seedKeys: Set<String> = emptySet(),
-    // nanoMuse: false leaves the agent's steps out — no tool pills, no
+    // Peacock Mythos: false leaves the agent's steps out — no tool pills, no
     // reasoning rows — so the chat keeps only what it said (Settings →
     // Appearance → "Show the agent's steps", off by default). The typing
     // indicator then stays up while a tool runs, since nothing else shows.
@@ -609,14 +609,14 @@ internal fun buildFlatChatItems(
             is FlatChatItem.AssistantThinking -> item.copy(messageId = "${item.messageId}#$n")
             is FlatChatItem.AssistantToolUse -> item.copy(messageId = "${item.messageId}#$n")
             is FlatChatItem.AssistantInfo -> item.copy(messageId = "${item.messageId}#$n")
-            is FlatChatItem.HandsReplay -> item.copy(messageId = "${item.messageId}#$n") // nanoMuse
-            is FlatChatItem.NanoMuseNaming -> item.copy(messageId = "${item.messageId}#$n") // nanoMuse
-            is FlatChatItem.NanoMuseAvatarOptions -> item.copy(messageId = "${item.messageId}#$n") // nanoMuse
-            is FlatChatItem.NanoMuseAvatarShare -> item.copy(messageId = "${item.messageId}#$n") // nanoMuse
-            is FlatChatItem.NanoMuseAvatarConfirm -> item.copy(messageId = "${item.messageId}#$n") // nanoMuse
-            is FlatChatItem.NanoMuseAllowance -> item.copy(messageId = "${item.messageId}#$n") // nanoMuse
+            is FlatChatItem.HandsReplay -> item.copy(messageId = "${item.messageId}#$n") // Peacock Mythos
+            is FlatChatItem.NanoMuseNaming -> item.copy(messageId = "${item.messageId}#$n") // Peacock Mythos
+            is FlatChatItem.NanoMuseAvatarOptions -> item.copy(messageId = "${item.messageId}#$n") // Peacock Mythos
+            is FlatChatItem.NanoMuseAvatarShare -> item.copy(messageId = "${item.messageId}#$n") // Peacock Mythos
+            is FlatChatItem.NanoMuseAvatarConfirm -> item.copy(messageId = "${item.messageId}#$n") // Peacock Mythos
+            is FlatChatItem.NanoMuseAllowance -> item.copy(messageId = "${item.messageId}#$n") // Peacock Mythos
             is FlatChatItem.AssistantTyping -> item.copy(messageId = "${item.messageId}#$n")
-            is FlatChatItem.NanoMuseThumbs -> item.copy(messageId = "${item.messageId}#$n") // nanoMuse
+            is FlatChatItem.NanoMuseThumbs -> item.copy(messageId = "${item.messageId}#$n") // Peacock Mythos
             is FlatChatItem.AssistantError -> item.copy(messageId = "${item.messageId}#$n")
             is FlatChatItem.AssistantLegacyContent -> FlatChatItem.AssistantLegacyContent(
                 messageId = "${item.messageId}#$n",
@@ -649,11 +649,11 @@ internal fun buildFlatChatItems(
             continue
         }
         // System messages (slash-command notices, compact divider, etc.) render
-        // as horizontal-divider rows — no "nanoMuse" attribution, no card. Skip
+        // as horizontal-divider rows — no "Peacock Mythos" attribution, no card. Skip
         // the assistant header so each info block stands on its own. Mirrors
         // iOS systemDividerRow / compactDividerRow.
         val isSystem = message.role == "system"
-        // nanoMuse: providers may send whitespace before a tool call. Only visible text
+        // Peacock Mythos: providers may send whitespace before a tool call. Only visible text
         // gets a row, but keep the original Markdown of every block that does render.
         val blocks = message.toolBlocks
         val blockMarkdown = blocks.filter { it.kind == "text" && it.content.isNotBlank() }
@@ -664,18 +664,18 @@ internal fun buildFlatChatItems(
         // T83: when Resume creates a fresh assistant bubble after the user
         // stopped a streaming turn, the previous (cancelled) assistant
         // message is right before this one in the list. Visually they should
-        // read as one continuous turn — suppress the duplicate "nanoMuse"
+        // read as one continuous turn — suppress the duplicate "Peacock Mythos"
         // header. Skip system rows when looking back since they render as
         // dividers, not as separate speaker turns. iOS achieves this by
         // reusing the existing ChatMessage in runAgentLoop(resumingAt:);
         // we reach the same end-result at the render layer.
-        // nanoMuse: with the steps hidden, a finished turn that was all
+        // Peacock Mythos: with the steps hidden, a finished turn that was all
         // steps — no words, no error — would be a face with nothing under
         // it; leave the whole turn out (its steps are still in the history).
         // The look-back below skips such turns too, so the reply that
         // follows one keeps its header.
         val onlyHiddenSteps = !showSteps && !isSystem && stepsOnlyTurn(message)
-        // nanoMuse: a replay in a tool-only turn stands on its own, without an empty assistant header.
+        // Peacock Mythos: a replay in a tool-only turn stands on its own, without an empty assistant header.
         if (onlyHiddenSteps && message.toolBlocks.none {
                 it.handsRunId != null || it.hasLiveHandsProgress()
             }
@@ -703,9 +703,9 @@ internal fun buildFlatChatItems(
         blocks.forEachIndexed { index, block ->
             when (block.kind) {
                 "text" -> {
-                    if (block.content.isNotBlank()) { // nanoMuse: no padded bubble for tool separators
+                    if (block.content.isNotBlank()) { // Peacock Mythos: no padded bubble for tool separators
                         val isLastText = index == lastTextIdx
-                        // nanoMuse: keep each assistant text block in a single markdown
+                        // Peacock Mythos: keep each assistant text block in a single markdown
                         // bubble (matching iOS) so lists, headings, paragraphs, and code
                         // blocks from one turn stay together inside one bubble.
                         out.add(dedupe(FlatChatItem.AssistantMarkdownBlock(
@@ -719,7 +719,7 @@ internal fun buildFlatChatItems(
                         )))
                     }
                 }
-                "thinking" -> if (showSteps) out.add(dedupe(FlatChatItem.AssistantThinking( // nanoMuse: a step
+                "thinking" -> if (showSteps) out.add(dedupe(FlatChatItem.AssistantThinking( // Peacock Mythos: a step
                     messageId = message.id,
                     block = block,
                     isLast = block.id == lastThinkingId,
@@ -731,19 +731,19 @@ internal fun buildFlatChatItems(
                     messageId = message.id,
                     block = block,
                 )))
-                "nm_naming" -> out.add(dedupe(FlatChatItem.NanoMuseNaming(message.id))) // nanoMuse
-                "nm_avatar_options" -> out.add(dedupe(FlatChatItem.NanoMuseAvatarOptions(message.id))) // nanoMuse
-                "nm_avatar_share" -> out.add(dedupe(FlatChatItem.NanoMuseAvatarShare(message.id, block.content))) // nanoMuse
-                "nm_avatar_confirm" -> out.add(dedupe(FlatChatItem.NanoMuseAvatarConfirm(message.id, block.content))) // nanoMuse
-                "nm_allowance" -> out.add(dedupe(FlatChatItem.NanoMuseAllowance(message.id))) // nanoMuse
-                else -> if (showSteps || block.hasLiveHandsProgress()) out.add(dedupe(FlatChatItem.AssistantToolUse( // nanoMuse: a step
+                "nm_naming" -> out.add(dedupe(FlatChatItem.NanoMuseNaming(message.id))) // Peacock Mythos
+                "nm_avatar_options" -> out.add(dedupe(FlatChatItem.NanoMuseAvatarOptions(message.id))) // Peacock Mythos
+                "nm_avatar_share" -> out.add(dedupe(FlatChatItem.NanoMuseAvatarShare(message.id, block.content))) // Peacock Mythos
+                "nm_avatar_confirm" -> out.add(dedupe(FlatChatItem.NanoMuseAvatarConfirm(message.id, block.content))) // Peacock Mythos
+                "nm_allowance" -> out.add(dedupe(FlatChatItem.NanoMuseAllowance(message.id))) // Peacock Mythos
+                else -> if (showSteps || block.hasLiveHandsProgress()) out.add(dedupe(FlatChatItem.AssistantToolUse( // Peacock Mythos: a step
                     messageId = message.id,
                     block = block,
                     allToolBlocks = toolPillBlocks,
                     isLastCancelled = block.id == lastCancelledToolId,
                 )))
             }
-            // nanoMuse: the native receipt belongs to this tool result. Never derive links from assistant text.
+            // Peacock Mythos: the native receipt belongs to this tool result. Never derive links from assistant text.
             block.handsRunId?.let { out.add(dedupe(FlatChatItem.HandsReplay(message.id, it))) }
         }
 
@@ -764,11 +764,11 @@ internal fun buildFlatChatItems(
         // A null thinkingLevel snapshot falls back to the chat's CURRENT
         // level in the renderer, which this pure builder can't read — treat
         // it as visible (legacy messages; conservative, old behavior).
-        val hasVisibleContent = hasReplyText || blocks.any { // nanoMuse: whitespace does not end the typing indicator
+        val hasVisibleContent = hasReplyText || blocks.any { // Peacock Mythos: whitespace does not end the typing indicator
             when (it.kind) {
-                "info", "text" -> false // nanoMuse: visible text was counted above
-                "thinking" -> showSteps && (message.thinkingLevel?.isEnabled ?: true) // nanoMuse: hidden steps do not count
-                "tool_use" -> showSteps || it.hasLiveHandsProgress() // nanoMuse: live background progress stays visible
+                "info", "text" -> false // Peacock Mythos: visible text was counted above
+                "thinking" -> showSteps && (message.thinkingLevel?.isEnabled ?: true) // Peacock Mythos: hidden steps do not count
+                "tool_use" -> showSteps || it.hasLiveHandsProgress() // Peacock Mythos: live background progress stays visible
                 else -> true // the app's own cards
             }
         }
@@ -777,7 +777,7 @@ internal fun buildFlatChatItems(
         }
 
         // Legacy fallback: pre-migration sessions stored all text in message.content
-        // nanoMuse: use that text when no structured block contains visible Markdown.
+        // Peacock Mythos: use that text when no structured block contains visible Markdown.
         if (hasLegacyText) {
             out.add(dedupe(FlatChatItem.AssistantLegacyContent(
                 messageId = message.id,
@@ -790,7 +790,7 @@ internal fun buildFlatChatItems(
         message.error?.let {
             out.add(dedupe(FlatChatItem.AssistantError(message.id, it)))
         }
-        // nanoMuse: a finished reply with words in it takes the two thumbs (drawn under the newest one only)
+        // Peacock Mythos: a finished reply with words in it takes the two thumbs (drawn under the newest one only)
         if (message.role == "assistant" && !message.isStreaming && message.error == null && hasReplyText) {
             out.add(dedupe(FlatChatItem.NanoMuseThumbs(message.id)))
         }
@@ -798,7 +798,7 @@ internal fun buildFlatChatItems(
     return out
 }
 
-/** nanoMuse: a finished assistant turn made of steps alone — nothing the chat would show with the steps hidden. */
+/** Peacock Mythos: a finished assistant turn made of steps alone — nothing the chat would show with the steps hidden. */
 private fun stepsOnlyTurn(m: ChatMessage): Boolean =
     m.role == "assistant" && !m.isStreaming && m.error == null && m.content.isBlank() &&
         m.toolBlocks.isNotEmpty() && m.toolBlocks.all {

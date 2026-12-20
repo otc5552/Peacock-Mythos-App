@@ -141,7 +141,7 @@ object VoiceOutputState {
     /** Effective gate for producing reply audio: enabled AND not muted. */
     val canPlay: Boolean get() = permitsPlayback(manualSelection = false)
 
-    // nanoMuse: tapping Read aloud is sufficient to request this message. Mute applies to both paths.
+    // Peacock Mythos: tapping Read aloud is sufficient to request this message. Mute applies to both paths.
     internal fun permitsPlayback(manualSelection: Boolean): Boolean =
         !_isMuted.value && (manualSelection || _isEnabled.value)
 

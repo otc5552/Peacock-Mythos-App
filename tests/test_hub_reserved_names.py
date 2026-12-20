@@ -10,8 +10,8 @@ from pathlib import Path
 
 import pytest
 
-from nanomuse.hub import actions
-from nanomuse.tools import files as files_module
+from peacock_mythos.hub import actions
+from peacock_mythos.tools import files as files_module
 
 
 @pytest.mark.parametrize(

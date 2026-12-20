@@ -1,12 +1,12 @@
 #!/usr/bin/env python3
-"""Turn the OpenMinis tree in android/ into nanoMuse. Idempotent; re-run after every
+"""Turn the OpenMinis tree in android/ into Peacock Mythos. Idempotent; re-run after every
 upstream pull (CONTRIBUTING.md), then scripts/gen-android-icons.py.
 
 What it changes, and only this:
 
 - Gradle: applicationId, versionCode / versionName (the Kotlin package and namespace stay).
 - The places that hard-code the package id (shortcuts, the accessibility service id).
-- The product name: "Minis" -> "nanoMuse" in the 17 strings.xml and in Kotlin string
+- The product name: "Minis" -> "Peacock Mythos" in the 17 strings.xml and in Kotlin string
   literals (never in identifiers, paths such as /var/minis, or MinisSkills).
 - The Soul defaults (agent name and header emoji).
 - Links: update source, GitHub repository, issues, privacy policy.
@@ -15,16 +15,16 @@ What it changes, and only this:
   notification also carries the agent's face as its large icon (Muse: the agent
   is the sender).
 - "<name> is browsing": the browser banner string takes the Soul name (%1$s).
-- A handful of first-run / notification strings reworded in nanoMuse's voice
+- A handful of first-run / notification strings reworded in Peacock Mythos's voice
   (COPY below, en + zh + zh-rTW; the other locales keep the upstream text).
 
-- iOS (android/src/ios, when present): the bundle ids (com.openminis.app* → io.github.nanomuse.app*,
+- iOS (android/src/ios, when present): the bundle ids (com.openminis.app* → io.github.peacockmythos.app*,
   including the app group and iCloud container), the display names, MARKETING_VERSION /
-  CURRENT_PROJECT_VERSION, "Minis" -> "nanoMuse" in Swift string literals and in
+  CURRENT_PROJECT_VERSION, "Minis" -> "Peacock Mythos" in Swift string literals and in
   Localizable.xcstrings (keys renamed, every translation updated), the About links, the
   Soul emoji, the accent colour. Icons: scripts/gen-ios-icons.py.
 
-Anything else is a hand edit marked `// nanoMuse:` in the file.
+Anything else is a hand edit marked `// Peacock Mythos:` in the file.
 
     python scripts/rebrand.py            # apply, then report what is still upstream's
     python scripts/rebrand.py --check    # report only, write nothing
@@ -46,8 +46,8 @@ JAVA = MAIN / "java" / "com" / "openminis" / "app"
 RES = MAIN / "res"
 IOS = ROOT / "android" / "src" / "ios"
 
-APP_ID = "io.github.nanomuse.app"
-NAME = "nanoMuse"
+APP_ID = "io.github.peacockmythos.app"
+NAME = "Peacock Mythos"
 VERSION_NAME = "1.0.11"
 VERSION_CODE = 58
 REPO = "nano-muse/nanoMuse"
@@ -95,7 +95,7 @@ def package_ids() -> None:
             (
                 r'const val SERVICE_ID = "com\.openminis\.app/\.accessibility\.MinisAccessibilityService"',
                 'val SERVICE_ID = "${BuildConfig.APPLICATION_ID}/com.openminis.app.accessibility.'
-                'MinisAccessibilityService" // nanoMuse: the applicationId is not the package',
+                'MinisAccessibilityService" // Peacock Mythos: the applicationId is not the package',
             ),
         ],
     )
@@ -138,7 +138,7 @@ def soul_defaults() -> None:
             [
                 (
                     r'^([ \t]*)assertEquals\("Minis", back\.metadata\.name\)$',
-                    r"\1// nanoMuse: round-trip the rebranded default name.\n"
+                    r"\1// Peacock Mythos: round-trip the rebranded default name.\n"
                     r"\1assertEquals(SoulMetadata.DEFAULT.name, back.metadata.name)",
                 ),
             ],
@@ -150,7 +150,7 @@ def links() -> None:
         JAVA / "data" / "UpdateChecker.kt",
         [
             (r'private const val OWNER = "[^"]+"', 'private const val OWNER = "nano-muse"'),
-            (r'private const val REPO = "[^"]+"', 'private const val REPO = "nanoMuse"'),
+            (r'private const val REPO = "[^"]+"', 'private const val REPO = "Peacock Mythos"'),
             (
                 r'const val RELEASES_URL: String = "[^"]+"',
                 f'const val RELEASES_URL: String = "{REPO_URL}/releases"',
@@ -172,7 +172,7 @@ def links() -> None:
     )
 
 
-SYSTEM_SCHEME = "nanomuse"  # what the system knows the app by; inside, links stay minis://
+SYSTEM_SCHEME = "peacock-mythos"  # what the system knows the app by; inside, links stay minis://
 
 
 def schemes() -> None:
@@ -249,7 +249,7 @@ def notification_icons() -> None:
             [
                 (
                     r"setSmallIcon\(R\.mipmap\.ic_launcher\)",
-                    "setSmallIcon(R.drawable.ic_stat_nanomuse) // nanoMuse: flat status-bar mark",
+                    "setSmallIcon(R.drawable.ic_stat_nanomuse) // Peacock Mythos: flat status-bar mark",
                 ),
             ],
         )
@@ -267,8 +267,8 @@ def notification_faces() -> None:
     def add(m: re.Match[str]) -> str:
         ctx, indent = m.group(2), m.group(3)
         return (
-            f"{m.group(1)}{indent}.setLargeIcon(io.github.nanomuse.identity.NanoMuseIdentity"
-            f".face({ctx})) // nanoMuse: the agent is the sender\n"
+            f"{m.group(1)}{indent}.setLargeIcon(io.github.peacockmythos.identity.NanoMuseIdentity"
+            f".face({ctx})) // Peacock Mythos: the agent is the sender\n"
         )
 
     for path in sorted(JAVA.rglob("*.kt")):
@@ -279,30 +279,30 @@ def notification_faces() -> None:
             changed.append(str(path.relative_to(ROOT)))
 
 
-# Reworded in nanoMuse's voice. Locale dir -> string name -> text.
+# Reworded in Peacock Mythos's voice. Locale dir -> string name -> text.
 COPY: dict[str, dict[str, str]] = {
     "values": {
         "sessionlist_welcome_subtitle": "Three steps, and you have an assistant that lives on your phone.",
         "about_minis_tagline": "An open-source personal agent for every device you own. On this phone today; everything runs here, with your own model.",
         "onboarding_welcome_subtitle": "An AI assistant with its own terminal and browser, running on this phone.",
-        "bg_service_notification_title": "nanoMuse is working",
+        "bg_service_notification_title": "Peacock Mythos is working",
     },
     "values-zh": {
         "sessionlist_welcome_subtitle": "三步之后，你就有一个住在手机里的助理。",
         "about_minis_tagline": "一个开源的个人智能体，面向你的所有设备。目前在这台手机上：一切都在本机运行，模型由你自己带。",
         "onboarding_welcome_subtitle": "有自己的终端和浏览器、能用这台手机的 AI 助理。",
-        "bg_service_notification_title": "nanoMuse 正在工作",
+        "bg_service_notification_title": "Peacock Mythos 正在工作",
     },
     "values-zh-rTW": {
         "sessionlist_welcome_subtitle": "三步之後，你就有一個住在手機裡的助理。",
         "about_minis_tagline": "一個開源的個人智慧體，面向你的所有裝置。目前在這支手機上：一切都在本機執行，模型由你自己帶。",
         "onboarding_welcome_subtitle": "有自己的終端機和瀏覽器、能用這支手機的 AI 助理。",
-        "bg_service_notification_title": "nanoMuse 正在工作",
+        "bg_service_notification_title": "Peacock Mythos 正在工作",
     },
 }
 
 
-# One word for the companies that sell model access. nanoMuse's own strings, the docs and the
+# One word for the companies that sell model access. Peacock Mythos's own strings, the docs and the
 # desktop say 服务商 / 服務商; upstream's Chinese says 提供商 / 供應商 (and 提供方 crept into
 # ours). Android locale dir -> [(their word, ours)]; the iOS catalogue's locales below.
 TERMS: dict[str, list[tuple[str, str]]] = {
@@ -322,7 +322,7 @@ def reword() -> None:
             for name, text in strings.items()
         ]
         edit(RES / folder / "strings.xml", subs)
-    # One word for the companies that sell model access: nanoMuse's own strings, the docs and the
+    # One word for the companies that sell model access: Peacock Mythos's own strings, the docs and the
     # other clients say 服务商 / 服務商; upstream's zh and zh-rTW say 提供商 / 供應商.
     for folder, pairs in TERMS.items():
         for name in ("strings.xml", "nm_strings.xml"):
@@ -344,8 +344,8 @@ def reword() -> None:
 
 IOS_ID_RULES = [
     (r"com\.openminis\.app", APP_ID),
-    (r"com\.openminis\.MinisTests", "io.github.nanomuse.MinisTests"),
-    (r"com\.openminis\.MinisUITests", "io.github.nanomuse.MinisUITests"),
+    (r"com\.openminis\.MinisTests", "io.github.peacockmythos.MinisTests"),
+    (r"com\.openminis\.MinisUITests", "io.github.peacockmythos.MinisUITests"),
 ]
 
 
@@ -367,13 +367,13 @@ def ios_ids() -> None:
     # Stale File Provider domains are matched by prefix; ours now start with our id.
     edit(
         IOS / "MinisApp.swift",
-        [(r'contains\("com\.openminis"\)', 'contains("io.github.nanomuse")')],
+        [(r'contains\("com\.openminis"\)', 'contains("io.github.peacockmythos")')],
     )
 
 
 def ios_schemes() -> None:
-    """Same as `schemes()` for the phone's other half: Info.plist registers `nanomuse` and
-    `nanomuse-mcp`, the share extension opens `nanomuse://share`; `minis://` stays in-app."""
+    """Same as `schemes()` for the phone's other half: Info.plist registers `peacock-mythos` and
+    `peacock-mythos-mcp`, the share extension opens `peacock-mythos://share`; `minis://` stays in-app."""
     edit(
         IOS / "Info.plist",
         [
@@ -409,7 +409,7 @@ def ios_project() -> None:
                 f"\\g<1>\t\t\t\tINFOPLIST_KEY_CFBundleDisplayName = {NAME};\n",
             ),
             # The launch screen: upstream's "Open Minis — … is starting" storyboard is left in
-            # place; the app shows NanoMuse/NanoMuseLaunch.storyboard (the mark, no words).
+            # place; the app shows PeacockMythos/NanoMuseLaunch.storyboard (the mark, no words).
             (
                 r'INFOPLIST_KEY_UILaunchStoryboardName = "Launch Screen";',
                 "INFOPLIST_KEY_UILaunchStoryboardName = NanoMuseLaunch;",
@@ -461,7 +461,7 @@ def ios_product_name() -> None:
     for key, entry in strings.items():
         new_key = WORD.sub(NAME, key)
         if new_key in renamed and new_key != key:
-            continue  # upstream already has the nanoMuse spelling; keep theirs
+            continue  # upstream already has the Peacock Mythos spelling; keep theirs
         renamed[new_key] = walk(entry)
     if renamed != strings:
         data["strings"] = renamed
@@ -490,7 +490,7 @@ def ios_links() -> None:
             (r'"https://github\.com/OpenMinis"\)', f'"{REPO_URL}")'),
             (r'"https://github\.com/OpenMinis/OpenMinis/issues"\)', f'"{REPO_URL}/issues")'),
             (
-                r'"(?:(?:Minis|nanoMuse) is Your Fully Local, Fully Private On-Device Agent'
+                r'"(?:(?:Minis|Peacock Mythos) is Your Fully Local, Fully Private On-Device Agent'
                 r'|A fully open-source, Muse-style personal agent for every device you own)\."',
                 '"An open-source personal agent for every device you own."',
             ),
@@ -627,7 +627,7 @@ def check() -> int:
             print(f"  ! Minis left in {path.relative_to(ROOT)}")
             problems += 1
     leftovers = re.compile(
-        r"0x[0-9A-Fa-f]{2}(007AFF|0A84FF|528AD2|6A94CE)|#007AFF|#0A84FF|nanoMuseSkills"
+        r"0x[0-9A-Fa-f]{2}(007AFF|0A84FF|528AD2|6A94CE)|#007AFF|#0A84FF|Peacock MythosSkills"
     )
     for path in sorted(JAVA.rglob("*.kt")) + sorted(RES.rglob("*.xml")):
         for i, line in enumerate(path.read_text(encoding="utf-8").splitlines(), 1):

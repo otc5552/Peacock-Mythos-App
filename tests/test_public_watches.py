@@ -6,12 +6,12 @@ from datetime import datetime, timedelta
 
 import httpx
 
-from nanomuse.llm import MockLLM
-from nanomuse.schema import LLMResponse
-from nanomuse.server import context_review, context_sources, public_sources
-from nanomuse.server.api import create_app
-from nanomuse.server.public_sources import PublicItem
-from nanomuse.server.service import MuseService
+from peacock_mythos.llm import MockLLM
+from peacock_mythos.schema import LLMResponse
+from peacock_mythos.server import context_review, context_sources, public_sources
+from peacock_mythos.server.api import create_app
+from peacock_mythos.server.public_sources import PublicItem
+from peacock_mythos.server.service import MuseService
 
 
 def post(service, text, time, key, **extra):
@@ -230,7 +230,7 @@ async def test_http_controls_bind_scholar_to_exact_identifier_and_reject_stale_e
 async def test_publisher_changes_have_the_same_chat_flow_and_a_replaced_feed_resets(
     settings, monkeypatch
 ):
-    from nanomuse.server import public_feed
+    from peacock_mythos.server import public_feed
 
     now = noon()
     site = "https://example.org/museum"
@@ -273,7 +273,7 @@ async def test_publisher_changes_have_the_same_chat_flow_and_a_replaced_feed_res
 async def test_connected_url_can_corroborate_chat_but_cannot_activate_on_its_own(
     settings, monkeypatch
 ):
-    from nanomuse.server.watch_discovery import reference_watches
+    from peacock_mythos.server.watch_discovery import reference_watches
 
     settings.connectors.email.enabled = True
     settings.connectors.email.imap_host = "localhost"
@@ -303,7 +303,7 @@ async def test_connected_url_can_corroborate_chat_but_cannot_activate_on_its_own
 
 
 async def test_waiting_evidence_tracks_a_corrected_title_and_retires_a_closed_issue(monkeypatch):
-    from nanomuse.server.public_watches import refresh_row
+    from peacock_mythos.server.public_watches import refresh_row
 
     now = noon()
     batch = []

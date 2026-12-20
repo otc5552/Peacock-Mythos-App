@@ -9,11 +9,11 @@ from pathlib import Path
 import httpx
 import pytest
 
-from nanomuse.schema import RiskLevel
-from nanomuse.tools import Files, PythonExecute, Shell, Terminate
-from nanomuse.tools.email_tool import scrub_email_secrets
-from nanomuse.tools.shell import code_reach, scrubbed_env
-from nanomuse.tools.web import fetch_public, host_of, html_to_markdown
+from peacock_mythos.schema import RiskLevel
+from peacock_mythos.tools import Files, PythonExecute, Shell, Terminate
+from peacock_mythos.tools.email_tool import scrub_email_secrets
+from peacock_mythos.tools.shell import code_reach, scrubbed_env
+from peacock_mythos.tools.web import fetch_public, host_of, html_to_markdown
 
 
 async def test_files_writes_the_lines_it_was_given(tmp_path: Path):
@@ -41,7 +41,7 @@ async def test_files_reads_a_file_the_way_it_reads_a_command(
     UTF-16LE, Notepad offers UTF-8 with a mark, a redirect on a Chinese console writes code
     page 936. Read as plain UTF-8, the model got NULs and replacement characters instead of
     the text; the file now goes through the shell tool's own decoder."""
-    import nanomuse.stdio as stdio
+    import peacock_mythos.stdio as stdio
 
     files = Files(workspace=tmp_path)
     (tmp_path / "powershell.txt").write_bytes("第一行\nsecond\n".encode("utf-16"))
@@ -72,8 +72,8 @@ async def test_files_read_cut_inside_a_character_stays_utf8(
     failed on the tail, and a console code page that takes any byte (cp1252) read the whole
     file as mojibake: `€€€` came back as `â‚¬â‚¬â‚¬`. The unfinished character is cut off
     before the bytes are read."""
-    import nanomuse.stdio as stdio
-    from nanomuse.tools import files as files_module
+    import peacock_mythos.stdio as stdio
+    from peacock_mythos.tools import files as files_module
 
     # a 52-byte window: seventeen 3-byte characters and the first byte of the next
     monkeypatch.setattr(files_module, "MAX_READ_CHARS", 11)
@@ -92,7 +92,7 @@ async def test_files_read_cut_inside_a_character_stays_utf8(
 async def test_files_read_cuts_between_characters(tmp_path: Path):
     """The cap is characters, not bytes: a long file is cut at the cap with a trailing
     character whole, never half of one (which would read as U+FFFD)."""
-    from nanomuse.tools import files as files_module
+    from peacock_mythos.tools import files as files_module
 
     text = "中" * (files_module.MAX_READ_CHARS + 50)
     (tmp_path / "big.txt").write_text(text, encoding="utf-8")
@@ -136,7 +136,7 @@ async def test_files_workspace_scoping(tmp_path: Path):
 async def test_a_windows_device_name_is_refused_before_the_write_reaches_the_device(
     tmp_path, monkeypatch
 ):
-    from nanomuse.tools import files as files_module
+    from peacock_mythos.tools import files as files_module
 
     files = Files(workspace=tmp_path)
     # the module's own switch, not os.name: patching os.name makes Path() build a
@@ -150,7 +150,7 @@ async def test_a_windows_device_name_is_refused_before_the_write_reaches_the_dev
 async def test_a_name_windows_would_change_is_refused_with_the_name_it_would_land_as(
     tmp_path, monkeypatch
 ):
-    from nanomuse.tools import files as files_module
+    from peacock_mythos.tools import files as files_module
 
     files = Files(workspace=tmp_path)
     monkeypatch.setattr(files_module, "ON_WINDOWS", True, raising=False)
@@ -164,7 +164,7 @@ async def test_a_name_windows_would_change_is_refused_with_the_name_it_would_lan
 
 
 async def test_files_says_when_a_listing_or_a_search_was_cut(tmp_path: Path):
-    from nanomuse.tools import files as files_module
+    from peacock_mythos.tools import files as files_module
 
     for name in ("a.md", "b.md", "c.md"):
         (tmp_path / name).write_text("x")
@@ -186,7 +186,7 @@ async def test_files_says_when_a_listing_or_a_search_was_cut(tmp_path: Path):
 
 
 async def test_files_read_truncates_without_loading_the_whole_file(tmp_path: Path):
-    from nanomuse.tools import files as files_module
+    from peacock_mythos.tools import files as files_module
 
     big = tmp_path / "big.log"
     big.write_text("x" * (files_module.MAX_READ_CHARS + 5000))
@@ -260,13 +260,13 @@ async def test_shell_and_python(tmp_path: Path):
     py = PythonExecute(workspace=tmp_path)
     r = await py.execute(code="import sys; print(sys.version_info.major)")
     assert r.ok and r.output.startswith(str(sys.version_info.major))
-    assert not list(tmp_path.glob("nanomuse_*.py"))  # temp script cleaned up
+    assert not list(tmp_path.glob("peacock-mythos_*.py"))  # temp script cleaned up
 
 
 async def test_shell_output_is_capped_in_memory(tmp_path: Path, monkeypatch):
     """A command that prints without end is not the runtime's memory: the first bytes are
     kept, the rest drained and counted, and the note says how much went."""
-    from nanomuse.tools import shell as shell_mod
+    from peacock_mythos.tools import shell as shell_mod
 
     monkeypatch.setattr(shell_mod, "MAX_OUTPUT_BYTES", 4096)
     shell = Shell(workspace=tmp_path)
@@ -375,8 +375,8 @@ def test_subprocess_env_is_scrubbed_of_credentials():
             "OPENAI_API_KEY": "sk-1",
             "WQ_API_KEY": "x",
             "DEEPSEEK_API_KEY": "x",
-            "NANOMUSE_VAULT_KEY": "x",
-            "NANOMUSE_SERVER_TOKEN": "x",
+            "PEACOCK_MYTHOS_VAULT_KEY": "x",
+            "PEACOCK_MYTHOS_SERVER_TOKEN": "x",
             "GITHUB_TOKEN": "x",
             "AWS_SECRET_ACCESS_KEY": "x",
             "DB_PASSWORD": "x",
@@ -384,17 +384,17 @@ def test_subprocess_env_is_scrubbed_of_credentials():
             "HTTP_PROXY": "http://proxy:3128",
         }
     )
-    assert set(env) == {"PATH", "HOME", "LANG", "HTTP_PROXY", "NANOMUSE_SANDBOX"}
+    assert set(env) == {"PATH", "HOME", "LANG", "HTTP_PROXY", "PEACOCK_MYTHOS_SANDBOX"}
 
 
 async def test_python_and_shell_children_cannot_read_secrets(tmp_path: Path, monkeypatch):
     monkeypatch.setenv("MY_SECRET_TOKEN", "hunter2")
-    monkeypatch.setenv("NANOMUSE_VAULT_KEY", "k")
+    monkeypatch.setenv("PEACOCK_MYTHOS_VAULT_KEY", "k")
     monkeypatch.setenv("PLAIN_SETTING", "yes")
     py = PythonExecute(workspace=tmp_path)
     r = await py.execute(
         code="import os; print(os.environ.get('MY_SECRET_TOKEN'), "
-        "os.environ.get('NANOMUSE_VAULT_KEY'), os.environ.get('PLAIN_SETTING'))"
+        "os.environ.get('PEACOCK_MYTHOS_VAULT_KEY'), os.environ.get('PLAIN_SETTING'))"
     )
     assert r.ok and r.output.startswith("None None yes")
     if sys.platform == "win32":
@@ -451,8 +451,8 @@ def test_a_line_splice_cannot_hide_the_guard_words_either(tmp_path: Path) -> Non
 
 
 def test_python_reach_decides_the_risk(tmp_path: Path):
-    from nanomuse.config import SandboxSettings
-    from nanomuse.sandbox import Sandbox
+    from peacock_mythos.config import SandboxSettings
+    from peacock_mythos.sandbox import Sandbox
 
     # without a sandbox the static check is the only wall: every script is sensitive — the
     # level, said on the card, not a warning (auto mode and always_allow_tools may accept it)
@@ -527,10 +527,10 @@ def test_python_reach_decides_the_risk(tmp_path: Path):
 def test_python_execute_taint_tracking_when_unboxed_or_network_not_blocked(
     tmp_path: Path, mode: str, always_allow: bool
 ):
-    from nanomuse.config import SandboxSettings, SentinelSettings
-    from nanomuse.sandbox import Sandbox
-    from nanomuse.sentinel.gate import Sentinel
-    from nanomuse.sentinel.policy import Decision, Policy
+    from peacock_mythos.config import SandboxSettings, SentinelSettings
+    from peacock_mythos.sandbox import Sandbox
+    from peacock_mythos.sentinel.gate import Sentinel
+    from peacock_mythos.sentinel.policy import Decision, Policy
 
     policy = Policy(
         SentinelSettings(
@@ -621,7 +621,7 @@ def test_private_host_guard_refuses_every_non_global_address():
     address alone: every range that is not globally routable is refused, the carrier-grade
     NAT block (a Tailscale network) and IPv4-mapped IPv6 addresses among them; decimal and
     IPv6 spellings of loopback count as loopback."""
-    from nanomuse.tools.web import _is_private_host
+    from peacock_mythos.tools.web import _is_private_host
 
     refused = [
         "127.0.0.1",
@@ -650,7 +650,7 @@ def test_private_host_guard_refuses_every_non_global_address():
 
 
 async def test_web_fetch_stops_reading_at_the_body_cap(monkeypatch: pytest.MonkeyPatch):
-    from nanomuse.tools import web as web_mod
+    from peacock_mythos.tools import web as web_mod
 
     monkeypatch.setattr(web_mod, "MAX_BODY_BYTES", 1000)
     served = 0
@@ -694,7 +694,7 @@ async def test_web_fetch_reads_a_compressed_page_once(monkeypatch: pytest.Monkey
     assert "content-encoding" not in resp.headers and resp.headers["x-a"] == "1"
 
     # the cap applies to the page as read, so a compressed page is cut where a plain one is
-    from nanomuse.tools import web as web_mod
+    from peacock_mythos.tools import web as web_mod
 
     monkeypatch.setattr(web_mod, "MAX_BODY_BYTES", 100)
     resp = await fetch_public(
@@ -729,7 +729,7 @@ def test_scrub_email_secrets():
 
 
 def test_imap_arguments_are_quoted_and_never_carry_a_second_command():
-    from nanomuse.tools.email_tool import imap_quote, imap_search_args
+    from peacock_mythos.tools.email_tool import imap_quote, imap_search_args
 
     assert imap_quote("INBOX") == '"INBOX"'
     assert imap_quote('Sent "Items"\\x') == '"Sent \\"Items\\"\\\\x"'
@@ -747,7 +747,7 @@ def test_imap_arguments_are_quoted_and_never_carry_a_second_command():
 
 
 async def test_number_arguments_from_the_model_never_crash_a_tool():
-    from nanomuse.tools.base import int_arg, number_arg
+    from peacock_mythos.tools.base import int_arg, number_arg
 
     assert int_arg("30", 10, 1, 60) == 30
     assert int_arg("ten", 10, 1, 60) == 10
@@ -762,8 +762,8 @@ async def test_number_arguments_from_the_model_never_crash_a_tool():
 async def test_safe_execute_tells_a_bad_argument_from_a_crash(tmp_path: Path):
     from typing import Any
 
-    from nanomuse.schema import ToolResult
-    from nanomuse.tools.base import BaseTool, safe_execute
+    from peacock_mythos.schema import ToolResult
+    from peacock_mythos.tools.base import BaseTool, safe_execute
 
     class Strict(BaseTool):
         name: str = "strict"
@@ -793,8 +793,8 @@ def test_host_and_markdown():
 def test_every_tool_takes_the_step_words_and_keeps_them_for_the_person(tmp_path: Path):
     """`step` is in every schema, comes off the arguments before the tool sees them, and is
     read back as the words for the status line — the same words the trace shows."""
-    from nanomuse.schema import Function, ToolCall
-    from nanomuse.tools.base import with_step
+    from peacock_mythos.schema import Function, ToolCall
+    from peacock_mythos.tools.base import with_step
 
     shell = Shell(workspace=tmp_path)
     schema = shell.to_param()["function"]["parameters"]
@@ -814,7 +814,7 @@ def test_every_tool_takes_the_step_words_and_keeps_them_for_the_person(tmp_path:
 
 
 async def test_cut_off_arguments_tell_the_model_what_happened(tmp_path: Path):
-    from nanomuse.tools.base import safe_execute
+    from peacock_mythos.tools.base import safe_execute
 
     files = Files(workspace=tmp_path)
     short = await safe_execute(files, {"__raw__": '{"action": "wri'})

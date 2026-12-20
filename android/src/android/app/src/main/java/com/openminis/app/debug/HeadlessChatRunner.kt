@@ -158,7 +158,7 @@ internal object HeadlessChatRunner {
         thinkingLevel: ThinkingLevel? = null,
         wait: Boolean,
         timeoutMs: Long,
-        persistentTurn: String? = null, // nanoMuse: persistent Hub results and stops name this turn.
+        persistentTurn: String? = null, // Peacock Mythos: persistent Hub results and stops name this turn.
     ): PromptResult = withContext(Dispatchers.Main) {
         val vm = viewModel(context, sessionId)
         // Apply per-call thinking override BEFORE sendMessage so streamMessage
@@ -203,7 +203,7 @@ internal object HeadlessChatRunner {
         // the thinkingLevel wait above).
         val ready = withContext(Dispatchers.Default) {
             withTimeoutOrNull(5000L) {
-                vm.nmAwaitSessionReady() // nanoMuse: a provider can resolve before its saved history.
+                vm.nmAwaitSessionReady() // Peacock Mythos: a provider can resolve before its saved history.
                 vm.activeEntryId.first { it != null }
             }
         }
@@ -211,15 +211,15 @@ internal object HeadlessChatRunner {
             return@withContext PromptResult(
                 status = "Error",
                 responseText = if (vm.nmSessionReady) "no_provider_resolved_in_5s"
-                    else "session_not_ready_in_5s", // nanoMuse: never report an old reply as this turn's result.
+                    else "session_not_ready_in_5s", // Peacock Mythos: never report an old reply as this turn's result.
                 timedOut = false,
             )
         }
         for (att in attachments) vm.addAttachment(att)
-        // nanoMuse: bind persistent results to a saved user row, never the session's last reply.
+        // Peacock Mythos: bind persistent results to a saved user row, never the session's last reply.
         if (persistentTurn != null) {
             require(wait) { "A verified turn must wait for its result" }
-            val outcome = io.github.nanomuse.hub.HeadlessTurn.run(
+            val outcome = io.github.peacockmythos.hub.HeadlessTurn.run(
                 turnId = persistentTurn,
                 timeoutMs = timeoutMs,
                 send = { receipt -> vm.nmSendHeadless(text, receipt) },
@@ -227,11 +227,11 @@ internal object HeadlessChatRunner {
                 text = ::extractText,
             )
             return@withContext when (outcome) {
-                io.github.nanomuse.hub.HeadlessTurn.Outcome.NotStarted -> PromptResult("Blocked", null, false)
-                io.github.nanomuse.hub.HeadlessTurn.Outcome.TimedOut -> PromptResult("Timeout", null, true)
-                io.github.nanomuse.hub.HeadlessTurn.Outcome.Cancelled -> PromptResult("Cancelled", null, false)
-                io.github.nanomuse.hub.HeadlessTurn.Outcome.Failed -> PromptResult("Error", null, false)
-                is io.github.nanomuse.hub.HeadlessTurn.Outcome.Completed -> PromptResult("Completed", outcome.text, false)
+                io.github.peacockmythos.hub.HeadlessTurn.Outcome.NotStarted -> PromptResult("Blocked", null, false)
+                io.github.peacockmythos.hub.HeadlessTurn.Outcome.TimedOut -> PromptResult("Timeout", null, true)
+                io.github.peacockmythos.hub.HeadlessTurn.Outcome.Cancelled -> PromptResult("Cancelled", null, false)
+                io.github.peacockmythos.hub.HeadlessTurn.Outcome.Failed -> PromptResult("Error", null, false)
+                is io.github.peacockmythos.hub.HeadlessTurn.Outcome.Completed -> PromptResult("Completed", outcome.text, false)
             }
         }
         vm.sendMessage(text)
@@ -292,7 +292,7 @@ internal object HeadlessChatRunner {
         // currentProvider-null early-return if invoked before resolve.
         val ready = withContext(Dispatchers.Default) {
             withTimeoutOrNull(5000L) {
-                vm.nmAwaitSessionReady() // nanoMuse: retry cannot rewind an unrestored conversation.
+                vm.nmAwaitSessionReady() // Peacock Mythos: retry cannot rewind an unrestored conversation.
                 vm.activeEntryId.first { it != null }
             }
         }
@@ -300,7 +300,7 @@ internal object HeadlessChatRunner {
             return@withContext PromptResult(
                 status = "Error",
                 responseText = if (vm.nmSessionReady) "no_provider_resolved_in_5s"
-                    else "session_not_ready_in_5s", // nanoMuse: a bounded restore refusal precedes mutation.
+                    else "session_not_ready_in_5s", // Peacock Mythos: a bounded restore refusal precedes mutation.
                 timedOut = false,
                 deletedMessageCount = deletedCount,
                 retriedMessageId = targetMsgId,
@@ -355,7 +355,7 @@ internal object HeadlessChatRunner {
         val vm = viewModel(context, sessionId)
         val ready = withContext(Dispatchers.Default) {
             withTimeoutOrNull(5000L) {
-                vm.nmAwaitSessionReady() // nanoMuse: resolve tool blocks only after history restore.
+                vm.nmAwaitSessionReady() // Peacock Mythos: resolve tool blocks only after history restore.
                 vm.activeEntryId.first { it != null }
             }
         }
@@ -363,7 +363,7 @@ internal object HeadlessChatRunner {
             return@withContext PromptResult(
                 status = "Error",
                 responseText = if (vm.nmSessionReady) "no_provider_resolved_in_5s"
-                    else "session_not_ready_in_5s", // nanoMuse: refuse before resolving the tool row.
+                    else "session_not_ready_in_5s", // Peacock Mythos: refuse before resolving the tool row.
                 timedOut = false,
                 deletedMessageCount = 0,
                 retriedMessageId = assistantMessageId,
@@ -435,7 +435,7 @@ internal object HeadlessChatRunner {
         // resolved before it can call provider.sendMessage for the summary.
         val ready = withContext(Dispatchers.Default) {
             withTimeoutOrNull(5000L) {
-                vm.nmAwaitSessionReady() // nanoMuse: summaries must not observe unrestored history.
+                vm.nmAwaitSessionReady() // Peacock Mythos: summaries must not observe unrestored history.
                 vm.activeEntryId.first { it != null }
             }
         }
@@ -445,7 +445,7 @@ internal object HeadlessChatRunner {
                 summary = null,
                 timedOut = false,
                 error = if (vm.nmSessionReady) "no_provider_resolved_in_5s"
-                    else "session_not_ready_in_5s", // nanoMuse: report restore refusal, never an old summary.
+                    else "session_not_ready_in_5s", // Peacock Mythos: report restore refusal, never an old summary.
             )
         }
         if (vm.isStreaming.value) {
@@ -527,17 +527,17 @@ internal object HeadlessChatRunner {
         val vm = viewModel(context, sessionId)
         val ready = withContext(Dispatchers.Default) {
             withTimeoutOrNull(5000L) {
-                vm.nmAwaitSessionReady() // nanoMuse: summaries must not observe unrestored history.
+                vm.nmAwaitSessionReady() // Peacock Mythos: summaries must not observe unrestored history.
                 vm.activeEntryId.first { it != null }
             }
         }
-        // nanoMuse: a failed restore wait must not launch a later background mutation.
+        // Peacock Mythos: a failed restore wait must not launch a later background mutation.
         if (ready == null) throw RPCException(-32000, if (vm.nmSessionReady)
             "Session VM did not resolve a provider within 5s" else "session_not_ready_in_5s")
         vm.revertCompact()
     }
 
-    // nanoMuse: a persistent stop must still match the current, unfinished turn receipt.
+    // Peacock Mythos: a persistent stop must still match the current, unfinished turn receipt.
     suspend fun cancel(context: Context, sessionId: String, persistentTurn: String? = null): Boolean = withContext(Dispatchers.Main) {
         val cached = providers[sessionId] ?: return@withContext false
         val vm = cached[ChatViewModel::class.java]

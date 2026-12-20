@@ -2,7 +2,7 @@
 
 A phone can be signed in as one account today and another tomorrow: a family's
 tablet, a phone handed on, a tester with two accounts. This page is the table of
-every piece of state the nanoMuse apps keep on the phone, where it lives, whether
+every piece of state the Peacock Mythos apps keep on the phone, where it lives, whether
 it belongs to the **account**, the **device** or to nobody in particular, and what
 happens to it on each of the four events: *sign out*, *switch* (sign in as
 another account), *delete the account* and *reinstall*. Contract C12, 0.1.40; the
@@ -56,7 +56,7 @@ earlier rule for conversations alone (C10, 0.1.39) is in
 
 ## Android
 
-Paths are under the app's private `files/`; preferences are the `nanomuse`
+Paths are under the app's private `files/`; preferences are the `peacock-mythos`
 SharedPreferences file unless named. *Out* means removed; *aside* means moved
 under `minis-global/nanomuse/accounts/<key>/` and restored when that account
 returns; *stays* means untouched. The *Key refused* column reads `bad_key` (or
@@ -64,9 +64,9 @@ any other `401`) first, `account_deleted` second.
 
 | State | Where | Whose | Sign out (keep off / on) | Switch | Key refused (`bad_key` / `account_deleted`) | Delete account | Reinstall |
 |---|---|---|---|---|---|---|---|
-| Chats, messages, attachments, hands traces | upstream `minis.db`, `minis-sessions/<id>/` | account (owner row in `nanomuse_sync.db` → `session_owners`) | out / stay hidden | as sign out, then the new account's show | stay hidden / out | out | gone (no backup) |
+| Chats, messages, attachments, hands traces | upstream `minis.db`, `minis-sessions/<id>/` | account (owner row in `peacock-mythos_sync.db` → `session_owners`) | out / stay hidden | as sign out, then the new account's show | stay hidden / out | out | gone (no backup) |
 | Chats made while signed out | the same | nobody (`""`) | aside while signed in, back when signed out | aside | back / back | stay | gone |
-| Sync mappings (cids, cursor, known mids) | `nanomuse_sync.db` | account | out with the chats / stay | stay for the account that left | stay / out | out | gone |
+| Sync mappings (cids, cursor, known mids) | `peacock-mythos_sync.db` | account | out with the chats / stay | stay for the account that left | stay / out | out | gone |
 | What the muse remembers (SOUL.md, USER.md, GLOBAL.md, diary) | `minis-global/memory/` | account | out / aside | aside; the new account's back or empty | aside / out | out | gone |
 | Feed posts and preferences | `minis-global/nanomuse/feed/`, `feed-preferences.md` | account | out / aside | aside | aside / out | out | gone |
 | Goals | `minis-global/nanomuse/goals.json` | account | out / aside | aside | aside / out | out | gone |
@@ -74,13 +74,13 @@ any other `401`) first, `account_deleted` second.
 | The face | `minis-global/nanomuse/avatar/` | account (the relay's profile has it too) | out / aside | aside | aside / out | out | gone |
 | The shared workspace | `minis-global/shared/` | account | out / aside | aside | aside / out | out | gone |
 | Main chat, first conversation, feed switches | prefs `main_chat.*`, `first_conversation.*`, `feed.*` | account | out / aside (`prefs.json`) | aside | aside / out | out | gone |
-| The relay key, account id, allowance, models | the provider store (the key encrypted), prefs `cloud.*` and the account rows of `nanomuse` | account | out | replaced | out / out | out | gone |
+| The relay key, account id, allowance, models | the provider store (the key encrypted), prefs `cloud.*` and the account rows of `peacock-mythos` | account | out | replaced | out / out | out | gone |
 | Device name and presence at the hub | `minis_device_identity`, prefs `hub.*` | device | stay | stay | stay / stay | stay | new identity |
 | Remembered approvals | `minis-global/nanomuse/grants.json` | device | stay (per chat: out with the chat) | stay | stay / stay (per chat: out with the chat) | stay | gone |
 | Your own providers and keys, appearance, hands, language | upstream stores | device | stay | stay | stay / stay | stay | gone |
 | Ideas | app assets | nobody | — | — | — | — | — |
 
-Code: `io.github.nanomuse.account.AccountScope` (the rules, unit-tested),
+Code: `io.github.peacockmythos.account.AccountScope` (the rules, unit-tested),
 `AccountData` (applies them: `reconcile`, `leave`, `enter`), the `session_owners`
 table in `SyncEntities.kt`, `ConversationSync.hidden` (what every list leaves
 out), the hooks in `ChatRepository.createSession` and `MinisApp`, the sheet in
@@ -95,19 +95,19 @@ Android: `bad_key` first, `account_deleted` second.
 
 | State | Where | Whose | Sign out (keep off / on) | Switch | Key refused (`bad_key` / `account_deleted`) | Delete account | Reinstall |
 |---|---|---|---|---|---|---|---|
-| Chats, messages, media | upstream's SQLite store | account (owner row in `nanomuse-owners.json`) | out / stay hidden | as sign out, then the new account's show | stay hidden / out | out | gone |
+| Chats, messages, media | upstream's SQLite store | account (owner row in `peacock-mythos-owners.json`) | out / stay hidden | as sign out, then the new account's show | stay hidden / out | out | gone |
 | Chats made while signed out | the same | nobody | aside while signed in, back when signed out | aside | back / back | stay | gone |
-| Sync tables (per account, cids, cursor, known mids) | `nanomuse-sync-accounts.json` | account | out with the chats / stay | stay for the account that left | stay / out | out | gone |
+| Sync tables (per account, cids, cursor, known mids) | `peacock-mythos-sync-accounts.json` | account | out with the chats / stay | stay for the account that left | stay / out | out | gone |
 | What the muse remembers | app group `memory/` | account | out / aside | aside | aside / out | out | gone |
 | Feed posts and preferences | `MinisConfig/nanomuse/feed/`, `feed-preferences.md` | account | out / aside | aside | aside / out | out | gone |
 | Goals | `MinisConfig/nanomuse/goals.json` | account | out / aside | aside | aside / out | out | gone |
 | Routines | `MinisConfig/nanomuse/routines.json` | account | notifications off, out / aside | aside | notifications off, aside / out | out | gone |
-| The face (stills; the clips are redrawn) | Application Support `nanomuse/avatar/` | account | out / aside | aside | aside / out | out | gone |
+| The face (stills; the clips are redrawn) | Application Support `peacock_mythos/avatar/` | account | out / aside | aside | aside / out | out | gone |
 | The shared workspace | app group `shared/` | account | out / aside | aside | aside / out | out | gone |
-| Main chat, first conversation, feed switches | UserDefaults `nanomuse.main_chat.*`, `nanomuse.first_conversation.*`, `nanomuse.feed.*` | account | out / aside (`defaults.plist`) | aside | aside / out | out | gone |
+| Main chat, first conversation, feed switches | UserDefaults `peacock_mythos.main_chat.*`, `peacock_mythos.first_conversation.*`, `peacock_mythos.feed.*` | account | out / aside (`defaults.plist`) | aside | aside / out | out | gone |
 | The relay key | Keychain, this device only (`…ThisDeviceOnly`, not synchronizable) | account | out | replaced | out / out | out | swept on the first launch |
-| Account id, allowance, models, region | UserDefaults `nanomuse.cloud.*`, the provider store | account | out | replaced | out / out | out | gone |
-| Device id and name at the hub | UserDefaults `nanomuse.hub.*`, Keychain `…app.device` | device | stay | stay | stay / stay | stay | new identity |
+| Account id, allowance, models, region | UserDefaults `peacock_mythos.cloud.*`, the provider store | account | out | replaced | out / out | out | gone |
+| Device id and name at the hub | UserDefaults `peacock_mythos.hub.*`, Keychain `…app.device` | device | stay | stay | stay / stay | stay | new identity |
 | Your own providers and keys | the provider store; keys in Keychain, synchronizable (upstream's choice) | device | stay | stay | stay / stay | stay | the config is gone; a synchronizable key stays in the person's iCloud Keychain |
 | Appearance, the star, setup flags | UserDefaults | device | stay | stay | stay / stay | stay | gone |
 
@@ -119,7 +119,7 @@ other iPhone without its owner row; on that phone it is claimed by whoever is
 signed in there. The owners file, the sync tables and the folders put aside are
 in the iPhone's device backup like the rest of the app's data.
 
-Code: `NanoMuse/NanoMuseAccountData.swift` (owners, `leave`, `enter`, the
+Code: `PeacockMythos/NanoMuseAccountData.swift` (owners, `leave`, `enter`, the
 Keychain), `NanoMuseSync.shows` and `dropTable`, `NanoMuseSignOutSheet.swift`,
 the hooks in `ChatStore.createSession` and `NanoMuseShell`.
 

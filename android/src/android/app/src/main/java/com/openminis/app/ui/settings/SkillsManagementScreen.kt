@@ -625,7 +625,7 @@ fun SkillDetailScreen(
                 if (parsed == null) {
                     updateStatus = UpdateStatus.Failed(context.getString(R.string.skill_detail_error_invalid))
                 } else {
-                    // nanoMuse: retain full source and keep the existing skill's stable ID.
+                    // Peacock Mythos: retain full source and keep the existing skill's stable ID.
                     val ok = skillRepository.updateFromContent(skill.id, content)
                     updateStatus = if (ok) UpdateStatus.Done else UpdateStatus.Failed(context.getString(R.string.skill_detail_error_update_failed))
                 }
@@ -644,7 +644,7 @@ fun SkillDetailScreen(
 
     Scaffold(
         topBar = {
-            io.github.nanomuse.ui.muse.MuseTopAppBar( // nanoMuse: Muse's bar (drop-in for TopAppBar)
+            io.github.peacockmythos.ui.muse.MuseTopAppBar( // Peacock Mythos: Muse's bar (drop-in for TopAppBar)
                 title = { Text(skill.name) },
                 navigationIcon = {
                     IconButton(onClick = onBack) {
@@ -700,7 +700,7 @@ fun SkillDetailScreen(
                     Spacer(Modifier.weight(1f))
                     Text(skill.name, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     Spacer(Modifier.width(4.dp))
-                    // nanoMuse: bundled skill names are managed by the app.
+                    // Peacock Mythos: bundled skill names are managed by the app.
                     if (!skill.isReadOnly) {
                         Icon(
                             Icons.Default.Edit, contentDescription = "Edit name",
@@ -743,7 +743,7 @@ fun SkillDetailScreen(
             // already exist (updateFromURL / update / rescanFromDisk); the
             // previous TODOs and the "always show Done" flag were stubs.
             val isBusy = updateStatus is UpdateStatus.InProgress
-            // nanoMuse: app updates own the contents of bundled skills.
+            // Peacock Mythos: app updates own the contents of bundled skills.
             if (!skill.isReadOnly) {
                 DetailSection {
                     if (skill.importSource == SkillRepository.ImportSource.URL) {
@@ -872,7 +872,7 @@ fun SkillDetailScreen(
             }
 
             // ── Delete ──
-            // nanoMuse: keep built-in skills installed; the list still offers their enable switch.
+            // Peacock Mythos: keep built-in skills installed; the list still offers their enable switch.
             if (!skill.isReadOnly) {
                 Spacer(Modifier.height(16.dp))
                 MinisButton(
@@ -1131,11 +1131,11 @@ fun SkillFileViewerScreen(
     val skill = skills.find { it.id == skillId }
     if (skill == null) { onBack(); return }
 
-    val context = LocalContext.current // nanoMuse: report invalid edited skill source.
+    val context = LocalContext.current // Peacock Mythos: report invalid edited skill source.
     val isSkillMd = relativePath.equals("SKILL.md", ignoreCase = true)
     val fileName = relativePath.substringAfterLast('/')
 
-    // nanoMuse: show the actual file, including license, tools and nested metadata.
+    // Peacock Mythos: show the actual file, including license, tools and nested metadata.
     val initialContent = remember(skillId, relativePath, skill.updatedAt) {
         skillRepository.readSkillFile(skillId, relativePath) ?: ""
     }
@@ -1145,7 +1145,7 @@ fun SkillFileViewerScreen(
 
     Scaffold(
         topBar = {
-            io.github.nanomuse.ui.muse.MuseTopAppBar( // nanoMuse: Muse's bar (drop-in for TopAppBar)
+            io.github.peacockmythos.ui.muse.MuseTopAppBar( // Peacock Mythos: Muse's bar (drop-in for TopAppBar)
                 title = { Text(fileName) },
                 navigationIcon = {
                     IconButton(onClick = onBack) {
@@ -1155,7 +1155,7 @@ fun SkillFileViewerScreen(
                 actions = {
                     if (isEditing) {
                         MinisTextButton(onClick = {
-                            // nanoMuse: invalid source keeps the editor open instead of losing the edit.
+                            // Peacock Mythos: invalid source keeps the editor open instead of losing the edit.
                             val saved = if (isSkillMd) {
                                 skillRepository.updateFromContent(skillId, editContent)
                             } else {
@@ -1166,7 +1166,7 @@ fun SkillFileViewerScreen(
                                 onBack()
                             } else Toast.makeText(context, R.string.skill_detail_error_invalid, Toast.LENGTH_LONG).show()
                         }) { Text(stringResource(R.string.skill_file_save)) }
-                    } else if (!skill.isReadOnly) { // nanoMuse: bundled source files are read-only.
+                    } else if (!skill.isReadOnly) { // Peacock Mythos: bundled source files are read-only.
                         MinisTextButton(onClick = {
                             editContent = initialContent
                             isEditing = true

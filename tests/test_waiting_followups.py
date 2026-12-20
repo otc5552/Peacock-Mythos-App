@@ -3,7 +3,7 @@ from typing import Any
 
 import pytest
 
-from nanomuse.server.waiting import waiting_for
+from peacock_mythos.server.waiting import waiting_for
 
 # Tuesday night UTC is Wednesday morning for this user.
 LOCAL = timezone(timedelta(hours=8))

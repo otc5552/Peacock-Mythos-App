@@ -12,7 +12,7 @@ from typing import Any
 import httpx
 import pytest
 
-from nanomuse.llm import session
+from peacock_mythos.llm import session
 
 HEADER = "x-nanomuse-request"
 

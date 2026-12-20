@@ -56,17 +56,17 @@ function fragment(html, startTag, tag) {
 
 const theirs = readFileSync(join(web, "index.html"), "utf8");
 
-// nanoMuse first in the dock: its launcher icon (the mark on a white tile) above MobileGym's
+// Peacock Mythos first in the dock: its launcher icon (the mark on a white tile) above MobileGym's
 // State Builder tabs, with a divider between. It carries no data-studio-tab, so their script
 // leaves it alone; page.js brings the app to the front on a tap and lights it while it is there.
-const nanomuseTab = `
-          <button type="button" class="state-dock-tab nm-dock-app" data-nanomuse-open aria-pressed="false" aria-label="nanoMuse" title="nanoMuse">
+const peacock-mythosTab = `
+          <button type="button" class="state-dock-tab nm-dock-app" data-nanomuse-open aria-pressed="false" aria-label="Peacock Mythos" title="Peacock Mythos">
             <span class="state-dock-tab-icon state-dock-tab-icon-img"><img src="/page/mark.svg" alt="" /></span>
           </button>
           <span class="state-dock-divider" aria-hidden="true"></span>`;
 function withNanoMuseFirst(dock) {
   const open = dock.indexOf(">") + 1; // the end of the <aside …> tag
-  return dock.slice(0, open) + nanomuseTab + dock.slice(open);
+  return dock.slice(0, open) + peacock-mythosTab + dock.slice(open);
 }
 
 const pieces = {

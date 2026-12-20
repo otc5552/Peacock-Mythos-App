@@ -1,5 +1,5 @@
 [Unit]
-Description=nanoMuse site traffic: every ten minutes
+Description=Peacock Mythos site traffic: every ten minutes
 
 [Timer]
 OnBootSec=3min

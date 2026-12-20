@@ -14,8 +14,8 @@ from typing import Any
 
 import pytest
 
-from nanomuse import stdio
-from nanomuse.coding import agents
+from peacock_mythos import stdio
+from peacock_mythos.coding import agents
 
 # cp437, the OEM code page of an English Windows console: 'ü' is b'\x81'. cp1252, the ANSI
 # code page text=True decodes with, has no mapping for that byte.

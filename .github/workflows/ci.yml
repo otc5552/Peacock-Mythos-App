@@ -36,7 +36,7 @@ jobs:
             mac_helper:
               - "harness/desktop/mac/computer-use/**"
             python:
-              - "nanomuse/**"
+              - "peacock_mythos/**"
               - "tests/**"
               - "scripts/**"
               - "config/**" # config.example.toml: the tests read it, the image carries it
@@ -46,8 +46,8 @@ jobs:
               - ".github/workflows/ci.yml"
             web:
               - "web/**"
-              - "nanomuse/server/static/**"
-              - "nanomuse/llm/providers.json" # bundled into the console (web/src/providers.ts)
+              - "peacock_mythos/server/static/**"
+              - "peacock_mythos/llm/providers.json" # bundled into the console (web/src/providers.ts)
               - ".github/workflows/ci.yml"
             relay:
               - "cloud/**"
@@ -138,11 +138,11 @@ jobs:
 
       - name: Ruff lint
         if: env.RUN == 'true'
-        run: uv run ruff check nanomuse tests scripts
+        run: uv run ruff check peacock-mythos tests scripts
 
       - name: Ruff format
         if: env.RUN == 'true'
-        run: uv run ruff format --check nanomuse tests scripts
+        run: uv run ruff format --check peacock-mythos tests scripts
 
       - name: Mypy
         if: env.RUN == 'true'
@@ -214,7 +214,7 @@ jobs:
         run: uv run python -m pytest -q
 
       # The admin console (cloud/console, Vite + React) is built into
-      # nanomuse_cloud/console/admin and committed; the build must match the sources.
+      # peacock_mythos_cloud/console/admin and committed; the build must match the sources.
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         if: env.RUN == 'true'
         with:
@@ -235,9 +235,9 @@ jobs:
       - name: Admin console build is committed
         if: env.RUN == 'true' && github.actor != 'dependabot[bot]' && matrix.os == 'ubuntu-latest'
         run: |
-          if [ -n "$(git status --porcelain nanomuse_cloud/console/admin)" ]; then
-            echo "cloud/nanomuse_cloud/console/admin is out of date: run 'cd cloud/console && npm run build' and commit the result"
-            git status --porcelain nanomuse_cloud/console/admin
+          if [ -n "$(git status --porcelain peacock_mythos_cloud/console/admin)" ]; then
+            echo "cloud/peacock_mythos_cloud/console/admin is out of date: run 'cd cloud/console && npm run build' and commit the result"
+            git status --porcelain peacock_mythos_cloud/console/admin
             exit 1
           fi
 
@@ -271,9 +271,9 @@ jobs:
         # the merge (see CONTRIBUTING.md, "Releasing")
         if: github.actor != 'dependabot[bot]'
         run: |
-          if [ -n "$(git status --porcelain nanomuse/server/static)" ]; then
-            echo "nanomuse/server/static is out of date: run 'cd web && npm run build' and commit the result"
-            git status --porcelain nanomuse/server/static
+          if [ -n "$(git status --porcelain peacock_mythos/server/static)" ]; then
+            echo "peacock_mythos/server/static is out of date: run 'cd web && npm run build' and commit the result"
+            git status --porcelain peacock_mythos/server/static
             exit 1
           fi
 
@@ -292,11 +292,11 @@ jobs:
           context: .
           push: false
           load: true
-          tags: nanomuse:ci
+          tags: peacock-mythos:ci
           cache-from: type=gha
           cache-to: type=gha,mode=max
       - name: Smoke test
-        run: docker run --rm nanomuse:ci version
+        run: docker run --rm peacock-mythos:ci version
       - name: Build browser image
         uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
         with:
@@ -304,22 +304,22 @@ jobs:
           push: false
           load: true
           build-args: WITH_BROWSER=1
-          tags: nanomuse:ci-browser
+          tags: peacock-mythos:ci-browser
           cache-from: type=gha,scope=browser
           cache-to: type=gha,mode=max,scope=browser
       - name: Start Chromium as the browser image user
         run: |
-          docker run --rm -i --entrypoint python nanomuse:ci-browser - <<'PY'
+          docker run --rm -i --entrypoint python peacock-mythos:ci-browser - <<'PY'
           import os
           from playwright.sync_api import sync_playwright
 
-          assert os.environ["NANOMUSE_BROWSER_ENABLED"] == "1"
+          assert os.environ["PEACOCK_MYTHOS_BROWSER_ENABLED"] == "1"
           assert os.getuid() != 0
           with sync_playwright() as playwright:
               browser = playwright.chromium.launch(timeout=15000)
               page = browser.new_page()
-              page.set_content("<title>nanoMuse browser check</title><p>ready</p>")
-              assert page.title() == "nanoMuse browser check"
+              page.set_content("<title>Peacock Mythos browser check</title><p>ready</p>")
+              assert page.title() == "Peacock Mythos browser check"
               assert page.locator("p").inner_text() == "ready"
               browser.close()
           PY

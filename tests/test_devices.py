@@ -10,7 +10,7 @@ from typing import Any
 
 import pytest
 
-from nanomuse.tools.devices import DeviceScreen
+from peacock_mythos.tools.devices import DeviceScreen
 
 
 class _FakeHub:
@@ -35,7 +35,7 @@ def _screen(data: bytes) -> dict[str, Any]:
 async def test_two_screens_in_the_same_second_are_two_files(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ):
-    from nanomuse.tools import devices as devices_module
+    from peacock_mythos.tools import devices as devices_module
 
     hub = _FakeHub([_screen(b"before"), _screen(b"after")])
     tool = DeviceScreen(hub=hub, workspace=tmp_path)

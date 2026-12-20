@@ -25,7 +25,7 @@ chat composer waits for that chat to load before using its saved workspace.
 When a coding agent reports an unknown session before any tool activity is observed, the runner can retry in a new session with clean output. A partially streamed line from the failed attempt is discarded along with its accumulated output. This is not a strict resume guarantee; see [Third-party access and exports](#third-party-access-and-exports).
 
 - **Phone**: the drawer's *Coding* row (or *Settings → Coding agents*, or the
-  `nanomuse://coding` link). Pick a computer, an agent, a session; read the
+  `peacock-mythos://coding` link). Pick a computer, an agent, a session; read the
   transcript; type a message and watch the run (the text as it streams, the
   tools as they are called) and stop it if it goes wrong.
 - **Web**: the *Coding* screen. This computer's agents at the top, the
@@ -58,7 +58,7 @@ When the desktop follows a coding run on another computer, its tool count uses t
 
 Reading is best effort: a line that does not parse is skipped, a missing
 directory is an agent with no sessions. The `~` is the user's home unless
-`NANOMUSE_CODING_HOME` names another directory (a container that mounts the
+`PEACOCK_MYTHOS_CODING_HOME` names another directory (a container that mounts the
 host's CLI homes somewhere else, or a test). A session lists its agent, id, title
 (the stored Codex name, or the first actual user message as a fallback), workspace, timestamps, message count, the last
 exchange and whether it is `resumable`. Cursor IDE chats can be read but not
@@ -70,11 +70,11 @@ resumable turns out unknown to the CLI.
 
 dsh is [DeepSeek Harness](https://github.com/deepseek-ai/deepseek-harness): the
 chats of `dsh web` and of DeepSeek's own desktop app, kept under `~/.dsh`. The
-runtime and the nanoMuse desktop app both read and drive them; the runtime reads
-the store with `zstandard`, one of its dependencies. nanoMuse's own desktop chats
+runtime and the Peacock Mythos desktop app both read and drive them; the runtime reads
+the store with `zstandard`, one of its dependencies. Peacock Mythos's own desktop chats
 are kept under `~/.nanomuse/desktop/sessions` by default and are not among them.
-`NANOMUSE_DESKTOP_HOME` changes the desktop app's home, independently of the coding
-readers' `NANOMUSE_CODING_HOME`; see [Desktop data](desktop.md#config-and-data).
+`PEACOCK_MYTHOS_DESKTOP_HOME` changes the desktop app's home, independently of the coding
+readers' `PEACOCK_MYTHOS_CODING_HOME`; see [Desktop data](desktop.md#config-and-data).
 
 dsh's store needs two things said: it is **zstd**, and it is **many zstd frames**
 appended as the session is written, so decompressing it once stops at the end of
@@ -131,13 +131,13 @@ with *Remote control* off, a device that is not yet trusted raises a card on the
 screen, and the answer (once, always, no, or none in time) decides; the
 read-only actions are answered without asking.
 
-The agents' own API keys and sign-ins are theirs; nanoMuse never sees them. The
+The agents' own API keys and sign-ins are theirs; Peacock Mythos never sees them. The
 transcripts are read from disk and shown to you; they are not sent anywhere but
 to the device that asked.
 
 ## The API
 
-On the runtime (`nanomuse serve`), behind the app token:
+On the runtime (`peacock-mythos serve`), behind the app token:
 
 ```
 GET  /api/coding                                  → {agents: [{id, name, installed, cli, version, sessions_root, running}], runs: […]}
@@ -158,7 +158,7 @@ id, …}` events every open app follows live: `started {session_id, model}`, `te
 the streamed text with the final one), `tool {text, phase}`, `done`, `error`.
 
 The desktop app serves the same shapes to its own window under
-`nanomuse/cloud/coding` (the page's loopback API): `GET` (agents and runs),
+`peacock_mythos/cloud/coding` (the page's loopback API): `GET` (agents and runs),
 `GET /sessions`, `GET /sessions/{agent}/{id}`, `POST /send`, `POST /stop`, and
 `GET /events`, a server-sent stream of the run events above. Its `runs.json`
 lives in the plugin's data directory under `coding/`.
@@ -172,13 +172,13 @@ The `limit`, `cursor` and `tail` parameters select how much history a request re
 they do not restrict what the token holder can access. The desktop loopback routes
 serve its own window and do not provide this kind of third-party authorization.
 
-For a one-off handoff of a nanoMuse Desktop conversation, use **Settings → Data
+For a one-off handoff of a Peacock Mythos Desktop conversation, use **Settings → Data
 controls → Download your agent data**. The archive includes the desktop's DSH session
 logs under `sessions/`, preserving the workspace and session-ID directories. It also
 contains other agent data. Select the intended conversation from the archive locally
 and share only that copy. Export limits and skipped files are described in
 [Desktop data](desktop.md#config-and-data); an export is not a live access grant and a
-shared copy cannot be revoked through nanoMuse.
+shared copy cannot be revoked through Peacock Mythos.
 
 Sending a `session_id` to `coding.send` does not require the runner to fail when that
 session cannot be resumed. An unknown-session error before observed tool activity can
@@ -236,7 +236,7 @@ first page; pages from changed content are never combined.
 
 The iOS coding screen separates **Projects** and **Chats**, groups project sessions
 by folder, and starts a new conversation with an installed agent in that folder.
-It uses nanoMuse's existing colours and Markdown renderer. Tool rows expand into
+It uses Peacock Mythos's existing colours and Markdown renderer. Tool rows expand into
 recorded output and file counts; **Execution details** opens the inputs and paged
 output; selecting a file opens its recorded patch directly. Missing patches or counts stay
 unavailable, rather than being reconstructed from today's workspace.
@@ -291,7 +291,7 @@ loads 100 sessions at a time and supports search and further pages. Chats reques
 `~/Documents/nanoMuse/Chats/`; known Codex rootless directories are also classified
 as Chats. Other workspaces are Projects. Sending and stopping still use the
 existing remote-control/Sentinel gate. Read-only item/diff requests only resolve
-references in the specified session or an associated nanoMuse-owned run, never
+references in the specified session or an associated Peacock Mythos-owned run, never
 an arbitrary path. Validation does not bypass the send gate.
 
 `request_id` deduplicates an identical send, including concurrent requests.
@@ -314,7 +314,7 @@ before sending. Agent terminal failures end the run even if a helper retains its
 output pipe or the process exits with code zero.
 
 The compatibility adapters browse Codex, Claude Code, Cursor and dsh records,
-and control CLI runs started by nanoMuse. **External-run control and native
+and control CLI runs started by Peacock Mythos. **External-run control and native
 agent approvals are not implemented by these adapters**:
 `control_external_run`, `approve`, and arbitrary `file` capabilities are false.
 The separate Codex app-server control adapter is not part of this stage.
@@ -330,4 +330,4 @@ frame is the finished run.
 The tests are `tests/test_coding.py` (the readers on fixture transcripts, the
 stream normaliser, a fake CLI, the API) and the hub path in `tests/test_hub.py`;
 the desktop's port is tested the same way in
-`harness/dsh-nanomuse/tests/coding.test.mjs`.
+`harness/dsh-peacock-mythos/tests/coding.test.mjs`.

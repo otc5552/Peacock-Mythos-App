@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { FENCE_NAMING, stripFences, stripNamingFence } from "./fences";
 
-const BLOCK = '```nanomuse-naming\n{"addressGiven": true, "userAddress": "Lin"}\n```';
+const BLOCK = '```peacock-mythos-naming\n{"addressGiven": true, "userAddress": "Lin"}\n```';
 
 describe("stripFences", () => {
   it("removes a complete block and the blank line it left", () => {
@@ -16,9 +16,9 @@ describe("stripFences", () => {
   });
 
   it("cuts from an opener that never closed, whole or still streaming", () => {
-    expect(stripNamingFence('Sure.\n```nanomuse-naming\n{"agentName": "Ju')).toBe("Sure.");
-    expect(stripNamingFence("Sure.\n```nanomuse-naming", true)).toBe("Sure.");
-    expect(stripNamingFence("Sure.\n```nanomuse-na", true)).toBe("Sure.");
+    expect(stripNamingFence('Sure.\n```peacock-mythos-naming\n{"agentName": "Ju')).toBe("Sure.");
+    expect(stripNamingFence("Sure.\n```peacock-mythos-naming", true)).toBe("Sure.");
+    expect(stripNamingFence("Sure.\n```peacock-mythos-na", true)).toBe("Sure.");
     expect(stripNamingFence("Sure.\n``", true)).toBe("Sure.\n``");
     expect(stripNamingFence("Sure.\n```", true)).toBe("Sure.");
   });

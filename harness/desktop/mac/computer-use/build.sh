@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Build "nanoMuse Computer Use.app" — the helper that holds the hands' macOS permissions
+# Build "Peacock Mythos Computer Use.app" — the helper that holds the hands' macOS permissions
 # (Sources/main.swift says what it does; docs/desktop.md "macOS permissions" says why).
 #
 #   harness/desktop/mac/computer-use/build.sh            → build/nanoMuse Computer Use.app
@@ -10,7 +10,7 @@
 # app icon from resources/app-icon.png when iconutil is there (the panes show it); an ad-hoc
 # signature so the bundle runs at all — scripts/desktop-app/package-mac.sh signs it again
 # with the release identity before the outer app. electron-builder copies the result into
-# nanoMuse.app/Contents/Helpers (electron-builder.yml, mac.extraFiles).
+# Peacock Mythos.app/Contents/Helpers (electron-builder.yml, mac.extraFiles).
 #
 #   VERSION                     the bundle's version (default: harness/desktop/package.json)
 #   ARCHS                       "arm64 x86_64" (default) — one of them for a quicker local build
@@ -22,12 +22,12 @@
 #   OUT_DIR                     where build/ goes
 #
 # Warnings: compiler output is kept, surfaced as a GitHub annotation and fails the build.
-# The helper is nanoMuse code, so the release cannot carry a warning from either architecture.
+# The helper is Peacock Mythos code, so the release cannot carry a warning from either architecture.
 set -euo pipefail
 here="$(cd "$(dirname "$0")" && pwd)"
 desktop="$(cd "$here/../.." && pwd)"
 out="${OUT_DIR:-$here/build}"
-name="nanoMuse Computer Use"
+name="Peacock Mythos Computer Use"
 app="$out/$name.app"
 min="${MACOSX_DEPLOYMENT_TARGET:-12.3}"
 archs="${ARCHS:-arm64 x86_64}"
@@ -79,7 +79,7 @@ if command -v iconutil >/dev/null && command -v sips >/dev/null && [ -f "$icon" 
 fi
 
 echo "== ad-hoc signature"
-codesign --force --sign - --identifier io.github.nanomuse.desktop.computer-use "$app"
+codesign --force --sign - --identifier io.github.peacockmythos.desktop.computer-use "$app"
 codesign --verify --strict "$app" && echo "signature ok"
 "$app/Contents/MacOS/$name" --version
 lipo -info "$app/Contents/MacOS/$name" 2>/dev/null || true

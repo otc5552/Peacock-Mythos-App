@@ -6,16 +6,16 @@ import httpx
 import pytest
 from test_cloud import APP_UA, sign_up
 
-from nanomuse_cloud.anti_abuse import (
+from peacock_mythos_cloud.anti_abuse import (
     is_excessive_subdomain,
     registrable_domain,
     signup_bot_ua,
 )
-from nanomuse_cloud.api import create_app
-from nanomuse_cloud.config import QIANFAN_IMAGE, QIANFAN_MODELS, QIANFAN_VIDEO, Settings
-from nanomuse_cloud.db import Database
-from nanomuse_cloud.senders import LogSender
-from nanomuse_cloud.service import Cloud
+from peacock_mythos_cloud.api import create_app
+from peacock_mythos_cloud.config import QIANFAN_IMAGE, QIANFAN_MODELS, QIANFAN_VIDEO, Settings
+from peacock_mythos_cloud.db import Database
+from peacock_mythos_cloud.senders import LogSender
+from peacock_mythos_cloud.service import Cloud
 
 ADMIN = {"X-Admin-Token": "adm"}
 
@@ -105,8 +105,8 @@ def test_signup_bot_ua_precision():
         "curl/8.14.1",
         "Go-http-client/1.1",
         "Wget/1.21",
-        "nanoMuseRegister/1.0",
-        "nanoMuse-Pool-Worker/1.0",
+        "Peacock MythosRegister/1.0",
+        "Peacock Mythos-Pool-Worker/1.0",
         "Nox-Android/1.0.8",
         "RikkaHub-Android/1.0",
         "FBox/2.0",
@@ -119,16 +119,16 @@ def test_signup_bot_ua_precision():
         "testclient",
         "node",
         "okhttp/4.12.0",
-        "nanoMuse-Android/1.0.10",
-        "nanoMuse-iOS/1.0.10",
-        "nanoMuse-Desktop/1.0.10",
-        "nanoMuse/1.0.10 (Android 15; Pixel 9)",
+        "Peacock Mythos-Android/1.0.10",
+        "Peacock Mythos-iOS/1.0.10",
+        "Peacock Mythos-Desktop/1.0.10",
+        "Peacock Mythos/1.0.10 (Android 15; Pixel 9)",
         "deepseek-harness/1.2.0",
         "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 Chrome/120.0.0.0",
     ):
         assert signup_bot_ua(legit) == "", legit
 
-    # A valid X-NanoMuse-Platform claim exempts the client
+    # A valid X-PeacockMythos-Platform claim exempts the client
     assert signup_bot_ua("Mozilla/5.0", platform_hint="desktop") == ""
 
 
@@ -177,11 +177,11 @@ async def test_subdomain_rotation_shares_per_domain_day_quota_even_when_auto_gua
 async def test_signup_bot_ua_refused_for_new_accounts_only():
     app, client, sender, cloud, _ = make_stack()
     async with client:
-        for bot_ua in ("Python-urllib/3.12", "curl/8.14.1", "nanoMuseRegister/1.0", "Mozilla/5.0"):
+        for bot_ua in ("Python-urllib/3.12", "curl/8.14.1", "Peacock MythosRegister/1.0", "Mozilla/5.0"):
             r = await client.post("/v1/auth/code", json={"identifier": "bot@gmail.com"}, headers={"User-Agent": bot_ua})
             assert r.status_code == 403 and r.json()["error"]["code"] == "client_not_supported", (bot_ua, r.text)
         # Real app succeeds
-        r, data = await _register(client, sender, "real@gmail.com", ua="nanoMuse-Android/1.0.10")
+        r, data = await _register(client, sender, "real@gmail.com", ua="Peacock Mythos-Android/1.0.10")
         assert r.status_code == 200 and data is not None
         # Existing account is not locked out of requesting a code
         r_exist = await client.post("/v1/auth/code", json={"identifier": "real@gmail.com"}, headers={"User-Agent": "curl/8.14.1"})
@@ -207,9 +207,9 @@ async def test_per_ip_signup_cap_and_nat_headroom():
 
         # Official app on major mail provider gets 2x NAT headroom (6/day) on a campus IP
         for i in range(6):
-            r, _ = await _register(client, sender, f"s{i}@gmail.com", ip="45.33.34.21", ua="nanoMuse-iOS/1.0.10")
+            r, _ = await _register(client, sender, f"s{i}@gmail.com", ip="45.33.34.21", ua="Peacock Mythos-iOS/1.0.10")
             assert r.status_code == 200, r.text
-        r_nat_over, _ = await _register(client, sender, "s6@gmail.com", ip="45.33.34.21", ua="nanoMuse-iOS/1.0.10")
+        r_nat_over, _ = await _register(client, sender, "s6@gmail.com", ip="45.33.34.21", ua="Peacock Mythos-iOS/1.0.10")
         assert r_nat_over.status_code == 429 and r_nat_over.json()["error"]["code"] == "ip_limited"
     cloud.db.close()
 
@@ -246,11 +246,11 @@ async def test_apps_only_and_daily_media_cap_on_image_and_video(monkeypatch):
         r_vid_bot = await client.post("/v1/videos/generations", json=vid_body, headers={**key, "User-Agent": "Python-urllib/3.12"})
         assert r_vid_bot.status_code == 403 and r_vid_bot.json()["error"]["code"] == "client_not_supported"
 
-        # Desktop Node fetch (both 1.0.11 with X-NanoMuse-Platform and legacy 1.0.x bare `node`) is allowed
+        # Desktop Node fetch (both 1.0.11 with X-PeacockMythos-Platform and legacy 1.0.x bare `node`) is allowed
         r_desk = await client.post(
             "/v1/images/generations",
             json=img_body,
-            headers={**key, "User-Agent": "node", "X-NanoMuse-Platform": "desktop"},
+            headers={**key, "User-Agent": "node", "X-PeacockMythos-Platform": "desktop"},
         )
         assert r_desk.status_code == 200, r_desk.text
         r_desk_legacy = await client.post(
@@ -332,7 +332,7 @@ async def test_detector_auto_disables_invite_farm_and_ip_farm_but_spares_legit_k
             )
 
         # 3. Single-IP bulk farm on 47.92.211.99 (6 throwaway zero-device accounts) + 1 legit VPN user with device
-        legit_vpn_r, legit_vpn_data = await _register(client, sender, "normalvpn@gmail.com", ip="47.92.211.99", ua="nanoMuse-iOS/1.0.10")
+        legit_vpn_r, legit_vpn_data = await _register(client, sender, "normalvpn@gmail.com", ip="47.92.211.99", ua="Peacock Mythos-iOS/1.0.10")
         assert legit_vpn_r.status_code == 200
         legit_vpn_id = legit_vpn_data["account"]["id"]
         cloud.db.upsert_device(legit_vpn_id, "dev-vpn-1", "iPhone", "phone", "iOS", "1.0.10", "[]")

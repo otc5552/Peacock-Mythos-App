@@ -8,7 +8,7 @@ import com.openminis.app.data.db.FolderEntity
 import com.openminis.app.data.db.MessageEntity
 import com.openminis.app.logging.AppLogger
 import kotlinx.coroutines.sync.Mutex
-// nanoMuse: stop requests must preserve an interrupted run rather than finish packaging.
+// Peacock Mythos: stop requests must preserve an interrupted run rather than finish packaging.
 import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.sync.withLock
 import kotlinx.serialization.json.JsonElement
@@ -47,7 +47,7 @@ class BackupExporter(
         /** §3.4 — null means unlimited, which is the DEFAULT. */
         val maxFileBytes: Long? = null,
         /**
-         * nanoMuse: false carries the chats as messages only. Each session's
+         * Peacock Mythos: false carries the chats as messages only. Each session's
          * tree (attachments, offloads, workspace, browser) is listed in
          * `files.index.jsonl` as `skipped: "size"` tombstones, the §3.4 cap
          * applied to that tree alone, so the package stays small enough for a
@@ -73,7 +73,7 @@ class BackupExporter(
          * package that references content it does not contain.
          */
         val snapshotAtMillis: Long = System.currentTimeMillis(),
-        // nanoMuse: scheduled runs cannot overwrite an interrupted export.
+        // Peacock Mythos: scheduled runs cannot overwrite an interrupted export.
         val resumeInterrupted: Boolean = false,
     )
 
@@ -107,8 +107,8 @@ class BackupExporter(
             progress?.invoke(line)
             execution.ensureActive()
         }
-        // nanoMuse: the journal is outside the package, and never contains a passphrase.
-        val journal = io.github.nanomuse.backup.ExportResume(File(context.filesDir, "backup-resume"), clock = { requested.snapshotAtMillis })
+        // Peacock Mythos: the journal is outside the package, and never contains a passphrase.
+        val journal = io.github.peacockmythos.backup.ExportResume(File(context.filesDir, "backup-resume"), clock = { requested.snapshotAtMillis })
         val signature = listOf(requested.categories.map { it.key }.sorted().joinToString(","), requested.maxFileBytes,
             requested.chatFiles, requested.includeCredentials).joinToString("|")
         val run = journal.open(signature, !requested.passphrase.isNullOrEmpty(), requested.resumeInterrupted)
@@ -133,18 +133,18 @@ class BackupExporter(
         // Matches iOS BackupExporter.swift, same tag — the two must agree or
         // packages stop being interchangeable, which is the thing this whole
         // format exists for.
-        val backupId = run.id // nanoMuse: stable across interrupted attempts
+        val backupId = run.id // Peacock Mythos: stable across interrupted attempts
         val started = System.currentTimeMillis()
 
         // Staging lives in filesDir, not cacheDir: the system may evict the
         // cache mid-export, and a multi-GB staging tree disappearing underneath
         // the writer is a failure mode worth designing out.
-        val staging = run.staging // nanoMuse: persistent plaintext checkpoints, never archived directly
+        val staging = run.staging // Peacock Mythos: persistent plaintext checkpoints, never archived directly
         staging.mkdirs()
         try {
             val dataDir = File(staging, "data").apply { mkdirs() }
             val blobStore = BackupBlobStore(staging, options.maxFileBytes)
-            // nanoMuse: completed categories reuse their statistics and validated payload.
+            // Peacock Mythos: completed categories reuse their statistics and validated payload.
             val stats = run.completed.mapValues { (_, json) ->
                 BackupFormat.json.decodeFromString(BackupManifest.CategoryStat.serializer(), json)
             }.toMutableMap()
@@ -153,10 +153,10 @@ class BackupExporter(
 
             BackupFileIndexWriter(indexFile, append = true).use { fileIndex ->
                 val trees = BackupFileTreeExporter(blobStore, fileIndex, options.snapshotAtMillis)
-                // nanoMuse: one category runner owns checkpointing for every export entry point.
+                // Peacock Mythos: one category runner owns checkpointing for every export entry point.
                 for (category in options.categories.sortedBy { it.ordinal }) {
                     if (category.key in stats) continue
-                    onProgress.invoke(context.getString(io.github.nanomuse.backup.BackupLabels.categoryNameRes(category)) + "…")
+                    onProgress.invoke(context.getString(io.github.peacockmythos.backup.BackupLabels.categoryNameRes(category)) + "…")
                     val stat = when (category) {
                         BackupCategory.CHATS -> exportChats(dataDir, trees, options.snapshotAtMillis, options.chatFiles)
                         BackupCategory.SHARED_FILES -> exportSharedFiles(trees)
@@ -188,7 +188,7 @@ class BackupExporter(
             // offered its files.
             writeBlobIndex(blobStore.blobIndex, staging)
 
-            // nanoMuse: encryption and packaging operate on a disposable copy. A killed encryption
+            // Peacock Mythos: encryption and packaging operate on a disposable copy. A killed encryption
             // cannot damage the plaintext category checkpoints or force a silent downgrade.
             val packaging = File(run.staging.parentFile, "packaging")
             if (packaging.exists()) check(packaging.deleteRecursively())
@@ -239,7 +239,7 @@ class BackupExporter(
 
             )
 
-            journal.finish(run) // nanoMuse: commit only after the archive exists.
+            journal.finish(run) // Peacock Mythos: commit only after the archive exists.
             return Summary(
                 packageFile = packageFile,
                 backupId = backupId,
@@ -251,7 +251,7 @@ class BackupExporter(
                 durationMillis = duration,
             )
         } finally {
-            // nanoMuse: failures retain checkpoints for explicit resume or discard.
+            // Peacock Mythos: failures retain checkpoints for explicit resume or discard.
             File(run.staging.parentFile, "packaging").deleteRecursively()
         }
     }
@@ -262,7 +262,7 @@ class BackupExporter(
         dataDir: File,
         trees: BackupFileTreeExporter,
         snapshotAtMillis: Long,
-        chatFiles: Boolean = true, // nanoMuse: see Options.chatFiles
+        chatFiles: Boolean = true, // Peacock Mythos: see Options.chatFiles
     ): BackupManifest.CategoryStat {
         val dao = db.chatDao()
         var messageCount = 0
@@ -303,7 +303,7 @@ class BackupExporter(
                             val dir = File(context.filesDir, "minis-sessions/${session.id}")
                             val r = trees.export(
                                 dir, "chats/${session.id}", BackupCategory.CHATS, session.id,
-                                tombstonesOnly = !chatFiles, // nanoMuse: messages only when asked
+                                tombstonesOnly = !chatFiles, // Peacock Mythos: messages only when asked
                             )
                             fileCount += r.filesIncluded
                             fileBytes += r.bytesIncluded
@@ -792,12 +792,12 @@ class BackupExporter(
         /** Process-wide export/restore lock, including resume and discard. */
         private val activityLock = Mutex()
 
-        // nanoMuse: public inspection and guarded discard for the existing backup page.
-        fun interrupted(context: Context): io.github.nanomuse.backup.ExportResume.Run? =
-            io.github.nanomuse.backup.ExportResume(File(context.filesDir, "backup-resume")).pending()
+        // Peacock Mythos: public inspection and guarded discard for the existing backup page.
+        fun interrupted(context: Context): io.github.peacockmythos.backup.ExportResume.Run? =
+            io.github.peacockmythos.backup.ExportResume(File(context.filesDir, "backup-resume")).pending()
 
         suspend fun discardInterrupted(context: Context, expectedId: String) = activityLock.withLock {
-            val journal = io.github.nanomuse.backup.ExportResume(File(context.filesDir, "backup-resume"))
+            val journal = io.github.peacockmythos.backup.ExportResume(File(context.filesDir, "backup-resume"))
             check(journal.pending()?.id == expectedId) { "Interrupted backup changed" }
             journal.discard()
         }

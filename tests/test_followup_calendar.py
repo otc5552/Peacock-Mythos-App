@@ -5,10 +5,10 @@ from pathlib import Path
 
 import pytest
 
-from nanomuse.calendar import CalendarFeeds, FeedState, expand, parse_ics
-from nanomuse.calendar.ics import Event, Occurrence
-from nanomuse.config import CalendarFeedSettings, CalendarSettings
-from nanomuse.server import followups
+from peacock_mythos.calendar import CalendarFeeds, FeedState, expand, parse_ics
+from peacock_mythos.calendar.ics import Event, Occurrence
+from peacock_mythos.config import CalendarFeedSettings, CalendarSettings
+from peacock_mythos.server import followups
 
 NOW = datetime(2026, 11, 23, 9, tzinfo=UTC)
 
@@ -100,7 +100,7 @@ async def test_disk_cache_reuse_replacements_errors_and_expiry(
     settings = CalendarSettings(
         enabled=True, feeds=[CalendarFeedSettings(name="Work", url=str(path))]
     )
-    monkeypatch.setattr("nanomuse.calendar.feeds.time.time", lambda: NOW.timestamp())
+    monkeypatch.setattr("peacock_mythos.calendar.feeds.time.time", lambda: NOW.timestamp())
     await CalendarFeeds(settings, cache_file=cache, tz=UTC).refresh()
     cal = CalendarFeeds(settings, cache_file=cache, tz=UTC)
     calls = 0

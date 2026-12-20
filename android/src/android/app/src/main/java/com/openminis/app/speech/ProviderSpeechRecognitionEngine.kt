@@ -310,7 +310,7 @@ class ProviderSpeechRecognitionEngine(private val appContext: Context) : SpeechR
         candidates: List<Pair<com.openminis.app.data.model.ProviderInstance, com.openminis.app.data.model.ModelEntry>>,
         captureListener: SpeechRecognitionEngine.Listener,
     ) {
-        // nanoMuse: a session guard and a finishing transcription may race to settle capture.
+        // Peacock Mythos: a session guard and a finishing transcription may race to settle capture.
         val terminalDelivered = AtomicBoolean(false)
         val listener = object : SpeechRecognitionEngine.Listener by captureListener {
             override fun onFinal(text: String) {
@@ -375,7 +375,7 @@ class ProviderSpeechRecognitionEngine(private val appContext: Context) : SpeechR
                             val held = WavSegmentMerger.totalSeconds(pendingSegments)
                             Log.i(TAG, "[vad] hold expired at ${"%.2f".format(held)}s — settling")
                             stopVad()
-                            // nanoMuse: retire held audio before delivering a terminal callback.
+                            // Peacock Mythos: retire held audio before delivering a terminal callback.
                             pendingSegments.clear()
                             if (held > TOO_SHORT_TOAST_FLOOR) {
                                 listener.onError(
@@ -383,7 +383,7 @@ class ProviderSpeechRecognitionEngine(private val appContext: Context) : SpeechR
                                     "Too short — hold the mic and speak.",
                                 )
                             } else {
-                                // nanoMuse: silence still completes capture so the panel leaves recording.
+                                // Peacock Mythos: silence still completes capture so the panel leaves recording.
                                 listener.onFinal("")
                             }
                         }
@@ -412,7 +412,7 @@ class ProviderSpeechRecognitionEngine(private val appContext: Context) : SpeechR
                 }
 
                 override fun onSessionLimit(limit: SessionLimit) {
-                    // nanoMuse: a quiet session must settle the listener as well as the mic;
+                    // Peacock Mythos: a quiet session must settle the listener as well as the mic;
                     // an in-flight transcription remains responsible for its own result.
                     if (cancelled.get()) return
                     Log.i(TAG, "[vad] session limit $limit — stopping")
@@ -526,7 +526,7 @@ class ProviderSpeechRecognitionEngine(private val appContext: Context) : SpeechR
     override fun cancel() {
         cancelled.set(true)
         recording.set(false)
-        // nanoMuse: the detector runs its capture loop on its own flags, so the engine's
+        // Peacock Mythos: the detector runs its capture loop on its own flags, so the engine's
         // flags above do not stop it; cancel it here as stop() does, or the microphone stays
         // open until the detector's own session limit (#356).
         detector?.let { runCatching { it.cancel() } }

@@ -36,7 +36,7 @@ venv/
 .coverage
 htmlcov/
 
-# web app sources (the production build in nanomuse/server/static IS committed)
+# web app sources (the production build in peacock_mythos/server/static IS committed)
 web/node_modules/
 web/dist/
 web/.vite/
@@ -47,9 +47,9 @@ site/assets/
 # the docs site, built by pages.yml from website/ into site/docs/
 site/docs/
 
-# nanoMuse on DeepSeek Harness (harness/README.md): built by `pnpm build`, not committed
-harness/dsh-nanomuse/node_modules/
-harness/dsh-nanomuse/lib/
+# Peacock Mythos on DeepSeek Harness (harness/README.md): built by `pnpm build`, not committed
+harness/dsh-peacock-mythos/node_modules/
+harness/dsh-peacock-mythos/lib/
 
 # android app (the signing key lives outside the repo; see docs/android.md)
 android/.gradle/
@@ -75,5 +75,5 @@ android/native/build/
 uv.lock
 .gui-regression/
 
-# nanoMuse Cloud relay runtime data
+# Peacock Mythos Cloud relay runtime data
 cloud/data/

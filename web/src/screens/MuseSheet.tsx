@@ -63,7 +63,7 @@ export function MuseSheet({ open, onClose }: { open: boolean; onClose: () => voi
   const [pen, setPen] = useState(false);
   const [share, setShare] = useState(false);
   const [stopping, setStopping] = useState(false);
-  const name = state.profile?.name ?? "nanoMuse";
+  const name = state.profile?.name ?? "Peacock Mythos";
   const pending = state.pendingApprovals.length;
   const t = useT();
 
@@ -241,7 +241,7 @@ function FileCard({ title, caption, foot, colors, onClick }: { title: string; ca
 // ------------------------------------------------------------------ approvals queue
 function ApprovalsView({ onDone }: { onDone: () => void }) {
   const { state, decide, openThread, toast } = useStore();
-  const name = state.profile?.name ?? "nanoMuse";
+  const name = state.profile?.name ?? "Peacock Mythos";
   const t = useT();
   const list = [...state.pendingApprovals].sort((a, b) => a.ts.localeCompare(b.ts));
   const titleOf = (id: string) => {
@@ -289,7 +289,7 @@ function UpcomingView({ onSettings }: { onSettings: () => void }) {
   const [data, setData] = useState<UpcomingData | null>(null);
   const [loadError, setLoadError] = useState<string | null>(null);
   const [busy, setBusy] = useState<string | null>(null);
-  const name = state.profile?.name ?? "nanoMuse";
+  const name = state.profile?.name ?? "Peacock Mythos";
   const t = useT();
 
   // a finished goal and a neighbouring reminder bump the two versions together: a
@@ -952,7 +952,7 @@ function ActivityView({ open }: { open: boolean }) {
   const [data, load, error] = useActivity(open);
   const { state } = useStore();
   const t = useT();
-  const name = state.profile?.name ?? "nanoMuse";
+  const name = state.profile?.name ?? "Peacock Mythos";
   const calls = (data?.audit ?? []).filter((e) => e.event === "tool_call");
   const entries = (data?.audit ?? []).filter((e) => e.event === "tool_call" || e.event === "sentinel_review").reverse();
   const gui = calls.filter((e) => e.channel === "gui").length;
@@ -997,7 +997,7 @@ function PermissionsView({ open }: { open: boolean }) {
   const [data, reload] = useActivity(open);
 
   const reset = async () => {
-    if (!window.confirm(t("Forget every permission you granted? {name} will ask again next time.", { name: state.profile?.name ?? "nanoMuse" }))) return;
+    if (!window.confirm(t("Forget every permission you granted? {name} will ask again next time.", { name: state.profile?.name ?? "Peacock Mythos" }))) return;
     try {
       await api.resetApprovals();
       await reload();

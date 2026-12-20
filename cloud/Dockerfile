@@ -6,7 +6,7 @@ ENV PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1
 WORKDIR /srv/nanomuse-cloud
 
 COPY pyproject.toml README.md ./
-COPY nanomuse_cloud ./nanomuse_cloud
+COPY peacock_mythos_cloud ./peacock_mythos_cloud
 # The relay runs as `relay`, uid 10001, not root. The uid is fixed so a bind-mounted data
 # directory can be given to it on the host (chown -R 10001:10001) before the first start.
 RUN pip install --no-cache-dir . \
@@ -22,4 +22,4 @@ EXPOSE 8787
 HEALTHCHECK --interval=30s --timeout=5s CMD python -c "import urllib.request,sys; sys.exit(0 if urllib.request.urlopen('http://127.0.0.1:8787/healthz', timeout=3).status == 200 else 1)"
 
 USER relay
-CMD ["nanomuse-cloud", "--host", "0.0.0.0", "--port", "8787"]
+CMD ["peacock-mythos-cloud", "--host", "0.0.0.0", "--port", "8787"]

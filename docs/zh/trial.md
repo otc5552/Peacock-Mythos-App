@@ -4,9 +4,9 @@
 
 ## 1. 手机 {#_1-the-phone}
 
-安装 App，参见 [android.md](android.md) 或 [ios.md](ios.md)。首次打开时先登录账号，可用手机号或邮箱接收验证码；设过密码后，也可用密码登录。这次登录会同时配置 nanoMuse Cloud 服务商、设置 → 模型 中的四项模型，以及与其他设备的连接。
+安装 App，参见 [android.md](android.md) 或 [ios.md](ios.md)。首次打开时先登录账号，可用手机号或邮箱接收验证码；设过密码后，也可用密码登录。这次登录会同时配置 Peacock Mythos Cloud 服务商、设置 → 模型 中的四项模型，以及与其他设备的连接。
 
-在 设置 → nanoMuse Cloud → 设备 中配置这台手机：
+在 设置 → Peacock Mythos Cloud → 设备 中配置这台手机：
 
 - 「让其他设备能找到这台手机」让手机保持连接，以便其他设备向它发送请求。开启期间会显示一条静默通知。
 - 「允许其他设备操作这台手机」决定其他设备是否可以让手机执行 shell 命令（在终端中运行的命令）、读取文件、截图或执行任务。关闭后，手机仍能查看并操作其他设备。
@@ -18,11 +18,11 @@ iPhone 只能执行 iOS 允许的操作，包括 `info`、`open`、`notify` 和 
 
 ## 2. 电脑 {#_2-the-computer}
 
-从[最新版本](https://github.com/nano-muse/nanoMuse/releases/latest)下载并安装 nanoMuse 桌面版，然后登录同一账号。每个平台都有对应的安装包，已包含「手」所需的运行时，也就是执行屏幕操作的后台程序，详见 [desktop.md](desktop.md)。几秒后，电脑会出现在手机的设备列表中，手机也会出现在桌面版侧栏的「设备」页。在 设置 → 设备 中给电脑命名，例如「mac」或「desk」。
+从[最新版本](https://github.com/nano-muse/nanoMuse/releases/latest)下载并安装 Peacock Mythos 桌面版，然后登录同一账号。每个平台都有对应的安装包，已包含「手」所需的运行时，也就是执行屏幕操作的后台程序，详见 [desktop.md](desktop.md)。几秒后，电脑会出现在手机的设备列表中，手机也会出现在桌面版侧栏的「设备」页。在 设置 → 设备 中给电脑命名，例如「mac」或「desk」。
 
 其他设备首次请求操作这台电脑时，电脑会弹出确认卡片，可选择「允许一次」或对该设备「总是允许」。开启 设置 → 设备 中的「免询问远程控制」后，账号内任何设备发起的操作都不再弹出这张卡片。
 
-电脑也可以只运行 Python 运行时，执行 `nanomuse serve`，再在它提供的网页版中登录同一账号，即可按同样方式加入。参见 [app.md](app.md) 和 [cli.md](cli.md)。
+电脑也可以只运行 Python 运行时，执行 `peacock-mythos serve`，再在它提供的网页版中登录同一账号，即可按同样方式加入。参见 [app.md](app.md) 和 [cli.md](cli.md)。
 
 ## 3. 网页控制台 {#_3-the-web-console}
 

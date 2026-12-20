@@ -7,11 +7,11 @@ from typing import Any, ClassVar
 
 import pytest
 
-from nanomuse.config import SentinelRule, SentinelSettings
-from nanomuse.schema import Function, RiskLevel, ToolCall, ToolResult
-from nanomuse.sentinel import AuditLog, Sentinel
-from nanomuse.tools.base import BaseTool, CallAssessment
-from nanomuse.ui import ApprovalDecision, ApprovalRequest, HeadlessUI
+from peacock_mythos.config import SentinelRule, SentinelSettings
+from peacock_mythos.schema import Function, RiskLevel, ToolCall, ToolResult
+from peacock_mythos.sentinel import AuditLog, Sentinel
+from peacock_mythos.tools.base import BaseTool, CallAssessment
+from peacock_mythos.ui import ApprovalDecision, ApprovalRequest, HeadlessUI
 
 
 class RecordingUI(HeadlessUI):

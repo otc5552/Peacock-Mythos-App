@@ -107,8 +107,8 @@ class WebAppActivity : ComponentActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        // nanoMuse: a pinned web app waits behind the same device authentication gate.
-        if (io.github.nanomuse.guard.AppAccess.deferIfLocked(this)) return
+        // Peacock Mythos: a pinned web app waits behind the same device authentication gate.
+        if (io.github.peacockmythos.guard.AppAccess.deferIfLocked(this)) return
 
         // Default state: draw under system bars but keep them visible.
         // Fullscreen toggle hides them on demand. Both bars are made
@@ -207,7 +207,7 @@ class WebAppActivity : ComponentActivity() {
 
     /**
      * T-pwa-3: replaces the prior toast-and-finish with an inline error
-     * screen offering an "Open in nanoMuse" escape hatch.
+     * screen offering an "Open in Peacock Mythos" escape hatch.
      */
     @OptIn(ExperimentalMaterial3Api::class)
     private fun renderSourceMissing(sourceSessionId: String?) {

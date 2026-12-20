@@ -4,12 +4,12 @@ import { useT } from "../i18n";
 import { cx } from "../util";
 
 /**
- * The first conversation's pieces in the chat (contract C4; `nanomuse/server/firstrun.py`
+ * The first conversation's pieces in the chat (contract C4; `peacock_mythos/server/firstrun.py`
  * owns the state). The app speaks three lines first, as the agent, at no cost in tokens;
  * the model then asks the person's name and, when it has it, the chooser offers two names
  * for the agent — the model's suggestions or two from the built-in pool — and "Something
  * else" for a name of the person's own: an input on the card, saved by the pick endpoint
- * the way a chip is, never waiting on the model to repeat the name in a `nanomuse-naming`
+ * the way a chip is, never waiting on the model to repeat the name in a `peacock-mythos-naming`
  * block. The desktop (`firstrun.ts`) and the phones draw the same card.
  */
 

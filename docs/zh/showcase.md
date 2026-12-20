@@ -1,6 +1,6 @@
 # 展示站：七个日常任务案例 {#展示站-中国人一天里要办的七件事}
 
-nanoMuse 可以读写文件、搜索网页、执行命令、操作浏览器、调用 MCP 服务器和命令行工具，并按技能中的步骤完成任务。在手机上运行时，它还能使用本机日历、剪贴板和闹钟。只有其他方法无法完成任务时，才会操作 App 的屏幕。
+Peacock Mythos 可以读写文件、搜索网页、执行命令、操作浏览器、调用 MCP 服务器和命令行工具，并按技能中的步骤完成任务。在手机上运行时，它还能使用本机日历、剪贴板和闹钟。只有其他方法无法完成任务时，才会操作 App 的屏幕。
 
 [工具选择顺序](gui.md#the-ladder)分为四级：先用技能、CLI 或 MCP 服务器，再用带用户登录状态的网页抓取，然后用 App 内浏览器，最后使用手机屏幕。下面七个案例中，只有一个需要操作屏幕。
 
@@ -130,7 +130,7 @@ CLI 指命令行工具；MCP 是让智能体调用外部工具的通用协议；
 
 每个动作都在聊天中显示，例如 `12306__get-tickets(…)`、`shell: lark-cli calendar +agenda --as user` 和 `phone_act: tap "提交订单" at (318,742) in 美团`。审批卡片说明准备执行的动作，以及需要确认的原因。
 
-点击形象后，「活动」（Activity）中保存工具调用和权限判定的审计记录，并注明使用的通道。「权限」（Permissions）显示已有授权，这些案例中的手机步骤授权均仅适用一次。在自己的服务器上，可用 `nanomuse phone traces` 列出手机任务，用 `nanomuse phone trace <id> -o trace.html` 导出单个任务，逐屏查看截图和点击位置，见 [gui.md → 轨迹](gui.md#traces)。[`docs/traces/`](../traces/) 中的 Markdown 记录以便于阅读的形式保存同类时间线。
+点击形象后，「活动」（Activity）中保存工具调用和权限判定的审计记录，并注明使用的通道。「权限」（Permissions）显示已有授权，这些案例中的手机步骤授权均仅适用一次。在自己的服务器上，可用 `peacock-mythos phone traces` 列出手机任务，用 `peacock-mythos phone trace <id> -o trace.html` 导出单个任务，逐屏查看截图和点击位置，见 [gui.md → 轨迹](gui.md#traces)。[`docs/traces/`](../traces/) 中的 Markdown 记录以便于阅读的形式保存同类时间线。
 
 相关技能共有十一个：`feishu`、`tencent-meeting`、`amap`、`kuaidi100`、`train-tickets` 对应上述服务，`phone-messages` 说明屏幕操作，`trip-plan`、`meeting-prep`、`inbox-triage`、`compare-options` 和 `weekly-review` 提供任务方法。App 的「技能」（Skills）页列出这些技能。把同名文件夹放入自定义技能目录，即可覆盖相应内置技能。
 

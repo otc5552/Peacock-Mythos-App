@@ -118,7 +118,7 @@ class ReentrantSafeReleaseTest {
     }
 
     @Test fun `VoiceActivityDetector routes every native use through the gate`() {
-        // nanoMuse: 1.13 has no ProductionSources helper; the file is read from the module root
+        // Peacock Mythos: 1.13 has no ProductionSources helper; the file is read from the module root
         val src = listOf(
             "src/main/java/com/openminis/app/speech/VoiceActivityDetector.kt",
             "app/src/main/java/com/openminis/app/speech/VoiceActivityDetector.kt",

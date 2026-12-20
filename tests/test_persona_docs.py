@@ -6,14 +6,14 @@ from pathlib import Path
 
 import pytest
 
-from nanomuse.persona_docs import (
+from peacock_mythos.persona_docs import (
     DOC_NAMES,
     PersonaDocStore,
     contains_secret,
     merge_memory_markdown,
     scrub_soul_injections,
 )
-from nanomuse.tools.memory_tools import ProfileDoc
+from peacock_mythos.tools.memory_tools import ProfileDoc
 
 
 def test_persona_doc_store_round_trip_backup_and_prompt(tmp_path: Path) -> None:
@@ -61,11 +61,11 @@ def test_scrub_soul_injections_preserves_normal_lines() -> None:
 
 def test_merge_memory_markdown_unions_distinct_bullets() -> None:
     remote = "# MEMORY.md\n\n- Uses Arch Linux\n- Prefers pytest\n"
-    local = "# MEMORY.md\n\n- prefers   pytest\n- Works on nanoMuse\n"
+    local = "# MEMORY.md\n\n- prefers   pytest\n- Works on Peacock Mythos\n"
     merged = merge_memory_markdown(local, remote)
     assert "- Uses Arch Linux" in merged
     assert "- Prefers pytest" in merged
-    assert "- Works on nanoMuse" in merged
+    assert "- Works on Peacock Mythos" in merged
     assert merged.lower().count("prefers") == 1
 
 

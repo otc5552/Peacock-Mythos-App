@@ -3,13 +3,13 @@ requires = ["hatchling>=1.24"]
 build-backend = "hatchling.build"
 
 [project]
-name = "nanomuse"
+name = "peacock-mythos"
 version = "1.0.11"
-description = "nanoMuse: an open-source personal agent for every device you own. This is its runtime: the agent, the Sentinel that decides what may run, the hands that work a phone or a computer, and the web app. Bring your own model."
+description = "Peacock Mythos: an open-source personal agent for every device you own. This is its runtime: the agent, the Sentinel that decides what may run, the hands that work a phone or a computer, and the web app. Bring your own model."
 readme = "README.md"
 license = { text = "GPL-3.0-or-later" }
 requires-python = ">=3.11"
-authors = [{ name = "nanoMuse Contributors" }]
+authors = [{ name = "Peacock Mythos Contributors" }]
 keywords = ["agent", "ai", "llm", "personal-assistant", "personal-agent", "muse", "meta-muse", "gui-agent", "mcp", "deepseek", "feishu", "amap"]
 classifiers = [
   "Development Status :: 5 - Production/Stable",
@@ -63,7 +63,7 @@ hands = [
     "Pillow>=10",
     "pyautogui>=0.9.54",
     "pyperclip>=1.8",
-    # macOS window mode (nanomuse/computer/mac_window.py): one app's window, events to its process
+    # macOS window mode (peacock_mythos/computer/mac_window.py): one app's window, events to its process
     "pyobjc-framework-Quartz>=10; sys_platform == 'darwin'",
     "pyobjc-framework-ApplicationServices>=10; sys_platform == 'darwin'",
 ]
@@ -72,15 +72,15 @@ dev = ["pytest>=8", "pytest-asyncio>=0.23", "ruff>=0.5", "mypy>=1.10", "httpx>=0
 feishu = ["lark-oapi>=1.5,<2"]
 dingtalk = ["dingtalk-stream>=0.24,<1"]
 wecom = ["wecom-aibot-sdk-python>=0.1.7,<0.2"]
-channels = ["nanomuse[feishu,dingtalk,wecom]"]
-all = ["nanomuse[browser,hands,dev,channels]"]
+channels = ["peacock-mythos[feishu,dingtalk,wecom]"]
+all = ["peacock-mythos[browser,hands,dev,channels]"]
 
 [project.scripts]
-nanomuse = "nanomuse.cli:app"
+peacock-mythos = "peacock_mythos.cli:app"
 # the CLI bridge: for commands the agent runs (docs/local-runtime.md)
-nanomuse-device = "nanomuse.bridge.cli:device_main"
-nanomuse-browser = "nanomuse.bridge.cli:browser_main"
-nanomuse-open = "nanomuse.bridge.cli:open_main"
+peacock-mythos-device = "peacock_mythos.bridge.cli:device_main"
+peacock-mythos-browser = "peacock_mythos.bridge.cli:browser_main"
+peacock-mythos-open = "peacock_mythos.bridge.cli:open_main"
 
 [project.urls]
 Homepage = "https://nanomuse.cn"
@@ -90,13 +90,13 @@ Issues = "https://github.com/nano-muse/nanoMuse/issues"
 Changelog = "https://github.com/nano-muse/nanoMuse/blob/main/CHANGELOG.md"
 
 [tool.hatch.build.targets.wheel]
-packages = ["nanomuse"]
+packages = ["peacock_mythos"]
 
 [tool.hatch.build.targets.wheel.force-include]
-"config/config.example.toml" = "nanomuse/config.example.toml"
+"config/config.example.toml" = "peacock_mythos/config.example.toml"
 
 [tool.hatch.build.targets.sdist]
-include = ["nanomuse", "config/config.example.toml", "README.md", "docs/readme", "LICENSE"]
+include = ["peacock_mythos", "config/config.example.toml", "README.md", "docs/readme", "LICENSE"]
 
 [tool.ruff]
 line-length = 100
@@ -108,7 +108,7 @@ ignore = ["E501", "B008", "UP042"]
 
 [tool.mypy]
 python_version = "3.11"
-files = ["nanomuse"]
+files = ["peacock-mythos"]
 ignore_missing_imports = true
 check_untyped_defs = true
 warn_redundant_casts = true
@@ -119,4 +119,4 @@ warn_unused_ignores = false
 [tool.pytest.ini_options]
 asyncio_mode = "auto"
 testpaths = ["tests"]
-markers = ["live: tests that call a real LLM endpoint (set NANOMUSE_LIVE=1)"]
+markers = ["live: tests that call a real LLM endpoint (set PEACOCK_MYTHOS_LIVE=1)"]

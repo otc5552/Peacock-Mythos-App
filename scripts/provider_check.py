@@ -25,9 +25,9 @@ from collections.abc import Awaitable, Callable
 from dataclasses import dataclass
 from pathlib import Path
 
-from nanomuse.app import NanoMuseApp
-from nanomuse.config import Settings, load_settings
-from nanomuse.ui import HeadlessUI
+from peacock_mythos.app import NanoMuseApp
+from peacock_mythos.config import Settings, load_settings
+from peacock_mythos.ui import HeadlessUI
 
 
 @dataclass
@@ -129,7 +129,7 @@ def _settings(args: argparse.Namespace, root: Path) -> Settings:
 
 
 async def run_one(args: argparse.Namespace, sc: Scenario) -> tuple[bool, int, float, str, str]:
-    with tempfile.TemporaryDirectory(prefix="nanomuse-check-") as tmp:
+    with tempfile.TemporaryDirectory(prefix="peacock-mythos-check-") as tmp:
         root = Path(tmp)
         settings = _settings(args, root)
         settings.agent.workspace.mkdir(parents=True)

@@ -8,9 +8,9 @@ import threading
 import pytest
 from test_accounts import make
 
-from nanomuse_cloud import service
-from nanomuse_cloud.identifiers import parse
-from nanomuse_cloud.service import CloudError
+from peacock_mythos_cloud import service
+from peacock_mythos_cloud.identifiers import parse
+from peacock_mythos_cloud.service import CloudError
 
 
 @pytest.mark.parametrize("account_kind", ["missing", "no_password", "wrong_password", "correct_password"])

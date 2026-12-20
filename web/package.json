@@ -1,8 +1,8 @@
 {
-  "name": "nanomuse-web",
+  "name": "peacock-mythos-web",
   "private": true,
   "version": "1.0.11",
-  "description": "nanoMuse mobile-first web app (chat, goals, ideas, memory, approvals)",
+  "description": "Peacock Mythos mobile-first web app (chat, goals, ideas, memory, approvals)",
   "license": "GPL-3.0-or-later",
   "type": "module",
   "engines": {

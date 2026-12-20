@@ -1,5 +1,5 @@
-# The public nanoMuse showcase: a phone in the browser (MobileGym with the nanoMuse app) and a
-# private, short-lived nanoMuse per visitor. See README.md for the whole picture and the
+# The public Peacock Mythos showcase: a phone in the browser (MobileGym with the Peacock Mythos app) and a
+# private, short-lived Peacock Mythos per visitor. See README.md for the whole picture and the
 # deployment steps.
 #
 #   cp .env.example .env && $EDITOR .env
@@ -7,10 +7,10 @@
 #   docker compose pull && docker compose up -d          # published images (see showcase.yml)
 #   docker compose up -d --build                         # or build both images here
 #
-# Sessions are started by the gateway on the `nanomuse-sessions` network, which has no way out:
+# Sessions are started by the gateway on the `peacock-mythos-sessions` network, which has no way out:
 # the only thing a visitor's Muse can talk to is the gateway (and through it, the model).
-# With WEB_ENABLED=1 the gateway also runs nanoMuse Web — a kept Muse per Cloud account, on
-# the `nanomuse-web` network next to the relay (gateway/showcase_gateway/accounts.py).
+# With WEB_ENABLED=1 the gateway also runs Peacock Mythos Web — a kept Muse per Cloud account, on
+# the `peacock-mythos-web` network next to the relay (gateway/showcase_gateway/accounts.py).
 # The gateway reaches Docker through `docker-proxy`, which lets through what starting and
 # stopping containers takes and nothing else of the daemon (no exec, images, volumes, build).
 
@@ -77,7 +77,7 @@ services:
     env_file: .env
     environment:
       INTERNAL_URL: http://gateway:8000
-      SESSIONS_NETWORK: nanomuse-sessions
+      SESSIONS_NETWORK: peacock-mythos-sessions
       TRUST_PROXY: "1"
       # whose X-Forwarded-For is the visitor's address: Caddy's, by its service name (the
       # gateway resolves it through Docker's DNS). The session containers reach the same port
@@ -136,13 +136,13 @@ networks:
   control:
     internal: true
   sessions:
-    name: nanomuse-sessions
+    name: peacock-mythos-sessions
     internal: true
-  # nanoMuse Web (gateway/accounts.py): the kept, per-account containers live here, together
-  # with the Cloud relay they sign in to (cloud/deploy/nanomuse-hk joins it too). Not internal:
+  # Peacock Mythos Web (gateway/accounts.py): the kept, per-account containers live here, together
+  # with the Cloud relay they sign in to (cloud/deploy/peacock-mythos-hk joins it too). Not internal:
   # an account's Muse may fetch pages and talk to the model like one on a phone would.
   web:
-    name: nanomuse-web
+    name: peacock-mythos-web
 
 volumes:
   caddy-data: {}

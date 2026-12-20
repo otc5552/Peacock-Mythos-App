@@ -17,7 +17,7 @@ export interface DesktopBridge {
 
 declare global {
   interface Window {
-    nanomuseDesktop?: DesktopBridge;
+    peacock-mythosDesktop?: DesktopBridge;
   }
 }
 

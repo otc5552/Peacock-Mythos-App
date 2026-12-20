@@ -42,7 +42,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Audiotrack
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.ContentCopy
-import androidx.compose.material.icons.filled.OpenInFull // nanoMuse
+import androidx.compose.material.icons.filled.OpenInFull // Peacock Mythos
 import androidx.compose.material.icons.filled.Pause
 import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material.icons.filled.PlayCircleFilled
@@ -1701,8 +1701,8 @@ private fun RenderBlock(block: MdBlock) {
             )
         }
 
-        is MdBlock.CodeBlock -> if (block.language.startsWith("nanomuse-")) { // nanoMuse: goal cards etc.
-            io.github.nanomuse.ui.chat.NanoMuseBlock(block.language, block.code)
+        is MdBlock.CodeBlock -> if (block.language.startsWith("peacock-mythos-")) { // Peacock Mythos: goal cards etc.
+            io.github.peacockmythos.ui.chat.NanoMuseBlock(block.language, block.code)
         } else {
             val clipboardManager = LocalClipboardManager.current
             var copied by remember { mutableStateOf(false) }
@@ -2684,7 +2684,7 @@ private fun RenderTable(block: MdBlock.Table) {
 
     // BoxWithConstraints (OUTSIDE horizontalScroll) reads the real viewport width —
     // inside a horizontalScroll container, maxWidth would be Constraints.Infinity.
-    var nmTableFullscreen by remember { mutableStateOf(false) } // nanoMuse: fullscreen wide-table viewer
+    var nmTableFullscreen by remember { mutableStateOf(false) } // Peacock Mythos: fullscreen wide-table viewer
     androidx.compose.foundation.layout.BoxWithConstraints(
         modifier = Modifier
             .fillMaxWidth()
@@ -2838,7 +2838,7 @@ private fun RenderTable(block: MdBlock.Table) {
             }
         }
         }
-        // nanoMuse: pinned top-end expand pill for full-screen / landscape viewing of wide tables.
+        // Peacock Mythos: pinned top-end expand pill for full-screen / landscape viewing of wide tables.
         Box(
             modifier = Modifier
                 .align(Alignment.TopEnd)
@@ -2858,8 +2858,8 @@ private fun RenderTable(block: MdBlock.Table) {
             )
         }
     }
-    if (nmTableFullscreen) { // nanoMuse: full-screen table viewer with orientation toggle
-        io.github.nanomuse.ui.chat.TableFullscreenDialog(
+    if (nmTableFullscreen) { // Peacock Mythos: full-screen table viewer with orientation toggle
+        io.github.peacockmythos.ui.chat.TableFullscreenDialog(
             headers = block.headers,
             rows = block.rows,
             rawMarkdown = block.raw,

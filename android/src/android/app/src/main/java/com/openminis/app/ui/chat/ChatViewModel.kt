@@ -13,21 +13,21 @@ import com.openminis.app.agent.Level
 import com.openminis.app.agent.ToolLoopDetector
 import com.openminis.app.browser.BrowserActionInput
 import com.openminis.app.browser.BrowserTabPool
-import io.github.nanomuse.browser.nmBrowserHandOver // nanoMuse
-import io.github.nanomuse.chat.ContextMaintenance // nanoMuse
-import io.github.nanomuse.chat.CompactHistory // nanoMuse
-import io.github.nanomuse.chat.CompactSummary // nanoMuse
-import io.github.nanomuse.chat.CompactSummaryIdleTimeoutException // nanoMuse
-import io.github.nanomuse.chat.CompactSummaryOutputException // nanoMuse
-import io.github.nanomuse.chat.ContextBudget // nanoMuse
-import io.github.nanomuse.chat.ContextEstimate // nanoMuse
-import io.github.nanomuse.chat.ContextCalibrationStore // nanoMuse
-import io.github.nanomuse.chat.ContextTrimming // nanoMuse
-import io.github.nanomuse.chat.ContextTrimStore // nanoMuse
-import io.github.nanomuse.chat.ContextUsageMeter // nanoMuse
-import io.github.nanomuse.chat.ContextErrors // nanoMuse
-import io.github.nanomuse.chat.CheckpointReplay // nanoMuse
-import io.github.nanomuse.chat.ContextTurns // nanoMuse
+import io.github.peacockmythos.browser.nmBrowserHandOver // Peacock Mythos
+import io.github.peacockmythos.chat.ContextMaintenance // Peacock Mythos
+import io.github.peacockmythos.chat.CompactHistory // Peacock Mythos
+import io.github.peacockmythos.chat.CompactSummary // Peacock Mythos
+import io.github.peacockmythos.chat.CompactSummaryIdleTimeoutException // Peacock Mythos
+import io.github.peacockmythos.chat.CompactSummaryOutputException // Peacock Mythos
+import io.github.peacockmythos.chat.ContextBudget // Peacock Mythos
+import io.github.peacockmythos.chat.ContextEstimate // Peacock Mythos
+import io.github.peacockmythos.chat.ContextCalibrationStore // Peacock Mythos
+import io.github.peacockmythos.chat.ContextTrimming // Peacock Mythos
+import io.github.peacockmythos.chat.ContextTrimStore // Peacock Mythos
+import io.github.peacockmythos.chat.ContextUsageMeter // Peacock Mythos
+import io.github.peacockmythos.chat.ContextErrors // Peacock Mythos
+import io.github.peacockmythos.chat.CheckpointReplay // Peacock Mythos
+import io.github.peacockmythos.chat.ContextTurns // Peacock Mythos
 import com.openminis.app.data.db.MessageEntity
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Compress
@@ -84,7 +84,7 @@ import kotlinx.coroutines.Job
 import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.TimeoutCancellationException
 import kotlinx.coroutines.isActive
-import kotlinx.coroutines.ensureActive // nanoMuse
+import kotlinx.coroutines.ensureActive // Peacock Mythos
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharedFlow
@@ -97,7 +97,7 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
-import kotlinx.coroutines.withTimeoutOrNull // nanoMuse
+import kotlinx.coroutines.withTimeoutOrNull // Peacock Mythos
 import kotlinx.coroutines.yield
 import org.json.JSONObject
 import java.io.ByteArrayOutputStream
@@ -113,7 +113,7 @@ class ChatViewModel(
     val memoryRepository: MemoryRepository? = null,
     val skillRepository: com.openminis.app.data.repository.SkillRepository? = null,
     val mcpRepository: com.openminis.app.data.repository.MCPRepository? = null,
-) : ViewModel(io.github.nanomuse.cloud.Provenance.scope(sessionId)) { // nanoMuse: the scope names the chat, so every model call made under it says which conversation and turn it belongs to (relay 0.31)
+) : ViewModel(io.github.peacockmythos.cloud.Provenance.scope(sessionId)) { // Peacock Mythos: the scope names the chat, so every model call made under it says which conversation and turn it belongs to (relay 0.31)
 
     companion object {
         internal const val TAG = "ChatViewModel"
@@ -140,7 +140,7 @@ class ChatViewModel(
          */
         internal const val MAX_COMPACT_LLM_CALLS = 6
 
-        // nanoMuse: OpenMinis 1.15 observes stream activity; this single deadline
+        // Peacock Mythos: OpenMinis 1.15 observes stream activity; this single deadline
         // bounds every segment together, rather than cancelling a healthy stream at 150s.
         internal const val COMPACT_MAX_TOTAL_MS = 900_000L
 
@@ -158,15 +158,15 @@ class ChatViewModel(
          * what produced the 15-20 minute apparent hang.
          */
         internal fun shouldSplitOnError(error: Throwable): Boolean {
-            // nanoMuse: silence, empty output and truncated output are not oversized input.
+            // Peacock Mythos: silence, empty output and truncated output are not oversized input.
             if (error is CompactSummaryIdleTimeoutException || error is CompactSummaryOutputException) return false
             if (error is CancellationException) return false
-            // nanoMuse: invalid request parameters do not improve when the input is halved.
+            // Peacock Mythos: invalid request parameters do not improve when the input is halved.
             if (ContextErrors.isParameterRejection(error)) return false
-            // nanoMuse: a content check saying no (the relay's `content_rejected`, a provider's
+            // Peacock Mythos: a content check saying no (the relay's `content_rejected`, a provider's
             // `DataInspectionFailed`) is about the words, not the size; halving sends the same
             // words twice, and one long chat was refused two hundred times in an hour that way.
-            if (error is LLMError.ProviderError && io.github.nanomuse.cloud.RelayRefusal.contentCheck(error.detail)) return false
+            if (error is LLMError.ProviderError && io.github.peacockmythos.cloud.RelayRefusal.contentCheck(error.detail)) return false
             if (error is LLMError) {
                 return when (error) {
                     // Never worth a smaller payload:
@@ -798,7 +798,7 @@ class ChatViewModel(
      */
     private val _canResume = MutableStateFlow(false)
     val canResume: StateFlow<Boolean> = _canResume.asStateFlow()
-    // nanoMuse: set when the turn ceiling stops a long task; the chat shows a "continue?" card.
+    // Peacock Mythos: set when the turn ceiling stops a long task; the chat shows a "continue?" card.
     private val _nmContinueAsk = MutableStateFlow<Int?>(null)
     val nmContinueAsk: StateFlow<Int?> = _nmContinueAsk.asStateFlow()
     fun nmContinue(keepGoing: Boolean) {
@@ -880,9 +880,9 @@ class ChatViewModel(
      *  this, opening a session that previously fell back mid-run flashes the
      *  default model name for one frame before the persisted binding settles. */
     private val sessionLoaded = MutableStateFlow(false)
-    val nmSessionReady: Boolean get() = sessionLoaded.value // nanoMuse: guard UI clears before a send.
+    val nmSessionReady: Boolean get() = sessionLoaded.value // Peacock Mythos: guard UI clears before a send.
 
-    // nanoMuse: automated callers must wait for history, not merely the selected provider.
+    // Peacock Mythos: automated callers must wait for history, not merely the selected provider.
     internal suspend fun nmAwaitSessionReady() {
         sessionLoaded.first { it }
     }
@@ -1133,7 +1133,7 @@ class ChatViewModel(
         val job = compactJob ?: return
         if (!job.isActive) return
         AppLogger.info(TAG, "[Compact] cancelled by user")
-        // nanoMuse: in-loop cancellation must also finalize the active bubble and resume state (#719).
+        // Peacock Mythos: in-loop cancellation must also finalize the active bubble and resume state (#719).
         if (_isStreaming.value) cancelStream()
         job.cancel(CancellationException("compact cancelled by user"))
     }
@@ -1159,7 +1159,7 @@ class ChatViewModel(
     private var currentProvider: LLMProvider? = null
     private var currentModel: LLMModel? = null
 
-    // nanoMuse: model-scoped calibration survives Continue and process restart. The request
+    // Peacock Mythos: model-scoped calibration survives Continue and process restart. The request
     // budget below is refreshed before each provider call, including model-group fallback.
     private val nmCalibrationStore by lazy { ContextCalibrationStore(context) }
     private var nmHistoryBudget: ContextBudget.Plan? = null
@@ -1232,7 +1232,7 @@ class ChatViewModel(
      * fixed list of definition objects, no I/O.
      */
     private val agentTools: List<AgentToolDefinition>
-        get() = io.github.nanomuse.chat.PromptDiet.tools(AgentTools.makeAgentTools( // nanoMuse: browser_use worded densely (PromptDiet)
+        get() = io.github.peacockmythos.chat.PromptDiet.tools(AgentTools.makeAgentTools( // Peacock Mythos: browser_use worded densely (PromptDiet)
             // [T-android-vision-group / GH#182] The main model's own vision
             // capability. When false but a Vision Group is configured, read_image
             // is still exposed and routes through the group (see
@@ -1246,8 +1246,8 @@ class ChatViewModel(
                 providerRepository, context,
             ),
             memoryEnabled = _memoryEnabled.value,
-        ) + if (io.github.nanomuse.hands.Hands.enabled(context)) { // nanoMuse: use the in-app screen tool for chat tasks.
-            listOf(io.github.nanomuse.hands.HandsChatTool.definition())
+        ) + if (io.github.peacockmythos.hands.Hands.enabled(context)) { // Peacock Mythos: use the in-app screen tool for chat tasks.
+            listOf(io.github.peacockmythos.hands.HandsChatTool.definition())
         } else emptyList())
 
     /**
@@ -1611,12 +1611,12 @@ class ChatViewModel(
     /** Live-filtered candidate list. Combines the index's [FileMentionIndex.entries]
      * with [mentionFilter] so matches refresh as the user types and as the
      * background scan emits more entries. Capped at 50 like iOS. */
-    // nanoMuse: online devices share the file menu, only for a leading mention.
+    // Peacock Mythos: online devices share the file menu, only for a leading mention.
     val mentionEntries: StateFlow<List<FileMentionIndex.Entry>> = combine(
-        fileMentionIndex.entries, _mentionFilter, _mentionAnchor, _inputText, io.github.nanomuse.hub.Hub.devices,
+        fileMentionIndex.entries, _mentionFilter, _mentionAnchor, _inputText, io.github.peacockmythos.hub.Hub.devices,
     ) { _, filter, anchor, text, devices ->
-        io.github.nanomuse.sync.DeviceMentionMenu.entries(
-            text, anchor, filter, devices.filter { it.id != io.github.nanomuse.hub.Hub.deviceId(context) },
+        io.github.peacockmythos.sync.DeviceMentionMenu.entries(
+            text, anchor, filter, devices.filter { it.id != io.github.peacockmythos.hub.Hub.deviceId(context) },
             fileMentionIndex.matches(filter, limit = 50),
         )
     }.stateIn(viewModelScope, SharingStarted.Eagerly, emptyList())
@@ -1694,7 +1694,7 @@ class ChatViewModel(
      *      on Android — persisted by the group editor but never consulted at
      *      runtime.
      */
-    // nanoMuse: resolve live overrides only for the route receiving this request. A temporary
+    // Peacock Mythos: resolve live overrides only for the route receiving this request. A temporary
     // Cloud retry or group fallback must not borrow the previous provider's model window.
     private fun nmResolvedModel(provider: LLMProvider): LLMModel =
         if (provider === currentProvider) {
@@ -1713,7 +1713,7 @@ class ChatViewModel(
         return if (groupLimit != null) minOf(window, groupLimit) else window
     }
 
-    // nanoMuse: the usage sheet follows refreshed endpoint metadata and live overrides.
+    // Peacock Mythos: the usage sheet follows refreshed endpoint metadata and live overrides.
     val currentModelMaxOutputTokens: Int?
         get() = (currentProvider?.let(::nmResolvedModel) ?: currentModel)?.maxOutputTokens
 
@@ -2108,7 +2108,7 @@ class ChatViewModel(
         noinline onFinished: ((Boolean) -> Unit)?,
         markStarted: () -> Unit,
     ) {
-        if (!sessionLoaded.value) return // nanoMuse: compaction cannot cancel the only initial restore.
+        if (!sessionLoaded.value) return // Peacock Mythos: compaction cannot cancel the only initial restore.
         AppLogger.info(TAG, "[Compact] compactAll() invoked streaming=${_isStreaming.value} compacting=${_isCompacting.value} historySize=${agentHistory.size} anchorOverride=$anchorIdxOverride inLoop=$allowDuringProcessing")
         if (_isStreaming.value && !allowDuringProcessing) {
             AppLogger.info(TAG, "[Compact] aborted: stream in progress")
@@ -2218,7 +2218,7 @@ class ChatViewModel(
         // tuned for a short one. Measured on the same truncated transcript the
         // request will carry, not the raw history.
         val transcriptChars = buildConversationTextForSummary(toCompact).length
-        // nanoMuse: the idle clock lives in CompactSummary.collect; total covers all splits.
+        // Peacock Mythos: the idle clock lives in CompactSummary.collect; total covers all splits.
         val timeoutMs = COMPACT_MAX_TOTAL_MS
         compactCallsIssued.set(0)
         _compactProgress.value = CompactProgress(
@@ -2233,7 +2233,7 @@ class ChatViewModel(
             "[Compact] starting: ${toCompact.size} entries, ${transcriptChars} transcript chars, " +
                 "timeout=${timeoutMs / 1000}s, callBudget=$MAX_COMPACT_LLM_CALLS",
         )
-        nmInvalidateSessionRestore() // nanoMuse: a committed checkpoint supersedes an idle restore.
+        nmInvalidateSessionRestore() // Peacock Mythos: a committed checkpoint supersedes an idle restore.
         compactJob = viewModelScope.launch(Dispatchers.IO) {
             // [T-android-compact-queued-drain] Only a SUCCESSFUL compact kicks
             // the queued-prompt drain below; failure/cancel/empty-summary paths
@@ -2253,7 +2253,7 @@ class ChatViewModel(
                 // including every split segment. Without it the only ceiling was
                 // the provider's 10-minute readTimeout multiplied by however
                 // many sequential segments the split produced.
-                // nanoMuse: only our own deadline returns null; provider/parent timeouts
+                // Peacock Mythos: only our own deadline returns null; provider/parent timeouts
                 // retain their cause instead of being reported as a 900-second timeout.
                 val summary = (withTimeoutOrNull(timeoutMs) {
                     generateCompactSummaryWithSplitting(
@@ -2261,12 +2261,12 @@ class ChatViewModel(
                         previousSummary = existing,
                         depth = 0,
                         summaryProvider = provider,
-                        // nanoMuse: Continue reminders carry no new task and cannot replace
+                        // Peacock Mythos: Continue reminders carry no new task and cannot replace
                         // the actual latest user request when constructing a checkpoint.
                         activeTask = if (allowDuringProcessing) history.lastOrNull(ContextTurns::isUserRequest)
                             ?.let { CompactSummary.activeTaskReference(it) } else null,
                     )
-                } ?: throw io.github.nanomuse.chat.CompactSummaryDeadlineException()).trim()
+                } ?: throw io.github.peacockmythos.chat.CompactSummaryDeadlineException()).trim()
                 if (summary.isEmpty()) {
                     withContext(Dispatchers.Main) {
                         appendSystemInfo("Compaction produced no output — try again later.", "compact")
@@ -2288,7 +2288,7 @@ class ChatViewModel(
                 // (AIChatViewModel+Compaction.swift:644-657). Walk back from
                 // the original anchorIdx until we find an entry whose id is
                 // both non-empty AND present in rawDbIds.
-                // nanoMuse: verify the checkpoint anchor against durable messages. A failed
+                // Peacock Mythos: verify the checkpoint anchor against durable messages. A failed
                 // read aborts this summary instead of committing an unverified replacement.
                 val rawDbIds = chatRepository.dao.messageIdsForSession(sid).toSet()
                 var verifiedAnchorIdx = anchorIdx
@@ -2332,7 +2332,7 @@ class ChatViewModel(
                     lastCompactedMessageId = lastCompactedDbId,
                     version = 2,
                 )
-                // nanoMuse: install only a complete, smaller checkpoint, and only after its
+                // Peacock Mythos: install only a complete, smaller checkpoint, and only after its
                 // marker is durable. Failed writes must leave the previous history usable.
                 val beforeSize = ContextEstimate.request(effectiveAgentHistory())
                 val candidate = dropOrphanedToolParts(effectiveAgentHistoryUncounted(summary, marker))
@@ -2410,7 +2410,7 @@ class ChatViewModel(
                 }
                 compactSucceeded = true
             } catch (e: CompactSummaryIdleTimeoutException) {
-                // nanoMuse: distinguish a silent stream from the absolute run deadline.
+                // Peacock Mythos: distinguish a silent stream from the absolute run deadline.
                 timedOut = true
                 withContext(Dispatchers.Main) {
                     appendSystemInfo(
@@ -2419,7 +2419,7 @@ class ChatViewModel(
                         "compact",
                     )
                 }
-            } catch (e: io.github.nanomuse.chat.CompactSummaryDeadlineException) {
+            } catch (e: io.github.peacockmythos.chat.CompactSummaryDeadlineException) {
                 // [T-android-compact-runaway] MUST precede the CancellationException
                 // arm — TimeoutCancellationException extends it, so the generic
                 // re-throw would otherwise swallow our own timeout and surface it
@@ -2430,18 +2430,18 @@ class ChatViewModel(
                 Log.w(TAG, "[Compact] timed out after ${elapsed}s ($calls model call(s) issued)")
                 withContext(Dispatchers.Main) {
                     appendSystemInfo(
-                        // nanoMuse: report timeout separately from capacity exhaustion (#719).
+                        // Peacock Mythos: report timeout separately from capacity exhaustion (#719).
                         text = context.getString(R.string.nm_context_compact_timeout, elapsed, calls),
                         iconKind = "compact",
                     )
                 }
             } catch (e: CompactSummaryOutputException) {
-                // nanoMuse: failed summaries leave the previous checkpoint intact.
+                // Peacock Mythos: failed summaries leave the previous checkpoint intact.
                 withContext(Dispatchers.Main) {
                     appendSystemInfo(context.getString(R.string.nm_context_compact_incomplete), "compact")
                 }
             } catch (e: TimeoutCancellationException) {
-                // nanoMuse: a provider-local deadline is not our 900s deadline; parent
+                // Peacock Mythos: a provider-local deadline is not our 900s deadline; parent
                 // cancellation still propagates without a misleading completion notice.
                 kotlinx.coroutines.currentCoroutineContext().ensureActive()
                 withContext(Dispatchers.Main) {
@@ -2626,14 +2626,14 @@ class ChatViewModel(
      * Emits a one-shot [requestBudgetEvent] for the UI Snackbar so the
      * user knows older images were compacted into placeholders.
      */
-    // nanoMuse: estimates use a preview with no spillover writes or user notifications (#719).
+    // Peacock Mythos: estimates use a preview with no spillover writes or user notifications (#719).
     private fun applyRequestImageBudget(
         messages: List<LLMMessage>,
         preview: Boolean = false,
     ): List<LLMMessage> {
         // Collect every image in chronological order so the planner can
         // walk in reverse and protect the most recent images.
-        // nanoMuse: `screenshot` marks a tool-result image (a screen the agent took), which the
+        // Peacock Mythos: `screenshot` marks a tool-result image (a screen the agent took), which the
         // count rule below applies to; the person's own pictures are never counted (C9).
         data class ImageRef(val msgIdx: Int, val partIdx: Int, val image: ImageBudget.BudgetImage, val screenshot: Boolean = false)
         val images = mutableListOf<ImageRef>()
@@ -2659,7 +2659,7 @@ class ChatViewModel(
                                         part.imageLinuxPath,
                                         part.imageMimeType ?: "image/jpeg",
                                     ),
-                                    screenshot = true, // nanoMuse
+                                    screenshot = true, // Peacock Mythos
                                 )
                             )
                         }
@@ -2670,8 +2670,8 @@ class ChatViewModel(
         }
         if (images.isEmpty()) return messages
 
-        // nanoMuse: the four newest screenshots only, whatever the bytes — the relay caps a request at 6 MiB (C9)
-        val plan = io.github.nanomuse.chat.ScreenshotBudget.apply(
+        // Peacock Mythos: the four newest screenshots only, whatever the bytes — the relay caps a request at 6 MiB (C9)
+        val plan = io.github.peacockmythos.chat.ScreenshotBudget.apply(
             ImageBudget.planRequestBudget(images.map { it.image }),
             images.map { it.image },
             images.map { it.screenshot },
@@ -2690,7 +2690,7 @@ class ChatViewModel(
             val existing = ref.image.linuxPath
             if (existing != null) {
                 resolvedPaths[id] = existing
-            } else if (attachmentsRoot != null && !preview) { // nanoMuse: measuring must not write images (#719).
+            } else if (attachmentsRoot != null && !preview) { // Peacock Mythos: measuring must not write images (#719).
                 resolvedPaths[id] = ImageBudget.ensureSpillover(
                     attachmentsRoot, ref.image.data, ref.image.mimeType,
                 )
@@ -2733,7 +2733,7 @@ class ChatViewModel(
             mutated[mi] = msg.copy(contentParts = newParts)
         }
 
-        if (!preview) { // nanoMuse: a size check is not a new image-budget event (#719).
+        if (!preview) { // Peacock Mythos: a size check is not a new image-budget event (#719).
             _requestBudgetEvent.tryEmit(plan)
             AppLogger.info(
                 TAG,
@@ -2752,7 +2752,7 @@ class ChatViewModel(
     private fun effectiveAgentHistory(): List<LLMMessage> =
         dropOrphanedToolParts(effectiveAgentHistoryUncounted())
 
-    // nanoMuse: explicit candidates let compaction validate a replacement before committing it.
+    // Peacock Mythos: explicit candidates let compaction validate a replacement before committing it.
     private fun effectiveAgentHistoryUncounted(
         summary: String? = _compactSummary.value,
         marker: CompactMarkerEntity? = _cachedLatestMarker,
@@ -2762,7 +2762,7 @@ class ChatViewModel(
 
         val summaryWrappedText = "<context-summary>\n" +
             "The following is a summary of the earlier conversation that was compacted to save context space.\n" +
-            // nanoMuse: the checkpoint can carry current work across an in-loop compaction.
+            // Peacock Mythos: the checkpoint can carry current work across an in-loop compaction.
             "Completed work is background. Resume only the explicitly active task if it still agrees with the latest user request. New user instructions take precedence; never revive completed, cancelled or superseded work. Avoid repeating tools whose results are already available.\n\n" +
             summary +
             "\n</context-summary>"
@@ -2792,11 +2792,11 @@ class ChatViewModel(
                 return agentHistory.toList()
             }
 
-            // nanoMuse: budget whole optional replay turns after charging the checkpoint,
+            // Peacock Mythos: budget whole optional replay turns after charging the checkpoint,
             // fixed instructions and all post-anchor messages. No 100-message cutoff or
             // silent removal of >1k tool results from the active task.
             val postAnchor = agentHistory.drop(anchorIdx + 1)
-            // nanoMuse: an internal Continue reminder does not make the real request optional.
+            // Peacock Mythos: an internal Continue reminder does not make the real request optional.
             val hasNewUser = postAnchor.any(ContextTurns::isUserRequest)
             val plan = nmHistoryBudget ?: ContextBudget.forModel(
                 effectiveContextWindowTokens() ?: 128_000,
@@ -2811,14 +2811,14 @@ class ChatViewModel(
                 agentHistory.subList(0, anchorIdx + 1),
                 maxTokens = replayBudget,
                 keepNewestTurn = !hasNewUser,
-                // nanoMuse: a manual anchor can separate a call from its uncovered result.
+                // Peacock Mythos: a manual anchor can separate a call from its uncovered result.
                 requiredToolIds = CompactHistory.externalToolResultIds(postAnchor),
             ) { messages ->
                 nmHistoryCalibration.estimate(ContextEstimate.request(
                     messages, imageTokens = BPETokenizer::countImageTokens,
                 ))
             }
-            // nanoMuse: the checkpoint covers the old steps of a very long single task.
+            // Peacock Mythos: the checkpoint covers the old steps of a very long single task.
             // Replaying its entire tool chain would undo the space the summary recovered.
             val recent = CheckpointReplay.retainCovered(wholeTurns, replayBudget) { messages ->
                 nmHistoryCalibration.estimate(ContextEstimate.request(
@@ -2833,7 +2833,7 @@ class ChatViewModel(
                     result.addAll(postAnchor.subList(0, firstUserOffset))
                 }
                 val target = postAnchor[firstUserOffset]
-                // nanoMuse: providers read structured parts when present, so inject there too (#719).
+                // Peacock Mythos: providers read structured parts when present, so inject there too (#719).
                 val injected = CompactHistory.prependSummary(target, summaryWrappedText)
                 result.add(injected)
                 if (firstUserOffset + 1 < postAnchor.size) {
@@ -3098,7 +3098,7 @@ class ChatViewModel(
      * output bodies so we stay well under any context window. Mirrors iOS
      * `buildConversationTextForSummary`.
      */
-    // nanoMuse: quote transcript records once, preserve user text, preview large tool bodies.
+    // Peacock Mythos: quote transcript records once, preserve user text, preview large tool bodies.
     private fun buildConversationTextForSummary(history: List<LLMMessage>): String =
         CompactSummary.transcript(history)
 
@@ -3121,7 +3121,7 @@ class ChatViewModel(
         summaryProvider: LLMProvider,
         activeTask: String?,
     ): String {
-        // nanoMuse: keep the previous checkpoint and current task explicit at every split.
+        // Peacock Mythos: keep the previous checkpoint and current task explicit at every split.
         val conversationText = CompactSummary.userMessage(
             buildConversationTextForSummary(messages), previousSummary, activeTask,
         )
@@ -3166,7 +3166,7 @@ class ChatViewModel(
                 TAG,
                 "[Compact] Splitting ${messages.size} messages into ${firstHalf.size} + ${secondHalf.size} (depth=$depth)",
             )
-            // nanoMuse: feed the first checkpoint into the second segment, preserving
+            // Peacock Mythos: feed the first checkpoint into the second segment, preserving
             // previous summaries without duplicating them or spending an extra merge call.
             val summary1 = generateCompactSummaryWithSplitting(
                 firstHalf, previousSummary, depth + 1, summaryProvider, activeTask,
@@ -3182,7 +3182,7 @@ class ChatViewModel(
      * summary. Throws on provider error so the splitter above can detect
      * context-too-large failures and retry with halved input.
      */
-    // nanoMuse: observe every chunk, including reasoning, instead of waiting for sendMessage.
+    // Peacock Mythos: observe every chunk, including reasoning, instead of waiting for sendMessage.
     private suspend fun generateCompactSummary(
         userMessage: String,
         provider: LLMProvider,
@@ -3192,8 +3192,8 @@ class ChatViewModel(
         val messages = listOf(LLMMessage(LLMMessage.Role.USER, userMessage))
         val window = effectiveContextWindowTokens(provider) ?: provider.model.contextWindowTokens
         val input = ContextEstimate.request(messages, prompt)
-        // nanoMuse: reserve summary output before splitting, instead of starving its completion.
-        val maxOut = io.github.nanomuse.chat.CompactSummaryBudget.outputTokens(
+        // Peacock Mythos: reserve summary output before splitting, instead of starving its completion.
+        val maxOut = io.github.peacockmythos.chat.CompactSummaryBudget.outputTokens(
             input, window, provider.effectiveMaxOutputTokens(provider.model),
         )
         return CompactSummary.collect(provider.streamMessage(
@@ -3248,7 +3248,7 @@ class ChatViewModel(
     private fun isSegmentRetryableError(error: Throwable): Boolean =
         shouldSplitOnError(error)
 
-    // nanoMuse: only explicit input overflow permits a history-changing recovery attempt.
+    // Peacock Mythos: only explicit input overflow permits a history-changing recovery attempt.
     private fun isContextTooLargeError(error: Throwable): Boolean = ContextErrors.isContextOverflow(error)
 
     /**
@@ -3319,8 +3319,8 @@ class ChatViewModel(
      * up. Mirrors iOS `pendingSendText` / `pendingSendAttachments`.
      */
     private var pendingSendText: String? = null
-    private var nmPendingFeedScope: String? = null // nanoMuse: parked alongside the composer text.
-    private var nmPendingLocalApproval = false // nanoMuse: preserve composer origin across compaction.
+    private var nmPendingFeedScope: String? = null // Peacock Mythos: parked alongside the composer text.
+    private var nmPendingLocalApproval = false // Peacock Mythos: preserve composer origin across compaction.
 
     private val _showCompactBeforeSendPrompt = MutableStateFlow(false)
     val showCompactBeforeSendPrompt: StateFlow<Boolean> = _showCompactBeforeSendPrompt.asStateFlow()
@@ -3335,10 +3335,10 @@ class ChatViewModel(
         _showCompactBeforeSendPrompt.value = false
         val text = pendingSendText ?: return
         pendingSendText = null
-        // nanoMuse: the outgoing-request guard performs one bounded attempt after the new
+        // Peacock Mythos: the outgoing-request guard performs one bounded attempt after the new
         // message is saved. A pre-send failure must not start the same attempt again (#719).
         sendMessage(text, skipContextCheck = true, feedScope = nmPendingFeedScope.also { nmPendingFeedScope = null },
-            localApproval = nmPendingLocalApproval.also { nmPendingLocalApproval = false }) // nanoMuse
+            localApproval = nmPendingLocalApproval.also { nmPendingLocalApproval = false }) // Peacock Mythos
     }
 
     /** Dialog action: send without compacting. */
@@ -3347,7 +3347,7 @@ class ChatViewModel(
         val text = pendingSendText ?: return
         pendingSendText = null
         sendMessage(text, skipContextCheck = true, feedScope = nmPendingFeedScope.also { nmPendingFeedScope = null },
-            localApproval = nmPendingLocalApproval.also { nmPendingLocalApproval = false }) // nanoMuse
+            localApproval = nmPendingLocalApproval.also { nmPendingLocalApproval = false }) // Peacock Mythos
     }
 
     /** Dialog dismissed — restore the text to the composer so it isn't lost. */
@@ -3355,10 +3355,10 @@ class ChatViewModel(
         _showCompactBeforeSendPrompt.value = false
         pendingSendText?.let { _inputText.value = it }
         pendingSendText = null
-        nmPendingLocalApproval = false // nanoMuse: a dismissed draft has no live approval scope.
+        nmPendingLocalApproval = false // Peacock Mythos: a dismissed draft has no live approval scope.
     }
 
-    // nanoMuse: local trims precede summaries, and an early failure can still leave room.
+    // Peacock Mythos: local trims precede summaries, and an early failure can still leave room.
     private suspend fun inLoopContextCheck(
         maintenance: ContextMaintenance,
         budget: ContextBudget.Plan,
@@ -3394,7 +3394,7 @@ class ChatViewModel(
      * loop cannot simply call it and continue — the next API call would read the
      * pre-compaction history and the guard would fire again immediately.
      */
-    // nanoMuse: cancelling the turn also cancels its summary; user cancellation never resumes work (#719).
+    // Peacock Mythos: cancelling the turn also cancels its summary; user cancellation never resumes work (#719).
     private suspend fun awaitCompaction(): Boolean =
         kotlinx.coroutines.suspendCancellableCoroutine { cont ->
             var resumed = false
@@ -3441,7 +3441,7 @@ class ChatViewModel(
         sessionId.substringAfter("__fld__", "").substringBefore("__grp__")
             .takeIf { it.isNotEmpty() }
 
-    // nanoMuse: observe draft promotion so presence follows the ID used by completion events.
+    // Peacock Mythos: observe draft promotion so presence follows the ID used by completion events.
     private val nmDisplayedSessionId = MutableStateFlow(sessionId)
     val displayedSessionId: StateFlow<String> = nmDisplayedSessionId.asStateFlow()
     internal var realSessionId: String = if (isDraft) "" else sessionId
@@ -3450,17 +3450,17 @@ class ChatViewModel(
             nmDisplayedSessionId.value = value.ifEmpty { sessionId }
         }
 
-    // nanoMuse: the first conversation — scripted opening, "what should I call
-    // you?", then the name chooser. Logic lives in io.github.nanomuse.onboarding;
+    // Peacock Mythos: the first conversation — scripted opening, "what should I call
+    // you?", then the name chooser. Logic lives in io.github.peacockmythos.onboarding;
     // this VM only seeds the virtual messages, intercepts the name, and appends
     // the phase addendum to the system prompt. Declared before init so
     // loadSession() can use it.
     internal val nmFirstConversation =
-        io.github.nanomuse.onboarding.FirstConversation(context, memoryRepository)
-    val nmNamingCard: StateFlow<io.github.nanomuse.onboarding.NamingCardState?>
+        io.github.peacockmythos.onboarding.FirstConversation(context, memoryRepository)
+    val nmNamingCard: StateFlow<io.github.peacockmythos.onboarding.NamingCardState?>
         get() = nmFirstConversation.namingCard
 
-    // nanoMuse: the home shell asks the composer to take focus (profile page →
+    // Peacock Mythos: the home shell asks the composer to take focus (profile page →
     // "Change avatar" pre-fills the text and wants the keyboard up).
     private val _nmFocusComposer = kotlinx.coroutines.flow.MutableSharedFlow<Unit>(extraBufferCapacity = 1)
     val nmFocusComposer: kotlinx.coroutines.flow.SharedFlow<Unit> = _nmFocusComposer
@@ -3471,10 +3471,10 @@ class ChatViewModel(
         _nmFocusComposer.tryEmit(Unit)
     }
 
-    // nanoMuse: a newer reload supersedes an older read before either publishes history.
+    // Peacock Mythos: a newer reload supersedes an older read before either publishes history.
     private var sessionLoadJob: Job? = null
 
-    // nanoMuse: synchronous mutation claims invalidate even a restore whose IO already ended.
+    // Peacock Mythos: synchronous mutation claims invalidate even a restore whose IO already ended.
     private fun nmInvalidateSessionRestore() {
         sessionLoadJob?.cancel()
         sessionLoadJob = null
@@ -3487,26 +3487,26 @@ class ChatViewModel(
 
     init {
         loadSession()
-        // nanoMuse: rows synced from the account's other devices land in this chat while it is
+        // Peacock Mythos: rows synced from the account's other devices land in this chat while it is
         // open — reloaded from the database between turns, never under a running one; what
         // arrives during a turn is shown the moment the turn ends (C8: no reload by hand).
         viewModelScope.launch {
             var nmPulledWhileStreaming = false
             launch {
-                io.github.nanomuse.sync.ConversationSync.pulled.collect { ids ->
+                io.github.peacockmythos.sync.ConversationSync.pulled.collect { ids ->
                     if (realSessionId.ifEmpty { sessionId } !in ids) return@collect
                     if (_isStreaming.value) nmPulledWhileStreaming = true else reloadSessionFromDb()
                 }
             }
             // the chat's turn count, read by the relay headers as each call goes out (Provenance)
-            viewModelScope.coroutineContext[io.github.nanomuse.cloud.Provenance.Session]?.turns = { _messages.value.count { it.role == "user" } }
+            viewModelScope.coroutineContext[io.github.peacockmythos.cloud.Provenance.Session]?.turns = { _messages.value.count { it.role == "user" } }
             var nmWasStreaming = false
             _isStreaming.collect { streaming ->
                 // the turn is over: the reply goes up and the other devices hear "done" (C9)
-                if (!streaming) io.github.nanomuse.sync.ConversationSync.turnEnded(realSessionId.ifEmpty { sessionId })
+                if (!streaming) io.github.peacockmythos.sync.ConversationSync.turnEnded(realSessionId.ifEmpty { sessionId })
                 // …and the record hears how it ended, when it ended short (TurnFeedback: a Stop was told at the Stop);
                 // only a turn that ran here counts, not the flag's first value when the chat opens
-                if (!streaming && nmWasStreaming) io.github.nanomuse.ui.feedback.TurnFeedback.turnEnded(realSessionId.ifEmpty { sessionId }, errored = _messages.value.lastOrNull()?.let { it.role == "assistant" && !it.error.isNullOrBlank() } == true)
+                if (!streaming && nmWasStreaming) io.github.peacockmythos.ui.feedback.TurnFeedback.turnEnded(realSessionId.ifEmpty { sessionId }, errored = _messages.value.lastOrNull()?.let { it.role == "assistant" && !it.error.isNullOrBlank() } == true)
                 nmWasStreaming = streaming
                 if (!streaming && nmPulledWhileStreaming) {
                     // a breath after the end: the turn's last rows are still being written
@@ -3574,7 +3574,7 @@ class ChatViewModel(
                         }
                 }
             }
-        // nanoMuse: the main chat follows the chat slot (Settings › Models, the "Use it for"
+        // Peacock Mythos: the main chat follows the chat slot (Settings › Models, the "Use it for"
         // card, a pick in a chat's picker: ModelSlots.followPick → mainChatFollows). Its row is
         // rewritten there; this view-model lives as long as the app, so it is told as well and
         // re-resolves to the group that now leads with the pick. A draft (no row yet, not opened
@@ -3583,16 +3583,16 @@ class ChatViewModel(
         // whatever the Models page says. A side chat with a row keeps its model.
         viewModelScope.launch {
             sessionLoaded.first { it }
-            io.github.nanomuse.models.ModelSlots.chatSlotWritten.collect { pick ->
+            io.github.peacockmythos.models.ModelSlots.chatSlotWritten.collect { pick ->
                 val sid = realSessionId.ifEmpty { sessionId }
-                val isMain = io.github.nanomuse.home.MainChat.isMain(context, sid)
+                val isMain = io.github.peacockmythos.home.MainChat.isMain(context, sid)
                 val isNew = realSessionId.isEmpty() && initialGroupId == null
-                if (!io.github.nanomuse.models.MainChatFollow.shouldMove(isMain, _activeEntryId.value, _selectedGroupId.value, pick, isNew)) return@collect
+                if (!io.github.peacockmythos.models.MainChatFollow.shouldMove(isMain, _activeEntryId.value, _selectedGroupId.value, pick, isNew)) return@collect
                 if (resolveProviderFromGroup(pick.groupId, pick.entryId)) {
                     _selectedGroupId.value = pick.groupId
                     val group = providerRepository.group(pick.groupId)
                     _selectedGroupName.value = group?.name ?: ""
-                    _activeEntryId.value?.let { persistBinding(io.github.nanomuse.models.MainChatFollow.binding(pick.copy(entryId = it))) }
+                    _activeEntryId.value?.let { persistBinding(io.github.peacockmythos.models.MainChatFollow.binding(pick.copy(entryId = it))) }
                     // the group's default thinking level comes along, as it does when the group is
                     // picked in this chat's own picker (applyGroupSessionDefaults) and on the
                     // iPhone; a draft has no row to write it to and keeps it in memory
@@ -3654,7 +3654,7 @@ class ChatViewModel(
                 // untouched (it has no in-group alternative to fall back to).
                 val groupBound = _selectedGroupId.value
                 val activeEntry = _activeEntryId.value
-                // nanoMuse: a member taken out of the bound group reaches the chats already
+                // Peacock Mythos: a member taken out of the bound group reaches the chats already
                 // open, too. Upstream re-resolved only when the member's provider was
                 // disabled; a group edited in Settings (the Cloud card's "Change": the
                 // recommended model swapped for another) left every open chat — the main
@@ -3692,7 +3692,7 @@ class ChatViewModel(
                         currentProvider = null
                     }
                 }
-                // nanoMuse: a chat pinned to one of the Cloud's models (the picker in the
+                // Peacock Mythos: a chat pinned to one of the Cloud's models (the picker in the
                 // chat's menu) follows the Cloud group once that model leaves it. The group
                 // is where Settings chooses the model, and a pick in the picker already
                 // moves the group (ModelSlots.followPick), so the two never disagree
@@ -3702,10 +3702,10 @@ class ChatViewModel(
                 } else {
                     null
                 }
-                if (pinned != null && io.github.nanomuse.cloud.NanoMuseCloud.owns(context, pinned)) {
+                if (pinned != null && io.github.peacockmythos.cloud.NanoMuseCloud.owns(context, pinned)) {
                     val cloudGroup = providerRepository.defaultPrimaryGroupId
                         ?.let { id -> config.modelGroups.firstOrNull { it.id == id } }
-                        ?.takeIf { it.name == io.github.nanomuse.cloud.NanoMuseCloud.LABEL && pinned.id !in it.memberEntryIds }
+                        ?.takeIf { it.name == io.github.peacockmythos.cloud.NanoMuseCloud.LABEL && pinned.id !in it.memberEntryIds }
                     if (cloudGroup != null && resolveProviderFromGroup(cloudGroup.id)) {
                         _selectedGroupId.value = cloudGroup.id
                         AppLogger.info(
@@ -3717,8 +3717,8 @@ class ChatViewModel(
                         }
                     }
                 }
-                // nanoMuse: a pin on a provider switched off since (the Cloud instance above
-                // all: Settings › Models › Use nanoMuse Cloud models) must not keep answering,
+                // Peacock Mythos: a pin on a provider switched off since (the Cloud instance above
+                // all: Settings › Models › Use Peacock Mythos Cloud models) must not keep answering,
                 // and spending, on it; upstream re-resolves group bindings only. Drop the
                 // provider so the default chain below runs; restoreFromBinding refuses the
                 // pin too, so a reload cannot bring it back.
@@ -3799,7 +3799,7 @@ class ChatViewModel(
     }
 
     /** Ensure the session exists in the database. Called before first message. */
-    // nanoMuse: called only after device authentication, never persist protection against a draft key.
+    // Peacock Mythos: called only after device authentication, never persist protection against a draft key.
     suspend fun ensureSessionForProtection(): String = ensureSession()
 
     private suspend fun ensureSession(): String {
@@ -3823,11 +3823,11 @@ class ChatViewModel(
         // sessionId so re-entering the session reuses the same instance.
         if (isDraft) {
             ChatViewModelStore.rename(sessionId, session.id)
-            nmFirstConversation.rebind(fromDraft = sessionId, toReal = session.id) // nanoMuse
-            // nanoMuse: the home shell's main chat may have been this draft;
+            nmFirstConversation.rebind(fromDraft = sessionId, toReal = session.id) // Peacock Mythos
+            // Peacock Mythos: the home shell's main chat may have been this draft;
             // prompt addenda (goal creation etc.) follow the id too.
-            io.github.nanomuse.home.MainChat.onPromoted(context, sessionId, session.id)
-            io.github.nanomuse.chat.SessionAddenda.rebind(sessionId, session.id)
+            io.github.peacockmythos.home.MainChat.onPromoted(context, sessionId, session.id)
+            io.github.peacockmythos.chat.SessionAddenda.rebind(sessionId, session.id)
             // Bring every disk/shell resource that was opened with the draft
             // id over to the real id *before* agent tools start running against
             // the persisted session — otherwise the first tool call (e.g.
@@ -3941,8 +3941,8 @@ class ChatViewModel(
     }.getOrDefault(false)
 
     private fun loadSession() {
-        if (_isStreaming.value) return // nanoMuse: never replace a live turn with a disk snapshot.
-        _nmContinueAsk.value = null // nanoMuse: the "continue?" card belongs to the session that hit the ceiling
+        if (_isStreaming.value) return // Peacock Mythos: never replace a live turn with a disk snapshot.
+        _nmContinueAsk.value = null // Peacock Mythos: the "continue?" card belongs to the session that hit the ceiling
         // T-android-crash-detected-halt: when CrashFrequencyDetector
         // tripped (#459, ≥3 crashes in last hour), skip the heavy
         // session-restore path entirely. Re-running the same persisted
@@ -3963,7 +3963,7 @@ class ChatViewModel(
             )
             return
         }
-        sessionLoadJob?.cancel() // nanoMuse: discard stale restores after sync or a retry.
+        sessionLoadJob?.cancel() // Peacock Mythos: discard stale restores after sync or a retry.
         sessionLoadJob = viewModelScope.launch {
             // [T-HANG-DIAG] timing markers to localise where session entry
             // stalls. Sentinel-tagged so a single grep -v can strip them
@@ -3999,7 +3999,7 @@ class ChatViewModel(
                     // newest-provider/newest-text-model. Was firstOrNull().
                     applyNewChatDefaultModel()
                 }
-                nmSeedFirstConversation() // nanoMuse: a fresh draft is where the first conversation starts
+                nmSeedFirstConversation() // Peacock Mythos: a fresh draft is where the first conversation starts
                 return@launch
             }
 
@@ -4034,7 +4034,7 @@ class ChatViewModel(
                         // session whose model lives on an OAuth provider unable
                         // to restore, despite being signed in.
                         val apiKey = providerRepository.usableApiKey(instance) ?: ""
-                        // nanoMuse: `&& instance.isEnabled`, so a remembered model on a provider
+                        // Peacock Mythos: `&& instance.isEnabled`, so a remembered model on a provider
                         // switched off since (the Cloud instance) falls back to the default.
                         if (providerRepository.hasAnyCredential(instance) && instance.isEnabled) {
                             currentProvider = ProviderFactory.create(instance, apiKey, entry.model, context)
@@ -4080,11 +4080,11 @@ class ChatViewModel(
             // row is large. Stays inside the existing safe-mode guard above
             // (#466/#470) — we only move work, not gating.
             val tHangDiagBeforeLoad = System.currentTimeMillis()
-            // nanoMuse: retain only parsed model/UI state and small row headers. Raw JSON
+            // Peacock Mythos: retain only parsed model/UI state and small row headers. Raw JSON
             // belongs to the current page, not a third whole-session collection or logger job.
             data class LoadedSessionData(
                 val marker: com.openminis.app.data.db.CompactMarkerEntity?,
-                val headers: List<io.github.nanomuse.chat.RestoredMessageHeader>,
+                val headers: List<io.github.peacockmythos.chat.RestoredMessageHeader>,
                 val ordered: List<ChatMessage>,
                 val llmHistory: List<LLMMessage>,
                 val loadMs: Long,
@@ -4092,11 +4092,11 @@ class ChatViewModel(
             )
             com.openminis.app.diagnostics.PerfLongCtx.step(sessionId, "db.query.begin")
             val loaded = withContext(Dispatchers.IO) {
-                // nanoMuse: a sync write cannot split the LLM and UI halves of this restore.
+                // Peacock Mythos: a sync write cannot split the LLM and UI halves of this restore.
                 var snapshot: LoadedSessionData? = null
                 chatRepository.dao.withMessageReadTransaction {
                     val tIoBeforeLoad = System.currentTimeMillis()
-                    val headers = ArrayList<io.github.nanomuse.chat.RestoredMessageHeader>()
+                    val headers = ArrayList<io.github.peacockmythos.chat.RestoredMessageHeader>()
                     val llm = ArrayList<LLMMessage>()
                     val toolResults = mutableMapOf<String, ToolResultData>()
                     var totalPartsChars = 0L
@@ -4104,14 +4104,14 @@ class ChatViewModel(
                     chatRepository.visitMessagePages(sessionId) { page ->
                         ensureActive()
                         for (entity in page) {
-                            headers.add(io.github.nanomuse.chat.RestoredMessageHeader(
+                            headers.add(io.github.peacockmythos.chat.RestoredMessageHeader(
                                 entity.id, entity.createdAt,
                             ))
                             totalPartsChars += entity.partsJson.length
                             maxChars = maxOf(maxChars, entity.partsJson.length)
                             val modelMessage = entity.toLLMMessage()
                             llm.add(modelMessage)
-                            // nanoMuse: reuse parsed result strings instead of parsing and retaining
+                            // Peacock Mythos: reuse parsed result strings instead of parsing and retaining
                             // another full copy of every tool output just for the UI previews.
                             for (part in modelMessage.contentParts) {
                                 if (part is AgentContentPart.ToolResult && part.id.isNotEmpty()) {
@@ -4140,7 +4140,7 @@ class ChatViewModel(
                 }
                 checkNotNull(snapshot)
             }
-            if (_isStreaming.value) return@launch // nanoMuse: a send may have started during IO.
+            if (_isStreaming.value) return@launch // Peacock Mythos: a send may have started during IO.
             val ordered = loaded.ordered
 
             // Restore the most-recent compact summary, if any, so the first
@@ -4149,7 +4149,7 @@ class ChatViewModel(
             // out every UI message that falls before the marker's boundary —
             // mirrors iOS Phase 2.5 restore (AIChatViewModel.swift:3360+).
             val marker = loaded.marker
-            var restoredMarker = marker // nanoMuse: publish a self-healed marker with its matching history.
+            var restoredMarker = marker // Peacock Mythos: publish a self-healed marker with its matching history.
 
             com.openminis.app.diagnostics.PerfLongCtx.step(
                 sessionId,
@@ -4175,7 +4175,7 @@ class ChatViewModel(
                 }
                 applyCompactMarkerGraying(ordered, marker, loaded.headers, historyDbIds) { restoredMarker = it }
             }
-            // nanoMuse: publish without suspending after the last IO operation. A live
+            // Peacock Mythos: publish without suspending after the last IO operation. A live
             // turn or superseding reload must not be replaced by this older snapshot.
             ensureActive()
             if (_isStreaming.value) return@launch
@@ -4187,7 +4187,7 @@ class ChatViewModel(
             _messages.value = restoredMessages
             println("[T-HANG-DIAG] agentHistory restored session=$sessionId count=${agentHistory.size} " +
                 "loadMs=${loaded.loadMs} transformMs=${loaded.transformMs}")
-            nmSeedFirstConversation() // nanoMuse: re-seat the virtual opening in the session it belongs to
+            nmSeedFirstConversation() // Peacock Mythos: re-seat the virtual opening in the session it belongs to
 
             // Cold-start interrupt detection: an agent loop that was killed by
             // the OS (or app force-quit) leaves agentHistory in one of four
@@ -4212,10 +4212,10 @@ class ChatViewModel(
             // while a request is genuinely in flight THERE. Without it, Case D
             // would light Resume on a turn that is merely still waiting.
             val trackerActive = SessionActivityTracker.isActive(activeSessionId)
-            // nanoMuse: a tail another device wrote (a message synced in while that device
+            // Peacock Mythos: a tail another device wrote (a message synced in while that device
             // works on it) is not this phone's turn — no Resume banner, no PAUSED badge (C9).
             val nmRemoteTail = lastEntry != null &&
-                io.github.nanomuse.sync.RemoteRows.isRemote(context, activeSessionId, lastEntry.dbMessageId)
+                io.github.peacockmythos.sync.RemoteRows.isRemote(context, activeSessionId, lastEntry.dbMessageId)
             if (lastEntry != null && !_isStreaming.value && !trackerActive && !nmRemoteTail) {
                 val isInterrupted = when (lastEntry.role) {
                     LLMMessage.Role.USER -> {
@@ -4303,7 +4303,7 @@ class ChatViewModel(
                 // T201: open the gate even on early `return@launch` (draft path,
                 // missing-session path) and on exception, so the init-time
                 // config.collect can never deadlock waiting for us.
-                if (isActive) sessionLoaded.value = true // nanoMuse: stale reloads cannot open the gate.
+                if (isActive) sessionLoaded.value = true // Peacock Mythos: stale reloads cannot open the gate.
                 // [T-HANG-DIAG] total time spent in loadSession from ENTER to
                 // either successful completion or early return. tHangDiagStart
                 // was captured just inside `try` so this covers the whole
@@ -4366,9 +4366,9 @@ class ChatViewModel(
     private suspend fun applyCompactMarkerGraying(
         messages: List<ChatMessage>,
         marker: com.openminis.app.data.db.CompactMarkerEntity,
-        rawMessages: List<io.github.nanomuse.chat.RestoredMessageHeader>,
+        rawMessages: List<io.github.peacockmythos.chat.RestoredMessageHeader>,
         historyDbIds: Set<String>,
-        onHealed: (com.openminis.app.data.db.CompactMarkerEntity) -> Unit, // nanoMuse: defer state publication.
+        onHealed: (com.openminis.app.data.db.CompactMarkerEntity) -> Unit, // Peacock Mythos: defer state publication.
     ): List<ChatMessage> {
         // Some legacy rows have empty-string boundaries instead of NULL —
         // treat both as "no boundary" so the compactAll path below kicks in.
@@ -4473,7 +4473,7 @@ class ChatViewModel(
         if (healedMarker != null) {
             runCatching { chatRepository.dao.updateCompactMarker(healedMarker) }
                 .onFailure { Log.w(TAG, "updateCompactMarker (self-heal) failed: ${it.message}") }
-            // nanoMuse: the caller publishes this with the matching restored history.
+            // Peacock Mythos: the caller publishes this with the matching restored history.
             onHealed(healedMarker)
         }
 
@@ -4528,12 +4528,12 @@ class ChatViewModel(
      *
      * Mirrors iOS AIChatViewModel+Compaction.swift:125.
      */
-    // nanoMuse: checkpoint recovery needs row headers, never raw JSON bodies.
+    // Peacock Mythos: checkpoint recovery needs row headers, never raw JSON bodies.
     private fun anchorByCreatedAt(
-        rawMessages: List<io.github.nanomuse.chat.RestoredMessageHeader>,
+        rawMessages: List<io.github.peacockmythos.chat.RestoredMessageHeader>,
         markerCreatedAt: Long,
         historyDbIds: Set<String>,
-    ): io.github.nanomuse.chat.RestoredMessageHeader? {
+    ): io.github.peacockmythos.chat.RestoredMessageHeader? {
         return rawMessages.lastOrNull { raw ->
             raw.createdAt < markerCreatedAt &&
                 (historyDbIds.isEmpty() || raw.id in historyDbIds)
@@ -4549,11 +4549,11 @@ class ChatViewModel(
      *
      * Mirrors iOS AIChatViewModel+Compaction.swift:150.
      */
-    // nanoMuse: the healed pointer uses the same lightweight persisted row headers.
+    // Peacock Mythos: the healed pointer uses the same lightweight persisted row headers.
     private fun rewriteMarkerForHeal(
         original: com.openminis.app.data.db.CompactMarkerEntity,
-        newAnchor: io.github.nanomuse.chat.RestoredMessageHeader,
-        lastRaw: io.github.nanomuse.chat.RestoredMessageHeader?,
+        newAnchor: io.github.peacockmythos.chat.RestoredMessageHeader,
+        lastRaw: io.github.peacockmythos.chat.RestoredMessageHeader?,
     ): com.openminis.app.data.db.CompactMarkerEntity {
         // Legacy sort-order fallback writes a past-end sentinel so any
         // hypothetical v1 reader sees "everything compacted, nothing
@@ -4590,7 +4590,7 @@ class ChatViewModel(
                     // [T-android-group-resolve-skip-uncredentialed] An explicit
                     // entry pin on an OAuth provider must restore too.
                     if (!providerRepository.hasAnyCredential(instance)) return false
-                    // nanoMuse: a pin on a provider that is switched off falls back to the
+                    // Peacock Mythos: a pin on a provider that is switched off falls back to the
                     // default, as a group binding does; the Cloud instance switched off in
                     // Settings › Models must not answer a chat that once pinned one of its models.
                     if (!instance.isEnabled) return false
@@ -4934,11 +4934,11 @@ class ChatViewModel(
      * Cancels any in-flight stream first so the UI doesn't race the wipe.
      */
     fun clearChat() {
-        if (!sessionLoaded.value) return // nanoMuse: keep drafts/history intact until initial restore completes.
-        nmInvalidateSessionRestore() // nanoMuse: Clear must also cancel an idle snapshot read.
+        if (!sessionLoaded.value) return // Peacock Mythos: keep drafts/history intact until initial restore completes.
+        nmInvalidateSessionRestore() // Peacock Mythos: Clear must also cancel an idle snapshot read.
         if (_isStreaming.value) cancelStream()
         val sid = activeSessionId
-        io.github.nanomuse.guard.Grants.clearSession(sid) // nanoMuse: "allow for this chat" ends with the chat
+        io.github.peacockmythos.guard.Grants.clearSession(sid) // Peacock Mythos: "allow for this chat" ends with the chat
         // T-streaming-side-channel: ensure no stale stream delta survives a
         // session wipe; the messages list is about to be cleared, so any
         // pending key would be orphaned.
@@ -4953,7 +4953,7 @@ class ChatViewModel(
         _cachedLatestMarker = null
         toolLoopDetector.reset()
         _canResume.value = false
-        _nmContinueAsk.value = null // nanoMuse
+        _nmContinueAsk.value = null // Peacock Mythos
         _attachments.value = emptyList()
         _promptQueue.value = emptyList()
         _hasInjectedShareContent.value = false
@@ -4970,8 +4970,8 @@ class ChatViewModel(
         runCatching {
             java.io.File(context.filesDir, "browser_tabs/$sid.json").delete()
         }
-        // nanoMuse: invalidate completed and in-flight Hands notes before clearing this conversation.
-        io.github.nanomuse.hands.HandsRunMemory.shared.clear(sid)
+        // Peacock Mythos: invalidate completed and in-flight Hands notes before clearing this conversation.
+        io.github.peacockmythos.hands.HandsRunMemory.shared.clear(sid)
         // Persist: drop messages + compact markers. Files (workspace,
         // attachments, offloads) intentionally retained.
         viewModelScope.launch {
@@ -5088,7 +5088,7 @@ class ChatViewModel(
      * of truth.
      */
     fun rerunFromToolBlock(assistantMessageId: String, blockId: String): Boolean {
-        if (!sessionLoaded.value || _isStreaming.value) return false // nanoMuse: wait for initial history.
+        if (!sessionLoaded.value || _isStreaming.value) return false // Peacock Mythos: wait for initial history.
         val messages = _messages.value
         val asstIdx = messages.indexOfFirst { it.id == assistantMessageId }
         if (asstIdx < 0) return false
@@ -5135,11 +5135,11 @@ class ChatViewModel(
 
         val initialProvider = currentProvider
         if (initialProvider == null) {
-            _error.value = context.getString(R.string.nm_chat_no_model) // nanoMuse: where to fix it, in the person's language
+            _error.value = context.getString(R.string.nm_chat_no_model) // Peacock Mythos: where to fix it, in the person's language
             return false
         }
         _canResume.value = false
-        _nmContinueAsk.value = null // nanoMuse
+        _nmContinueAsk.value = null // Peacock Mythos
         _error.value = null
 
         // T149 parity: revoke memory_writes in the parts we're about to drop
@@ -5157,7 +5157,7 @@ class ChatViewModel(
         // Claim the streaming flag synchronously so a rapid second tap is
         // rejected by the entry guard (same rationale as retryFromMessage T145).
         AppLogger.info(TAG_STREAM, "rerunFromToolBlock _isStreaming=true (sync, sid=$activeSessionId)")
-        nmStartStreaming() // nanoMuse: a live turn supersedes a disk reload.
+        nmStartStreaming() // Peacock Mythos: a live turn supersedes a disk reload.
 
         viewModelScope.launch {
             var streamLaunched = false
@@ -5288,10 +5288,10 @@ class ChatViewModel(
      * Mirrors iOS's edit/retry behavior — no duplicate user messages.
      */
     fun retryFromMessage(messageId: String) {
-        if (!sessionLoaded.value) return // nanoMuse: keep drafts/history intact until initial restore completes.
+        if (!sessionLoaded.value) return // Peacock Mythos: keep drafts/history intact until initial restore completes.
         if (_isStreaming.value) return
         _canResume.value = false
-        _nmContinueAsk.value = null // nanoMuse
+        _nmContinueAsk.value = null // Peacock Mythos
         val messages = _messages.value
         val index = messages.indexOfFirst { it.id == messageId }
         if (index < 0) return
@@ -5302,7 +5302,7 @@ class ChatViewModel(
 
         val initialProvider = currentProvider
         if (initialProvider == null) {
-            _error.value = context.getString(R.string.nm_chat_no_model) // nanoMuse: where to fix it, in the person's language
+            _error.value = context.getString(R.string.nm_chat_no_model) // Peacock Mythos: where to fix it, in the person's language
             return
         }
         val provider: LLMProvider = initialProvider
@@ -5346,7 +5346,7 @@ class ChatViewModel(
         // The orphaned first job's `_isStreaming = false` at completion would
         // then flip the UI to "stopped" while the second job was still running.
         AppLogger.info(TAG_STREAM, "retry _isStreaming=true (sync, sid=$activeSessionId)")
-        nmStartStreaming() // nanoMuse: a live turn supersedes a disk reload.
+        nmStartStreaming() // Peacock Mythos: a live turn supersedes a disk reload.
 
         viewModelScope.launch {
             // If setup throws before the inner streamJob is launched, the
@@ -5438,10 +5438,10 @@ class ChatViewModel(
      * [agentHistory] describing messages that no longer exist.
      */
     fun deleteFromMessage(messageId: String) {
-        if (!sessionLoaded.value) return // nanoMuse: keep drafts/history intact until initial restore completes.
+        if (!sessionLoaded.value) return // Peacock Mythos: keep drafts/history intact until initial restore completes.
         if (_isStreaming.value) return
         _canResume.value = false
-        _nmContinueAsk.value = null // nanoMuse
+        _nmContinueAsk.value = null // Peacock Mythos
         val messages = _messages.value
         val index = messages.indexOfFirst { it.id == messageId }
         if (index < 0) return
@@ -5449,7 +5449,7 @@ class ChatViewModel(
         // Snapshot what's about to go so any memory_write tool blocks inside
         // can be revoked — otherwise the on-disk daily log keeps entries from
         // messages the user just deleted.
-        nmInvalidateSessionRestore() // nanoMuse: deleted history cannot return from an older reload.
+        nmInvalidateSessionRestore() // Peacock Mythos: deleted history cannot return from an older reload.
         val deletedMessages = messages.subList(index, messages.size).toList()
 
         // Truncate the UI to everything BEFORE the target message, and drop
@@ -5599,7 +5599,7 @@ class ChatViewModel(
 
         val baseSystemPrompt = buildSystemPrompt()
         val systemPrompt = if ((provider as? com.openminis.app.provider.anthropic.AnthropicProvider)?.isOAuth == true) {
-            val prefix = io.github.nanomuse.cloud.ClaudeSignIn.identifier // nanoMuse: empty on a build without it, never throws; the provider refuses the send (#373)
+            val prefix = io.github.peacockmythos.cloud.ClaudeSignIn.identifier // Peacock Mythos: empty on a build without it, never throws; the provider refuses the send (#373)
             if (baseSystemPrompt?.startsWith(prefix) == true) baseSystemPrompt
             else "$prefix\n\n${baseSystemPrompt ?: ""}"
         } else baseSystemPrompt
@@ -5685,7 +5685,7 @@ class ChatViewModel(
      * Mirrors iOS AIChatViewModel.editMessage(_:) (L2468).
      */
     fun editMessage(messageId: String): String? {
-        if (!sessionLoaded.value) return null // nanoMuse: keep drafts/history intact until initial restore completes.
+        if (!sessionLoaded.value) return null // Peacock Mythos: keep drafts/history intact until initial restore completes.
         if (_isStreaming.value) return null
         val msg = _messages.value.firstOrNull { it.id == messageId } ?: return null
         if (msg.role != "user") return null
@@ -5898,7 +5898,7 @@ class ChatViewModel(
      * current agent loop finishes, drainQueuedPrompts() consumes the queue.
      * Mirrors iOS AIChatViewModel.enqueuePrompt().
      */
-    fun enqueuePrompt(text: String, feedScope: String? = null, localApproval: Boolean = false) { // nanoMuse: background callers have no local receipt.
+    fun enqueuePrompt(text: String, feedScope: String? = null, localApproval: Boolean = false) { // Peacock Mythos: background callers have no local receipt.
         val trimmed = text.trim()
         val pendingAttachments = _attachments.value
         if ((trimmed.isBlank() && pendingAttachments.isEmpty()) || !_isStreaming.value) return
@@ -5907,8 +5907,8 @@ class ChatViewModel(
             id = "queued_${System.currentTimeMillis()}_${(Math.random() * 1_000_000).toInt()}",
             text = trimmed,
             attachments = pendingAttachments,
-            feedScope = feedScope, // nanoMuse: preserve local composer origin while queued.
-            localApproval = localApproval, // nanoMuse: preserve the origin through the queue.
+            feedScope = feedScope, // Peacock Mythos: preserve local composer origin while queued.
+            localApproval = localApproval, // Peacock Mythos: preserve the origin through the queue.
         )
         _promptQueue.value = _promptQueue.value + prompt
 
@@ -6061,12 +6061,12 @@ class ChatViewModel(
             bodyPartsJson = queuedPaste?.partsJson,
         )
         val userEntity = chatRepository.appendMessage(sid, "user", userPartsJson)
-        // nanoMuse: an injected non-composer turn cannot inherit the previous turn's local receipt.
+        // Peacock Mythos: an injected non-composer turn cannot inherit the previous turn's local receipt.
         if (queued.any { !it.localApproval }) {
-            kotlin.coroutines.coroutineContext[io.github.nanomuse.guard.LocalApprovalScope]?.enabled = false
+            kotlin.coroutines.coroutineContext[io.github.peacockmythos.guard.LocalApprovalScope]?.enabled = false
         }
-        io.github.nanomuse.feed.FeedChatEvidence.recorded(context, queued.map { it.feedScope }.distinct().singleOrNull(), userEntity, _memoryEnabled.value) // nanoMuse: only wholly composer-authored turns.
-        io.github.nanomuse.sync.ConversationSync.sent(sid) // nanoMuse: pushed at send (C8), then "working" (C9)
+        io.github.peacockmythos.feed.FeedChatEvidence.recorded(context, queued.map { it.feedScope }.distinct().singleOrNull(), userEntity, _memoryEnabled.value) // Peacock Mythos: only wholly composer-authored turns.
+        io.github.peacockmythos.sync.ConversationSync.sent(sid) // Peacock Mythos: pushed at send (C8), then "working" (C9)
         agentHistory.add(
             LLMMessage(
                 role = LLMMessage.Role.USER,
@@ -6213,8 +6213,8 @@ class ChatViewModel(
                 bodyPartsJson = drainPaste?.partsJson,
             )
             val savedUser = chatRepository.appendMessage(sid, "user", userPartsJson)
-            io.github.nanomuse.feed.FeedChatEvidence.recorded(context, queued.map { it.feedScope }.distinct().singleOrNull(), savedUser, _memoryEnabled.value) // nanoMuse
-            io.github.nanomuse.sync.ConversationSync.sent(sid) // nanoMuse: pushed at send (C8), then "working" (C9)
+            io.github.peacockmythos.feed.FeedChatEvidence.recorded(context, queued.map { it.feedScope }.distinct().singleOrNull(), savedUser, _memoryEnabled.value) // Peacock Mythos
+            io.github.peacockmythos.sync.ConversationSync.sent(sid) // Peacock Mythos: pushed at send (C8), then "working" (C9)
 
             agentHistory.add(LLMMessage(
                 role = LLMMessage.Role.USER,
@@ -6227,10 +6227,10 @@ class ChatViewModel(
             ))
 
             try {
-                // nanoMuse: merge only wholly local prompts into a quiet turn.
-                withContext(io.github.nanomuse.guard.LocalApprovalScope(
+                // Peacock Mythos: merge only wholly local prompts into a quiet turn.
+                withContext(io.github.peacockmythos.guard.LocalApprovalScope(
                     queued.all { it.localApproval },
-                    io.github.nanomuse.guard.SafetyLevels.userProvidedMatcher { _messages.value.asSequence().filter { it.role == "user" }.map { it.content }.toList() },
+                    io.github.peacockmythos.guard.SafetyLevels.userProvidedMatcher { _messages.value.asSequence().filter { it.role == "user" }.map { it.content }.toList() },
                 )) {
                     runAgentLoop(
                         provider = provider,
@@ -6239,7 +6239,7 @@ class ChatViewModel(
                         fallbackStrategy = fallbackStrategy,
                     )
                 }
-                nmAfterTurn() // nanoMuse: queued prompts complete turns too
+                nmAfterTurn() // Peacock Mythos: queued prompts complete turns too
             } catch (e: CancellationException) {
                 Log.d(TAG, "Agent loop (queued-drain) cancelled")
                 // Cancel mid-drain: cancelStream() will check _promptQueue
@@ -6254,7 +6254,7 @@ class ChatViewModel(
         }
     }
 
-    // nanoMuse: StarPrompt counts a task only for a turn the person started (composer, idea or
+    // Peacock Mythos: StarPrompt counts a task only for a turn the person started (composer, idea or
     // goal card) after the first conversation was over. The screens mark that just before
     // sendMessage; routines, the feed and goal checks (HeadlessChatRunner) never do, and the
     // screen takes the flag back when the stream ends.
@@ -6263,20 +6263,20 @@ class ChatViewModel(
     fun nmMarkPersonTurn() {
         val fc = nmFirstConversation
         val sid = realSessionId.ifEmpty { sessionId }
-        nmCountableTurn = io.github.nanomuse.community.StarPrompt.Gate.countsAsTask(
+        nmCountableTurn = io.github.peacockmythos.community.StarPrompt.Gate.countsAsTask(
             personStarted = true,
-            firstConversationOver = !fc.isBoundTo(sid) || fc.phase == io.github.nanomuse.onboarding.Phase.DONE,
+            firstConversationOver = !fc.isBoundTo(sid) || fc.phase == io.github.peacockmythos.onboarding.Phase.DONE,
         )
     }
 
     /** Whether the turn that just ended was one of the person's; reading it clears it. */
     fun nmTakeCountableTurn(): Boolean = nmCountableTurn.also { nmCountableTurn = false }
 
-    // nanoMuse: cancellation targets the receipt belonging to the current stream.
-    private var nmHeadlessReceipt: io.github.nanomuse.hub.HeadlessTurn.Receipt? = null
+    // Peacock Mythos: cancellation targets the receipt belonging to the current stream.
+    private var nmHeadlessReceipt: io.github.peacockmythos.hub.HeadlessTurn.Receipt? = null
 
-    // nanoMuse: persistent remote turns must start now and own their saved user row.
-    internal fun nmSendHeadless(text: String, receipt: io.github.nanomuse.hub.HeadlessTurn.Receipt) {
+    // Peacock Mythos: persistent remote turns must start now and own their saved user row.
+    internal fun nmSendHeadless(text: String, receipt: io.github.peacockmythos.hub.HeadlessTurn.Receipt) {
         if (!sessionLoaded.value || _isStreaming.value || _isCompacting.value || nmHeadlessReceipt?.pending == true || text.isBlank()) return
         if (checkContextBeforeSend() == PreSendContextAction.ASK_USER) return
         // Auto-compaction still runs in the normal outgoing-request guard. Do not
@@ -6284,44 +6284,44 @@ class ChatViewModel(
         sendMessage(text, skipContextCheck = true, headless = receipt)
     }
 
-    // nanoMuse: an expired wait cannot cancel a later local or remote turn.
-    internal fun nmCancelHeadless(receipt: io.github.nanomuse.hub.HeadlessTurn.Receipt) {
+    // Peacock Mythos: an expired wait cannot cancel a later local or remote turn.
+    internal fun nmCancelHeadless(receipt: io.github.peacockmythos.hub.HeadlessTurn.Receipt) {
         if (nmHeadlessReceipt === receipt) nmCancelHeadless(receipt.turnId)
     }
 
-    // nanoMuse: remote Stop cannot end local queued work after its own turn completed.
+    // Peacock Mythos: remote Stop cannot end local queued work after its own turn completed.
     internal fun nmCancelHeadless(turnId: String): Boolean =
-        io.github.nanomuse.hub.HeadlessTurn.stop(nmHeadlessReceipt, turnId) { cancelStream() }
+        io.github.peacockmythos.hub.HeadlessTurn.stop(nmHeadlessReceipt, turnId) { cancelStream() }
 
-    // nanoMuse: only a send from the local composer may nominate personal Feed material.
+    // Peacock Mythos: only a send from the local composer may nominate personal Feed material.
     fun sendMessage(text: String) = nmRouteMessage(text, null)
     fun nmSendComposer(text: String) = nmRouteMessage(text,
-        io.github.nanomuse.feed.FeedChatEvidence.scope(context, realSessionId.ifEmpty { sessionId }, _memoryEnabled.value),
+        io.github.peacockmythos.feed.FeedChatEvidence.scope(context, realSessionId.ifEmpty { sessionId }, _memoryEnabled.value),
         localApproval = true)
     private fun nmRouteMessage(text: String, feedScope: String?, localApproval: Boolean = false) {
-        if (!sessionLoaded.value) return // nanoMuse: keep drafts/history intact until initial restore completes.
-        // nanoMuse: explicit device work is routed before any local model or avatar action.
-        if (nmRemoteBridge.send(text, io.github.nanomuse.hub.Hub.others(context),
+        if (!sessionLoaded.value) return // Peacock Mythos: keep drafts/history intact until initial restore completes.
+        // Peacock Mythos: explicit device work is routed before any local model or avatar action.
+        if (nmRemoteBridge.send(text, io.github.peacockmythos.hub.Hub.others(context),
                 _attachments.value.isNotEmpty() || _pastedTexts.value.isNotEmpty(), _isCompacting.value)) return
-        if (_isStreaming.value) { enqueuePrompt(text, feedScope, localApproval); return } // nanoMuse: carry the author through the queue.
+        if (_isStreaming.value) { enqueuePrompt(text, feedScope, localApproval); return } // Peacock Mythos: carry the author through the queue.
         if (nmInterceptAvatar(text)) { nmCountableTurn = false; return }
-        sendMessage(text, skipContextCheck = false, feedScope = feedScope, localApproval = localApproval) // nanoMuse: composer origin.
+        sendMessage(text, skipContextCheck = false, feedScope = feedScope, localApproval = localApproval) // Peacock Mythos: composer origin.
     }
 
-    // nanoMuse: only the adapter touches upstream state; the lifecycle lives in RemoteChatBridge.
-    private val nmRemoteBridge: io.github.nanomuse.sync.RemoteChatBridge by lazy {
-        val host = object : io.github.nanomuse.sync.RemoteChatBridge.Host {
+    // Peacock Mythos: only the adapter touches upstream state; the lifecycle lives in RemoteChatBridge.
+    private val nmRemoteBridge: io.github.peacockmythos.sync.RemoteChatBridge by lazy {
+        val host = object : io.github.peacockmythos.sync.RemoteChatBridge.Host {
             override val busy: Boolean get() = _isStreaming.value
             override fun setBusy(value: Boolean) {
-                if (value) nmStartStreaming() else _isStreaming.value = false // nanoMuse: invalidate stale restores.
+                if (value) nmStartStreaming() else _isStreaming.value = false // Peacock Mythos: invalidate stale restores.
             }
-            override fun error(issue: io.github.nanomuse.sync.RemoteChatBridge.Issue, device: String) {
+            override fun error(issue: io.github.peacockmythos.sync.RemoteChatBridge.Issue, device: String) {
                 val resource = when (issue) {
-                    io.github.nanomuse.sync.RemoteChatBridge.Issue.AMBIGUOUS -> R.string.nm_remote_ambiguous
-                    io.github.nanomuse.sync.RemoteChatBridge.Issue.OFFLINE -> R.string.nm_remote_offline
-                    io.github.nanomuse.sync.RemoteChatBridge.Issue.ATTACHMENTS -> R.string.nm_remote_attachments
-                    io.github.nanomuse.sync.RemoteChatBridge.Issue.BUSY -> R.string.nm_remote_chat_busy
-                    io.github.nanomuse.sync.RemoteChatBridge.Issue.FAILED -> R.string.nm_hub_err_generic
+                    io.github.peacockmythos.sync.RemoteChatBridge.Issue.AMBIGUOUS -> R.string.nm_remote_ambiguous
+                    io.github.peacockmythos.sync.RemoteChatBridge.Issue.OFFLINE -> R.string.nm_remote_offline
+                    io.github.peacockmythos.sync.RemoteChatBridge.Issue.ATTACHMENTS -> R.string.nm_remote_attachments
+                    io.github.peacockmythos.sync.RemoteChatBridge.Issue.BUSY -> R.string.nm_remote_chat_busy
+                    io.github.peacockmythos.sync.RemoteChatBridge.Issue.FAILED -> R.string.nm_hub_err_generic
                 }
                 _error.value = context.getString(resource, device)
             }
@@ -6339,12 +6339,12 @@ class ChatViewModel(
                 publishOverlayReplyExcerpt(sessionId)
                 SessionActivityTracker.setInactive(sessionId)
             }
-            override fun show(id: String, task: io.github.nanomuse.sync.RemoteChatBridge.Task) {
+            override fun show(id: String, task: io.github.peacockmythos.sync.RemoteChatBridge.Task) {
                 val message = ChatMessage(id = "nm_remote_$id", role = "assistant", content = task.text,
                     toolBlocks = task.blocks, isStreaming = true, isAwaitingModelResponse = task.blocks.size <= 1)
                 _messages.value = if (_messages.value.any { it.id == message.id }) _messages.value.map { if (it.id == message.id) message else it } else _messages.value + message
             }
-            override suspend fun finish(sessionId: String, id: String, task: io.github.nanomuse.sync.RemoteChatBridge.Task) {
+            override suspend fun finish(sessionId: String, id: String, task: io.github.peacockmythos.sync.RemoteChatBridge.Task) {
                 nmAppendAssistantLine(sessionId, task.text)
                 val savedId = _messages.value.lastOrNull()?.id
                 _messages.value = _messages.value.filterNot { it.id == "nm_remote_$id" }.map {
@@ -6353,8 +6353,8 @@ class ChatViewModel(
             }
             override fun afterTurn() { nmSendNextQueued() }
         }
-        io.github.nanomuse.sync.RemoteChatBridge(viewModelScope, host) { device, text, id ->
-            io.github.nanomuse.sync.RemoteTaskChat(context, device, text, id)
+        io.github.peacockmythos.sync.RemoteChatBridge(viewModelScope, host) { device, text, id ->
+            io.github.peacockmythos.sync.RemoteTaskChat(context, device, text, id)
         }
     }
 
@@ -6366,18 +6366,18 @@ class ChatViewModel(
         val draft = _inputText.value
         val draftAttachments = _attachments.value
         _attachments.value = next.attachments
-        nmRouteMessage(next.text, next.feedScope, next.localApproval) // nanoMuse: restore the origin of this queued message.
+        nmRouteMessage(next.text, next.feedScope, next.localApproval) // Peacock Mythos: restore the origin of this queued message.
         if (_inputText.value.isEmpty() || _inputText.value == draft) {
             _inputText.value = draft
             _attachments.value = draftAttachments
         }
     }
 
-    // ─── nanoMuse: changing the face from the chat ─────────────────────────
-    // See io.github.nanomuse.avatar.AvatarFlow. The request and the pick are
+    // ─── Peacock Mythos: changing the face from the chat ─────────────────────────
+    // See io.github.peacockmythos.avatar.AvatarFlow. The request and the pick are
     // persisted as ordinary user/assistant messages (so the history stays
     // consistent and the model later sees what happened); the options card is
-    // virtual while the choice is open and is persisted as a `nanomuse-avatar`
+    // virtual while the choice is open and is persisted as a `peacock-mythos-avatar`
     // fence once made. The share card is virtual only — the profile page has
     // the same share button.
 
@@ -6390,13 +6390,13 @@ class ChatViewModel(
     private var nmPendingFace: NmPendingFace? = null
 
     private fun nmInterceptAvatar(text: String): Boolean {
-        val flow = io.github.nanomuse.avatar.AvatarFlow
+        val flow = io.github.peacockmythos.avatar.AvatarFlow
         val sid = realSessionId.ifEmpty { sessionId }
         // A pick or "again" while the options are up in this chat.
-        if (realSessionId.isNotEmpty() && flow.stage.value is io.github.nanomuse.avatar.AvatarFlow.Stage.Choosing && flow.isActiveIn(sid)) {
+        if (realSessionId.isNotEmpty() && flow.stage.value is io.github.peacockmythos.avatar.AvatarFlow.Stage.Choosing && flow.isActiveIn(sid)) {
             when (val c = flow.parseChoice(text)) {
-                is io.github.nanomuse.avatar.AvatarFlow.Choice.Index -> {
-                    if (io.github.nanomuse.avatar.AvatarStudio.slots.value.getOrNull(c.index) is io.github.nanomuse.avatar.AvatarStudio.Slot.Ready) {
+                is io.github.peacockmythos.avatar.AvatarFlow.Choice.Index -> {
+                    if (io.github.peacockmythos.avatar.AvatarStudio.slots.value.getOrNull(c.index) is io.github.peacockmythos.avatar.AvatarStudio.Slot.Ready) {
                         viewModelScope.launch {
                             nmAppendUserLine(sid, text)
                             nmChooseAvatarInternal(sid, c.index)
@@ -6404,8 +6404,8 @@ class ChatViewModel(
                         return true
                     }
                 }
-                io.github.nanomuse.avatar.AvatarFlow.Choice.Regenerate -> {
-                    val desc = (flow.stage.value as? io.github.nanomuse.avatar.AvatarFlow.Stage.Choosing)?.description.orEmpty()
+                io.github.peacockmythos.avatar.AvatarFlow.Choice.Regenerate -> {
+                    val desc = (flow.stage.value as? io.github.peacockmythos.avatar.AvatarFlow.Stage.Choosing)?.description.orEmpty()
                     viewModelScope.launch {
                         nmAppendUserLine(sid, text)
                         if (flow.regenerate(context)) {
@@ -6421,15 +6421,15 @@ class ChatViewModel(
         val desc = flow.parseRequest(text) ?: return false
         // Without an image model the request goes to the chat model as usual, with a one-turn
         // note so the agent itself explains what is missing and links the setting.
-        if (io.github.nanomuse.media.MediaModels.imageEndpoint(context) == null) {
-            io.github.nanomuse.chat.SessionAddenda.add(sid, "nm-media-missing", io.github.nanomuse.media.MediaModels.missingImageAddendum(), turns = 1)
+        if (io.github.peacockmythos.media.MediaModels.imageEndpoint(context) == null) {
+            io.github.peacockmythos.chat.SessionAddenda.add(sid, "nm-media-missing", io.github.peacockmythos.media.MediaModels.missingImageAddendum(), turns = 1)
             return false
         }
         val referenceUri = _attachments.value.firstOrNull { it.isImage }?.uri
         _attachments.value = emptyList()
         // The first conversation's "what should I call you?" is not answered by this.
         nmFirstConversation.takeIf { it.isBoundTo(sid) }?.let { fc ->
-            if (fc.phase == io.github.nanomuse.onboarding.Phase.ASK_AGENT_NAME) {
+            if (fc.phase == io.github.peacockmythos.onboarding.Phase.ASK_AGENT_NAME) {
                 fc.dismissChooser()
                 _messages.value = _messages.value.filterNot { it.id == nmNamingCardId }
             }
@@ -6442,11 +6442,11 @@ class ChatViewModel(
             val reference = withContext(Dispatchers.IO) { flow.loadReference(context, referenceUri) }
             // Pictures paid from the Cloud allowance are priced first: the card says what
             // this face costs and what is left today, and nothing is drawn until the yes.
-            if (io.github.nanomuse.cloud.FaceCost.onCloud(context)) {
-                val job = io.github.nanomuse.cloud.FaceCost.newFace(context)
-                val est = io.github.nanomuse.cloud.FaceCost.estimate(context, job)
-                nmPendingFace = NmPendingFace(realSid, desc, reference, io.github.nanomuse.cloud.FaceCost.blocked(est))
-                nmShowAvatarConfirmCard(io.github.nanomuse.cloud.FaceCost.describe(context, job, est))
+            if (io.github.peacockmythos.cloud.FaceCost.onCloud(context)) {
+                val job = io.github.peacockmythos.cloud.FaceCost.newFace(context)
+                val est = io.github.peacockmythos.cloud.FaceCost.estimate(context, job)
+                nmPendingFace = NmPendingFace(realSid, desc, reference, io.github.peacockmythos.cloud.FaceCost.blocked(est))
+                nmShowAvatarConfirmCard(io.github.peacockmythos.cloud.FaceCost.describe(context, job, est))
             } else {
                 nmStartFace(realSid, desc, reference)
             }
@@ -6455,7 +6455,7 @@ class ChatViewModel(
     }
 
     private suspend fun nmStartFace(realSid: String, desc: String, reference: android.graphics.Bitmap?) {
-        val flow = io.github.nanomuse.avatar.AvatarFlow
+        val flow = io.github.peacockmythos.avatar.AvatarFlow
         if (flow.start(context, realSid, desc, reference)) {
             // Honest about the wait: pictures take a while, so the reply says "drawing
             // now" at once (persisted, so the transcript never ends on an unanswered
@@ -6465,7 +6465,7 @@ class ChatViewModel(
             nmAnnounceWhenDrawn(realSid, desc)
         } else {
             // No image model: say so as the agent, and point at the setting.
-            val why = io.github.nanomuse.avatar.AvatarStudio.error.value
+            val why = io.github.peacockmythos.avatar.AvatarStudio.error.value
                 ?: context.getString(R.string.nm_avatar_no_provider)
             nmAppendAssistantLine(realSid, context.getString(R.string.nm_avatar_cannot_start, why))
         }
@@ -6499,15 +6499,15 @@ class ChatViewModel(
         viewModelScope.launch { nmAppendAssistantLine(pending.sid, context.getString(R.string.nm_face_cost_declined)) }
     }
 
-    // ─── nanoMuse: the free allowance is spent ──────────────────────────────
+    // ─── Peacock Mythos: the free allowance is spent ──────────────────────────────
     // The relay's 429 arrives through the model client as "rate limited"; the
     // structured body was kept aside by AllowanceSignal. When the error is about
     // to be shown, the card with the two ways on (own key, invite)
     // is added under it — virtual, never persisted.
 
     private val nmAllowanceCardId = "nm_allowance_card"
-    private val _nmAllowance = kotlinx.coroutines.flow.MutableStateFlow<io.github.nanomuse.cloud.AllowanceSignal.Exhausted?>(null)
-    val nmAllowance: kotlinx.coroutines.flow.StateFlow<io.github.nanomuse.cloud.AllowanceSignal.Exhausted?> = _nmAllowance
+    private val _nmAllowance = kotlinx.coroutines.flow.MutableStateFlow<io.github.peacockmythos.cloud.AllowanceSignal.Exhausted?>(null)
+    val nmAllowance: kotlinx.coroutines.flow.StateFlow<io.github.peacockmythos.cloud.AllowanceSignal.Exhausted?> = _nmAllowance
 
     /**
      * The error text to show for a failed turn — the allowance sentence when the relay said so
@@ -6517,17 +6517,17 @@ class ChatViewModel(
      * kept aside by `ReachSignal`, [fallback] otherwise.
      */
     private fun nmAllowanceErrorText(fallback: String): String {
-        val info = io.github.nanomuse.cloud.AllowanceSignal.takeFresh()
+        val info = io.github.peacockmythos.cloud.AllowanceSignal.takeFresh()
         if (info == null) {
-            io.github.nanomuse.cloud.AllowanceSignal.takeFreshRefusal()?.let { refusal ->
+            io.github.peacockmythos.cloud.AllowanceSignal.takeFreshRefusal()?.let { refusal ->
                 // a key the relay no longer takes: the account's state follows (contract C12)
-                if (refusal.kind == io.github.nanomuse.cloud.RelayRefusal.Kind.SIGNED_OUT) {
-                    viewModelScope.launch { runCatching { io.github.nanomuse.cloud.NanoMuseCloud.refresh(context) } }
+                if (refusal.kind == io.github.peacockmythos.cloud.RelayRefusal.Kind.SIGNED_OUT) {
+                    viewModelScope.launch { runCatching { io.github.peacockmythos.cloud.NanoMuseCloud.refresh(context) } }
                 }
-                return io.github.nanomuse.cloud.RelayRefusal.canonical(refusal)
+                return io.github.peacockmythos.cloud.RelayRefusal.canonical(refusal)
             }
-            val reach = io.github.nanomuse.net.ReachSignal.takeFresh() ?: return fallback
-            return io.github.nanomuse.net.ProviderReach.canonical(reach)
+            val reach = io.github.peacockmythos.net.ReachSignal.takeFresh() ?: return fallback
+            return io.github.peacockmythos.net.ProviderReach.canonical(reach)
         }
         _nmAllowance.value = info
         _messages.value = _messages.value.filterNot { it.id == nmAllowanceCardId } + ChatMessage(
@@ -6537,10 +6537,10 @@ class ChatViewModel(
             toolBlocks = listOf(AssistantBlock(id = "${nmAllowanceCardId}_block", kind = "nm_allowance", content = "")),
         )
         // the cached account shows the pool as spent until the next /v1/me
-        viewModelScope.launch { runCatching { io.github.nanomuse.cloud.NanoMuseCloud.refresh(context) } }
+        viewModelScope.launch { runCatching { io.github.peacockmythos.cloud.NanoMuseCloud.refresh(context) } }
         if (info.dailyCap) return context.getString(R.string.nm_ways_title_day)
         if (info.paused) return context.getString(R.string.nm_cloud_err_allowance_paused)
-        return io.github.nanomuse.cloud.NanoMuseCloud.allowanceSentence(context)
+        return io.github.peacockmythos.cloud.NanoMuseCloud.allowanceSentence(context)
     }
 
     private var nmAllowanceCheckedAt = 0L
@@ -6552,7 +6552,7 @@ class ChatViewModel(
      * own card ([nmAllowanceErrorText]).
      */
     private fun nmAllowanceHeadsUp() {
-        val cloudId = io.github.nanomuse.cloud.NanoMuseCloud.instance(context)?.id ?: return
+        val cloudId = io.github.peacockmythos.cloud.NanoMuseCloud.instance(context)?.id ?: return
         val entryId = _activeEntryId.value ?: return
         val entry = providerRepository.config.value.modelEntries.find { it.id == entryId } ?: return
         if (entry.providerInstanceId != cloudId) return
@@ -6560,15 +6560,15 @@ class ChatViewModel(
         if (now - nmAllowanceCheckedAt < 60_000) return
         nmAllowanceCheckedAt = now
         viewModelScope.launch {
-            val a = runCatching { io.github.nanomuse.cloud.NanoMuseCloud.refresh(context) }.getOrNull() ?: return@launch
+            val a = runCatching { io.github.peacockmythos.cloud.NanoMuseCloud.refresh(context) }.getOrNull() ?: return@launch
             if (!a.limited || a.exhausted || !(a.warn || a.spendFraction >= 0.8f)) return@launch
-            if (!io.github.nanomuse.cloud.NanoMuseCloud.markWarned(context, a.grantCny)) return@launch
+            if (!io.github.peacockmythos.cloud.NanoMuseCloud.markWarned(context, a.grantCny)) return@launch
             appendSystemInfo(
                 context.getString(
                     R.string.nm_cloud_warn_line,
-                    io.github.nanomuse.ui.cloud.money(a.leftCny.coerceAtLeast(0.0)),
-                    io.github.nanomuse.ui.cloud.money(a.grantCny),
-                    io.github.nanomuse.cloud.NanoMuseCloud.inviteBonusText(context),
+                    io.github.peacockmythos.ui.cloud.money(a.leftCny.coerceAtLeast(0.0)),
+                    io.github.peacockmythos.ui.cloud.money(a.grantCny),
+                    io.github.peacockmythos.cloud.NanoMuseCloud.inviteBonusText(context),
                 ),
                 "info",
             )
@@ -6582,15 +6582,15 @@ class ChatViewModel(
      */
     private fun nmAnnounceWhenDrawn(sid: String, desc: String) {
         viewModelScope.launch {
-            val slots = io.github.nanomuse.avatar.AvatarStudio.slots.first { list ->
-                list.none { it is io.github.nanomuse.avatar.AvatarStudio.Slot.Loading }
+            val slots = io.github.peacockmythos.avatar.AvatarStudio.slots.first { list ->
+                list.none { it is io.github.peacockmythos.avatar.AvatarStudio.Slot.Loading }
             }
-            val flow = io.github.nanomuse.avatar.AvatarFlow
-            if (!flow.isActiveIn(sid) || flow.stage.value !is io.github.nanomuse.avatar.AvatarFlow.Stage.Choosing) return@launch
-            if (slots.any { it is io.github.nanomuse.avatar.AvatarStudio.Slot.Ready }) {
+            val flow = io.github.peacockmythos.avatar.AvatarFlow
+            if (!flow.isActiveIn(sid) || flow.stage.value !is io.github.peacockmythos.avatar.AvatarFlow.Stage.Choosing) return@launch
+            if (slots.any { it is io.github.peacockmythos.avatar.AvatarStudio.Slot.Ready }) {
                 nmAppendAssistantLine(sid, flow.optionsReadyText(context, desc))
             } else {
-                val why = (slots.firstOrNull { it is io.github.nanomuse.avatar.AvatarStudio.Slot.Failed } as? io.github.nanomuse.avatar.AvatarStudio.Slot.Failed)?.message
+                val why = (slots.firstOrNull { it is io.github.peacockmythos.avatar.AvatarStudio.Slot.Failed } as? io.github.peacockmythos.avatar.AvatarStudio.Slot.Failed)?.message
                     ?: context.getString(R.string.nm_avatar_no_provider)
                 nmAppendAssistantLine(sid, context.getString(R.string.nm_avatar_cannot_start, why))
             }
@@ -6610,7 +6610,7 @@ class ChatViewModel(
     /** A tile on the options card was tapped. */
     fun nmChooseAvatar(index: Int) {
         val sid = realSessionId.ifEmpty { sessionId }
-        val flow = io.github.nanomuse.avatar.AvatarFlow
+        val flow = io.github.peacockmythos.avatar.AvatarFlow
         if (!flow.isActiveIn(sid)) return
         viewModelScope.launch {
             nmAppendUserLine(sid, context.getString(R.string.nm_avatar_pick_line, index + 1))
@@ -6620,9 +6620,9 @@ class ChatViewModel(
 
     /** "Again" on the options card. */
     fun nmRegenerateAvatar() {
-        val flow = io.github.nanomuse.avatar.AvatarFlow
+        val flow = io.github.peacockmythos.avatar.AvatarFlow
         val sid = realSessionId.ifEmpty { sessionId }
-        val desc = (flow.stage.value as? io.github.nanomuse.avatar.AvatarFlow.Stage.Choosing)?.description.orEmpty()
+        val desc = (flow.stage.value as? io.github.peacockmythos.avatar.AvatarFlow.Stage.Choosing)?.description.orEmpty()
         if (flow.regenerate(context) && realSessionId.isNotEmpty()) {
             viewModelScope.launch {
                 nmAppendAssistantLine(sid, context.getString(R.string.nm_avatar_drawing_again))
@@ -6633,7 +6633,7 @@ class ChatViewModel(
 
     /** The options card was dismissed without a pick. */
     fun nmCancelAvatar() {
-        io.github.nanomuse.avatar.AvatarFlow.cancel()
+        io.github.peacockmythos.avatar.AvatarFlow.cancel()
         _messages.value = _messages.value.filterNot { it.id == nmAvatarCardId }
     }
 
@@ -6642,12 +6642,12 @@ class ChatViewModel(
     }
 
     private suspend fun nmChooseAvatarInternal(sid: String, index: Int) {
-        val flow = io.github.nanomuse.avatar.AvatarFlow
-        val desc = (flow.stage.value as? io.github.nanomuse.avatar.AvatarFlow.Stage.Choosing)?.description ?: return
+        val flow = io.github.peacockmythos.avatar.AvatarFlow
+        val desc = (flow.stage.value as? io.github.peacockmythos.avatar.AvatarFlow.Stage.Choosing)?.description ?: return
         val files = flow.choose(context, index) ?: return
         _messages.value = _messages.value.filterNot { it.id == nmAvatarCardId }
         // Muse announces the new face at once; the poses land in the header as they finish.
-        val clipsNote = if (io.github.nanomuse.avatar.AvatarMotion.enabled(context)) " " + context.getString(R.string.nm_avatar_clips_coming) else ""
+        val clipsNote = if (io.github.peacockmythos.avatar.AvatarMotion.enabled(context)) " " + context.getString(R.string.nm_avatar_clips_coming) else ""
         nmAppendAssistantLine(sid, flow.adoptedText(context, desc) + clipsNote + "\n\n" + flow.optionsFence(desc, index, files))
         viewModelScope.launch {
             val done = flow.done.first { it.sessionId == sid }
@@ -6684,8 +6684,8 @@ class ChatViewModel(
     }
     // ───────────────────────────────────────────────────────────────────────
 
-    // ─── nanoMuse: first conversation ──────────────────────────────────────
-    // See io.github.nanomuse.onboarding.FirstConversation for the flow. The
+    // ─── Peacock Mythos: first conversation ──────────────────────────────────────
+    // See io.github.peacockmythos.onboarding.FirstConversation for the flow. The
     // opening and the chooser are virtual messages: in _messages only, never
     // in the DB or agentHistory. The model hears about the phase through
     // buildSystemPrompt().
@@ -6706,7 +6706,7 @@ class ChatViewModel(
             )
         }
         _messages.value = intro + _messages.value.filterNot { it.id.startsWith("nm_intro_") }
-        if (fc.phase == io.github.nanomuse.onboarding.Phase.ASK_AGENT_NAME) nmShowNamingCard()
+        if (fc.phase == io.github.peacockmythos.onboarding.Phase.ASK_AGENT_NAME) nmShowNamingCard()
     }
 
     private fun nmShowNamingCard() {
@@ -6719,9 +6719,9 @@ class ChatViewModel(
         )
     }
 
-    // nanoMuse: what the user typed during the first conversation goes to the model as it is —
+    // Peacock Mythos: what the user typed during the first conversation goes to the model as it is —
     // the model reads it (a name, a "no thanks", or something else entirely) and reports back in
-    // a `nanomuse-naming` block; see FirstConversation.afterTurn.
+    // a `peacock-mythos-naming` block; see FirstConversation.afterTurn.
 
     /** A suggestion chip was tapped: name the agent and send the name as the user's message. */
     fun nmPickName(name: String) {
@@ -6733,7 +6733,7 @@ class ChatViewModel(
         val sid = realSessionId.ifEmpty { sessionId }
         // Goal blocks in the reply just finished, and the turn budget of any
         // prompt addendum, are settled first — they apply to every session.
-        io.github.nanomuse.chat.SessionAddenda.onTurnFinished(sid)
+        io.github.peacockmythos.chat.SessionAddenda.onTurnFinished(sid)
         nmAllowanceHeadsUp()
         // Only the reply this turn produced: a turn that failed before its own assistant
         // message existed leaves the previous reply as the last one, with the error pinned on
@@ -6742,8 +6742,8 @@ class ChatViewModel(
         // no error.
         val reply = nmReplyOfThisTurn()
         reply?.let { text ->
-            io.github.nanomuse.goals.GoalFlow.afterTurn(context, sid, text)
-            io.github.nanomuse.feed.FeedFlow.afterTurn(context, sid, text)
+            io.github.peacockmythos.goals.GoalFlow.afterTurn(context, sid, text)
+            io.github.peacockmythos.feed.FeedFlow.afterTurn(context, sid, text)
         }
         val fc = nmFirstConversation
         if (!fc.isBoundTo(sid)) return
@@ -6756,8 +6756,8 @@ class ChatViewModel(
         }
         // The agent has its name and a model just answered: the first feed day is written
         // in the background, once per install (FeedFlow).
-        if (phaseBefore != io.github.nanomuse.onboarding.Phase.DONE && fc.phase == io.github.nanomuse.onboarding.Phase.DONE) {
-            io.github.nanomuse.feed.FeedFlow.writeFirstDay(context)
+        if (phaseBefore != io.github.peacockmythos.onboarding.Phase.DONE && fc.phase == io.github.peacockmythos.onboarding.Phase.DONE) {
+            io.github.peacockmythos.feed.FeedFlow.writeFirstDay(context)
         }
     }
 
@@ -6766,8 +6766,8 @@ class ChatViewModel(
      * the last assistant message must come after the last user message and carry no error
      * (a terminal error is pinned on the last assistant message, whichever turn wrote it).
      */
-    private fun nmReplyOfThisTurn(): String? = io.github.nanomuse.chat.TurnReply.ofThisTurn(
-        _messages.value.map { io.github.nanomuse.chat.TurnReply.Row(it.role, it.content, it.error) },
+    private fun nmReplyOfThisTurn(): String? = io.github.peacockmythos.chat.TurnReply.ofThisTurn(
+        _messages.value.map { io.github.peacockmythos.chat.TurnReply.Row(it.role, it.content, it.error) },
     )
     // ───────────────────────────────────────────────────────────────────────
 
@@ -6778,9 +6778,9 @@ class ChatViewModel(
      *   chunk) token count and pop the dialog again — iOS guards the identical
      *   re-entry with `skipCompactCheck`.
      */
-    // nanoMuse: the optional receipt identifies the exact headless invocation's user row.
-    private fun sendMessage(text: String, skipContextCheck: Boolean, headless: io.github.nanomuse.hub.HeadlessTurn.Receipt? = null,
-                            feedScope: String? = null, localApproval: Boolean = false) { // nanoMuse: local composer consent.
+    // Peacock Mythos: the optional receipt identifies the exact headless invocation's user row.
+    private fun sendMessage(text: String, skipContextCheck: Boolean, headless: io.github.peacockmythos.hub.HeadlessTurn.Receipt? = null,
+                            feedScope: String? = null, localApproval: Boolean = false) { // Peacock Mythos: local composer consent.
         // [T-android-paste-mediaref] `[Pasted#N]` markers are NOT expanded here
         // any more.
         //
@@ -6797,11 +6797,11 @@ class ChatViewModel(
         // The buffer is cleared where the mediaRefs are actually written, not
         // here — clearing at this point would strip the content out from under
         // a send that then bails on the context-check paths below.
-        if (!sessionLoaded.value) return // nanoMuse: do not consume attachments before restoring history.
+        if (!sessionLoaded.value) return // Peacock Mythos: do not consume attachments before restoring history.
         val trimmed = text.trim()
         // While streaming, enqueue instead of silently dropping (iOS: send vs enqueuePrompt).
         if (_isStreaming.value) {
-            enqueuePrompt(text, feedScope, localApproval) // nanoMuse: preserve the origin if streaming started.
+            enqueuePrompt(text, feedScope, localApproval) // Peacock Mythos: preserve the origin if streaming started.
             return
         }
         // T180: allow attachments-only sends (no caption). Mirrors iOS, where
@@ -6823,8 +6823,8 @@ class ChatViewModel(
             when (checkContextBeforeSend()) {
                 PreSendContextAction.PROCEED -> {}
                 PreSendContextAction.COMPACT_THEN_SEND -> {
-                    nmPendingFeedScope = feedScope // nanoMuse: retain consent across pre-send compaction.
-                    nmPendingLocalApproval = localApproval // nanoMuse: retain composer origin.
+                    nmPendingFeedScope = feedScope // Peacock Mythos: retain consent across pre-send compaction.
+                    nmPendingLocalApproval = localApproval // Peacock Mythos: retain composer origin.
                     pendingSendText = text
                     _inputText.value = ""
                     compactAndSendPending()
@@ -6833,8 +6833,8 @@ class ChatViewModel(
                 PreSendContextAction.ASK_USER -> {
                     // Park the text on the VM (not the composer) so the dialog
                     // owns it; cancelCompactBeforeSend puts it back.
-                    nmPendingFeedScope = feedScope // nanoMuse: retain consent across pre-send compaction.
-                    nmPendingLocalApproval = localApproval // nanoMuse: retain composer origin.
+                    nmPendingFeedScope = feedScope // Peacock Mythos: retain consent across pre-send compaction.
+                    nmPendingLocalApproval = localApproval // Peacock Mythos: retain composer origin.
                     pendingSendText = text
                     _inputText.value = ""
                     _showCompactBeforeSendPrompt.value = true
@@ -6845,7 +6845,7 @@ class ChatViewModel(
         // A fresh send supersedes any pending resume — mirror iOS which clears
         // canResume at the top of send().
         _canResume.value = false
-        _nmContinueAsk.value = null // nanoMuse
+        _nmContinueAsk.value = null // Peacock Mythos
         // T185: clear the share-injected flag the moment the user actually
         // sends. Without this, the "Move to…" capsule (gated on
         // hasInjectedShareContent) keeps floating over the user-message row
@@ -6858,7 +6858,7 @@ class ChatViewModel(
 
         val initialProvider = currentProvider
         if (initialProvider == null) {
-            _error.value = context.getString(R.string.nm_chat_no_model) // nanoMuse: where to fix it, in the person's language
+            _error.value = context.getString(R.string.nm_chat_no_model) // Peacock Mythos: where to fix it, in the person's language
             return
         }
         var provider: LLMProvider = initialProvider
@@ -6871,9 +6871,9 @@ class ChatViewModel(
         // T145: claim _isStreaming synchronously so a rapid second tap can't
         // slip past the entry guard during DB/OAuth setup. See retryFromMessage.
         AppLogger.info(TAG_STREAM, "send _isStreaming=true (sync, sid=$activeSessionId)")
-        nmStartStreaming() // nanoMuse: a live turn supersedes a disk reload.
-        nmHeadlessReceipt = headless // nanoMuse: a local turn replaces the previous receipt.
-        headless?.start() // nanoMuse: record acceptance before asynchronous setup can finish.
+        nmStartStreaming() // Peacock Mythos: a live turn supersedes a disk reload.
+        nmHeadlessReceipt = headless // Peacock Mythos: a local turn replaces the previous receipt.
+        headless?.start() // Peacock Mythos: record acceptance before asynchronous setup can finish.
 
         // [T-android-thinking-indicator-linger] Invariant sweep: a fresh send
         // only reaches here when no turn is streaming (the _isStreaming guard
@@ -6898,10 +6898,10 @@ class ChatViewModel(
         val editingId = _editingMessageId.value
         if (editingId != null) _editingMessageId.value = null
 
-        val headlessJob = viewModelScope.launch { // nanoMuse: retain the parent job that owns setup and streaming.
-            streamJob = coroutineContext[Job] // nanoMuse: Stop during the setup (session, attachments, the user row) cancels it too, not only the agent loop launched below (#340)
+        val headlessJob = viewModelScope.launch { // Peacock Mythos: retain the parent job that owns setup and streaming.
+            streamJob = coroutineContext[Job] // Peacock Mythos: Stop during the setup (session, attachments, the user row) cancels it too, not only the agent loop launched below (#340)
             var streamLaunched = false
-            var userRowSaved = false // nanoMuse: the database commit is the retry boundary.
+            var userRowSaved = false // Peacock Mythos: the database commit is the retry boundary.
             fun restoreUnsentDraft() {
                 if (userRowSaved || headless != null) return
                 if (_inputText.value.isEmpty()) _inputText.value = text
@@ -6931,12 +6931,12 @@ class ChatViewModel(
                 bodyPartsJson = pasted?.partsJson,
             )
             val persistedUser = chatRepository.appendMessage(activeSessionId, "user", userPartsJson)
-            userRowSaved = true // nanoMuse: errors after this point must not re-stage the same message.
+            userRowSaved = true // Peacock Mythos: errors after this point must not re-stage the same message.
             if (pasted != null) _pastedTexts.value = _pastedTexts.value.filterNot { it.id in pasted.consumedIds }
-            io.github.nanomuse.feed.FeedChatEvidence.recorded(context, feedScope, persistedUser, _memoryEnabled.value) // nanoMuse: keeps only the row reference.
-            headless?.saved(persistedUser.id) // nanoMuse: publish identity only after persistence.
-            io.github.nanomuse.sync.ConversationSync.sent(activeSessionId) // nanoMuse: the person's line reaches the other devices at send (C8), then "working" (C9)
-            io.github.nanomuse.chat.RoutineWakes.claim(activeSessionId, persistedUser.id) // nanoMuse: a routine's prompt is marked as such on its row
+            io.github.peacockmythos.feed.FeedChatEvidence.recorded(context, feedScope, persistedUser, _memoryEnabled.value) // Peacock Mythos: keeps only the row reference.
+            headless?.saved(persistedUser.id) // Peacock Mythos: publish identity only after persistence.
+            io.github.peacockmythos.sync.ConversationSync.sent(activeSessionId) // Peacock Mythos: the person's line reaches the other devices at send (C8), then "working" (C9)
+            io.github.peacockmythos.chat.RoutineWakes.claim(activeSessionId, persistedUser.id) // Peacock Mythos: a routine's prompt is marked as such on its row
 
             val userMsg = ChatMessage(
                 id = persistedUser.id,
@@ -7029,17 +7029,17 @@ class ChatViewModel(
             // Anthropic OAuth requires the Claude Code prefix in the system prompt
             val baseSystemPrompt = buildSystemPrompt()
             val systemPrompt = if ((provider as? com.openminis.app.provider.anthropic.AnthropicProvider)?.isOAuth == true) {
-                val prefix = io.github.nanomuse.cloud.ClaudeSignIn.identifier // nanoMuse: empty on a build without it, never throws; the provider refuses the send (#373)
+                val prefix = io.github.peacockmythos.cloud.ClaudeSignIn.identifier // Peacock Mythos: empty on a build without it, never throws; the provider refuses the send (#373)
                 if (baseSystemPrompt?.startsWith(prefix) == true) baseSystemPrompt
                 else "$prefix\n\n${baseSystemPrompt ?: ""}"
             } else baseSystemPrompt
 
             // Start agent loop with fallback. _isStreaming was set synchronously at top.
             streamLaunched = true
-            streamJob = launch(Dispatchers.IO + io.github.nanomuse.guard.LocalApprovalScope(
+            streamJob = launch(Dispatchers.IO + io.github.peacockmythos.guard.LocalApprovalScope(
                 localApproval,
-                io.github.nanomuse.guard.SafetyLevels.userProvidedMatcher { _messages.value.asSequence().filter { it.role == "user" }.map { it.content }.toList() },
-            )) { // nanoMuse: same native origin through the tool calls.
+                io.github.peacockmythos.guard.SafetyLevels.userProvidedMatcher { _messages.value.asSequence().filter { it.role == "user" }.map { it.content }.toList() },
+            )) { // Peacock Mythos: same native origin through the tool calls.
                 AppLogger.info(TAG_STREAM, "send streamJob ENTER sid=$activeSessionId")
                 try {
                     // [T-STALL-DIAG] Snapshot BEFORE the (possibly blocking)
@@ -7075,22 +7075,22 @@ class ChatViewModel(
                             fallbackStrategy = activeFallbackStrategy,
                         )
                         AppLogger.info(TAG_STREAM, "send runAgentLoop RETURN normal")
-                        // nanoMuse: settle this turn before draining unrelated queued prompts.
+                        // Peacock Mythos: settle this turn before draining unrelated queued prompts.
                         if (headless != null) {
                             if (_canResume.value || !_messages.value.lastOrNull { it.role == "assistant" }?.error.isNullOrBlank()) headless.fail()
                             else headless.complete(chatRepository.dao.loadMessages(activeSessionId))
                         }
-                        nmAfterTurn() // nanoMuse: the first conversation steps forward when a turn completes
+                        nmAfterTurn() // Peacock Mythos: the first conversation steps forward when a turn completes
                         // Drain any prompts the user queued while this loop was running.
                         // Skipped on cancel: cancelled job won't reach here.
                         drainQueuedPrompts(provider, systemPrompt, fallbackProviders, activeFallbackStrategy)
                         AppLogger.info(TAG_STREAM, "send drainQueuedPrompts RETURN")
                     } catch (e: CancellationException) {
-                        headless?.requestStop() // nanoMuse: idle does not imply successful completion.
+                        headless?.requestStop() // Peacock Mythos: idle does not imply successful completion.
                         AppLogger.info(TAG_STREAM, "send runAgentLoop CANCELLED")
                         Log.d(TAG, "Agent loop cancelled")
                     } catch (e: Exception) {
-                        headless?.fail() // nanoMuse: a partial reply cannot turn an error into success.
+                        headless?.fail() // Peacock Mythos: a partial reply cannot turn an error into success.
                         AppLogger.error(TAG_STREAM, "send runAgentLoop EXCEPTION ${e.javaClass.simpleName}: ${e.message}")
                         Log.e(TAG, "Agent loop error (all fallbacks exhausted)", e)
                         setInlineError(e.message ?: "Unknown error")
@@ -7111,7 +7111,7 @@ class ChatViewModel(
                         AppLogger.info(TAG_STREAM, "send streamJob FINALLY exit")
                     }
                 } catch (e: CancellationException) {
-                    headless?.requestStop() // nanoMuse: cancellation while waiting never completes a turn.
+                    headless?.requestStop() // Peacock Mythos: cancellation while waiting never completes a turn.
                     AppLogger.info(TAG_STREAM, "send streamJob CANCELLED waiting for slot")
                     Log.d(TAG, "Cancelled while waiting for concurrency slot")
                 }
@@ -7126,25 +7126,25 @@ class ChatViewModel(
                 AppLogger.info(TAG_STREAM, "send streamJob EXIT")
             }
             } catch (e: CancellationException) {
-                headless?.requestStop() // nanoMuse: setup cancellation belongs to this receipt.
-                // nanoMuse: Stop before the user row is on screen means the message was not sent; the
+                headless?.requestStop() // Peacock Mythos: setup cancellation belongs to this receipt.
+                // Peacock Mythos: Stop before the user row is on screen means the message was not sent; the
                 // composer gets its text and attachments back instead of losing them (#340)
                 if (!streamLaunched) restoreUnsentDraft()
                 throw e
             } catch (e: Exception) {
-                // nanoMuse: a missing chat or a failed draft write must not escape the UI coroutine.
+                // Peacock Mythos: a missing chat or a failed draft write must not escape the UI coroutine.
                 AppLogger.error(TAG_STREAM, "send setup failed: ${e.javaClass.simpleName}")
                 restoreUnsentDraft()
                 _error.value = context.getString(R.string.nm_chat_setup_failed)
             } finally {
                 if (!streamLaunched) {
-                    headless?.fail() // nanoMuse: setup ended without an executable turn.
+                    headless?.fail() // Peacock Mythos: setup ended without an executable turn.
                     AppLogger.info(TAG_STREAM, "send _isStreaming=false (setup aborted)")
                     _isStreaming.value = false
                 }
             }
         }
-        // nanoMuse: setup and its child stream must finish before Stop becomes a terminal result.
+        // Peacock Mythos: setup and its child stream must finish before Stop becomes a terminal result.
         headless?.let { receipt ->
             headlessJob.invokeOnCompletion { cause -> receipt.jobEnded(cause is CancellationException) }
         }
@@ -7154,7 +7154,7 @@ class ChatViewModel(
      *
      *  Also clears [ChatMessage.isAwaitingModelResponse] — without this, an
      *  exception thrown after a tool turn (which sets isAwaitingModelResponse=
-     *  true at runAgentLoop ~4015) leaves the "nanoMuse is thinking" indicator
+     *  true at runAgentLoop ~4015) leaves the "Peacock Mythos is thinking" indicator
      *  on screen even though streaming is over. The flag is per-message and
      *  is not implicitly cleared by isStreaming=false. */
     private fun setInlineError(errorText: String) {
@@ -7164,14 +7164,14 @@ class ChatViewModel(
         // would stick across reloads. An exception with a blank `message`
         // (`e.message ?: "Unknown error"` only guards null, not "") is the
         // realistic source. Coalesce to a generic non-empty message.
-        // nanoMuse: a turn refused for a spent allowance gets the plain sentence and the ways-on card;
+        // Peacock Mythos: a turn refused for a spent allowance gets the plain sentence and the ways-on card;
         // a Claude sign-in on a build without its identifier gets its sentence in the person's language (#373).
-        // nanoMuse: show interrupted-response details in the app's selected language.
-        val streamError = io.github.nanomuse.chat.StreamFailure.userText(
+        // Peacock Mythos: show interrupted-response details in the app's selected language.
+        val streamError = io.github.peacockmythos.chat.StreamFailure.userText(
             errorText, context.getString(R.string.nm_stream_interrupted),
         )
         val safeError = nmAllowanceErrorText(
-            io.github.nanomuse.cloud.ClaudeSignIn.userText(context, streamError).ifBlank { context.getString(R.string.error_empty_response_generic) },
+            io.github.peacockmythos.cloud.ClaudeSignIn.userText(context, streamError).ifBlank { context.getString(R.string.error_empty_response_generic) },
         )
         // T-streaming-side-channel: before mutating the canonical message,
         // drain any in-flight streaming delta so the error frame carries
@@ -7218,8 +7218,8 @@ class ChatViewModel(
         val lastAssistantIdx = msgs.indexOfLast { it.role == "assistant" }
         if (lastAssistantIdx < 0) return
         val msg = msgs[lastAssistantIdx]
-        // nanoMuse: the retry countdown uses the same translated failure as the final card.
-        msgs[lastAssistantIdx] = msg.copy(error = io.github.nanomuse.chat.StreamFailure.userText(
+        // Peacock Mythos: the retry countdown uses the same translated failure as the final card.
+        msgs[lastAssistantIdx] = msg.copy(error = io.github.peacockmythos.chat.StreamFailure.userText(
             errorText, context.getString(R.string.nm_stream_interrupted),
         ))
         _messages.value = msgs
@@ -7292,18 +7292,18 @@ class ChatViewModel(
      *   - Sync the DB: if we popped a trailing assistant, drop just its
      *     persisted row so a re-load doesn't resurrect the failed turn.
      */
-    // nanoMuse: "Use nanoMuse Cloud this time" — a turn on a model of the person's own that
+    // Peacock Mythos: "Use Peacock Mythos Cloud this time" — a turn on a model of the person's own that
     // failed is retried once on the relay's chat model; the chat's binding and every slot of
-    // Settings → Models stay as they are (io.github.nanomuse.chat.CloudRetry).
+    // Settings → Models stay as they are (io.github.peacockmythos.chat.CloudRetry).
     private var nmOneTurnProvider: LLMProvider? = null
-    fun nmOffersCloudRetry(): Boolean = io.github.nanomuse.chat.CloudRetry.offered(context, _activeEntryId.value)
+    fun nmOffersCloudRetry(): Boolean = io.github.peacockmythos.chat.CloudRetry.offered(context, _activeEntryId.value)
     fun nmRetryLastOnCloud() {
-        nmOneTurnProvider = io.github.nanomuse.chat.CloudRetry.provider(context) ?: return
+        nmOneTurnProvider = io.github.peacockmythos.chat.CloudRetry.provider(context) ?: return
         retryLast()
     }
 
     fun retryLast() {
-        if (!sessionLoaded.value) return // nanoMuse: keep drafts/history intact until initial restore completes.
+        if (!sessionLoaded.value) return // Peacock Mythos: keep drafts/history intact until initial restore completes.
         if (_isStreaming.value) return
         // T-streaming-side-channel: belt-and-suspenders flush in case any
         // delta survived an earlier abnormal exit; retryLast is gated on
@@ -7366,14 +7366,14 @@ class ChatViewModel(
             }
         }
 
-        // nanoMuse: one turn on the relay when the card asked for it; currentProvider is untouched
+        // Peacock Mythos: one turn on the relay when the card asked for it; currentProvider is untouched
         val initialProvider = nmOneTurnProvider?.also { nmOneTurnProvider = null } ?: currentProvider ?: return
         var provider: LLMProvider = initialProvider
         _error.value = null
 
         // T145: claim _isStreaming synchronously — see retryFromMessage for rationale.
         AppLogger.info(TAG_STREAM, "retryLast _isStreaming=true (sync, sid=$activeSessionId)")
-        nmStartStreaming() // nanoMuse: a live turn supersedes a disk reload.
+        nmStartStreaming() // Peacock Mythos: a live turn supersedes a disk reload.
 
         viewModelScope.launch {
             var streamLaunched = false
@@ -7431,7 +7431,7 @@ class ChatViewModel(
 
             val baseSystemPrompt = buildSystemPrompt()
             val systemPrompt = if ((provider as? com.openminis.app.provider.anthropic.AnthropicProvider)?.isOAuth == true) {
-                val prefix = io.github.nanomuse.cloud.ClaudeSignIn.identifier // nanoMuse: empty on a build without it, never throws; the provider refuses the send (#373)
+                val prefix = io.github.peacockmythos.cloud.ClaudeSignIn.identifier // Peacock Mythos: empty on a build without it, never throws; the provider refuses the send (#373)
                 if (baseSystemPrompt?.startsWith(prefix) == true) baseSystemPrompt
                 else "$prefix\n\n${baseSystemPrompt ?: ""}"
             } else baseSystemPrompt
@@ -7459,7 +7459,7 @@ class ChatViewModel(
                             fallbackStrategy = activeFallbackStrategy,
                         )
                         AppLogger.info(TAG_STREAM, "retryLast runAgentLoop RETURN normal")
-                        nmAfterTurn() // nanoMuse
+                        nmAfterTurn() // Peacock Mythos
                         drainQueuedPrompts(provider, systemPrompt, fallbackProviders, activeFallbackStrategy)
                         AppLogger.info(TAG_STREAM, "retryLast drainQueuedPrompts RETURN")
                     } catch (e: CancellationException) {
@@ -7610,7 +7610,7 @@ class ChatViewModel(
      * @param lastContextTokens API-reported input token count from the last call (0 = first call).
      */
     private fun dynamicMaxTokens(provider: LLMProvider, lastContextTokens: Int = 0): Int {
-        // nanoMuse: use the provider that will actually receive this request, including fallback.
+        // Peacock Mythos: use the provider that will actually receive this request, including fallback.
         val model = nmResolvedModel(provider)
         // Ceiling: min(global cap, model.maxOutputTokens-or-provider-default).
         // The global cap means we never send more than 128K regardless of
@@ -7621,12 +7621,12 @@ class ChatViewModel(
         // LLMModel.contextWindowTokens so the corrected Claude-1M / Gemini-1M
         // values apply here too, instead of the stale local "everything 200K"
         // copy that under-reported modern Claude/Gemini windows.
-        // nanoMuse: honor the user's configured group cap as well as the selected model.
+        // Peacock Mythos: honor the user's configured group cap as well as the selected model.
         val contextWindow = effectiveContextWindowTokens(provider) ?: model.contextWindowTokens
         if (contextWindow <= 0) return maxOutputCeiling
         val inputTokens = if (lastContextTokens > 0) lastContextTokens else 0
         val remaining = contextWindow - inputTokens
-        // nanoMuse: never ask for more output than the remaining window can hold.
+        // Peacock Mythos: never ask for more output than the remaining window can hold.
         val clamped = maxOf(remaining, 1)
         val result = minOf(maxOutputCeiling, clamped)
         if (result < maxOutputCeiling) {
@@ -7757,7 +7757,7 @@ class ChatViewModel(
 
         // Fallback state — mirrors iOS streamWithGroupFallback
         var currentProvider = provider
-        // nanoMuse: prepare one outbound view and use it for both measurement and sending.
+        // Peacock Mythos: prepare one outbound view and use it for both measurement and sending.
         // Original messages remain intact. Rebuilding the view on Continue reuses hashed files.
         var contextEstimate = ContextEstimate.Calibration()
         val usageMeter = ContextUsageMeter()
@@ -7820,7 +7820,7 @@ class ChatViewModel(
             val source = if (force) preparedMessages ?: effectiveAgentHistory() else effectiveAgentHistory()
             val messages = applyRequestImageBudget(source)
             preparedMessages = messages
-            // nanoMuse: trial/pre-trim views must not invalidate known usage. Only the final
+            // Peacock Mythos: trial/pre-trim views must not invalidate known usage. Only the final
             // prepared request is fingerprint-checked by measureContextTokens before dispatch.
             val before = contextEstimate.estimate(rawTokens(messages))
             if (force || before >= requestBudget.offloadThreshold) {
@@ -7851,7 +7851,7 @@ class ChatViewModel(
         val allToolInputs = mutableMapOf<String, String>()
 
         // Add placeholder assistant message (once). Mark as awaiting so the
-        // "nanoMuse is thinking" indicator shows during the initial request gap
+        // "Peacock Mythos is thinking" indicator shows during the initial request gap
         // before the first stream chunk arrives. Mirrors iOS isAwaitingModelResponse.
         // T300: snapshot the user's current thinking level at message
         // creation so the renderer can hide Deep Thinking blocks for
@@ -7887,9 +7887,9 @@ class ChatViewModel(
         // that emits text across several turns doesn't re-fire it and cut off
         // its own speech mid-sentence.
         var didStopStaleReadAloud = false
-        // nanoMuse: the same divider/bubble transition applies after a fallback summary.
+        // Peacock Mythos: the same divider/bubble transition applies after a fallback summary.
         suspend fun resumeAfterCompaction() {
-            // nanoMuse: the next request reads the new summary; ContextMaintenance
+            // Peacock Mythos: the next request reads the new summary; ContextMaintenance
             // owns the attempt limit and prevents immediate soft-budget retries (#719).
 
             // [T-android-inloop-compact-divider-order / GH#235] Seal the
@@ -7977,7 +7977,7 @@ class ChatViewModel(
             // Sanitize history before each API call (mirrors iOS pre-API validation)
             sanitizeAgentHistory()
 
-            // nanoMuse: deterministic trimming runs first and never edits saved history.
+            // Peacock Mythos: deterministic trimming runs first and never edits saved history.
             prepareContext()
             when (inLoopContextCheck(contextMaintenance, requestBudget,
                 ::measureContextTokens, ::measureProbeTokens, { prepareContext() })) {
@@ -8005,7 +8005,7 @@ class ChatViewModel(
                     // placeholder, while `loopExitedNormally = true` below
                     // deliberately skips finalizeAtTurnLimit at the loop tail.
                     //
-                    // Without this the bubble stays on "nanoMuse is thinking"
+                    // Without this the bubble stays on "Peacock Mythos is thinking"
                     // forever — the streamJob's finally only clears the GLOBAL
                     // _isStreaming, not the per-message flags. Reachable with no
                     // failure at all: ContextPolicy gives every model with a
@@ -8033,7 +8033,7 @@ class ChatViewModel(
                     // are not in scope. Everything from previous turns was
                     // already persisted by those turns.
                     appendSystemInfo(
-                        // nanoMuse: this path now means the actual capacity reserve was reached (#719).
+                        // Peacock Mythos: this path now means the actual capacity reserve was reached (#719).
                         text = context.getString(R.string.nm_context_limit_reached),
                         iconKind = "compact",
                     )
@@ -8200,12 +8200,12 @@ class ChatViewModel(
                     // [_compactSummary] is prepended as a `<context-summary>`
                     // user message. Falls through to the raw agentHistory when
                     // no compact has happened, so the common path stays zero-copy.
-                    // nanoMuse: pair reported usage with this request, before any later tool output (#719).
-                    // nanoMuse: a fallback provider must rebuild its own budgeted view.
+                    // Peacock Mythos: pair reported usage with this request, before any later tool output (#719).
+                    // Peacock Mythos: a fallback provider must rebuild its own budgeted view.
                     alignContextEstimate()
                     if (preparedMessages == null) {
                         prepareContext()
-                        // nanoMuse: fallback to a smaller model must pass the same guard.
+                        // Peacock Mythos: fallback to a smaller model must pass the same guard.
                         when (inLoopContextCheck(contextMaintenance, requestBudget,
                             ::measureContextTokens, ::measureProbeTokens, { prepareContext() })) {
                             ContextMaintenance.Action.PROCEED -> Unit
@@ -8221,12 +8221,12 @@ class ChatViewModel(
                     val requestTools = agentTools
                     var requestUsage: LLMUsage? = null
                     val requestSnapshot = usageSnapshot(requestMessages)
-                    val requestEstimate = io.github.nanomuse.chat.ContextEstimate.request(
+                    val requestEstimate = io.github.peacockmythos.chat.ContextEstimate.request(
                         requestMessages, systemPrompt, requestTools,
                         imageTokens = BPETokenizer::countImageTokens,
                     )
                     alignContextEstimate()
-                    // nanoMuse: a calibration-only probe uses the raw input estimate so a
+                    // Peacock Mythos: a calibration-only probe uses the raw input estimate so a
                     // false high ratio cannot squeeze the answer to a single output token.
                     lastContextTokens = if (contextMaintenance.calibrationProbeGranted) requestEstimate
                         else usageMeter.estimate(requestSnapshot, requestEstimate, contextEstimate)
@@ -8482,7 +8482,7 @@ class ChatViewModel(
                                 toolTitle = liveTitle,
                                 content = "",
                             )
-                            // nanoMuse: the words under the face follow the pill — as soon as the
+                            // Peacock Mythos: the words under the face follow the pill — as soon as the
                             // model's tool_title is in, the status line says it (not only at dispatch).
                             if (!partialTitle.isNullOrEmpty() && partialTitle != SessionActivityTracker.sessionTools.value[activeSessionId]?.toolTitle) {
                                 SessionActivityTracker.updateToolStatus(
@@ -8550,15 +8550,15 @@ class ChatViewModel(
                     }
                     is LLMStreamChunk.Usage -> {
                         lastUsage = chunk.usage
-                        // nanoMuse: retain the last nonempty input count and observe it once.
+                        // Peacock Mythos: retain the last nonempty input count and observe it once.
                         if (ContextEstimate.inputTokens(chunk.usage) > 0) requestUsage = chunk.usage
                         // Update context token count for next turn's dynamicMaxTokens()
                         // and publish to _lastTurnContextTokens so the ContextPolicy
                         // gate in [checkContextBeforeSend] can see the latest pressure
                         // without a DB round-trip.
-                        // nanoMuse: calibrate only input actually reported by this chunk (#719).
+                        // Peacock Mythos: calibrate only input actually reported by this chunk (#719).
                         val actualContextTokens =
-                            io.github.nanomuse.chat.ContextEstimate.inputTokens(chunk.usage)
+                            io.github.peacockmythos.chat.ContextEstimate.inputTokens(chunk.usage)
                         if (actualContextTokens > 0) {
                             lastContextTokens = actualContextTokens
                             _lastTurnContextTokens.value = lastContextTokens
@@ -8587,7 +8587,7 @@ class ChatViewModel(
                     }
                 }
                     }  // end collect
-                    // nanoMuse: persist one final input sample, never partial or failed requests.
+                    // Peacock Mythos: persist one final input sample, never partial or failed requests.
                     requestUsage?.let { usage ->
                         usageMeter.observe(requestSnapshot, ContextEstimate.inputTokens(usage), requestEstimate)
                         if (contextEstimate.observe(ContextEstimate.inputTokens(usage), requestEstimate)) {
@@ -8644,7 +8644,7 @@ class ChatViewModel(
                     val is5xx = actual is com.openminis.app.data.model.LLMError.ProviderError &&
                         actual.detail.contains(Regex("[5][0-9]{2}"))
                     val isTransientProviderMsg = actual is com.openminis.app.data.model.LLMError.ProviderError &&
-                        io.github.nanomuse.cloud.RelayRefusal.isTransientErrorText(actual.detail)
+                        io.github.peacockmythos.cloud.RelayRefusal.isTransientErrorText(actual.detail)
                     // Auto-retry transient network / 5xx / busy / non-quota 429 errors on the SAME provider
                     // before considering a fallback or interrupting the user's session.
                     val isTransient = actual is com.openminis.app.data.model.LLMError.NetworkError ||
@@ -8652,7 +8652,7 @@ class ChatViewModel(
                         (isRateLimit && !isPermanentQuota) ||
                         is5xx ||
                         isTransientProviderMsg
-                    // nanoMuse: one server-overflow retry is allowed only after local work
+                    // Peacock Mythos: one server-overflow retry is allowed only after local work
                     // measurably shrinks the same request. No blind resend of identical history.
                     var recoveredContext = false
                     if (!contextOverflowRetried && isContextTooLargeError(actual)) {
@@ -9309,8 +9309,8 @@ class ChatViewModel(
                     android.util.Log.d("ToolChain[VM]", "[turn=$turn] block[$blockIdx] status→$finalStatus title=${result.toolTitle} contentLen=${finalContent.length}")
                     allToolBlocks[blockIdx] = allToolBlocks[blockIdx].copy(
                         toolStatus = finalStatus,
-                        handsRunId = io.github.nanomuse.hands.HandsReplay.receiptId(name, argsStr, result.output), // nanoMuse
-                        handsProgress = null, // nanoMuse: live status is not part of the saved turn.
+                        handsRunId = io.github.peacockmythos.hands.HandsReplay.receiptId(name, argsStr, result.output), // Peacock Mythos
+                        handsProgress = null, // Peacock Mythos: live status is not part of the saved turn.
                         content = finalContent,
                         toolTitle = result.toolTitle.ifEmpty { allToolBlocks[blockIdx].toolTitle },
                         durationMs = elapsed,
@@ -9346,7 +9346,7 @@ class ChatViewModel(
             }
 
             // Update UI with tool statuses. Mark as awaiting the next model
-            // response so "nanoMuse is thinking" shows during the network gap
+            // response so "Peacock Mythos is thinking" shows during the network gap
             // between tool results being sent and the next turn's first chunk.
             // Mirrors iOS isAwaitingModelResponse.
             withContext(Dispatchers.Main) {
@@ -9498,7 +9498,7 @@ class ChatViewModel(
         if (_streamingById.value.containsKey(assistantId)) {
             _streamingById.value = _streamingById.value - assistantId
         }
-        // nanoMuse: instead of an error, the chat asks "continue?" (the Resume state stays set
+        // Peacock Mythos: instead of an error, the chat asks "continue?" (the Resume state stays set
         // underneath, so the upstream banner still works if the card is dismissed).
         _nmContinueAsk.value = MAX_AGENT_TURNS
         // [T-android-group-pause-badge-restamp] A LIVE interruption just
@@ -9566,11 +9566,11 @@ class ChatViewModel(
             // bindMounts map and would surface another session's
             // /var/minis/{workspace,attachments,offloads,browser} files.
             ReadImageTool.NAME -> executeReadImageTool(argsJson)
-            io.github.nanomuse.hands.HandsChatTool.NAME -> { // nanoMuse: keep the native chat turn through screen approvals.
+            io.github.peacockmythos.hands.HandsChatTool.NAME -> { // Peacock Mythos: keep the native chat turn through screen approvals.
                 val session = activeSessionId
                 val progress = observeHandsProgress(session, toolId, toolBlocks, assistantId, currentText)
                 try {
-                    io.github.nanomuse.hands.HandsChatTool.execute(context, session, argsJson)
+                    io.github.peacockmythos.hands.HandsChatTool.execute(context, session, argsJson)
                 } finally {
                     progress.cancel()
                 }
@@ -9643,7 +9643,7 @@ class ChatViewModel(
             // [T-vision-group-attribution / GH#182] iOS rewrites the tool block's
             // live content here so the card names the model as it works. Android
             // has no equivalent channel — no tool streams partial output to its
-            // card, and the progress label ("nanoMuse is reading Image",
+            // card, and the progress label ("Peacock Mythos is reading Image",
             // ChatToolFormatting.kt:102) is a static per-tool string. Building
             // that plumbing is a separate change, so for now the per-attempt
             // signal goes to the log, where a fallback is still traceable. The
@@ -9718,7 +9718,7 @@ class ChatViewModel(
             "bash /tmp/.minis-exec-\$\$.sh; rc=\$?; rm -f /tmp/.minis-exec-\$\$.sh; exit \$rc )"
     }
 
-    // nanoMuse: show background Hands progress for both native chat and existing shell calls.
+    // Peacock Mythos: show background Hands progress for both native chat and existing shell calls.
     private fun observeHandsProgress(
         dispatchSessionId: String,
         toolId: String,
@@ -9726,12 +9726,12 @@ class ChatViewModel(
         assistantId: String,
         currentText: String,
     ): Job {
-        val preexistingOwner = io.github.nanomuse.hands.HandsRunProgress.state.value
+        val preexistingOwner = io.github.peacockmythos.hands.HandsRunProgress.state.value
             ?.takeIf { it.active }
             ?.owner
         return viewModelScope.launch(start = CoroutineStart.UNDISPATCHED) {
             var acceptedRunId: String? = null
-            io.github.nanomuse.hands.HandsRunProgress.state.collect { snapshot ->
+            io.github.peacockmythos.hands.HandsRunProgress.state.collect { snapshot ->
                 if (snapshot == null || !snapshot.background ||
                     snapshot.sessionId != dispatchSessionId ||
                     snapshot.owner == preexistingOwner
@@ -9746,7 +9746,7 @@ class ChatViewModel(
                 val idx = toolBlocks.indexOfFirst { it.id == toolId }
                 if (idx >= 0) {
                     toolBlocks[idx] = toolBlocks[idx].copy(
-                        handsProgress = io.github.nanomuse.hands.HandsRunProgress.describe(context, snapshot),
+                        handsProgress = io.github.peacockmythos.hands.HandsRunProgress.describe(context, snapshot),
                     )
                     updateAssistantMessage(assistantId, currentText, true, toolBlocks)
                 }
@@ -9773,11 +9773,11 @@ class ChatViewModel(
                 return ToolExecutionResult("Error: 'command' is required", false, toolTitle = toolTitle)
             }
 
-            // nanoMuse: old chat history may still name the shell route. Guide it before any input runs.
-            val isHandsRun = io.github.nanomuse.hands.HandsReplay.isRunCommand("shell_execute", argsJson)
-            if (isHandsRun && io.github.nanomuse.guard.SafetyLevels.autoApprovesLocal &&
-                kotlin.coroutines.coroutineContext[io.github.nanomuse.guard.LocalApprovalScope]?.enabled == true &&
-                io.github.nanomuse.hands.Hands.enabled(context)
+            // Peacock Mythos: old chat history may still name the shell route. Guide it before any input runs.
+            val isHandsRun = io.github.peacockmythos.hands.HandsReplay.isRunCommand("shell_execute", argsJson)
+            if (isHandsRun && io.github.peacockmythos.guard.SafetyLevels.autoApprovesLocal &&
+                kotlin.coroutines.coroutineContext[io.github.peacockmythos.guard.LocalApprovalScope]?.enabled == true &&
+                io.github.peacockmythos.hands.Hands.enabled(context)
             ) {
                 return ToolExecutionResult(
                     "The screen task has not started. Call hands_run directly with the same task and app. " +
@@ -9786,17 +9786,17 @@ class ChatViewModel(
                 )
             }
 
-            // nanoMuse: delete / send / pay stop for the user's yes; installs run with a notice.
+            // Peacock Mythos: delete / send / pay stop for the user's yes; installs run with a notice.
             var nmNotice: String? = null
             run {
                 val idx = toolBlocks.indexOfFirst { it.id == toolId }
-                val gate = io.github.nanomuse.guard.RiskGate.checkShell(activeSessionId, command)
+                val gate = io.github.peacockmythos.guard.RiskGate.checkShell(activeSessionId, command)
                 when (gate) {
-                    is io.github.nanomuse.guard.GateOutcome.Denied -> {
+                    is io.github.peacockmythos.guard.GateOutcome.Denied -> {
                         if (idx >= 0) toolBlocks[idx] = toolBlocks[idx].copy(content = "")
                         return ToolExecutionResult(gate.message, false, toolTitle = toolTitle)
                     }
-                    is io.github.nanomuse.guard.GateOutcome.Allowed -> nmNotice = gate.notice
+                    is io.github.peacockmythos.guard.GateOutcome.Allowed -> nmNotice = gate.notice
                 }
             }
 
@@ -9872,7 +9872,7 @@ class ChatViewModel(
             }
 
             if (isHandsRun) {
-                handsProgressJob = observeHandsProgress(dispatchSessionId, toolId, toolBlocks, assistantId, currentText) // nanoMuse
+                handsProgressJob = observeHandsProgress(dispatchSessionId, toolId, toolBlocks, assistantId, currentText) // Peacock Mythos
             }
 
             var result = ExecutionCoordinator.execute(
@@ -9958,7 +9958,7 @@ class ChatViewModel(
             } ?: redactedOut
 
             ToolExecutionResult(
-                output = nmNotice?.let { "$withReminder\n\n$it" } ?: withReminder, // nanoMuse: install notice
+                output = nmNotice?.let { "$withReminder\n\n$it" } ?: withReminder, // Peacock Mythos: install notice
                 success = result.exitCode == 0,
                 toolTitle = toolTitle,
                 timedOut = timedOut,
@@ -9973,7 +9973,7 @@ class ChatViewModel(
     private suspend fun executeBrowserUseTool(argsJson: String): ToolExecutionResult {
         val input = BrowserActionInput.parse(argsJson)
             ?: return ToolExecutionResult("Error: Invalid browser_use input", false)
-        // nanoMuse: hand_over — the page needs the person; the browser goes to them and the call waits for Done.
+        // Peacock Mythos: hand_over — the page needs the person; the browser goes to them and the call waits for Done.
         if (input.action == com.openminis.app.browser.BrowserAction.HAND_OVER) {
             return nmBrowserHandOver(input, argsJson)
         }
@@ -9983,8 +9983,8 @@ class ChatViewModel(
             val toolTitle = try {
                 JSONObject(argsJson).optString("tool_title", "browser_use")
             } catch (_: Exception) { "browser_use" }
-            // nanoMuse: a refused password / code field hands the browser to the user.
-            if (result.text.contains(io.github.nanomuse.guard.BrowserGuard.HANDOFF_PREFIX)) {
+            // Peacock Mythos: a refused password / code field hands the browser to the user.
+            if (result.text.contains(io.github.peacockmythos.guard.BrowserGuard.HANDOFF_PREFIX)) {
                 withContext(Dispatchers.Main) { openBrowserSheetForUrl(result.pageURL ?: "") }
             }
 
@@ -10597,7 +10597,7 @@ Memory system (currently DISABLED):
 - If the user asks why earlier memories aren't visible, or asks you to save something, tell them memory is currently disabled and point them at the /memory slash command or [Settings → Memory](minis://settings/memory) to re-enable it.
 - SOUL.md (personality / identity) is unaffected by this toggle; the persona section above still applies."""
         }
-        // nanoMuse: these former interpolation points stay empty; their unchanged text is emitted
+        // Peacock Mythos: these former interpolation points stay empty; their unchanged text is emitted
         // in the deterministic volatile suffix after RiskPolicy and Hands. The Feed line below
         // teaches the agent the read-only feedback contract without treating silence as dislike.
         val memoryToolListInStablePrefix = ""
@@ -10680,10 +10680,10 @@ CLI tools at /usr/local/bin with the `android-` prefix give you access to Androi
 - android-weather <latitude> <longitude> — Open-Meteo forecast (current + hourly + daily). No API key needed.
 - android-shizuku-cli — invoke privileged Android system APIs (package management, settings, system commands) via Shizuku when granted. Curated subcommands return structured JSON; for anything not covered, fall back to `android-shizuku-cli exec <any shell command>` which runs the command via `sh -c` with Shizuku privilege (same surface as `adb shell`). Run with no args (or --help) for the subcommand list.
 - android-a11y-cli — drive system UI (read screen, tap, type, swipe, scroll) via the Android AccessibilityService when enabled. Run with no args (or --help) for the subcommand list.
-- minis-open <url-or-path>: Opens a resource inside nanoMuse without leaving the chat. Accepts http/https URLs (→ built-in WebKit preview) and chat-resource file paths under /var/minis/** (→ built-in file preview, routed by extension: images to the image viewer, .md to markdown preview, .html to HTML preview, .pdf/office docs to QuickLook, audio/video to the media player, else share sheet). Examples: minis-open https://example.com, minis-open /var/minis/workspace/report.md, minis-open /var/minis/attachments/chart.png. Prefer this over android-open for anything that can be previewed in-app so the user doesn't lose conversation context. Use android-open for non-web schemes (tel:, mailto:, geo:, intent:, etc.) or when the user explicitly wants the system handler.
+- minis-open <url-or-path>: Opens a resource inside Peacock Mythos without leaving the chat. Accepts http/https URLs (→ built-in WebKit preview) and chat-resource file paths under /var/minis/** (→ built-in file preview, routed by extension: images to the image viewer, .md to markdown preview, .html to HTML preview, .pdf/office docs to QuickLook, audio/video to the media player, else share sheet). Examples: minis-open https://example.com, minis-open /var/minis/workspace/report.md, minis-open /var/minis/attachments/chart.png. Prefer this over android-open for anything that can be previewed in-app so the user doesn't lose conversation context. Use android-open for non-web schemes (tel:, mailto:, geo:, intent:, etc.) or when the user explicitly wants the system handler.
 - minis-sessions-cli: Manage chat sessions. `list` recent or by date range, `search --keywords` cross-session, `messages --id` to read, `send` to create/continue a session, `retry` to re-run, `status` to check, `open` to navigate the app UI. Run --help for full options.
 - minis-model-use: Invoke other LLM models pre-configured by the user. Use `minis-model-use list` to see them (includes each model's modality capabilities like image_output, audio_output, etc.), `minis-model-use search <query>` to filter by name/provider. `minis-model-use run --model <id_or_name>` sends an OpenAI-compatible messages request; pass input via --input <json_file> or stdin, output goes to stdout or --output <path>. The OpenAI shape is the PRIMARY input for every model and modality; standard params are auto-converted to the underlying provider, so do not hand-write provider-native bodies as the primary input. For provider-specific extras the standard schema doesn't model (web-search plugins, image-to-image fields, TTS/video or other custom endpoints), escape hatches exist for OpenAI-compatible providers (they error or are ignored on Anthropic/Gemini models): `extra_body` (object merged verbatim into the request body), a custom `endpoint` path, and a top-level `passthrough` envelope for fully verbatim requests with RAW (unparsed) responses. Results may carry `warnings` (fields that were ignored/downgraded and why) and `applied_extras` (which extras actually took effect) — read them to self-correct. Run --help for the full contract before using these. Models may support multimodal output (image generation, TTS/audio, video) — check the modalities field in list output. For image_output models, pass generation params in the input JSON: top-level `n`/`size`/`quality`/`prompt` (OpenAI /images/generations style) or `generation_config.{aspect_ratio,image_size,number_of_images,person_generation}` (Gemini). Run with --help for full usage.
-- minis-config: Read or change nanoMuse settings programmatically. Run `minis-config --help` for subcommands and `minis-config topic-help <topic>` for details on a specific area. For array-valued fields (e.g. `models`, `groups`, `envvars`, `defaults.agentLoopEntries`) the `get` subcommand accepts `--filter <keywords>` (whitespace-AND, case-insensitive substring match against each element's JSON) and `--page <N> --page-size <N>` (default 20, max 100) — use these instead of dumping the full list when you only need a subset, and check the response's `pagination` / `agent_hint` fields for the next-page command. Every write triggers an in-app confirmation sheet and is logged to a revertable audit (1000-entry rolling log). After a successful change the response includes a `user_message` field — relay it (or paraphrase) so the user knows how to review or revert via Settings → Logs → Config Changes. If the call returns `permission_denied`, the user has disabled minis-config in [Settings → Permissions](minis://settings/permissions); relay that message and don't retry. You CAN add new providers and write their `apiKey` (literal string OR a `${'$'}${'$'}ENV_VAR` reference to copy from an env var at write time), but `get` never echoes API keys / OAuth tokens / env var values back — those reads return `permission_denied` by design. OAuth tokens and env var values are not settable via this tool; for an env var, point the user at [Set ENV_NAME](minis://settings/environments?create_key=ENV_NAME&create_value=) so they enter the value themselves.
+- minis-config: Read or change Peacock Mythos settings programmatically. Run `minis-config --help` for subcommands and `minis-config topic-help <topic>` for details on a specific area. For array-valued fields (e.g. `models`, `groups`, `envvars`, `defaults.agentLoopEntries`) the `get` subcommand accepts `--filter <keywords>` (whitespace-AND, case-insensitive substring match against each element's JSON) and `--page <N> --page-size <N>` (default 20, max 100) — use these instead of dumping the full list when you only need a subset, and check the response's `pagination` / `agent_hint` fields for the next-page command. Every write triggers an in-app confirmation sheet and is logged to a revertable audit (1000-entry rolling log). After a successful change the response includes a `user_message` field — relay it (or paraphrase) so the user knows how to review or revert via Settings → Logs → Config Changes. If the call returns `permission_denied`, the user has disabled minis-config in [Settings → Permissions](minis://settings/permissions); relay that message and don't retry. You CAN add new providers and write their `apiKey` (literal string OR a `${'$'}${'$'}ENV_VAR` reference to copy from an env var at write time), but `get` never echoes API keys / OAuth tokens / env var values back — those reads return `permission_denied` by design. OAuth tokens and env var values are not settable via this tool; for an env var, point the user at [Set ENV_NAME](minis://settings/environments?create_key=ENV_NAME&create_value=) so they enter the value themselves.
 - minis-scheduled: Create and manage scheduled tasks — prompts that run automatically at a chosen time. `minis-scheduled create --time HH:MM --prompt "..." [--label L] [--repeat once|daily|weekdays|custom --days mon,tue,...] [--target new|follow-up|rerun --session <id> --message <id>] [--model <modelId>] [--start YYYY-MM-DD] [--end YYYY-MM-DD]` schedules it; `list` shows existing tasks (with nextTriggerMs and run history), `delete --id <taskId>`, `enable`/`disable --id <taskId>`, and `run --id <taskId>` fires one immediately. Target modes: `new` runs the prompt in a fresh chat; `follow-up` appends the prompt to an existing chat (--session); `rerun` re-runs an existing chat (--session) from a chosen user message (--message). Use this when the user asks to "remind me / do X every morning / run this later / schedule a task". Run --help for full usage.
 Interactive terminal: minis://open_terminal opens a terminal for tasks that require interactive stdin (passwords, ssh, TUI apps like htop/vi). Write it as a Markdown link in your response — the app opens it when tapped. The optional init_command parameter pre-fills (NOT executes) a command; it MUST be fully percent-encoded (spaces → %20, & → %26, | → %7C, etc.). Only use this for genuinely interactive sessions — for everything else, use shell_execute. Examples: [Open Terminal](minis://open_terminal), [Login to SSH](minis://open_terminal?init_command=ssh%20user%40host).
 
@@ -10695,7 +10695,7 @@ Environment variables:
 
 Scheduled tasks: crontab / at / nohup loops will stop when the app is suspended, so in-app scheduled scripts may not run as expected. For recurring tasks that must fire while the app is backgrounded, use the native alarm tool (AlarmManager) or tell the user to set up a system-level schedule (Google Calendar event, Tasker automation, etc.). (Waiting or polling WITHIN the current turn is different — that is what shell_execute `delay` chains are for, per the shell_execute notes above.)"""
 
-        // nanoMuse: match iOS suffix groups: model/tool/session state, then memory and USER.md;
+        // Peacock Mythos: match iOS suffix groups: model/tool/session state, then memory and USER.md;
         // PromptCacheLayout appends runtime context last by contract.
         // T-skillscan: rescan disk before reading the fragment so a skill
         // that an earlier turn dropped via shell `git clone` (which bypasses
@@ -10732,7 +10732,7 @@ Scheduled tasks: crontab / at / nohup loops will stop when the app is suspended,
                 "dailyChars=${dailyMemoryFragment?.length ?: 0}",
         )
 
-        // nanoMuse: cache providers match a byte prefix. Keep the safety policy and Hands ladder
+        // Peacock Mythos: cache providers match a byte prefix. Keep the safety policy and Hands ladder
         // ahead of every memory/runtime/session fragment, then append volatile data deterministically.
         val sessionKey = realSessionId.ifEmpty { sessionId }
         val runtimeContext = """
@@ -10746,26 +10746,26 @@ Scheduled tasks: crontab / at / nohup loops will stop when the app is suspended,
         } else {
             null
         }
-        return io.github.nanomuse.chat.PromptCacheLayout.build(
+        return io.github.peacockmythos.chat.PromptCacheLayout.build(
             stableSections = listOf(
-                io.github.nanomuse.chat.PromptDiet.prompt(base), // nanoMuse: the minis-* paragraphs condensed (PromptDiet)
-                io.github.nanomuse.guard.RiskPolicy.promptParagraph(),
-                io.github.nanomuse.hands.Hands.promptParagraph(context),
+                io.github.peacockmythos.chat.PromptDiet.prompt(base), // Peacock Mythos: the minis-* paragraphs condensed (PromptDiet)
+                io.github.peacockmythos.guard.RiskPolicy.promptParagraph(),
+                io.github.peacockmythos.hands.Hands.promptParagraph(context),
             ),
             volatileSections = listOf(
                 skillFragment,
                 mcpFragment,
                 namingAddendum,
-                io.github.nanomuse.media.MediaModels.promptParagraph(context),
-                io.github.nanomuse.reach.Computers.promptParagraph(context),
-                io.github.nanomuse.chat.SessionAddenda.forPrompt(sessionKey),
-                io.github.nanomuse.goals.GoalFlow.systemAddendum(context, sessionKey),
-                io.github.nanomuse.feed.FeedFlow.systemAddendum(context, sessionKey),
+                io.github.peacockmythos.media.MediaModels.promptParagraph(context),
+                io.github.peacockmythos.reach.Computers.promptParagraph(context),
+                io.github.peacockmythos.chat.SessionAddenda.forPrompt(sessionKey),
+                io.github.peacockmythos.goals.GoalFlow.systemAddendum(context, sessionKey),
+                io.github.peacockmythos.feed.FeedFlow.systemAddendum(context, sessionKey),
                 toolListMemoryBullets,
                 memorySystemSection,
                 globalMemoryFragment,
                 dailyMemoryFragment,
-                io.github.nanomuse.sysfiles.UserFile.promptFragment(context),
+                io.github.peacockmythos.sysfiles.UserFile.promptFragment(context),
             ),
             runtimeContext = runtimeContext,
         ).prompt
@@ -11799,7 +11799,7 @@ Scheduled tasks: crontab / at / nohup loops will stop when the app is suspended,
         }?.content
         SessionActivityTracker.publishLastReply(sessionId, text)
     }
-    // nanoMuse: every stream path shares completion classification before publishing its badge.
+    // Peacock Mythos: every stream path shares completion classification before publishing its badge.
     private suspend fun finishTrackedReply(id: String) {
         if (kotlin.coroutines.coroutineContext[kotlinx.coroutines.Job]?.isCancelled == true) {
             SessionActivityTracker.markReplyIncomplete(id)
@@ -11810,21 +11810,21 @@ Scheduled tasks: crontab / at / nohup loops will stop when the app is suspended,
 
 
     fun cancelStream() {
-        // nanoMuse: the background screen runs in a native worker, outside the shell process.
+        // Peacock Mythos: the background screen runs in a native worker, outside the shell process.
         // Stop only the run owned by this chat, including either side of a draft-id rename.
         linkedSetOf(activeSessionId, sessionId, realSessionId)
             .filter { it.isNotEmpty() }
             .forEach {
-                io.github.nanomuse.hands.Hands.stopCurrentForSession(
+                io.github.peacockmythos.hands.Hands.stopCurrentForSession(
                     it,
                     "stopped from this chat",
                 )
             }
-        // nanoMuse: Stop belongs to the remote call; no local shell was started.
+        // Peacock Mythos: Stop belongs to the remote call; no local shell was started.
         if (nmRemoteBridge.cancel()) return
-        nmHeadlessReceipt?.requestStop() // nanoMuse: request local Stop before publishing idle.
+        nmHeadlessReceipt?.requestStop() // Peacock Mythos: request local Stop before publishing idle.
         AppLogger.info(TAG_STREAM, "cancelStream invoked _isStreaming=false (sid=$activeSessionId)")
-        if (_isStreaming.value) io.github.nanomuse.ui.feedback.TurnFeedback.stopped(activeSessionId) // nanoMuse: the record hears the Stop; the chat asks why, once (relay 0.31)
+        if (_isStreaming.value) io.github.peacockmythos.ui.feedback.TurnFeedback.stopped(activeSessionId) // Peacock Mythos: the record hears the Stop; the chat asks why, once (relay 0.31)
         streamJob?.cancel()
         _isStreaming.value = false
         // T-streaming-side-channel: flush any in-flight delta back into the
@@ -11842,7 +11842,7 @@ Scheduled tasks: crontab / at / nohup loops will stop when the app is suspended,
         // surface any reply we already streamed + tag outcome as
         // Cancelled so the overlay's glyph reflects the actual end
         // state (⊘) instead of carrying over the prior tool's outcome.
-        // nanoMuse: cancellation must be recorded before the immediate tracker teardown.
+        // Peacock Mythos: cancellation must be recorded before the immediate tracker teardown.
         SessionActivityTracker.markReplyIncomplete(activeSessionId)
         publishOverlayReplyExcerpt(activeSessionId)
         SessionActivityTracker.clearToolRunning(com.openminis.app.service.ToolOutcome.Cancelled, sessionId = activeSessionId)
@@ -11935,7 +11935,7 @@ Scheduled tasks: crontab / at / nohup loops will stop when the app is suspended,
 
             val baseSystemPrompt = buildSystemPrompt()
             val systemPrompt = if ((provider as? com.openminis.app.provider.anthropic.AnthropicProvider)?.isOAuth == true) {
-                val prefix = io.github.nanomuse.cloud.ClaudeSignIn.identifier // nanoMuse: empty on a build without it, never throws; the provider refuses the send (#373)
+                val prefix = io.github.peacockmythos.cloud.ClaudeSignIn.identifier // Peacock Mythos: empty on a build without it, never throws; the provider refuses the send (#373)
                 if (baseSystemPrompt?.startsWith(prefix) == true) baseSystemPrompt
                 else "$prefix\n\n${baseSystemPrompt ?: ""}"
             } else baseSystemPrompt
@@ -11944,7 +11944,7 @@ Scheduled tasks: crontab / at / nohup loops will stop when the app is suspended,
             // the streamJob so a concurrent send/retry tap is rejected by the
             // entry guard. Mirrors sendMessage discipline.
             AppLogger.info(TAG_STREAM, "resumeQueueAfterCancel _isStreaming=true (sync, sid=$activeSessionId)")
-            nmStartStreaming() // nanoMuse: a live turn supersedes a disk reload.
+            nmStartStreaming() // Peacock Mythos: a live turn supersedes a disk reload.
             _canResume.value = false
             _error.value = null
 
@@ -11977,7 +11977,7 @@ Scheduled tasks: crontab / at / nohup loops will stop when the app is suspended,
                         AppLogger.error(TAG_STREAM, "resumeQueueAfterCancel drain EXCEPTION ${e.javaClass.simpleName}: ${e.message}")
                         Log.e(TAG, "Queued drain error (resumeQueueAfterCancel)", e)
                         setInlineError(e.message ?: "Unknown error")
-                        // nanoMuse: a failed resumed run is not a new unread answer.
+                        // Peacock Mythos: a failed resumed run is not a new unread answer.
                         SessionActivityTracker.markReplyIncomplete(activeSessionId)
                     } finally {
                         AppLogger.info(TAG_STREAM, "resumeQueueAfterCancel streamJob FINALLY enter")
@@ -12024,11 +12024,11 @@ Scheduled tasks: crontab / at / nohup loops will stop when the app is suspended,
      */
     private fun handleUserCancelledCleanup() {
         val msgs = _messages.value.toMutableList()
-        val lastIdx = io.github.nanomuse.chat.InterruptedReply.lastRealAssistantIndex(msgs) // nanoMuse: never the on-screen-only intro (#340)
+        val lastIdx = io.github.peacockmythos.chat.InterruptedReply.lastRealAssistantIndex(msgs) // Peacock Mythos: never the on-screen-only intro (#340)
         if (lastIdx < 0) return
         var last = msgs[lastIdx]
 
-        // T73: clear "nanoMuse is thinking…" the moment the user taps Stop.
+        // T73: clear "Peacock Mythos is thinking…" the moment the user taps Stop.
         // isAwaitingModelResponse is set true at runAgentLoop entry (≈ line
         // 2785) so the typing indicator shows during the initial request
         // gap before the first stream chunk. The cancel paths below didn't
@@ -12096,7 +12096,7 @@ Scheduled tasks: crontab / at / nohup loops will stop when the app is suspended,
         // Stop fired while still in the pre-first-chunk thinking gap (no
         // partial text, no tool_use emitted, no committed history for this
         // turn). The placeholder ChatMessage runAgentLoop pushed at L5248 is
-        // not in the DB and would otherwise render as an empty "nanoMuse" header
+        // not in the DB and would otherwise render as an empty "Peacock Mythos" header
         // bubble with no body. Drop it so the UI snaps back to idle the
         // instant the user taps Stop. Mirrors the iOS #566/#569 boundary:
         // a candidate WITH real text or any emitted tool_use is kept (handled
@@ -12124,7 +12124,7 @@ Scheduled tasks: crontab / at / nohup loops will stop when the app is suspended,
             )
             viewModelScope.launch(Dispatchers.IO) {
                 val partsJson = buildAssistantPartsJson(parts)
-                // nanoMuse: a session id the database does not know yet (Stop inside the session insert) must not take the process down (#340)
+                // Peacock Mythos: a session id the database does not know yet (Stop inside the session insert) must not take the process down (#340)
                 runCatching { chatRepository.appendMessage(activeSessionId, "assistant", partsJson) }
                     .onFailure { AppLogger.warning(TAG_STREAM, "cancel: interrupted reply not persisted: ${it.message}") }
             }
@@ -12178,14 +12178,14 @@ Scheduled tasks: crontab / at / nohup loops will stop when the app is suspended,
      * Clears [_canResume] on entry so repeated taps don't stack.
      */
     fun resume() {
-        if (!sessionLoaded.value) return // nanoMuse: keep drafts/history intact until initial restore completes.
+        if (!sessionLoaded.value) return // Peacock Mythos: keep drafts/history intact until initial restore completes.
         if (_isStreaming.value || !_canResume.value) return
         val provider = currentProvider ?: run {
-            _error.value = context.getString(R.string.nm_chat_no_model) // nanoMuse: where to fix it, in the person's language
+            _error.value = context.getString(R.string.nm_chat_no_model) // Peacock Mythos: where to fix it, in the person's language
             return
         }
         _canResume.value = false
-        _nmContinueAsk.value = null // nanoMuse
+        _nmContinueAsk.value = null // Peacock Mythos
         _error.value = null
         // [T-error-persist-android] resume() follows finalizeAtTurnLimit's
         // setInlineError (which persisted an error sticker on the last assistant
@@ -12227,13 +12227,13 @@ Scheduled tasks: crontab / at / nohup loops will stop when the app is suspended,
             val baseSystemPrompt = buildSystemPrompt()
             val systemPrompt =
                 if ((provider as? com.openminis.app.provider.anthropic.AnthropicProvider)?.isOAuth == true) {
-                    val prefix = io.github.nanomuse.cloud.ClaudeSignIn.identifier // nanoMuse: empty on a build without it, never throws; the provider refuses the send (#373)
+                    val prefix = io.github.peacockmythos.cloud.ClaudeSignIn.identifier // Peacock Mythos: empty on a build without it, never throws; the provider refuses the send (#373)
                     if (baseSystemPrompt?.startsWith(prefix) == true) baseSystemPrompt
                     else "$prefix\n\n${baseSystemPrompt ?: ""}"
                 } else baseSystemPrompt
 
             AppLogger.info(TAG_STREAM, "resume _isStreaming=true (sid=$activeSessionId)")
-            nmStartStreaming() // nanoMuse: a live turn supersedes a disk reload.
+            nmStartStreaming() // Peacock Mythos: a live turn supersedes a disk reload.
             streamJob = launch(Dispatchers.IO) {
                 AppLogger.info(TAG_STREAM, "resume streamJob ENTER sid=$activeSessionId")
                 try {
@@ -12256,7 +12256,7 @@ Scheduled tasks: crontab / at / nohup loops will stop when the app is suspended,
                             fallbackStrategy = activeFallbackStrategy,
                         )
                         AppLogger.info(TAG_STREAM, "resume runAgentLoop RETURN normal")
-                        nmAfterTurn() // nanoMuse
+                        nmAfterTurn() // Peacock Mythos
                         drainQueuedPrompts(provider, systemPrompt, fallbackProviders, activeFallbackStrategy)
                         AppLogger.info(TAG_STREAM, "resume drainQueuedPrompts RETURN")
                     } catch (e: CancellationException) {
@@ -12266,7 +12266,7 @@ Scheduled tasks: crontab / at / nohup loops will stop when the app is suspended,
                         AppLogger.error(TAG_STREAM, "resume runAgentLoop EXCEPTION ${e.javaClass.simpleName}: ${e.message}")
                         Log.e(TAG, "Agent loop error (resume)", e)
                         setInlineError(e.message ?: "Unknown error")
-                        // nanoMuse: a failed resumed run is not a new unread answer.
+                        // Peacock Mythos: a failed resumed run is not a new unread answer.
                         SessionActivityTracker.markReplyIncomplete(activeSessionId)
                     } finally {
                         AppLogger.info(TAG_STREAM, "resume streamJob FINALLY enter")
@@ -12329,16 +12329,16 @@ Scheduled tasks: crontab / at / nohup loops will stop when the app is suspended,
     fun cleanupIfEmptyOnExit() {
         val sid = realSessionId
         if (sid.isEmpty()) return
-        // nanoMuse: explicitly protected empty conversations are intentional saved rows.
-        if (io.github.nanomuse.guard.SessionAccess.isProtected(sid)) return
+        // Peacock Mythos: explicitly protected empty conversations are intentional saved rows.
+        if (io.github.peacockmythos.guard.SessionAccess.isProtected(sid)) return
         if (_isStreaming.value) return
         if (_attachments.value.isNotEmpty()) return
         viewModelScope.launch(kotlinx.coroutines.Dispatchers.IO) {
             try {
                 val count = chatRepository.messageCount(sid)
                 if (count > 0) return@launch
-                // nanoMuse: protection may have been enabled while the message count was loading.
-                if (io.github.nanomuse.guard.SessionAccess.isProtected(sid)) return@launch
+                // Peacock Mythos: protection may have been enabled while the message count was loading.
+                if (io.github.peacockmythos.guard.SessionAccess.isProtected(sid)) return@launch
                 AppLogger.info(
                     TAG,
                     "cleanupIfEmptyOnExit: deleting empty session $sid (no persisted messages)",
@@ -12419,7 +12419,7 @@ Scheduled tasks: crontab / at / nohup loops will stop when the app is suspended,
         }
     }
 
-    // nanoMuse: tool-result previews are collected once and reused across page boundaries.
+    // Peacock Mythos: tool-result previews are collected once and reused across page boundaries.
     private fun collectToolResults(entity: MessageEntity, toolResultMap: MutableMap<String, ToolResultData>) {
         if (entity.role != "user") return
         try {
@@ -12441,7 +12441,7 @@ Scheduled tasks: crontab / at / nohup loops will stop when the app is suspended,
     }
 
     private fun List<MessageEntity>.toChatMessages(
-        restoredToolResults: Map<String, ToolResultData>? = null, // nanoMuse: shared by all restore pages.
+        restoredToolResults: Map<String, ToolResultData>? = null, // Peacock Mythos: shared by all restore pages.
     ): List<ChatMessage> {
         val toolResultMap = restoredToolResults ?: mutableMapOf<String, ToolResultData>().also { results ->
             for (entity in this) collectToolResults(entity, results)
@@ -12537,7 +12537,7 @@ Scheduled tasks: crontab / at / nohup loops will stop when the app is suspended,
                                 toolName = value.optString("name", ""),
                                 toolTitle = value.optString("description", ""),
                                 toolArgs = toolInput,
-                                handsRunId = io.github.nanomuse.hands.HandsReplay.receiptId(value.optString("name"), toolInput, result?.output), // nanoMuse
+                                handsRunId = io.github.peacockmythos.hands.HandsReplay.receiptId(value.optString("name"), toolInput, result?.output), // Peacock Mythos
                                 content = result?.output?.lines()?.takeLast(80)?.joinToString("\n") ?: "",
                                 toolStatus = when {
                                     result == null -> ToolBlockStatus.SUCCESS
@@ -12639,17 +12639,17 @@ Scheduled tasks: crontab / at / nohup loops will stop when the app is suspended,
         }.let(::mergeAssistantMessages)
     }
 
-    // nanoMuse: final merging also joins assistant rows that straddle raw database pages.
+    // Peacock Mythos: final merging also joins assistant rows that straddle raw database pages.
     private fun mergeAssistantMessages(messages: List<ChatMessage>): List<ChatMessage> {
         // Merge consecutive assistant messages into one:
         // agent loop persists each turn separately, but UI should show them as a single message.
         val merged = mutableListOf<ChatMessage>()
         for (msg in messages) {
             val prev = merged.lastOrNull()
-            // nanoMuse: a local check-in or a synced final answer is a distinct incoming message.
+            // Peacock Mythos: a local check-in or a synced final answer is a distinct incoming message.
             if (msg.role == "assistant" && prev?.role == "assistant" &&
-                !io.github.nanomuse.feed.ChatCheckIns.isMessage(msg.id) && !io.github.nanomuse.feed.ChatCheckIns.isMessage(prev.id) &&
-                msg.id !in io.github.nanomuse.sync.ConversationSync.remoteRows.value && prev.id !in io.github.nanomuse.sync.ConversationSync.remoteRows.value) {
+                !io.github.peacockmythos.feed.ChatCheckIns.isMessage(msg.id) && !io.github.peacockmythos.feed.ChatCheckIns.isMessage(prev.id) &&
+                msg.id !in io.github.peacockmythos.sync.ConversationSync.remoteRows.value && prev.id !in io.github.peacockmythos.sync.ConversationSync.remoteRows.value) {
                 // Merge: combine tool blocks, append text, keep the last id.
                 // Deduplicate by block.id — the agent loop may persist the same tool
                 // use in multiple consecutive turns (as it carries tool state across),

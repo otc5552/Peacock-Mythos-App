@@ -1,5 +1,5 @@
 #!/usr/bin/env sh
-# Install the nanoMuse app into a MobileGym checkout.
+# Install the Peacock Mythos app into a MobileGym checkout.
 #
 #   demo/mobilegym/install.sh /path/to/mobilegym
 #
@@ -27,4 +27,4 @@ echo "installed apps/nanoMuse into $target"
 if [ -d "$target/node_modules" ] && [ ! -d "$target/node_modules/modern-screenshot" ]; then
   (cd "$target" && npm install --no-save --no-audit --no-fund modern-screenshot@^4.7.0)
 fi
-echo "next: (cd $target && npm install && npm install --no-save modern-screenshot && npm run dev), then open the nanoMuse app on the phone."
+echo "next: (cd $target && npm install && npm install --no-save modern-screenshot && npm run dev), then open the Peacock Mythos app on the phone."

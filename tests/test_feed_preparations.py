@@ -4,7 +4,7 @@ from typing import Any
 
 import pytest
 
-from nanomuse.server.preparations import Source, prepare
+from peacock_mythos.server.preparations import Source, prepare
 
 
 @pytest.mark.parametrize(
@@ -73,7 +73,7 @@ def test_selected_pair_quotes_come_from_the_host_and_unknown_numbers_are_refused
 
 
 def test_direct_draft_must_deliver_actual_words_and_can_abstain() -> None:
-    from nanomuse.server.preparations import from_draft
+    from peacock_mythos.server.preparations import from_draft
 
     anchor = Source("conversation", "c", "Draft an inquiry for the museum", True)
     draft = "Which entrance should our group use for step-free access?"

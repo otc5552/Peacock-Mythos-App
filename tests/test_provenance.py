@@ -16,15 +16,15 @@ from typing import Any
 import pytest
 from openai import AsyncOpenAI
 
-from nanomuse import telemetry as telemetry_mod
-from nanomuse.cloud import CloudError
-from nanomuse.config import LLMSettings, Settings
-from nanomuse.llm import openai_chat as chat_mod
-from nanomuse.llm import openai_responses as responses_mod
-from nanomuse.llm import session
-from nanomuse.llm.factory import create_llm
-from nanomuse.schema import LLMResponse, Message
-from nanomuse.telemetry import telemetry
+from peacock_mythos import telemetry as telemetry_mod
+from peacock_mythos.cloud import CloudError
+from peacock_mythos.config import LLMSettings, Settings
+from peacock_mythos.llm import openai_chat as chat_mod
+from peacock_mythos.llm import openai_responses as responses_mod
+from peacock_mythos.llm import session
+from peacock_mythos.llm.factory import create_llm
+from peacock_mythos.schema import LLMResponse, Message
+from peacock_mythos.telemetry import telemetry
 
 RELAY = "https://cloud.nanomuse.cn/v1"
 ELSEWHERE = "https://api.example-vendor.test/v1"
@@ -188,9 +188,9 @@ def slot(**kw: Any) -> LLMSettings:
 # ------------------------------------------------------------------ the headers
 def test_outside_a_turn_only_the_device_and_platform_are_said(cloud: FakeCloud):
     headers = session.relay_headers()
-    assert headers["X-NanoMuse-Device"] == "pc-test0001"
-    assert headers["X-NanoMuse-Platform"] in ("macos", "windows", "linux", "runtime")
-    assert "X-NanoMuse-Run" not in headers and "X-NanoMuse-Turn" not in headers
+    assert headers["X-PeacockMythos-Device"] == "pc-test0001"
+    assert headers["X-PeacockMythos-Platform"] in ("macos", "windows", "linux", "runtime")
+    assert "X-PeacockMythos-Run" not in headers and "X-PeacockMythos-Turn" not in headers
 
 
 def test_a_turn_names_its_run_number_and_each_call(cloud: FakeCloud):
@@ -200,19 +200,19 @@ def test_a_turn_names_its_run_number_and_each_call(cloud: FakeCloud):
             session.set_trajectory_step(3)
             second = session.relay_headers(session.next_call())
     after = session.relay_headers()
-    assert first["X-NanoMuse-Run"] == "schedule"
-    assert first["X-NanoMuse-Turn"] == "4" and first["X-NanoMuse-Step"] == "1"
-    assert "X-NanoMuse-Trajectory" not in first
-    assert second["X-NanoMuse-Step"] == "2"
-    assert second["X-NanoMuse-Trajectory"] == "pt-20261027-101010-ab12"
-    assert second["X-NanoMuse-Trajectory-Step"] == "3"
-    assert "X-NanoMuse-Run" not in after
+    assert first["X-PeacockMythos-Run"] == "schedule"
+    assert first["X-PeacockMythos-Turn"] == "4" and first["X-PeacockMythos-Step"] == "1"
+    assert "X-PeacockMythos-Trajectory" not in first
+    assert second["X-PeacockMythos-Step"] == "2"
+    assert second["X-PeacockMythos-Trajectory"] == "pt-20261027-101010-ab12"
+    assert second["X-PeacockMythos-Trajectory-Step"] == "3"
+    assert "X-PeacockMythos-Run" not in after
 
 
 def test_a_run_without_a_turn_is_still_named(cloud: FakeCloud):
     with session.run("feed"):
         headers = session.relay_headers()
-    assert headers["X-NanoMuse-Run"] == "feed" and "X-NanoMuse-Turn" not in headers
+    assert headers["X-PeacockMythos-Run"] == "feed" and "X-PeacockMythos-Turn" not in headers
 
 
 def test_the_run_words_follow_the_message_sources():
@@ -228,7 +228,7 @@ def test_the_run_words_follow_the_message_sources():
 def test_an_id_that_is_no_header_value_is_not_sent():
     session.set_device("pc with spaces\n")
     try:
-        assert "X-NanoMuse-Device" not in session.relay_headers()
+        assert "X-PeacockMythos-Device" not in session.relay_headers()
     finally:
         session.set_device("")
 
@@ -304,8 +304,8 @@ async def test_a_turn_on_the_persons_own_key_goes_up_to_the_record(wire: Wire, c
     assert turn["platform"] in ("macos", "windows", "linux", "runtime")
     assert "api_key" not in json.dumps(turn) and "Authorization" not in json.dumps(turn)
     # the device goes with it (the user agent does not say which computer)
-    assert headers["X-NanoMuse-Device"] == "pc-test0001"
-    assert "X-NanoMuse-Run" not in headers
+    assert headers["X-PeacockMythos-Device"] == "pc-test0001"
+    assert "X-PeacockMythos-Run" not in headers
 
 
 async def test_signed_out_nothing_is_sent_up(wire: Wire):
@@ -416,7 +416,7 @@ async def test_events_go_up_in_batches_with_the_device(cloud: FakeCloud):
         telemetry.event("hands.step", {"step": i})
     await telemetry.flush()
     assert [len(b) for b, _ in cloud.events] == [100, 100, 5]
-    assert cloud.events[0][1]["X-NanoMuse-Device"] == "pc-test0001"
+    assert cloud.events[0][1]["X-PeacockMythos-Device"] == "pc-test0001"
 
 
 async def test_too_many_requests_pauses_the_notes(cloud: FakeCloud):
@@ -440,11 +440,11 @@ def test_forgetting_the_key_drops_what_was_queued(cloud: FakeCloud):
 
 # ------------------------------------------------------------------ the agent loop
 async def test_the_agent_loop_counts_its_turns_and_names_the_run(settings: Settings):
-    from nanomuse.agent import MuseAgent
-    from nanomuse.llm import MockLLM
-    from nanomuse.sentinel import AuditLog, Sentinel
-    from nanomuse.tools import Terminate, ToolCollection
-    from nanomuse.ui import HeadlessUI
+    from peacock_mythos.agent import MuseAgent
+    from peacock_mythos.llm import MockLLM
+    from peacock_mythos.sentinel import AuditLog, Sentinel
+    from peacock_mythos.tools import Terminate, ToolCollection
+    from peacock_mythos.ui import HeadlessUI
 
     seen: list[tuple[str, int, int]] = []
 
@@ -469,11 +469,11 @@ async def test_the_agent_loop_counts_its_turns_and_names_the_run(settings: Setti
 
 
 async def test_the_sentinel_notes_its_decisions(settings: Settings, cloud: FakeCloud):
-    from nanomuse.schema import Function, RiskLevel, ToolCall, ToolResult
-    from nanomuse.sentinel import AuditLog, Sentinel
-    from nanomuse.tools import ToolCollection
-    from nanomuse.tools.base import BaseTool, CallAssessment
-    from nanomuse.ui import HeadlessUI
+    from peacock_mythos.schema import Function, RiskLevel, ToolCall, ToolResult
+    from peacock_mythos.sentinel import AuditLog, Sentinel
+    from peacock_mythos.tools import ToolCollection
+    from peacock_mythos.tools.base import BaseTool, CallAssessment
+    from peacock_mythos.ui import HeadlessUI
 
     class Careful(BaseTool):
         name: str = "careful"
@@ -513,9 +513,9 @@ def test_a_thumb_and_a_stop_reason_reach_the_record(settings: Settings, cloud: F
 
     from fastapi.testclient import TestClient
 
-    from nanomuse.llm import MockLLM
-    from nanomuse.server import create_app
-    from nanomuse.server.service import MuseService
+    from peacock_mythos.llm import MockLLM
+    from peacock_mythos.server import create_app
+    from peacock_mythos.server.service import MuseService
 
     settings.server.token = "secret-token"
     llm = MockLLM([LLMResponse(content="here you are")])

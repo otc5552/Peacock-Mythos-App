@@ -34,18 +34,18 @@ web:
   - changed-files:
       - any-glob-to-any-file:
           - "web/**"
-          - "nanomuse/server/static/**"
+          - "peacock_mythos/server/static/**"
           - "demo/**"
 
 runtime:
   - changed-files:
       - any-glob-to-any-file:
-          # nanomuse/ without nanomuse/server/static/, the committed web build (that is `web`,
-          # above): the four globs together cover every other file under nanomuse/
-          - "nanomuse/*"
-          - "nanomuse/!(server)/**"
-          - "nanomuse/server/*"
-          - "nanomuse/server/!(static)/**"
+          # peacock_mythos/ without peacock_mythos/server/static/, the committed web build (that is `web`,
+          # above): the four globs together cover every other file under peacock_mythos/
+          - "peacock_mythos/*"
+          - "peacock_mythos/!(server)/**"
+          - "peacock_mythos/server/*"
+          - "peacock_mythos/server/!(static)/**"
           - "tests/**"
           - "pyproject.toml"
           - "Dockerfile"

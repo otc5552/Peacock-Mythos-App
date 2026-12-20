@@ -15,14 +15,14 @@ from fastapi import Request
 from fastapi.responses import StreamingResponse
 from test_cloud import PNG_1PX, fake_upstream, sign_up
 
-from nanomuse_cloud.api import create_app
-from nanomuse_cloud.config import ModelSpec, Settings
-from nanomuse_cloud.db import Database
-from nanomuse_cloud.senders import LogSender
-from nanomuse_cloud.service import Cloud, Usage, estimate_tokens, usage_from_json
+from peacock_mythos_cloud.api import create_app
+from peacock_mythos_cloud.config import ModelSpec, Settings
+from peacock_mythos_cloud.db import Database
+from peacock_mythos_cloud.senders import LogSender
+from peacock_mythos_cloud.service import Cloud, Usage, estimate_tokens, usage_from_json
 
 # the tests call the models as one of the apps would; `apps_only` (0.28) refuses other software
-APP_UA = {"User-Agent": "nanoMuse/0.0 (tests)"}
+APP_UA = {"User-Agent": "Peacock Mythos/0.0 (tests)"}
 
 ADMIN = {"X-Admin-Token": "admin"}
 # 2026-10-07T15:00:00Z is 23:00 in Beijing: inside DeepSeek's idle hours (22:00 to 8:00)
@@ -85,10 +85,10 @@ def test_price_table_is_the_providers():
     t2v = by_id("wan2.2-t2v-plus")
     assert t2v.price_second == 0.14 and dict(t2v.price_second_res) == {"1080P": 0.70}
     # the public shape carries every figure, so a client can show the price it pays
-    pub = ds.to_public()["nanomuse"]["price_cny"]
+    pub = ds.to_public()["peacock-mythos"]["price_cny"]
     assert pub["per_m_input"] == 2.0 and pub["per_m_input_idle"] == 1.0 and pub["idle_hours"] == [22, 8]
     assert pub["per_m_cached_input"] == 0.2
-    assert by_id("wan2.2-i2v-flash").to_public()["nanomuse"]["price_cny"]["per_second_res"] == {"720P": 0.20, "1080P": 0.48}
+    assert by_id("wan2.2-i2v-flash").to_public()["peacock-mythos"]["price_cny"]["per_second_res"] == {"720P": 0.20, "1080P": 0.48}
 
 
 def test_chat_cost_cached_tokens_and_idle_hours():
@@ -482,7 +482,7 @@ async def test_me_figures_agree_with_the_ledger():
 
 
 async def test_turning_off_contribute_reverts_unlimited_account_to_standard_allowance():
-    """When ALLOWANCE_CNY=0 (unlimited while 'Help improve nanoMuse' is on), turning it off
+    """When ALLOWANCE_CNY=0 (unlimited while 'Help improve Peacock Mythos' is on), turning it off
     reverts the account to NON_CONTRIBUTE_ALLOWANCE_CNY; turning it back on restores
     unlimited, and flagged members remain unlimited either way."""
     app, client, sender, up, cloud = make(

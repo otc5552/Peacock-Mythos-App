@@ -1,6 +1,6 @@
 # 形象工作室
 
-nanoMuse 默认使用内置的小龙形象，只有你主动更换时才会改变。点选灵感卡不会直接替换形象。形象工作室可以根据文字描述绘制新形象：手机从 0.1.20 起支持，网页版和桌面版从 0.1.23 起通过运行时（负责执行智能体任务的本地程序，代码在 `nanomuse/avatar/studio.py`）支持。你可以在聊天中完成整个过程：
+Peacock Mythos 默认使用内置的小龙形象，只有你主动更换时才会改变。点选灵感卡不会直接替换形象。形象工作室可以根据文字描述绘制新形象：手机从 0.1.20 起支持，网页版和桌面版从 0.1.23 起通过运行时（负责执行智能体任务的本地程序，代码在 `peacock_mythos/avatar/studio.py`）支持。你可以在聊天中完成整个过程：
 
 1. **描述你想要的形象**。例如：「换个形象：一只戴圆眼镜的橘猫」、"new avatar: a robot owl"、"change your avatar to a small fox with a scarf"。也可以打开形象工作室页面：点资料面板中形象上的铅笔，再选「形象工作室…」，或点击「设置」中的工作室入口。页面与手机版相同，顶部显示当前形象及其说明，下方有描述框、七个风格选项和「画四张」。后续步骤与下面相同，但不会在聊天里显示卡片。进度通过 socket（持续传送消息的网络连接）发送，消息格式为 `{"kind": "studio", "current"}`。通过这个页面操作时，不会启动智能体。
 2. **配置图像服务商**。1.0.10 的形象工作室需在「模型」中选择自己的图像服务商。[云端文生图](https://cloud.nanomuse.cn/app/?image=generate)可按描述生成单张图片。根据初选形象重绘四个姿势时，需要支持参考图编辑的服务商。工作室会使用你选择的服务商，并将生成文件保存在你的设备上。
@@ -24,7 +24,7 @@ nanoMuse 默认使用内置的小龙形象，只有你主动更换时才会改�
 
 `GET /api/avatar` 会返回这里能否生成形象、可用的视频模型、当前进行中的生成会话，以及资料正在使用的形象。形象的描述、风格和模型会在各状态图片生成后写入 `avatar/<face>/face.json`。聊天卡片和工作室页面通过 `POST /api/avatar/begin|start|choose|cancel` 控制生成会话；`POST /api/avatar/moods` 可为当前形象重新生成状态图片和视频。会话结束一天后会清理候选图；已生成的形象会留在工作区，只要资料仍在使用，或你仍想保留，就可以继续使用。
 
-登录 nanoMuse Cloud 后，形象可以在你的设备之间同步，见 [docs/cloud.md](cloud.md)。静态图只需上传一次，其他设备会将其保存在 `avatar/sync-<hash>/` 并使用它，描述和风格写入各自的 `face.json`。如果账号中同步的图片就是某台设备当前自己生成并使用的那套，该设备会保留原来的形象及视频。
+登录 Peacock Mythos Cloud 后，形象可以在你的设备之间同步，见 [docs/cloud.md](cloud.md)。静态图只需上传一次，其他设备会将其保存在 `avatar/sync-<hash>/` 并使用它，描述和风格写入各自的 `face.json`。如果账号中同步的图片就是某台设备当前自己生成并使用的那套，该设备会保留原来的形象及视频。
 
 ## 使用自己的视频 {#your-own-clip}
 
@@ -36,6 +36,6 @@ Android 可以直接导入第一段自选视频，无需先生成工作室形象
 
 各设备采用相同限制，见 [every-device.md](every-device.md)：文件必须是 MP4 或 MOV，最长 15 秒，最大 30 MB，采用 H.264 视频编码。设备能够解码时，也接受 HEVC：iOS 支持，桌面版取决于系统是否有相应解码器，预览无法播放的视频会被拒绝；Android 目前只接受 H.264。超时长、超大小或格式不符时，应用会拒绝文件并说明限制，不会裁剪或重新编码，也不会播放声音。
 
-自选视频只保存在选择它的设备上，不会上传到 nanoMuse Cloud，也不会像工作室的静态图那样同步到其他设备。每台设备可以各自选择视频。Android 将它保存在 `minis-global/nanomuse/avatar/own-clip.mp4`，第一帧保存在旁边的 `own-clip.png`，与当前账号的其他文件放在一起。iOS 的路径是应用内的 `Application Support/nanomuse/avatar/own-clip.mp4`，桌面版是 `$DSH_HOME/nanomuse/avatar/own-clip.mp4`。更换工作室形象或恢复内置形象后，自选视频仍会保留。
+自选视频只保存在选择它的设备上，不会上传到 Peacock Mythos Cloud，也不会像工作室的静态图那样同步到其他设备。每台设备可以各自选择视频。Android 将它保存在 `minis-global/nanomuse/avatar/own-clip.mp4`，第一帧保存在旁边的 `own-clip.png`，与当前账号的其他文件放在一起。iOS 的路径是应用内的 `Application Support/nanomuse/avatar/own-clip.mp4`，桌面版是 `$DSH_HOME/nanomuse/avatar/own-clip.mp4`。更换工作室形象或恢复内置形象后，自选视频仍会保留。
 
 Android 的这个目录位于应用私有存储中，文件管理器和 shell（执行命令的终端环境）无法访问。因此，工作台菜单提供「保存到相册」：它会将底图、各状态静态图、上次生成的四张候选图、状态视频和自选视频复制到 `Pictures/nanoMuse/avatar` 和 `Movies/nanoMuse/avatar`。每批文件按保存时的分钟命名，完成后显示图片和视频数量。文件只会复制到这台手机的相册。清除应用数据或换手机前，可以用它保留形象和视频。([#664](https://github.com/nano-muse/nanoMuse/issues/664))

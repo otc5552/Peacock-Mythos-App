@@ -1,11 +1,11 @@
-# nanoMuse in a container: the agent sees only /data and /workspace.
+# Peacock Mythos in a container: the agent sees only /data and /workspace.
 #
-#   docker build -t nanomuse .
-#   docker run -d -p 8787:8787 --env-file .env -v nanomuse-data:/data -v $PWD/workspace:/workspace nanomuse
-#   docker run -it --rm --env-file .env -v nanomuse-data:/data -v $PWD/workspace:/workspace nanomuse chat
+#   docker build -t peacock-mythos .
+#   docker run -d -p 8787:8787 --env-file .env -v peacock-mythos-data:/data -v $PWD/workspace:/workspace peacock-mythos
+#   docker run -it --rm --env-file .env -v peacock-mythos-data:/data -v $PWD/workspace:/workspace peacock-mythos chat
 #
 # With a browser (Chromium + Playwright, ~400 MB more; the browser tool is on):
-#   docker build --build-arg WITH_BROWSER=1 -t nanomuse:browser .
+#   docker build --build-arg WITH_BROWSER=1 -t peacock-mythos:browser .
 #
 FROM python:3.12-slim
 LABEL org.opencontainers.image.licenses="GPL-3.0-or-later" \
@@ -21,10 +21,10 @@ ENV PYTHONDONTWRITEBYTECODE=1 \
     PYTHONUNBUFFERED=1 \
     PIP_NO_CACHE_DIR=1 \
     PIP_INDEX_URL=${PIP_INDEX_URL} \
-    NANOMUSE_DATA_DIR=/data \
-    NANOMUSE_WORKSPACE=/workspace \
-    NANOMUSE_CONFIG=/app/config/config.toml \
-    NANOMUSE_IN_CONTAINER=1 \
+    PEACOCK_MYTHOS_DATA_DIR=/data \
+    PEACOCK_MYTHOS_WORKSPACE=/workspace \
+    PEACOCK_MYTHOS_CONFIG=/app/config/config.toml \
+    PEACOCK_MYTHOS_IN_CONTAINER=1 \
     PLAYWRIGHT_BROWSERS_PATH=/ms-playwright
 
 RUN useradd --create-home --uid 1000 muse \
@@ -33,7 +33,7 @@ RUN useradd --create-home --uid 1000 muse \
 
 WORKDIR /app
 COPY --chown=muse:muse pyproject.toml README.md LICENSE ./
-COPY --chown=muse:muse nanomuse ./nanomuse
+COPY --chown=muse:muse peacock-mythos ./nanomuse
 COPY --chown=muse:muse config/config.example.toml ./config/config.example.toml
 
 RUN if [ "$WITH_BROWSER" = "1" ]; then \
@@ -50,7 +50,7 @@ RUN if [ "$WITH_BROWSER" = "1" ]; then \
  && cp config/config.example.toml config/config.toml
 
 # the browser tool is on in the browser image ("1"); anything else leaves config.toml alone
-ENV NANOMUSE_BROWSER_ENABLED=${WITH_BROWSER}
+ENV PEACOCK_MYTHOS_BROWSER_ENABLED=${WITH_BROWSER}
 
 USER muse
 VOLUME ["/data", "/workspace"]
@@ -60,6 +60,6 @@ EXPOSE 8787
 # shows unhealthy, which `--no-healthcheck` on `docker run` turns off.
 HEALTHCHECK --interval=30s --timeout=5s CMD python -c "import urllib.request,sys; sys.exit(0 if urllib.request.urlopen('http://127.0.0.1:8787/api/health', timeout=3).status == 200 else 1)"
 
-ENTRYPOINT ["nanomuse"]
+ENTRYPOINT ["peacock-mythos"]
 # The phone app. Override with `chat`, `run "..."`, `daemon`, ...
 CMD ["serve", "--host", "0.0.0.0", "--no-qr"]

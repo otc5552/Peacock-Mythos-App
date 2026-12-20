@@ -13,7 +13,7 @@ export interface AndroidBridge {
   hasBrowser?(): boolean;
   /**
    * Show the agent's browser in the app for the user to drive; when done the app dispatches
-   * `nanomuse:browser-handed-back` with `{thread}` on window.
+   * `peacock-mythos:browser-handed-back` with `{thread}` on window.
    */
   takeOverBrowser?(thread: string): void;
   /**

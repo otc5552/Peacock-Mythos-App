@@ -22,5 +22,5 @@ test("two report screenshots inside one second are two files", (t) => {
 test("a lone report screenshot keeps the plain name", (t) => {
   const dir = mkdtempSync(join(tmpdir(), "nm-shot-"));
   t.after(() => rmSync(dir, { recursive: true, force: true }));
-  assert.equal(nextScreenshotPath(dir, "2026-11-02T19-10-41"), join(dir, "nanoMuse-2026-11-02T19-10-41.png"));
+  assert.equal(nextScreenshotPath(dir, "2026-11-02T19-10-41"), join(dir, "Peacock Mythos-2026-11-02T19-10-41.png"));
 });

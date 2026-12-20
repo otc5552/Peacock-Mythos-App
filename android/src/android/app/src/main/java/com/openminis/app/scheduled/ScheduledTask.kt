@@ -15,7 +15,7 @@ data class ScheduledRun(
     val sessionId: String?,
     val preview: String?,
     val ok: Boolean,
-    // nanoMuse: [GH#557] the trigger instant this firing was armed for, so
+    // Peacock Mythos: [GH#557] the trigger instant this firing was armed for, so
     // the run history can show which of a task's times a run belongs to.
     // Null for runs started by hand (Run now, the CLI's run) and for rows
     // written before the field existed. Additive in the JSON, like the
@@ -27,7 +27,7 @@ data class ScheduledRun(
         if (sessionId != null) put("sessionId", sessionId)
         if (preview != null) put("preview", preview)
         put("ok", ok)
-        // nanoMuse: [GH#557]
+        // Peacock Mythos: [GH#557]
         if (scheduledForMs != null) put("scheduledForMs", scheduledForMs)
     }
 
@@ -37,7 +37,7 @@ data class ScheduledRun(
             sessionId = if (o.has("sessionId")) o.optString("sessionId", null) else null,
             preview = if (o.has("preview")) o.optString("preview", null) else null,
             ok = o.optBoolean("ok", true),
-            // nanoMuse: [GH#557]
+            // Peacock Mythos: [GH#557]
             scheduledForMs = if (o.has("scheduledForMs")) o.optLong("scheduledForMs") else null,
         )
     }
@@ -143,7 +143,7 @@ data class ScheduledTask(
     // "Run records" menu opens a screen backed by this. Capped at
     // MAX_RUN_HISTORY by the manager when appending.
     val runHistory: List<ScheduledRun> = emptyList(),
-    // nanoMuse: a goal's periodic check is one of these, owned by the Goals
+    // Peacock Mythos: a goal's periodic check is one of these, owned by the Goals
     // tab — hidden from the routines list, tagged with its goal, and fired
     // every [intervalMinutes] (first run a minute after creation) instead of
     // at a time of day. All three are additive in the JSON; old rows read
@@ -151,7 +151,7 @@ data class ScheduledTask(
     val hidden: Boolean = false,
     val goalId: String? = null,
     val intervalMinutes: Int? = null,
-    // nanoMuse: [GH#557] further times of day the task fires at, on top of
+    // Peacock Mythos: [GH#557] further times of day the task fires at, on top of
     // the primary [timeOfDayHour] / [timeOfDayMinute]. Appended last with a
     // default so every existing construction compiles unchanged. Additive
     // in the JSON as a "times" array of "HH:MM" strings (see toJson); rows
@@ -160,7 +160,7 @@ data class ScheduledTask(
 ) {
 
     /**
-     * nanoMuse: [GH#557] Every time of day this task fires at, earliest
+     * Peacock Mythos: [GH#557] Every time of day this task fires at, earliest
      * first: the primary time plus [additionalTimes], duplicates removed.
      * A task with no additional times has exactly one entry, as before.
      */
@@ -169,7 +169,7 @@ data class ScheduledTask(
             .distinct()
             .sortedWith(compareBy<Pair<Int, Int>> { it.first }.thenBy { it.second })
 
-    /** nanoMuse: [GH#557] "08:00" for one time, "08:00, 14:00, 20:00" for several. */
+    /** Peacock Mythos: [GH#557] "08:00" for one time, "08:00, 14:00, 20:00" for several. */
     fun timesLabel(): String =
         timesOfDay.joinToString(", ") { (h, m) -> "%02d:%02d".format(h, m) }
 
@@ -186,7 +186,7 @@ data class ScheduledTask(
     fun nextTriggerMs(now: Long = System.currentTimeMillis()): Long? {
         if (!enabled) return null
 
-        // nanoMuse: interval tasks ignore the time of day. The receiver re-arms
+        // Peacock Mythos: interval tasks ignore the time of day. The receiver re-arms
         // BEFORE the run marks lastFiredAt, so "first run soon" is keyed on the
         // task's age, not on lastFiredAt.
         intervalMinutes?.takeIf { it > 0 }?.let { minutes ->
@@ -198,7 +198,7 @@ data class ScheduledTask(
         // a task created today with a future startDate wait until that day.
         val floor = maxOf(now, startDateMs ?: Long.MIN_VALUE)
 
-        // nanoMuse: [GH#557] the next firing is the nearest of the task's
+        // Peacock Mythos: [GH#557] the next firing is the nearest of the task's
         // times. Scan forward from the floor's day: a day counts when it
         // matches the repeat rule, and the first of the day's times at or
         // after the floor wins. With one time this walks exactly as the old
@@ -277,11 +277,11 @@ data class ScheduledTask(
         if (runHistory.isNotEmpty()) {
             put("runHistory", JSONArray().apply { runHistory.forEach { put(it.toJson()) } })
         }
-        // nanoMuse
+        // Peacock Mythos
         if (hidden) put("hidden", true)
         if (goalId != null) put("goalId", goalId)
         if (intervalMinutes != null) put("intervalMinutes", intervalMinutes)
-        // nanoMuse: [GH#557] every time of day, "HH:MM", earliest first.
+        // Peacock Mythos: [GH#557] every time of day, "HH:MM", earliest first.
         // "hour"/"minute" above stay the first time, so a reader that
         // predates this field still fires the task, once a day at it.
         if (additionalTimes.isNotEmpty()) {
@@ -295,7 +295,7 @@ data class ScheduledTask(
         /** Max recorded executions kept per task. */
         const val MAX_RUN_HISTORY = 50
 
-        /** nanoMuse: [GH#557] "HH:MM" → (hour, minute); anything else → null. */
+        /** Peacock Mythos: [GH#557] "HH:MM" → (hour, minute); anything else → null. */
         fun parseTimeOfDay(raw: String): Pair<Int, Int>? {
             val parts = raw.trim().split(":")
             if (parts.size != 2) return null
@@ -305,7 +305,7 @@ data class ScheduledTask(
         }
 
         /**
-         * nanoMuse: [GH#557] The times beyond the first, from the "times"
+         * Peacock Mythos: [GH#557] The times beyond the first, from the "times"
          * array a multi-time row writes. Absent (rows from before the
          * field) → none. The "hour"/"minute" fields stay the first time;
          * entries in the array that repeat it, do not parse or fall out of
@@ -327,7 +327,7 @@ data class ScheduledTask(
         }
 
         fun fromJson(o: JSONObject): ScheduledTask {
-            // nanoMuse: [GH#557] read the primary time first; the "times"
+            // Peacock Mythos: [GH#557] read the primary time first; the "times"
             // array is resolved against it by additionalTimesFromJson.
             val hour = o.optInt("hour", 9)
             val minute = o.optInt("minute", 0)
@@ -361,11 +361,11 @@ data class ScheduledTask(
                         }
                     }
                 } ?: emptyList(),
-                // nanoMuse
+                // Peacock Mythos
                 hidden = o.optBoolean("hidden", false),
                 goalId = if (o.has("goalId")) o.optString("goalId", null) else null,
                 intervalMinutes = if (o.has("intervalMinutes")) o.optInt("intervalMinutes") else null,
-                // nanoMuse: [GH#557]
+                // Peacock Mythos: [GH#557]
                 additionalTimes = additionalTimesFromJson(o, hour, minute),
             )
         }

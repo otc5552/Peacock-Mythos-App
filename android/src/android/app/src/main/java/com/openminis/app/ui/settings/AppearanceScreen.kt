@@ -46,10 +46,10 @@ import androidx.compose.material.icons.outlined.Psychology
 import androidx.compose.material.icons.outlined.LightMode
 import androidx.compose.material.icons.outlined.ScreenLockPortrait
 import androidx.compose.material.icons.outlined.Visibility
-import androidx.compose.material.icons.outlined.Face // nanoMuse
-import androidx.compose.material.icons.outlined.Mic // nanoMuse
-import androidx.compose.material.icons.outlined.RecordVoiceOver // nanoMuse
-import androidx.compose.material.icons.outlined.VisibilityOff // nanoMuse
+import androidx.compose.material.icons.outlined.Face // Peacock Mythos
+import androidx.compose.material.icons.outlined.Mic // Peacock Mythos
+import androidx.compose.material.icons.outlined.RecordVoiceOver // Peacock Mythos
+import androidx.compose.material.icons.outlined.VisibilityOff // Peacock Mythos
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -148,13 +148,13 @@ fun showChatTitleEnabled(context: Context): Boolean =
 fun autoExpandThinkingEnabled(context: Context): Boolean =
     getAppearancePrefs(context).getBoolean(KEY_AUTO_EXPAND_THINKING, true)
 
-// nanoMuse: Muse's header shows only the agent's name; the model group and
+// Peacock Mythos: Muse's header shows only the agent's name; the model group and
 // provider · model under it are off by default and a Setting turns them on.
 const val KEY_NM_HEADER_MODEL = "nm.header_model"  // Boolean, default false
 fun headerModelEnabled(context: Context): Boolean =
     getAppearancePrefs(context).getBoolean(KEY_NM_HEADER_MODEL, false)
 
-// nanoMuse: the agent's steps in the chat — the tool pills, the reasoning
+// Peacock Mythos: the agent's steps in the chat — the tool pills, the reasoning
 // blocks, the bar over the composer that opens the Computer sheet — are on
 // by default (0.1.37); a Setting hides them for whoever only wants the line
 // under the face. A stored false wins over the default.
@@ -173,7 +173,7 @@ fun showStepsEnabled(context: Context): Boolean =
  */
 private val APP_ICON_TILE_MAX_WIDTH = 192.dp
 
-// nanoMuse: resolve font scale labels in the current app language.
+// Peacock Mythos: resolve font scale labels in the current app language.
 private val fontScaleLabelResIds = listOf(
     R.string.nm_font_scale_extra_small,
     R.string.nm_font_scale_small,
@@ -293,11 +293,11 @@ fun AppearanceScreen(
     var appBaseLevel by remember { mutableIntStateOf(prefs.getInt(KEY_FONT_APP_BASE, 0)) }
     var selectedLanguage by remember { mutableStateOf(prefs.getString(KEY_LANGUAGE, "") ?: "") }
     var selectedAppIcon by remember { mutableStateOf(AppIconRepository.current(context)) }
-    var headerModel by remember { mutableStateOf(prefs.getBoolean(KEY_NM_HEADER_MODEL, false)) } // nanoMuse
-    var showSteps by remember { mutableStateOf(prefs.getBoolean(KEY_NM_SHOW_STEPS, true)) } // nanoMuse: on by default
-    var finalReplyOnly by remember { mutableStateOf(io.github.nanomuse.speech.NanoMuseSpeechPrefs.finalReplyOnly(context)) } // nanoMuse: on by default
-    var showVoiceInput by remember { mutableStateOf(io.github.nanomuse.speech.NanoMuseSpeechPrefs.showVoiceInputButton(context)) } // nanoMuse: off by default
-    var avatarSize by remember { mutableStateOf(io.github.nanomuse.ui.avatar.AvatarSize.current(context)) } // nanoMuse
+    var headerModel by remember { mutableStateOf(prefs.getBoolean(KEY_NM_HEADER_MODEL, false)) } // Peacock Mythos
+    var showSteps by remember { mutableStateOf(prefs.getBoolean(KEY_NM_SHOW_STEPS, true)) } // Peacock Mythos: on by default
+    var finalReplyOnly by remember { mutableStateOf(io.github.peacockmythos.speech.NanoMuseSpeechPrefs.finalReplyOnly(context)) } // Peacock Mythos: on by default
+    var showVoiceInput by remember { mutableStateOf(io.github.peacockmythos.speech.NanoMuseSpeechPrefs.showVoiceInputButton(context)) } // Peacock Mythos: off by default
+    var avatarSize by remember { mutableStateOf(io.github.peacockmythos.ui.avatar.AvatarSize.current(context)) } // Peacock Mythos
 
     val fontsModified = chatInputLevel != 0 || messageLevel != 0 || appBaseLevel != 0
 
@@ -309,7 +309,7 @@ fun AppearanceScreen(
 
     SettingsScaffold(title = stringResource(R.string.appearance_title), onBack = onBack) {
 
-        // nanoMuse: -- Home header -- the model under the name, off by default as on Muse.
+        // Peacock Mythos: -- Home header -- the model under the name, off by default as on Muse.
         SettingsSection(
             header = stringResource(R.string.nm_appearance_section_home),
             footer = stringResource(R.string.nm_appearance_header_model_footer),
@@ -327,7 +327,7 @@ fun AppearanceScreen(
             )
         }
 
-        // nanoMuse: -- Conversation -- the agent's steps, on by default (0.1.37); off, the
+        // Peacock Mythos: -- Conversation -- the agent's steps, on by default (0.1.37); off, the
         // status line under the face carries the gist instead. Read final reply only skips
         // tool announcements and intermediate notes when Read replies is enabled.
         SettingsSection(
@@ -353,7 +353,7 @@ fun AppearanceScreen(
                 checked = finalReplyOnly,
                 onCheckedChange = {
                     finalReplyOnly = it
-                    io.github.nanomuse.speech.NanoMuseSpeechPrefs.setFinalReplyOnly(context, it)
+                    io.github.peacockmythos.speech.NanoMuseSpeechPrefs.setFinalReplyOnly(context, it)
                 },
                 showDivider = true,
             )
@@ -365,25 +365,25 @@ fun AppearanceScreen(
                 checked = showVoiceInput,
                 onCheckedChange = {
                     showVoiceInput = it
-                    io.github.nanomuse.speech.NanoMuseSpeechPrefs.setShowVoiceInputButton(context, it)
+                    io.github.peacockmythos.speech.NanoMuseSpeechPrefs.setShowVoiceInputButton(context, it)
                 },
                 showDivider = false,
             )
         }
 
-        // nanoMuse: -- Avatar size -- Muse's five steps for the face on the home header.
+        // Peacock Mythos: -- Avatar size -- Muse's five steps for the face on the home header.
         SettingsSection(
             header = stringResource(R.string.nm_appearance_section_avatar_size),
             footer = stringResource(R.string.nm_appearance_avatar_size_footer),
         ) {
-            val sizes = io.github.nanomuse.ui.avatar.AvatarSize.entries
+            val sizes = io.github.peacockmythos.ui.avatar.AvatarSize.entries
             sizes.forEachIndexed { idx, size ->
                 SettingsChoiceRow(
                     title = stringResource(size.label),
                     selected = avatarSize == size,
                     onSelect = {
                         avatarSize = size
-                        io.github.nanomuse.ui.avatar.AvatarSize.save(context, size)
+                        io.github.peacockmythos.ui.avatar.AvatarSize.save(context, size)
                     },
                     leading = {
                         androidx.compose.material3.Icon(
@@ -397,8 +397,8 @@ fun AppearanceScreen(
             }
         }
 
-        // nanoMuse: reversible chat-only colors, with light and dark variants.
-        io.github.nanomuse.ui.chat.ChatBackgroundSettings()
+        // Peacock Mythos: reversible chat-only colors, with light and dark variants.
+        io.github.peacockmythos.ui.chat.ChatBackgroundSettings()
 
         // -- Theme --
         // Each row carries its own leading icon + tile colour, mirroring the
@@ -595,7 +595,7 @@ fun AppearanceScreen(
         }
 
         // -- Chat Title (T-chat-title-pill) --
-        // nanoMuse: not offered. The chat top bar shows the agent's name, not
+        // Peacock Mythos: not offered. The chat top bar shows the agent's name, not
         // the session title (see ChatScreen), so the "Show chat title" switch
         // has nothing left to govern. KEY_SHOW_CHAT_TITLE and its strings stay
         // for minis-config compatibility; session titles live in the session
@@ -892,7 +892,7 @@ private fun FontScaleSliderRow(
 ) {
     val idx = fontScaleValues.indexOf(level).coerceIn(0, fontScaleValues.lastIndex)
     var sliderPos by remember(level) { mutableFloatStateOf(idx.toFloat()) }
-    // nanoMuse: localize the selected label and the default fallback.
+    // Peacock Mythos: localize the selected label and the default fallback.
     val currentLabel = stringResource(
         fontScaleLabelResIds.getOrElse(sliderPos.roundToInt()) { R.string.common_default },
     )

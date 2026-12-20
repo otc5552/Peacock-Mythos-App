@@ -14,26 +14,26 @@ from typing import Any
 import pytest
 from fastapi.testclient import TestClient
 
-from nanomuse.config import GUISettings, Settings
-from nanomuse.llm import MockLLM
-from nanomuse.phone import PhoneLink, Screen
-from nanomuse.phone.link import STOP_MARKER, DeviceError, DeviceStopped
-from nanomuse.phone.operator import (
+from peacock_mythos.config import GUISettings, Settings
+from peacock_mythos.llm import MockLLM
+from peacock_mythos.phone import PhoneLink, Screen
+from peacock_mythos.phone.link import STOP_MARKER, DeviceError, DeviceStopped
+from peacock_mythos.phone.operator import (
     PhoneOperator,
     Step,
     parse_step,
     parse_tagged_text,
     to_device_action,
 )
-from nanomuse.phone.screen import image_size
-from nanomuse.phone.trace import list_traces, read_trace, render_html
-from nanomuse.schema import LLMResponse, RiskLevel
-from nanomuse.sentinel import AuditLog, Sentinel
-from nanomuse.sentinel.audit import channel_of
-from nanomuse.server import create_app
-from nanomuse.server.service import MuseService
-from nanomuse.tools.phone import PhoneAct, PhoneScreen, PhoneTask
-from nanomuse.ui import ApprovalDecision, ApprovalRequest
+from peacock_mythos.phone.screen import image_size
+from peacock_mythos.phone.trace import list_traces, read_trace, render_html
+from peacock_mythos.schema import LLMResponse, RiskLevel
+from peacock_mythos.sentinel import AuditLog, Sentinel
+from peacock_mythos.sentinel.audit import channel_of
+from peacock_mythos.server import create_app
+from peacock_mythos.server.service import MuseService
+from peacock_mythos.tools.phone import PhoneAct, PhoneScreen, PhoneTask
+from peacock_mythos.ui import ApprovalDecision, ApprovalRequest
 
 
 def png(width: int, height: int) -> str:
@@ -165,7 +165,7 @@ class CapsulePhone(FakePhone):
     def __init__(self, link: PhoneLink, screens: list[dict[str, Any]], stop_after: int = 0):
         super().__init__(link, screens)
         self.tasks: list[dict[str, Any]] = []
-        self.stop_after = stop_after  # the n-th action comes back "nanomuse:stop"
+        self.stop_after = stop_after  # the n-th action comes back "peacock-mythos:stop"
         self.hang = False  # a phone that never answers a screen or an action
         self.hung = 0  # how many requests it swallowed that way
         self.hold_next_task = False  # the next task event is recorded but never answered
@@ -593,7 +593,7 @@ async def test_operator_speaks_the_users_language_not_the_goals(settings: Settin
 
 
 def test_detect_language_names_english_outright():
-    from nanomuse.prompts import detect_language
+    from peacock_mythos.prompts import detect_language
 
     assert detect_language("Open WeChat and tell me what Zhang Wei said") == "English"
     assert detect_language("打开微信") == "Chinese"
@@ -602,8 +602,8 @@ def test_detect_language_names_english_outright():
 
 
 async def test_operator_inherits_the_agent_budget(settings: Settings):
-    from nanomuse.config import TaskBudgetSettings
-    from nanomuse.llm import budget as budgets
+    from peacock_mythos.config import TaskBudgetSettings
+    from peacock_mythos.llm import budget as budgets
 
     link = PhoneLink(shots_dir=settings.agent.workspace / "screenshots")
     phone = FakePhone(link, [PAY_SCREEN])
@@ -885,7 +885,7 @@ async def test_link_raises_device_stopped_on_the_marker():
     link.attach("c", {"name": "P", "platform": "android", "gui": True}, send)
     task = asyncio.ensure_future(link.screen())
     await asyncio.sleep(0)
-    link.resolve({"id": sent[0]["id"], "ok": False, "error": "stopped (nanomuse:stop)"})
+    link.resolve({"id": sent[0]["id"], "ok": False, "error": "stopped (peacock-mythos:stop)"})
     with pytest.raises(DeviceStopped) as info:
         await task
     assert isinstance(info.value, DeviceError) and "pressed Stop" in str(info.value)
@@ -981,7 +981,7 @@ async def test_operator_handles_bad_replies_step_limits_and_loops(settings: Sett
 async def test_operator_gives_up_after_steps_that_act_on_nothing(settings: Settings):
     """With no step cap (the default) a model that keeps naming the wrong function, or an
     action the dialect refuses, used to run until Stop; six such steps in a row end it."""
-    from nanomuse.phone.operator import MAX_IDLE_STEPS
+    from peacock_mythos.phone.operator import MAX_IDLE_STEPS
 
     shots = settings.agent.workspace / "screenshots"
     phone = FakePhone(PhoneLink(shots_dir=shots), [HOME_SCREEN])
@@ -1073,8 +1073,8 @@ async def test_phone_task_tool_reports_the_outcome(settings: Settings):
 
 
 async def test_prompt_puts_the_screen_on_the_last_rung(settings: Settings):
-    from nanomuse.agent.core import MuseAgent
-    from nanomuse.tools import Terminate, ToolCollection
+    from peacock_mythos.agent.core import MuseAgent
+    from peacock_mythos.tools import Terminate, ToolCollection
 
     link = PhoneLink(shots_dir=settings.agent.workspace / "screenshots")
     CapsulePhone(link, [HOME_SCREEN])

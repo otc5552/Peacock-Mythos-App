@@ -9,7 +9,7 @@ ROOT = Path(__file__).resolve().parents[1]
 SOURCES = ROOT / "android/src/shared/public-watches"
 OUTPUTS = (
     ROOT / "android/src/android/app/src/main/assets/nanomuse/public-watches.js",
-    ROOT / "android/src/ios/NanoMuse/Resources/public-watches.js",
+    ROOT / "android/src/ios/PeacockMythos/Resources/public-watches.js",
 )
 
 
@@ -17,7 +17,7 @@ def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--check", action="store_true")
     args = parser.parse_args()
-    rules = runpy.run_path(str(ROOT / "nanomuse/server/watch_grammar.py"))
+    rules = runpy.run_path(str(ROOT / "peacock_mythos/server/watch_grammar.py"))
     grammar = {
         name.lower(): rules[f"_{name}"].pattern
         for name in (

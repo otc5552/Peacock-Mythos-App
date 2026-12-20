@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- nanoMuse: strings added on top of upstream; kept in their own file so an
+<!-- Peacock Mythos: strings added on top of upstream; kept in their own file so an
      upstream pull never touches them. Anything missing here falls back to English. -->
 <resources>
     <string name="nm_about_build">Bu derleme</string>
@@ -7,7 +7,7 @@
     <string name="nm_about_upstream">OpenMinis 1.13 tabanlı</string>
     <string name="nm_about_upstream_detail">GPL-3.0 · 2026-09-24’ten beri değiştirildi · kaynak GitHub’da</string>
     <string name="nm_about_trademark">Meta ile bağlantılı değildir</string>
-    <string name="nm_about_trademark_detail">Muse, Meta Platforms, Inc.’in tescilli markasıdır. nanoMuse bağımsız bir özgür yazılım projesidir.</string>
+    <string name="nm_about_trademark_detail">Muse, Meta Platforms, Inc.’in tescilli markasıdır. Peacock Mythos bağımsız bir özgür yazılım projesidir.</string>
 
     <!-- Chat header -->
     <string name="nm_avatar_content_description">Ajanın. Adını, simgesini veya tarzını değiştirmek için dokun.</string>
@@ -22,28 +22,28 @@
     <string name="nm_star_action">GitHub’da yıldızla</string>
     <string name="nm_star_later">Şimdi değil</string>
     <string name="nm_star_done">Zaten yıldız verdim</string>
-    <string name="nm_star_signed_in">Hoş geldin. nanoMuse ücretsiz, açık kaynak ve kâr amacı gütmeyen bir proje: çalıştıran herkes için kişisel bir ajan. Senin için bir değeri varsa, GitHub’da bir yıldız bir sonraki kişinin onu bulmasını sağlar.</string>
+    <string name="nm_star_signed_in">Hoş geldin. Peacock Mythos ücretsiz, açık kaynak ve kâr amacı gütmeyen bir proje: çalıştıran herkes için kişisel bir ajan. Senin için bir değeri varsa, GitHub’da bir yıldız bir sonraki kişinin onu bulmasını sağlar.</string>
     <plurals name="nm_star_tasks">
-        <item quantity="one">Bir görev tamamlandı. nanoMuse yardımcı olduysa, GitHub’da bir yıldız onu geliştirenlere bunu söyler.</item>
-        <item quantity="other">%1$d görev tamamlandı. nanoMuse işe yarıyorsa, GitHub’da bir yıldız bir sonraki kişinin onu bulmasına yardım eder.</item>
+        <item quantity="one">Bir görev tamamlandı. Peacock Mythos yardımcı olduysa, GitHub’da bir yıldız onu geliştirenlere bunu söyler.</item>
+        <item quantity="other">%1$d görev tamamlandı. Peacock Mythos işe yarıyorsa, GitHub’da bir yıldız bir sonraki kişinin onu bulmasına yardım eder.</item>
     </plurals>
-    <string name="nm_star_days_used_week">nanoMuse ile bir hafta. Gününde bir yer edindiyse, GitHub’da bir yıldız bir sonraki kişinin onu bulmasına yardım eder.</string>
-    <string name="nm_star_days_used_month">nanoMuse ile bir ay. Rutininin bir parçası olduysa, GitHub’da bir yıldız başkalarına denemeye değer olduğunu söyler.</string>
+    <string name="nm_star_days_used_week">Peacock Mythos ile bir hafta. Gününde bir yer edindiyse, GitHub’da bir yıldız bir sonraki kişinin onu bulmasına yardım eder.</string>
+    <string name="nm_star_days_used_month">Peacock Mythos ile bir ay. Rutininin bir parçası olduysa, GitHub’da bir yıldız başkalarına denemeye değer olduğunu söyler.</string>
     <plurals name="nm_star_days_used">
-        <item quantity="one">nanoMuse ile bir gün. Yardımcı olduysa, GitHub’da bir yıldız bir sonraki kişinin onu bulmasına yardım eder.</item>
-        <item quantity="other">nanoMuse ile %1$d gün. Gününde bir yer edindiyse, GitHub’da bir yıldız bir sonraki kişinin onu bulmasına yardım eder.</item>
+        <item quantity="one">Peacock Mythos ile bir gün. Yardımcı olduysa, GitHub’da bir yıldız bir sonraki kişinin onu bulmasına yardım eder.</item>
+        <item quantity="other">Peacock Mythos ile %1$d gün. Gününde bir yer edindiyse, GitHub’da bir yıldız bir sonraki kişinin onu bulmasına yardım eder.</item>
     </plurals>
-    <string name="nm_star_goal_done">Hedefe ulaşıldı. nanoMuse oraya varmana yardım ettiyse, GitHub’da bir yıldız onu geliştirenlere bunu söyler.</string>
-    <string name="nm_star_new_look">Senin için çizilmiş yeni bir yüz. nanoMuse’un gidişatını beğeniyorsan, GitHub’da bir yıldız daha çok kişinin onu bulmasına yardım eder.</string>
-    <string name="nm_star_exhausted">Ücretsiz kota bitti. Buraya kadar geldiğin için teşekkürler. nanoMuse bunu hak ettiyse, GitHub’da bir yıldız projeyi bir sonraki kişinin gözü önünde tutar.</string>
+    <string name="nm_star_goal_done">Hedefe ulaşıldı. Peacock Mythos oraya varmana yardım ettiyse, GitHub’da bir yıldız onu geliştirenlere bunu söyler.</string>
+    <string name="nm_star_new_look">Senin için çizilmiş yeni bir yüz. Peacock Mythos’un gidişatını beğeniyorsan, GitHub’da bir yıldız daha çok kişinin onu bulmasına yardım eder.</string>
+    <string name="nm_star_exhausted">Ücretsiz kota bitti. Buraya kadar geldiğin için teşekkürler. Peacock Mythos bunu hak ettiyse, GitHub’da bir yıldız projeyi bir sonraki kişinin gözü önünde tutar.</string>
     <string name="nm_chat_menu_rename">Sohbeti yeniden adlandır</string>
 
     <!-- Foreground-service notification title while no tool is running -->
     <string name="nm_notif_working">%1$s çalışıyor</string>
 
-    <!-- First conversation: the scripted opening (see io.github.nanomuse.onboarding) -->
-    <string name="nm_intro_hello">Merhaba, ben nanoMuse, telefonunda yaşayan asistan. Birkaç işi üzerinden alayım.</string>
-    <string name="nm_intro_how_i_work">Nasıl çalıştığım hakkında birkaç söz:\n\n- Kendi bilgisayarım var (bir Linux sandbox’ı ve bir tarayıcı), yani komut çalıştırabilir, web sitelerini açabilir ve formları doldurabilirim.\n- Benim için bağladığın dosyaları ve fotoğrafları okuyup düzenleyebilir, hatırlatıcılarla ve zamanlanmış görevlerle ilgilenebilirim.\n- Önemli her adımdan önce sana sorarım.\n- Her şey bu telefonda çalışır. Mesajların yapılandırdığın modele gider; nanoMuse Cloud ile bu konuşma diğer cihazlarına da seninle gelir; Veri denetimlerinden kapatılabilir.</string>
+    <!-- First conversation: the scripted opening (see io.github.peacockmythos.onboarding) -->
+    <string name="nm_intro_hello">Merhaba, ben Peacock Mythos, telefonunda yaşayan asistan. Birkaç işi üzerinden alayım.</string>
+    <string name="nm_intro_how_i_work">Nasıl çalıştığım hakkında birkaç söz:\n\n- Kendi bilgisayarım var (bir Linux sandbox’ı ve bir tarayıcı), yani komut çalıştırabilir, web sitelerini açabilir ve formları doldurabilirim.\n- Benim için bağladığın dosyaları ve fotoğrafları okuyup düzenleyebilir, hatırlatıcılarla ve zamanlanmış görevlerle ilgilenebilirim.\n- Önemli her adımdan önce sana sorarım.\n- Her şey bu telefonda çalışır. Mesajların yapılandırdığın modele gider; Peacock Mythos Cloud ile bu konuşma diğer cihazlarına da seninle gelir; Veri denetimlerinden kapatılabilir.</string>
     <string name="nm_intro_ask_name">Başlamadan önce, sana nasıl hitap edeyim?</string>
 
     <!-- First conversation: the name chooser -->
@@ -199,7 +199,7 @@
     <string name="nm_risk_class_outbound">Gönderme</string>
     <string name="nm_risk_class_money">Ödeme</string>
     <string name="nm_risk_class_install">Kurulum</string>
-    <string name="nm_grants_header">nanoMuse’un hatırladığı onaylar</string>
+    <string name="nm_grants_header">Peacock Mythos’un hatırladığı onaylar</string>
     <string name="nm_grants_empty">Henüz hatırlanan bir şey yok</string>
     <string name="nm_grants_revoke">Geri al</string>
     <string name="nm_grants_revoke_confirm">Bu onay geri alınsın mı? Bir dahaki sefere yeniden sorulacak.</string>
@@ -207,7 +207,7 @@
     <string name="nm_risk_remember_money_note">Ekran kilidinle doğrulanır. Bu tek uygulama ya da sitedeki ödemeler bundan sonra kart gösterilmeden çalışır; Ayarlar → İzinler altında en üstte listelenir ve istediğin zaman geri alabilirsin.</string>
     <string name="nm_risk_remember_money_needs_lock">Ödemeleri hatırlamak için önce bir ekran kilidi ayarla (Ayarlar → Güvenlik): hatırlama işlemi onunla doğrulanır.</string>
     <string name="nm_risk_lock_title">Sen olduğunu doğrula</string>
-    <string name="nm_risk_lock_subtitle">nanoMuse %1$s için ödeme onaylarını hatırlayacak ve sormadan çalıştıracak.</string>
+    <string name="nm_risk_lock_subtitle">Peacock Mythos %1$s için ödeme onaylarını hatırlayacak ve sormadan çalıştıracak.</string>
     <string name="nm_risk_remembered_toast">Hatırlandı · geri almak için Ayarlar → İzinler</string>
     <string name="nm_risk_tier_highest">Sormadan çalışır · ödemeler</string>
     <string name="nm_risk_tier_confirm">Karttan hatırlandı · silme ve gönderme</string>
@@ -279,7 +279,7 @@
     <string name="nm_sysfiles_open_memory">Belleği aç</string>
     <string name="nm_sysfiles_footer">Bu dosyalar ajanındır: kim olduğu, senin hakkında bildikleri, hatırladıkları, senin için yazdıkları ve ne zaman uyandığı. Telefonunun depolama alanında dururlar; ajan onları kabuğundan /var/minis/memory altında okur ve düzenler, sen de burada her şeyi düzenleyebilirsin.</string>
     <string name="nm_sysfile_about_lead">Bu dosya hakkında.</string>
-    <string name="nm_sysfile_about_soul">Bu, ajanın kişiliğidir: her konuşmada bağlı kalmaya çalıştığı değerler ve alışkanlıklar, adı ve yanıt verdiği üslup. nanoMuse ile gelen bir şablondan başlar; ajan zamanla onu geliştirebilir ve yaptığında sana söyler. İstediğin zaman düzenleyebilirsin. Bu not dosyanın parçası değildir.</string>
+    <string name="nm_sysfile_about_soul">Bu, ajanın kişiliğidir: her konuşmada bağlı kalmaya çalıştığı değerler ve alışkanlıklar, adı ve yanıt verdiği üslup. Peacock Mythos ile gelen bir şablondan başlar; ajan zamanla onu geliştirebilir ve yaptığında sana söyler. İstediğin zaman düzenleyebilirsin. Bu not dosyanın parçası değildir.</string>
     <string name="nm_sysfile_about_user">Ajan bu dosyayı senin hakkındaki çalışma notları olarak tutar: adın, sana nasıl hitap edilmesini istediğin, saat dilimin ve işe yaraması için gereken bağlam, örneğin üzerinde çalıştığın şeyler. Zamanla konuşmalarından doldurur ve her konuşmanın başında okur. Ajanın o anki anlayışını yansıtır, bu yüzden eksik ya da güncelliğini yitirmiş olabilir. Burada her şeyi düzenleyebilirsin; ajan yazdıklarına uyar. Bu not dosyanın parçası değildir.</string>
     <string name="nm_sysfile_about_memory">Ajanın konuşmalar arasında tuttuğu kalıcı notlar: hatırlamaya değer şeyler, kendi sözleriyle, artı başka bir asistandan aktardıkların. Gün gün tutulan günlük, bellek klasöründe onun yanında durur. Bellek açıkken her konuşmanın başında okunur. Bu not dosyanın parçası değildir.</string>
     <string name="nm_sysfile_about_feed">Akışı yönlendiren tek paragraf: neyi daha çok istediğin, neyin atlanacağı, gönderilerin ne kadar uzun olacağı. Günlük akış rutini yazmadan önce onu okur. Bu not dosyanın parçası değildir.</string>
@@ -328,7 +328,7 @@
     <string name="nm_avatar_menu_regenerate_moods">Ruh hallerini yeniden çiz</string>
     <string name="nm_avatar_menu_reset">Yerleşik yüze dön</string>
     <string name="nm_avatar_menu_export">Galeriye kaydet</string>
-    <string name="nm_avatar_export_done">Galeriye nanoMuse/avatar altına kaydedildi: görsel %1$d, klip %2$d</string>
+    <string name="nm_avatar_export_done">Galeriye Peacock Mythos/avatar altına kaydedildi: görsel %1$d, klip %2$d</string>
     <string name="nm_avatar_export_failed">Galeriye hiçbir şey kaydedilemedi</string>
     <string name="nm_avatar_mood_idle">Dinlenirken</string>
     <string name="nm_avatar_mood_working">Çalışıyor</string>
@@ -369,11 +369,11 @@
     <string name="nm_avatar_pick_body">İstediğin zaman dört tane daha çizebilirsin; eskiler sen çizene kadar saklanır.</string>
     <string name="nm_avatar_use_this">Bunu kullan</string>
     <string name="nm_avatar_use_this_hint">Ruh halleri (çalışıyor, bekliyor, tamamlandı, hata) bundan sonra arka planda ondan çizilir.</string>
-    <string name="nm_avatar_footer">Resimler bu telefonda uygulamanın kendi depolama alanında durur; hiçbir dosya yöneticisi oraya giremez. Menüdeki “Galeriye kaydet”, yüzü, ruh hallerini ve klipleri Pictures ve Movies altındaki nanoMuse/avatar klasörüne kopyalar. Her yüz sağlayıcından beş görsel tutar: seçtiğin bir tane artı dört ruh hali.</string>
+    <string name="nm_avatar_footer">Resimler bu telefonda uygulamanın kendi depolama alanında durur; hiçbir dosya yöneticisi oraya giremez. Menüdeki “Galeriye kaydet”, yüzü, ruh hallerini ve klipleri Pictures ve Movies altındaki Peacock Mythos/avatar klasörüne kopyalar. Her yüz sağlayıcından beş görsel tutar: seçtiğin bir tane artı dört ruh hali.</string>
     <string name="nm_own_clip_title">Kendi klibiniz</string>
     <string name="nm_own_clip_body">Size ait kısa bir video, beklemedeki yüz olarak oynar ve diğer ruh halleri de ona döner. H.264 videolu MP4 veya MOV, en fazla 15 saniye ve 30 MB; sessiz ve döngüde oynar.</string>
     <string name="nm_own_clip_on">Klibiniz açık ve her ruh halinde oynuyor; sabit bir görüntünün gösterildiği yerlerde çizilen resimler kullanılmaya devam eder. “Varsayılan yüz” onu kaldırır.</string>
-    <string name="nm_own_clip_local">Klip bu telefonda kalır. nanoMuse Cloud\'a yüklenmez ve diğer cihazlarınızla eşitlenmez.</string>
+    <string name="nm_own_clip_local">Klip bu telefonda kalır. Peacock Mythos Cloud\'a yüklenmez ve diğer cihazlarınızla eşitlenmez.</string>
     <string name="nm_own_clip_choose">Klip seç</string>
     <string name="nm_own_clip_replace">Klibi değiştir</string>
     <string name="nm_own_clip_default">Varsayılan yüz</string>
@@ -391,7 +391,7 @@
     <string name="nm_a11y_own_clip_preview">Klibinizin önizlemesi</string>
 
     <!-- First run (Muse-style welcome; the steps are OpenMinis' provider and model screens) -->
-    <string name="nm_setup_title">nanoMuse’a hoş geldin</string>
+    <string name="nm_setup_title">Peacock Mythos’a hoş geldin</string>
     <string name="nm_setup_step_models">Modelleri seç</string>
     <string name="nm_setup_step_models_sub">Sağlayıcının sunduğu modeller senin için listelenir; en fazla üç tane seç</string>
     <string name="nm_setup_step_start">%1$s ile tanış</string>
@@ -407,7 +407,7 @@
     <string name="nm_settings_no_model">Henüz model yok</string>
     <string name="nm_settings_no_model_sub">Bir sağlayıcı ekle ve modellerini seç</string>
     <string name="nm_settings_change_model">Değiştir</string>
-    <string name="nm_settings_version">nanoMuse %1$s (%2$d)</string>
+    <string name="nm_settings_version">Peacock Mythos %1$s (%2$d)</string>
     <string name="nm_version_title">Sürüm</string>
     <string name="nm_version_checking">En son sürüm denetleniyor…</string>
     <string name="nm_version_have">En son sürüm %1$s, sende var</string>
@@ -487,7 +487,7 @@
     <string name="nm_avatar_share_title">Avatarımı paylaş</string>
     <string name="nm_avatar_share_subtitle">Bir kart seç. Sistemin paylaşım sayfasıyla gönderilir.</string>
     <string name="nm_avatar_share_system">Paylaş</string>
-    <string name="nm_avatar_share_bubble">Merhaba, ben %1$s, kişisel bir yapay zekâ ajanıyım. nanoMuse ile tanış: açık kaynak, telefonunda çalışır.</string>
+    <string name="nm_avatar_share_bubble">Merhaba, ben %1$s, kişisel bir yapay zekâ ajanıyım. Peacock Mythos ile tanış: açık kaynak, telefonunda çalışır.</string>
     <string name="nm_avatar_share_tagline">Kişisel yapay zekâ ajanın, açık kaynak · github.com/nano-muse/nanoMuse</string>
 
     <!-- 0.1.10 · Motion -->
@@ -556,7 +556,7 @@
     <string name="nm_hands_wireless_notification_disabled">Bildirimler kullanılamıyor. Ayarlarda bildirimlere izin verin veya kodu buraya bölünmüş ekranda girin.</string>
     <string name="nm_hands_wireless_notification_again">Geçerli bir kod alınmadı. Yeni bir bildirim isteyin veya kodu buraya girin.</string>
     <string name="nm_hands_wireless_forget">Bu eşlemeyi unut</string>
-    <string name="nm_hands_wireless_forget_hint">Kaydedilen anahtar nanoMuse uygulamasından kaldırılır. nanoMuse uygulamasını Kablosuz hata ayıklamadaki Eşlenmiş cihazlar listesinden de kaldırabilirsiniz.</string>
+    <string name="nm_hands_wireless_forget_hint">Kaydedilen anahtar Peacock Mythos uygulamasından kaldırılır. Peacock Mythos uygulamasını Kablosuz hata ayıklamadaki Eşlenmiş cihazlar listesinden de kaldırabilirsiniz.</string>
     <string name="nm_hands_wireless_forget_error">Eşleme kaldırılamadı. Yeniden deneyin.</string>
     <string name="nm_hands_background_screen">Arka plan ekranı</string>
     <string name="nm_hands_background_detail">Siz telefonu kullanırken asistan ayrı bir ekranda uyumlu tek bir uygulamayı kullanır. Kontrolü devralmanız gerekirse görev sona erer.</string>
@@ -572,7 +572,7 @@
     <string name="nm_hands_section_needs">Neye ihtiyacı var</string>
     <string name="nm_hands_needs_footer">Erişilebilirlik hizmeti ekran görüntüsünü alır ve hareketleri yapar; ekranın içeriğini okumaz. Diğer uygulamaların üzerine çizme izni kapsül içindir.</string>
     <string name="nm_hands_need_a11y">Erişilebilirlik hizmeti</string>
-    <string name="nm_hands_need_a11y_fix">Erişilebilirlik ayarlarında Yüklü uygulamalar altından nanoMuse’u aç</string>
+    <string name="nm_hands_need_a11y_fix">Erişilebilirlik ayarlarında Yüklü uygulamalar altından Peacock Mythos’u aç</string>
     <string name="nm_hands_need_overlay">Diğer uygulamaların üzerinde göster</string>
     <string name="nm_hands_need_overlay_fix">Durdur düğmeli kapsülün gösterilebilmesi için izin ver</string>
     <string name="nm_hands_need_model">Resimleri gören bir model</string>
@@ -589,7 +589,7 @@
     <string name="nm_hands_why_default">kendi anahtarınla ellerin varsayılanı</string>
     <string name="nm_hands_why_chat">seçtiğin sohbet modeli</string>
     <string name="nm_hands_why_group">varsayılan grubunda görebilen ilk model</string>
-    <string name="nm_hands_why_menu">nanoMuse Cloud’un ekran modeli</string>
+    <string name="nm_hands_why_menu">Peacock Mythos Cloud’un ekran modeli</string>
     <string name="nm_hands_why_vision_group">Görü Grubun</string>
     <string name="nm_hands_why_any">görebilen tek etkin model</string>
     <string name="nm_hands_section_rules">Nasıl davranır</string>
@@ -610,7 +610,7 @@
     <string name="nm_hands_protected_screen">Bu ekran korumalı ve okunamıyor. Bu kısmı kendin bitir, sonra Devam et’e dokun.</string>
     <string name="nm_hands_secret_field">Bir parola ya da kod alanı: lütfen kendin doldur, sonra Devam et’e dokun.</string>
     <string name="nm_hands_approval_title">Onayın bekleniyor</string>
-    <string name="nm_hands_approval_detail">“%1$s” öğesine dokun: nanoMuse’ta onayla (ekran kilidini ister).</string>
+    <string name="nm_hands_approval_detail">“%1$s” öğesine dokun: Peacock Mythos’ta onayla (ekran kilidini ister).</string>
     <string name="nm_hands_approval_here">“%1$s” öğesine dokunulsun mu?</string>
     <string name="nm_hands_allow_once">İzin ver</string>
     <string name="nm_hands_deny">Reddet</string>
@@ -641,10 +641,10 @@
     <!-- Reach (0.1.13): the phone drives your computer -->
     <string name="nm_pc_title">Bilgisayarlar</string>
     <string name="nm_pc_none_short">Yok</string>
-    <string name="nm_pc_intro">Burada söyle, bilgisayarında yapılsın: bir komut, bir dosya, tarayıcısında bir sayfa, ekranına bir bakış ya da oradaki nanoMuse için bütün bir görev. Telefon bilgisayarı yönetir, asla tersi değil; her onay önce burada verilir.</string>
-    <string name="nm_pc_hub_title">Kolay yol: nanoMuse Desktop, aynı hesap</string>
-    <string name="nm_pc_hub_body">Bilgisayara nanoMuse Desktop’ı kur ve bu telefonun hesabıyla oturum aç; saniyeler içinde Hesap → Cihazlar altında görünür.</string>
-    <string name="nm_pc_hub_download">nanoMuse Desktop’ı edin</string>
+    <string name="nm_pc_intro">Burada söyle, bilgisayarında yapılsın: bir komut, bir dosya, tarayıcısında bir sayfa, ekranına bir bakış ya da oradaki Peacock Mythos için bütün bir görev. Telefon bilgisayarı yönetir, asla tersi değil; her onay önce burada verilir.</string>
+    <string name="nm_pc_hub_title">Kolay yol: Peacock Mythos Desktop, aynı hesap</string>
+    <string name="nm_pc_hub_body">Bilgisayara Peacock Mythos Desktop’ı kur ve bu telefonun hesabıyla oturum aç; saniyeler içinde Hesap → Cihazlar altında görünür.</string>
+    <string name="nm_pc_hub_download">Peacock Mythos Desktop’ı edin</string>
     <string name="nm_pc_hub_account">Hesap ve cihazlar</string>
     <string name="nm_pc_section_paired">Bu hesaptaki bilgisayarlar</string>
     <string name="nm_pc_none">Henüz bilgisayar yok</string>
@@ -653,11 +653,11 @@
     <string name="nm_pc_last_seen">son görülme %1$s</string>
     <string name="nm_pc_offline">çevrimdışı</string>
     <string name="nm_pc_online">çevrimiçi</string>
-    <string name="nm_pc_account_none">Bu telefon henüz nanoMuse Cloud’da oturum açmadı; önce burada, sonra aynı hesapla bilgisayarda oturum aç.</string>
+    <string name="nm_pc_account_none">Bu telefon henüz Peacock Mythos Cloud’da oturum açmadı; önce burada, sonra aynı hesapla bilgisayarda oturum aç.</string>
     <string name="nm_pc_account_hint">Bu telefon %1$s olarak oturum açmış; bilgisayar aynı hesapla oturum açmalı.</string>
     <string name="nm_pc_checking">Denetleniyor…</string>
     <string name="nm_pc_answering">%1$s yanıt veriyor</string>
-    <string name="nm_pc_not_answering">%1$s yanıt vermiyor. nanoMuse Desktop orada hâlâ çalışıyor mu?</string>
+    <string name="nm_pc_not_answering">%1$s yanıt vermiyor. Peacock Mythos Desktop orada hâlâ çalışıyor mu?</string>
 
     <!-- the approval card -->
     <string name="nm_risk_desc_on_computer">“%1$s” bilgisayarında, bu telefonda değil.</string>
@@ -676,16 +676,16 @@
     <string name="nm_risk_class_remote">Uzaktan denetim</string>
     <string name="nm_hub_remote_reason">%1$s bu telefonu kullanabilir</string>
 
-    <!-- nanoMuse Cloud: sign in with a phone/e-mail code for a starter allowance -->
+    <!-- Peacock Mythos Cloud: sign in with a phone/e-mail code for a starter allowance -->
     <string name="nm_setup_own_key">Kendi API anahtarım var</string>
 
-    <!-- nanoMuse: the first-run pages -->
+    <!-- Peacock Mythos: the first-run pages -->
     <string name="nm_welcome_tagline">Sahip olduğun her cihaz için açık kaynaklı bir kişisel ajan.</string>
     <string name="nm_welcome_email">Oturum aç (ücretsiz)</string>
     <string name="nm_welcome_fine_print">Tek hesap cihazlarını bir arada tutar ve ücretsiz model kullanımını taşır; hiçbir ücret alınmaz. Kendi API anahtarını hemen ardından ekleyebilirsin.</string>
     <string name="nm_setup_source_title">Hangi model yanıtlasın?</string>
     <string name="nm_setup_source_sub">Hesabın zaten bir tane getiriyor. Kendi API anahtarını da ekleyebilir ve istediğin zaman geçiş yapabilirsin.</string>
-    <string name="nm_setup_source_cloud">nanoMuse Cloud modelini kullan</string>
+    <string name="nm_setup_source_cloud">Peacock Mythos Cloud modelini kullan</string>
     <string name="nm_setup_source_cloud_sub">Sohbet için DeepSeek, eller için Qwen; hesap başına geliştiricinin ödediği ücretsiz bir kotayla. Yapılandırılacak bir şey yok.</string>
     <string name="nm_setup_source_own_sub">OpenAI, Anthropic, DeepSeek, Bailian ve diğer OpenAI uyumlu uç noktalar. Anahtar bu telefonda kalır.</string>
     <string name="nm_setup_source_fine_print">İkisi birbirine engel değil: Cloud modeli kullanılabilir kalır ve her model grubu kendi modelini seçer.</string>
@@ -698,15 +698,15 @@
     <string name="nm_welcome_feat_hands">Eller: telefonunu kullanır</string>
     <string name="nm_welcome_feat_hands_sub">Treni ayırtır, yemeği sipariş eder, bir uygulamada bir şeye bakar; sen izlersin ve istediğin an durdurabilirsin</string>
     <string name="nm_welcome_feat_reach">Erişim: bilgisayarların, buradan</string>
-    <string name="nm_welcome_feat_reach_sub">Bir Mac, Windows ya da Linux makinesine nanoMuse Desktop kur, aynı hesapla oturum aç ve ona telefondan iş ver</string>
-    <string name="nm_welcome_notice">nanoMuse kâr amacı gütmeyen, açık kaynaklı bir topluluk projesidir: ücretsiz, sonsuza kadar. Model, geliştiricinin ödediği ücretsiz bir kotayla gelir; sonrasında kendi anahtarın. Hiçbir şey satılmaz; relay’in neyi tuttuğu gizlilik politikasında yazar ve Ayarlar → Veri denetimleri senindir.</string>
+    <string name="nm_welcome_feat_reach_sub">Bir Mac, Windows ya da Linux makinesine Peacock Mythos Desktop kur, aynı hesapla oturum aç ve ona telefondan iş ver</string>
+    <string name="nm_welcome_notice">Peacock Mythos kâr amacı gütmeyen, açık kaynaklı bir topluluk projesidir: ücretsiz, sonsuza kadar. Model, geliştiricinin ödediği ücretsiz bir kotayla gelir; sonrasında kendi anahtarın. Hiçbir şey satılmaz; relay’in neyi tuttuğu gizlilik politikasında yazar ve Ayarlar → Veri denetimleri senindir.</string>
     <string name="nm_welcome_hands_title">Telefonunu kullanmasına izin ver</string>
     <string name="nm_welcome_hands_sub">İki izinle senin için uygulama açabilir, dokunabilir ve yazabilir. Her adımı ve bir Durdur düğmesini gösteren bir kapsül ekranda kalır; oturum açma, parolalar ve kodlar her zaman sana aittir.</string>
     <string name="nm_welcome_hands_turn_on">Aç</string>
     <string name="nm_welcome_skip">Şimdilik atla</string>
     <string name="nm_welcome_hands_fine_print">Geri kalan her şey bunlar olmadan da çalışır. İstediğinde Ayarlar → Eller altındalar.</string>
     <string name="nm_welcome_meet_fine_print">Geri alamayacağı her şeyden önce (silme, gönderme, ödeme) durur ve önce sana sorar.</string>
-    <string name="nm_cloud_signin_title">nanoMuse Cloud ile başla</string>
+    <string name="nm_cloud_signin_title">Peacock Mythos Cloud ile başla</string>
     <string name="nm_cloud_signin_subtitle">Telefonuna ya da e-postana bir kod, ya da belirlediysen parolan.</string>
     <string name="nm_cloud_mode_code">Kodla</string>
     <string name="nm_cloud_mode_password">Parolayla</string>
@@ -731,7 +731,7 @@
     <string name="nm_cloud_server_https">Kendi ağının dışındaki bir sunucu için https kullan. Özel bir adres (10.x, 192.168.x, 172.16-31.x, localhost, bir .local ya da .ts.net adı) için http yeterli.</string>
     <string name="nm_lan_only_https">Şifresiz http:// yalnızca kendi ağındaki adreslerde çalışır (10.x, 172.16-31.x, 192.168.x, .local adları); %1$s için https:// kullan.</string>
     <string name="nm_cloud_server_unreachable">%1$s adresinde yanıt veren bir relay yok. Adresi ve relay’in çalıştığını kontrol et.</string>
-    <string name="nm_cloud_server_default">nanoMuse Cloud’a dön</string>
+    <string name="nm_cloud_server_default">Peacock Mythos Cloud’a dön</string>
     <string name="nm_cloud_server_row">Sunucu</string>
     <string name="nm_cloud_server_change">Değiştir</string>
     <string name="nm_cloud_server_change_confirm">Bu telefonun anahtarı şu anki sunucuya ait. Önce burada oturumu kapat, sonra giriş ekranından diğer sunucuya giriş yap.</string>
@@ -752,11 +752,11 @@
     <string name="nm_cloud_used_today_open">Bugün %1$s</string>
     <string name="nm_cloud_refresh">Bakiyeyi yenile</string>
     <string name="nm_cloud_refreshing">Yenileniyor…</string>
-    <string name="nm_cloud_how_it_works">nanoMuse Cloud bu uygulamada sıradan bir sağlayıcıdır: modelleri Sağlayıcılar altında listelenir ve bir model grubunda seninkilerle karıştırılabilir.</string>
+    <string name="nm_cloud_how_it_works">Peacock Mythos Cloud bu uygulamada sıradan bir sağlayıcıdır: modelleri Sağlayıcılar altında listelenir ve bir model grubunda seninkilerle karıştırılabilir.</string>
     <string name="nm_cloud_open_provider">Sağlayıcı ayarları</string>
     <string name="nm_cloud_sign_out">Oturumu kapat</string>
     <string name="nm_cloud_sign_out_sub">Bu telefonun anahtarı iptal edilir ve Cloud sağlayıcısı kaldırılır; kota hesabında kalır.</string>
-    <string name="nm_cloud_sign_out_confirm">nanoMuse Cloud sağlayıcısı ve modelleri bu telefondan kaldırılacak.</string>
+    <string name="nm_cloud_sign_out_confirm">Peacock Mythos Cloud sağlayıcısı ve modelleri bu telefondan kaldırılacak.</string>
     <string name="nm_cloud_row_remaining">%1$s kaldı</string>
     <string name="nm_cloud_row_sign_in">Oturum aç</string>
     <string name="nm_cloud_err_bad_identifier">Bu bir e-posta adresine benzemiyor.</string>
@@ -774,7 +774,7 @@
     <string name="nm_cloud_err_allowance_abroad">Ücretsiz kota bitti. Bir arkadaşını davet et (ikinize de +¥%1$s) ya da Ayarlar → Sağlayıcılar altından kendi anahtarını ekle; OpenRouter en hızlısı: tek hesap, tek anahtar, kullandıkça öde.</string>
     <string name="nm_cloud_warn_line">Ücretsiz kota bitmek üzere: ¥%2$s içinden ¥%1$s kaldı. Bir arkadaşını davet et (ikinize de +¥%3$s) ya da kendi anahtarını ekle, ikisi de Hesap altında.</string>
     <string name="nm_cloud_err_rate_limited">Aynı anda çok fazla istek. Bir dakika lütfen.</string>
-    <string name="nm_cloud_err_unreachable">nanoMuse Cloud’a ulaşılamadı. Bağlantıyı kontrol et.</string>
+    <string name="nm_cloud_err_unreachable">Peacock Mythos Cloud’a ulaşılamadı. Bağlantıyı kontrol et.</string>
     <string name="nm_cloud_err_generic">Bir şeyler ters gitti.</string>
     <string name="nm_cloud_err_bad_credentials">E-posta ya da parola yanlış.</string>
     <string name="nm_cloud_err_no_password">Bu hesabın henüz parolası yok. Kodla oturum aç, sonra Hesap altından bir parola belirle.</string>
@@ -790,10 +790,10 @@
     <string name="nm_cloud_err_content_rejected">Model sağlayıcısının içerik denetimi bu isteği reddetti. Başka sözcükler deneyin; tekrarlanırsa yeni bir sohbet başlatın, itiraz edilen sözcükler konuşmanın daha önceki kısmında olabilir.</string>
     <string name="nm_cloud_err_provider_busy">Model sağlayıcısı şu anda yoğun. Birazdan yeniden dene.</string>
     <string name="nm_cloud_err_provider_busy_wait">Model sağlayıcısı şu anda yoğun. %1$s sonra yeniden dene.</string>
-    <string name="nm_cloud_err_model_not_offered">nanoMuse Cloud bu modeli artık sunmuyor. Ayarlar → nanoMuse Cloud altından başka bir model seç.</string>
-    <string name="nm_cloud_err_relay_down">nanoMuse Cloud yanıt vermedi. Birazdan yeniden dene.</string>
-    <string name="nm_cloud_err_allowance_paused">Bu relay’de ücretsiz kota şimdilik durduruldu, tükenmedi. Ayarlar → nanoMuse Cloud altından kendi anahtarını ekle ya da zaten ödediğin bir planla oturum aç. Oturumun, cihazların ve kalan kota olduğu gibi kalır.</string>
-    <string name="nm_cloud_err_service_paused">nanoMuse Cloud işletmecisi tarafından şimdilik durduruldu; oturumun ve verilerin saklanıyor. Daha sonra yeniden dene.</string>
+    <string name="nm_cloud_err_model_not_offered">Peacock Mythos Cloud bu modeli artık sunmuyor. Ayarlar → Peacock Mythos Cloud altından başka bir model seç.</string>
+    <string name="nm_cloud_err_relay_down">Peacock Mythos Cloud yanıt vermedi. Birazdan yeniden dene.</string>
+    <string name="nm_cloud_err_allowance_paused">Bu relay’de ücretsiz kota şimdilik durduruldu, tükenmedi. Ayarlar → Peacock Mythos Cloud altından kendi anahtarını ekle ya da zaten ödediğin bir planla oturum aç. Oturumun, cihazların ve kalan kota olduğu gibi kalır.</string>
+    <string name="nm_cloud_err_service_paused">Peacock Mythos Cloud işletmecisi tarafından şimdilik durduruldu; oturumun ve verilerin saklanıyor. Daha sonra yeniden dene.</string>
     <string name="nm_cloud_err_sync_paused">Bu relay’de konuşma eşitleme şimdilik durduruldu; kayıtlı olanlar saklanır ve cihazların kendi başına çalışmaya devam eder.</string>
     <string name="nm_cloud_err_hub_paused">Bu relay’de cihaz bağlantısı şimdilik durduruldu; her cihaz kendi başına çalışmaya devam eder.</string>
     <string name="nm_refusal_relay_says">Relay şunu diyor: %1$s</string>
@@ -837,7 +837,7 @@
     <string name="nm_cloud_invite_share">Bağlantıyı paylaş</string>
     <string name="nm_cloud_invite_copy">Kopyala</string>
     <string name="nm_cloud_invite_copied">Kopyalandı</string>
-    <string name="nm_cloud_invite_share_text">nanoMuse’u benimle dene: tamamen açık kaynaklı, ücretsiz bir kişisel ajan. %1$s kodumla kaydol: %2$s</string>
+    <string name="nm_cloud_invite_share_text">Peacock Mythos’u benimle dene: tamamen açık kaynaklı, ücretsiz bir kişisel ajan. %1$s kodumla kaydol: %2$s</string>
     <string name="nm_cloud_invite_count">%1$d arkadaş katıldı</string>
     <string name="nm_cloud_invite_earned">Davetlerle ¥%1$s eklendi</string>
     <string name="nm_cloud_invite_have">Davet kodun var mı?</string>
@@ -878,9 +878,9 @@
     <string name="nm_cloud_ev_contribute_deleted">Veri denetimleri: saklanan konuşmalar silindi</string>
     <string name="nm_cloud_ev_contribute_default">Veri denetimleri: yeni hesaplar için açık</string>
     <string name="nm_data_title">Veri denetimleri</string>
-    <string name="nm_data_improve">nanoMuse’un yapay zekâ modellerini geliştirmeye yardım et</string>
+    <string name="nm_data_improve">Peacock Mythos’un yapay zekâ modellerini geliştirmeye yardım et</string>
     <string name="nm_data_why">Bu açıkken bu sohbetlerin metni (ne yazdığın, modelin ne yanıtladığı ve çağırmayı seçtiği araçlar) topluluğun kendi açık modelinin eğitim kümesine de girer: belleğin ya da SOUL (sistem istemi) olmadan, araçların döndürdükleri olmadan, resimler olmadan ve kim olduğun olmadan. Kapalıyken başka bir şey girmez; kaydın kendisi sen silene kadar kalır. Kendi anahtarınla yapılan turlar kayıtta olur, eğitim kümesinde asla.</string>
-    <string name="nm_data_record_why">nanoMuse Cloud, modelleriyle yaptığın sohbetlerin her turunu hesabının kaydı olarak eksiksiz tutar: modele giden, modelin yanıtladığı, araçlar ve döndürdükleri, resimler dosya olarak. 1.0.7 ve sonrası uygulamada kendi anahtarınla yanıtlanan turlar da eklenir. Bu senin verin: yalnızca cihazların ve relay’i işleten kişi okuyabilir.</string>
+    <string name="nm_data_record_why">Peacock Mythos Cloud, modelleriyle yaptığın sohbetlerin her turunu hesabının kaydı olarak eksiksiz tutar: modele giden, modelin yanıtladığı, araçlar ve döndürdükleri, resimler dosya olarak. 1.0.7 ve sonrası uygulamada kendi anahtarınla yanıtlanan turlar da eklenir. Bu senin verin: yalnızca cihazların ve relay’i işleten kişi okuyabilir.</string>
     <string name="nm_data_record_held">Kayıtta bu hesabın %1$d turu (%2$d tanesi kendi anahtarlarınla) ve %3$d resim var.</string>
     <string name="nm_data_record_empty">Kayıtta bu hesaptan henüz bir şey yok.</string>
     <string name="nm_data_record_keep_days">Bu relay bir turu %1$d gün tutar.</string>
@@ -894,7 +894,7 @@
     <string name="nm_data_delete_sub">Bu hesabın sohbet kaydını ve ondan saklanan her eğitim turunu kaldırır; anahtar şu an açık ya da kapalı olsun. Anahtarı kapatmak saklananları burada silene kadar tutar.</string>
     <string name="nm_data_delete_confirm">Sohbetlerinin kaydı ve saklanan eğitim turları sunucudan kaldırılır. Bu geri alınamaz.</string>
     <string name="nm_data_deleted">Silindi: kayıttan %1$d tur, %2$d dosya, %3$d eğitim turu.</string>
-    <string name="nm_data_sign_in">Kullanmak için nanoMuse Cloud’da oturum aç.</string>
+    <string name="nm_data_sign_in">Kullanmak için Peacock Mythos Cloud’da oturum aç.</string>
     <string name="nm_data_privacy">Gizlilik politikası</string>
     <string name="nm_data_status_on">Açık</string>
     <string name="nm_data_status_off">Kapalı</string>
@@ -942,7 +942,7 @@
     <!-- 0.1.20: the coding agents on the account's computers -->
     <string name="nm_coding_title">Kodlama ajanları</string>
     <string name="nm_coding_intro">Bilgisayarlarındaki Cursor, Codex ve Claude Code: oturumları, son yanıtları ve herhangi birine bir mesaj, buradan. Onlara ait hiçbir şey telefona kopyalanmaz.</string>
-    <string name="nm_coding_no_computer">Kodlama ajanı olan çevrimiçi bir bilgisayar yok. nanoMuse’u Cursor, Codex ya da Claude Code’un kurulu olduğu bilgisayarda, bu hesapla oturum açarak çalıştır.</string>
+    <string name="nm_coding_no_computer">Kodlama ajanı olan çevrimiçi bir bilgisayar yok. Peacock Mythos’u Cursor, Codex ya da Claude Code’un kurulu olduğu bilgisayarda, bu hesapla oturum açarak çalıştır.</string>
     <string name="nm_coding_account_hint">Bu telefon %1$s olarak oturum açmış; bilgisayar aynı hesabı kullanmalı.</string>
     <string name="nm_coding_refresh">Yenile</string>
     <string name="nm_coding_all">Tümü</string>
@@ -966,7 +966,7 @@
     <string name="nm_coding_fresh_hint">%1$s ile yeni bir konuşma. İlk mesajın onu bilgisayarda başlatır.</string>
     <string name="nm_coding_no_transcript">Bu oturumda henüz okunabilir bir şey yok.</string>
 
-    <!-- nanoMuse: money on the account page, and the community notice -->
+    <!-- Peacock Mythos: money on the account page, and the community notice -->
     <string name="nm_cloud_spend_member">Üye · sınır yok</string>
     <string name="nm_cloud_spent_total">Toplam ¥%1$s · $%2$s harcandı, geliştirici ödedi</string>
     <string name="nm_cloud_allowance_used">Kullanılan ¥%1$s · $%2$s</string>
@@ -976,13 +976,13 @@
     <string name="nm_cloud_tokens_line">toplam %1$s token · bugün %2$s</string>
     <string name="nm_cloud_notice_title">Ücretsiz, açık kaynak, kâr amacı gütmeyen</string>
     <string name="nm_cloud_notice_closing">Bir hata mı buldun, bir özellik mi istiyorsun, bir yaman mı var? Yeri GitHub deposu.</string>
-    <string name="nm_cloud_notice">nanoMuse kâr amacı gütmeyen, açık kaynaklı bir topluluk projesidir: ücretsiz, sonsuza kadar. Model, geliştiricinin ödediği ücretsiz bir kotayla gelir; sonrasında kendi anahtarın. Hiçbir şey satılmaz; relay’in neyi tuttuğu gizlilik politikasında yazar ve Ayarlar → Veri denetimleri senindir. Hesabı istediğin zaman sil.</string>
+    <string name="nm_cloud_notice">Peacock Mythos kâr amacı gütmeyen, açık kaynaklı bir topluluk projesidir: ücretsiz, sonsuza kadar. Model, geliştiricinin ödediği ücretsiz bir kotayla gelir; sonrasında kendi anahtarın. Hiçbir şey satılmaz; relay’in neyi tuttuğu gizlilik politikasında yazar ve Ayarlar → Veri denetimleri senindir. Hesabı istediğin zaman sil.</string>
 
-    <!-- nanoMuse: devices on the hub -->
+    <!-- Peacock Mythos: devices on the hub -->
     <string name="nm_hub_channel">Cihazlarından gelen mesajlar</string>
     <string name="nm_hub_service_channel">Cihazlarına bağlı</string>
-    <string name="nm_hub_service_title">nanoMuse · cihazlarından erişilebilir</string>
-    <string name="nm_hub_service_connecting">nanoMuse Cloud’a bağlanıyor…</string>
+    <string name="nm_hub_service_title">Peacock Mythos · cihazlarından erişilebilir</string>
+    <string name="nm_hub_service_connecting">Peacock Mythos Cloud’a bağlanıyor…</string>
     <string name="nm_hub_service_alone">Şu anda başka bir cihaz çevrimiçi değil</string>
     <plurals name="nm_hub_service_devices">
         <item quantity="one">%d cihaz çevrimiçi</item>
@@ -1003,7 +1003,7 @@
     <string name="nm_devices_connected">Bağlı</string>
     <string name="nm_devices_connecting">Bağlanıyor…</string>
     <string name="nm_devices_off">Kapalı</string>
-    <string name="nm_devices_none">Henüz başka cihaz yok. Bilgisayarına nanoMuse Desktop’ı kur ve aynı hesapla oturum aç; saniyeler içinde burada görünür.</string>
+    <string name="nm_devices_none">Henüz başka cihaz yok. Bilgisayarına Peacock Mythos Desktop’ı kur ve aynı hesapla oturum aç; saniyeler içinde burada görünür.</string>
     <string name="nm_devices_online">çevrimiçi</string>
     <string name="nm_devices_offline">çevrimdışı</string>
     <string name="nm_devices_web">Web konsolu</string>
@@ -1022,7 +1022,7 @@
     <string name="nm_hub_err_not_controllable">O cihazdan bir şey yapması istenemez.</string>
     <string name="nm_hub_err_unknown_agent">O kodlama ajanı bilgisayarda yok.</string>
     <string name="nm_hub_err_no_session">O oturum artık bilgisayarda yok.</string>
-    <string name="nm_hub_err_unknown_action">Bilgisayar bu eylemi bilmeyen daha eski bir nanoMuse çalıştırıyor.</string>
+    <string name="nm_hub_err_unknown_action">Bilgisayar bu eylemi bilmeyen daha eski bir Peacock Mythos çalıştırıyor.</string>
     <string name="nm_hub_err_bad_key">Relay’de oturum kapatılmış; yeniden oturum aç.</string>
     <string name="nm_hub_err_generic">Bilgisayar bunu yapamadı.</string>
     <string name="nm_devices_refused">Relay reddetti; yeniden oturum aç</string>
@@ -1041,7 +1041,7 @@
     <string name="nm_connectors_sign_in">Oturum aç</string>
     <string name="nm_connectors_disconnect">Bağlantıyı kes</string>
     <string name="nm_connectors_docs">Satıcının bu sunucuyla ilgili sayfası</string>
-    <string name="nm_connectors_how_oauth">Tarayıcıda %1$s hesabınla oturum açar; nanoMuse kendini hizmete kaydeder, yani yazılacak bir şey yoktur. Jeton bu telefonda kalır.</string>
+    <string name="nm_connectors_how_oauth">Tarayıcıda %1$s hesabınla oturum açar; Peacock Mythos kendini hizmete kaydeder, yani yazılacak bir şey yoktur. Jeton bu telefonda kalır.</string>
     <string name="nm_connectors_how_key">Hizmetten bir anahtar gerekir: %1$s. Yalnızca bu telefondaki MCP girdisinde tutulur.</string>
     <string name="nm_connectors_how_none">Herkese açık; oturum açmak gerekmez.</string>
     <string name="nm_connectors_how_auto">Önce sunucunun neye ihtiyacı olduğunu denetler: hiçbir şey, bir oturum açma ya da bir anahtar.</string>
@@ -1085,13 +1085,13 @@
 
     <!-- Conversation sync between the account's devices (contract C7) -->
     <string name="nm_sync_title">Konuşmaları cihazlarım arasında eşitle</string>
-    <string name="nm_sync_caption">Sohbetlerinin metni, her cihaz aynı konuşmaları göstersin diye nanoMuse Cloud’da tutulur. Dosyalar ve görseller oluşturuldukları cihazda kalır.</string>
+    <string name="nm_sync_caption">Sohbetlerinin metni, her cihaz aynı konuşmaları göstersin diye Peacock Mythos Cloud’da tutulur. Dosyalar ve görseller oluşturuldukları cihazda kalır.</string>
     <string name="nm_sync_sign_in">Eşitlemek için oturum aç</string>
     <string name="nm_sync_on_toast">Açık. Bu telefonun konuşmaları gönderiliyor.</string>
     <string name="nm_sync_off_toast">Kapalı. Tutulanlar silindi.</string>
     <string name="nm_sync_delete">Eşitlenen konuşmaları sil</string>
-    <string name="nm_sync_delete_sub">Konuşmalarının metnini nanoMuse Cloud’dan kaldırır. Her cihaz zaten sahip olduğunu tutar; eşitleme açık kalır.</string>
-    <string name="nm_sync_delete_confirm">nanoMuse Cloud’da tutulan konuşmalar kaldırılır. Cihazlarındaki sohbetler olduğu gibi kalır.</string>
+    <string name="nm_sync_delete_sub">Konuşmalarının metnini Peacock Mythos Cloud’dan kaldırır. Her cihaz zaten sahip olduğunu tutar; eşitleme açık kalır.</string>
+    <string name="nm_sync_delete_confirm">Peacock Mythos Cloud’da tutulan konuşmalar kaldırılır. Cihazlarındaki sohbetler olduğu gibi kalır.</string>
     <string name="nm_sync_deleted">Eşitlenen konuşmalar silindi.</string>
     <string name="nm_sync_from">%1$s cihazından</string>
     <string name="nm_sync_attachment_note">[Ek %1$s, oluşturulduğu cihazda kalır]</string>
@@ -1106,7 +1106,7 @@
     <string name="nm_devices_ask_hint">Sohbetten yazmak için çevrimiçi bir cihaza dokun: mesaj @ ve cihazın adıyla başlar, işi o cihaz yapar.</string>
     <string name="nm_reach_the_provider">sağlayıcı</string>
     <string name="nm_reach_unreachable_title">Bu ağdan %1$s adresine ulaşılamıyor</string>
-    <string name="nm_reach_unreachable_body">%1$s hiç yanıt vermedi. Sorun bu telefondan sağlayıcıya giden yolda; nanoMuse\'un kendi sunucuları işin içinde değil.</string>
+    <string name="nm_reach_unreachable_body">%1$s hiç yanıt vermedi. Sorun bu telefondan sağlayıcıya giden yolda; Peacock Mythos\'un kendi sunucuları işin içinde değil.</string>
     <string name="nm_reach_region_title">OpenAI bu bölgeye hizmet vermiyor</string>
     <string name="nm_reach_region_body">İstek OpenAI\'a ulaştı; yanıt, bu bağlantının geldiği yerde hizmet sunulmadığı oldu.</string>
     <string name="nm_reach_signed_out_title">ChatGPT oturumu artık geçerli değil</string>
@@ -1149,7 +1149,7 @@
     <string name="nm_network_test_fail">Vekil sunucu üzerinden %1$s adresine ulaşılamadı: %2$s</string>
     <string name="nm_network_test_status">HTTP %1$d</string>
     <string name="nm_network_invalid">Bir sunucu ve 1 ile 65535 arasında bir bağlantı noktası girin.</string>
-    <string name="nm_network_proxy_caption">Yalnızca kendi anahtarınızla eklediğiniz sağlayıcılara ve ChatGPT planına giden istekler onun üzerinden geçer. nanoMuse Cloud, bilgisayarlarınız ve yerel ağ asla geçmez. Yalnızca bu telefonda saklanır.</string>
+    <string name="nm_network_proxy_caption">Yalnızca kendi anahtarınızla eklediğiniz sağlayıcılara ve ChatGPT planına giden istekler onun üzerinden geçer. Peacock Mythos Cloud, bilgisayarlarınız ve yerel ağ asla geçmez. Yalnızca bu telefonda saklanır.</string>
     <string name="nm_network_hosts_caption">Vekil sunucudan geçenler: %1$s</string>
     <string name="nm_ways_title_day">Ücretsiz kotanın bugünkü payı bitti.</string>
     <string name="nm_ways_day_sub">Yeni günle geri gelir; aşağıdaki yollar şimdi işe yarar.</string>
@@ -1160,7 +1160,7 @@
     <string name="nm_ways_devices">Cihazlar</string>
     <!-- 0.1.41 Choice: Settings → Models, the "Use it for" card, one turn on the Cloud -->
     <string name="nm_models_title">Modeller</string>
-    <string name="nm_models_intro">Hangi model neyi yapıyor. Her satır bir seçim açar; orada nanoMuse Cloud ve eklediğin sağlayıcılar, uygun modelleriyle görünür.</string>
+    <string name="nm_models_intro">Hangi model neyi yapıyor. Her satır bir seçim açar; orada Peacock Mythos Cloud ve eklediğin sağlayıcılar, uygun modelleriyle görünür.</string>
     <string name="nm_models_chat_title">Sohbet</string>
     <string name="nm_models_chat_sub">Seninle konuşan model.</string>
     <string name="nm_models_hands_title">Ekranı kullanma</string>
@@ -1172,19 +1172,19 @@
     <string name="nm_models_chat_applies">Ana sohbet ve yeni sohbetler için geçerlidir; yan sohbet kendi modelini korur.</string>
     <string name="nm_models_media_more">Daha fazla görsel ve klip seçeneği</string>
     <string name="nm_models_media_more_sub">Bir model adı yaz, hangi model olmadan neyin durduğunu gör ya da bir anahtarın hangi video modellerini kullanabildiğini yeniden denetle.</string>
-    <string name="nm_models_cloud_switch">nanoMuse Cloud modellerini kullan</string>
-    <string name="nm_models_cloud_on_sub">nanoMuse Cloud aşağıdaki satırların kaynaklarından biridir; üzerinde çalışanlar kotanızdan düşer.</string>
-    <string name="nm_models_cloud_off_sub">Kapalı: \"Bu sefer nanoMuse Cloud kullan\" seçeneğine dokunmadıkça nanoMuse Cloud üzerinde hiçbir şey çalışmaz. Eşitleme ve cihazlarınız için oturumunuz açık kalır.</string>
-    <string name="nm_models_cloud_off_refused">Önce kendi sağlayıcını ekle; nanoMuse Cloud kapalıyken başka hiçbir şey yanıt veremez.</string>
+    <string name="nm_models_cloud_switch">Peacock Mythos Cloud modellerini kullan</string>
+    <string name="nm_models_cloud_on_sub">Peacock Mythos Cloud aşağıdaki satırların kaynaklarından biridir; üzerinde çalışanlar kotanızdan düşer.</string>
+    <string name="nm_models_cloud_off_sub">Kapalı: \"Bu sefer Peacock Mythos Cloud kullan\" seçeneğine dokunmadıkça Peacock Mythos Cloud üzerinde hiçbir şey çalışmaz. Eşitleme ve cihazlarınız için oturumunuz açık kalır.</string>
+    <string name="nm_models_cloud_off_refused">Önce kendi sağlayıcını ekle; Peacock Mythos Cloud kapalıyken başka hiçbir şey yanıt veremez.</string>
     <string name="nm_chat_no_model">Şu anda yanıt verebilecek bir model yok. Ayarlar › Modeller altında birini seç.</string>
-    <string name="nm_cloud_provider_no_delete">Bu sağlayıcı nanoMuse Cloud hesabınızın kendisidir. Modellerini kullanmayı bırakmak için yukarıdan kapatın; oturumu kapatmak için Ayarlar › nanoMuse Cloud bölümünü açın.</string>
+    <string name="nm_cloud_provider_no_delete">Bu sağlayıcı Peacock Mythos Cloud hesabınızın kendisidir. Modellerini kullanmayı bırakmak için yukarıdan kapatın; oturumu kapatmak için Ayarlar › Peacock Mythos Cloud bölümünü açın.</string>
     <string name="nm_welcome_own_key">Bunun yerine kendi API anahtarımı kullan</string>
     <string name="nm_useit_title">Ne için kullanılsın</string>
     <string name="nm_useit_body_signed_out">Bu anahtarın neleri üstleneceğini seç.</string>
     <string name="nm_useit_use">Kullan</string>
     <string name="nm_useit_not_now">Şimdi değil</string>
     <string name="nm_useit_footnote">Bunu istediğin zaman Ayarlar › Modeller altından değiştirebilirsin.</string>
-    <string name="nm_retry_on_cloud">Bu sefer nanoMuse Cloud kullan</string>
+    <string name="nm_retry_on_cloud">Bu sefer Peacock Mythos Cloud kullan</string>
     <string name="nm_hands_why_chat_provider">sohbet sağlayıcındaki ellerin varsayılanı</string>
     <string name="nm_models_auto">Otomatik</string>
     <string name="nm_models_auto_currently">Şu anda %1$s</string>
@@ -1220,7 +1220,7 @@
     <string name="nm_font_scale_large">Büyük</string>
     <string name="nm_font_scale_extra_large">Çok büyük</string>
 
-    <!-- nanoMuse: backup choices and the headless run (#560, #561) -->
+    <!-- Peacock Mythos: backup choices and the headless run (#560, #561) -->
     <string name="nm_backup_chat_files">Sohbetlerdeki dosyalar</string>
     <string name="nm_backup_chat_files_on">Her ek, aktarılan dosya ve çalışma alanı dosyası mesajlarla birlikte gider.</string>
     <string name="nm_backup_chat_files_off">Yalnızca mesajlar. Dosyalar listelenir, taşınmaz; geri yükleme sohbetleri onlarsız getirir. Büyük yüklemeleri reddeden bir sunucu için paketi küçük tutar.</string>
@@ -1272,7 +1272,7 @@
     <string name="nm_backup_resume">Yedeklemeyi sürdür</string>
     <string name="nm_backup_discard">Kesilen yedeği sil</string>
     <string name="nm_backup_resume_hint">Kesilen bir yedek bekliyor. İlk seçeneklerle sürdürün ve gerekirse şifreyi yeniden girin ya da silip baştan başlayın.</string>
-<string name="nm_access_locked">nanoMuse kilitli</string>
+<string name="nm_access_locked">Peacock Mythos kilitli</string>
 <string name="nm_access_hint">Bu cihazın ekran kilidiyle doğrulayın.</string>
 <string name="nm_access_unlock">Kilidi aç</string>
 <string name="nm_access_settings">Uygulama kilidi</string>
@@ -1306,7 +1306,7 @@
     <string name="nm_stream_interrupted">Yanıt tamamlanmadan bağlantı kesildi.</string>
     <string name="nm_access_settings_title">Uygulama ve konuşma kilidi</string>
     <string name="nm_lock_app_after_background">Uygulamadan ayrıldıktan sonra kilitle</string>
-    <string name="nm_lock_app_hint">nanoMuse kilidini açmak için cihazınızın ekran kilidini kullanın.</string>
+    <string name="nm_lock_app_hint">Peacock Mythos kilidini açmak için cihazınızın ekran kilidini kullanın.</string>
     <string name="nm_lock_chat_group">Korumalı konuşmalar</string>
     <string name="nm_lock_chat_relock">Tekrar kilitle</string>
     <string name="nm_lock_chat_hint">Konuşma menüsünden “%1$s” seçeneğini seçin. Bir süre belirlerseniz süre, o konuşmanın kilidini açtığınızda başlar.</string>
@@ -1358,9 +1358,9 @@
     <string name="nm_hands_replay_open">Ekran işlemlerini yeniden izle</string>
     <string name="nm_sandbox_proot_missing">PRoot çalıştırılabilir dosyası eksik. Tam arm64 APK paketini mevcut sürümün üzerine kurun.</string>
     <string name="nm_sandbox_proot_not_executable">Android yüklü PRoot dosyasını çalıştıramıyor. APK paketinin bu cihazla uyumlu olduğunu kontrol edin.</string>
-    <string name="nm_hands_wireless_intro">Shizuku kurmadan arka plan ekranı için nanoMuse uygulamasını bu telefonla eşlemek üzere şu adımları izleyin.</string>
+    <string name="nm_hands_wireless_intro">Shizuku kurmadan arka plan ekranı için Peacock Mythos uygulamasını bu telefonla eşlemek üzere şu adımları izleyin.</string>
     <string name="nm_hands_wireless_success">Arka plan ekranı hazır.</string>
-    <string name="nm_hands_wireless_success_note">Telefonu yeniden başlattıktan sonra Kablosuz hata ayıklamayı açın, nanoMuse otomatik olarak yeniden bağlanır.</string>
+    <string name="nm_hands_wireless_success_note">Telefonu yeniden başlattıktan sonra Kablosuz hata ayıklamayı açın, Peacock Mythos otomatik olarak yeniden bağlanır.</string>
     <string name="nm_hands_wireless_unavailable">Bu cihazda kablosuz arka plan ekranı kurulumu kullanılamıyor.</string>
     <string name="nm_hands_wireless_unavailable_reason">Geliştirici seçenekleri açılamadı ve sistemde Kablosuz hata ayıklama ayarı bulunamadı.</string>
     <string name="nm_hands_wireless_later">Daha sonra ayarla</string>
@@ -1382,7 +1382,7 @@
     <string name="nm_hands_wireless_step_usb_brief">Wi-Fi kopsa bile arka plan ekranını çalışır tutar</string>
     <string name="nm_hands_wireless_step_usb_action">Geliştirici seçeneklerini aç</string>
     <string name="nm_hands_wireless_step_a11y">Erişilebilirlik hizmetini aç</string>
-    <string name="nm_hands_wireless_step_a11y_body">Yüklü uygulamalar altında nanoMuse hizmetini açın. Etkinleştirildiğinde nanoMuse 6 haneli eşleme kodunu otomatik olarak okur.</string>
+    <string name="nm_hands_wireless_step_a11y_body">Yüklü uygulamalar altında Peacock Mythos hizmetini açın. Etkinleştirildiğinde Peacock Mythos 6 haneli eşleme kodunu otomatik olarak okur.</string>
     <string name="nm_hands_wireless_step_a11y_brief">Eşleme kodunu otomatik okur ve ekran hareketlerini yapar</string>
     <string name="nm_hands_wireless_step_a11y_action">Erişilebilirlik ayarlarını aç</string>
     <string name="nm_hands_wireless_a11y_skip">Atla ve kodu bildirimden gir</string>
@@ -1396,15 +1396,15 @@
     <string name="nm_hands_wireless_step_pair_brief">6 haneli kodla tek seferlik eşleme</string>
     <string name="nm_hands_wireless_step_pair_action">Kablosuz hata ayıklamayı aç</string>
     <string name="nm_hands_wireless_step_connect">Otomatik bağlan</string>
-    <string name="nm_hands_wireless_step_connect_body">Eşleme tamamlandıktan sonra nanoMuse otomatik olarak bağlanır ve arka plan ekran yardımcısını başlatır.</string>
+    <string name="nm_hands_wireless_step_connect_body">Eşleme tamamlandıktan sonra Peacock Mythos otomatik olarak bağlanır ve arka plan ekran yardımcısını başlatır.</string>
     <string name="nm_hands_wireless_step_connect_brief">Eşleme sonrası otomatik bağlanır</string>
-    <string name="nm_hands_wireless_auto_read">Eşleme kodu penceresinde birkaç saniye bekleyin. nanoMuse kodu otomatik okur ve o ekrandan çıkmadan eşlemeyi tamamlar.</string>
+    <string name="nm_hands_wireless_auto_read">Eşleme kodu penceresinde birkaç saniye bekleyin. Peacock Mythos kodu otomatik okur ve o ekrandan çıkmadan eşlemeyi tamamlar.</string>
     <string name="nm_hands_wireless_auto_read_fallback">Birkaç saniye sonra bir şey olmazsa bildirim çubuğunu çekip “%1$s” bildirimine yanıt verebilirsiniz.</string>
     <string name="nm_hands_wireless_guide_1">Cihazı eşleme koduyla eşle seçeneğine dokunun</string>
     <string name="nm_hands_wireless_guide_2">Ekranın üstünde açılan bildirimi izleyin</string>
     <string name="nm_hands_wireless_guide_3">Bildirimdeki “%1$s” düğmesine dokunup 6 haneli kodu girin</string>
     <string name="nm_hands_wireless_port_found">Eşleme penceresi bulundu. Kodu şimdi bildirimden girebilirsiniz.</string>
-    <string name="nm_hands_wireless_need_notif">Ayarlardan çıkmadan eşleme kodunu girebilmek için nanoMuse bildirimlerine izin verin.</string>
+    <string name="nm_hands_wireless_need_notif">Ayarlardan çıkmadan eşleme kodunu girebilmek için Peacock Mythos bildirimlerine izin verin.</string>
     <string name="nm_hands_wireless_allow_notif">Bildirimlere izin ver</string>
     <string name="nm_hands_wireless_channel_off">“%1$s” bildirim kanalı kapalı. Eşleme istemini almak için açın.</string>
     <string name="nm_hands_wireless_open_channel">“%1$s” bildirimlerini aç</string>
@@ -1456,8 +1456,8 @@
     <string name="nm_hands_wireless_notify_input">6 haneli eşleme kodu</string>
     <string name="nm_hands_wireless_notify_working">Eşleniyor ve bağlanıyor…</string>
     <string name="nm_hands_wireless_notify_done_title">Eşleme tamamlandı</string>
-    <string name="nm_hands_wireless_notify_done_text">Arka plan ekranı hazır. nanoMuse uygulamasına dönebilirsiniz.</string>
-    <string name="nm_hands_wireless_notify_problem">Nasıl devam edeceğinizi görmek için nanoMuse uygulamasına dönün.</string>
+    <string name="nm_hands_wireless_notify_done_text">Arka plan ekranı hazır. Peacock Mythos uygulamasına dönebilirsiniz.</string>
+    <string name="nm_hands_wireless_notify_problem">Nasıl devam edeceğinizi görmek için Peacock Mythos uygulamasına dönün.</string>
     <string name="nm_hands_wireless_repair">Yeniden eşle</string>
     <string name="nm_hands_wireless_repair_sub">Android eşlenen cihazları temizlediyse veya yetki sona erdiyse yeniden eşleyin</string>
     <string name="nm_codex_catalogue_fallback">Codex model listesi yenilenemedi. Kayıtlı veya yerleşik modeller gösteriliyor.</string>
@@ -1509,23 +1509,23 @@
     <string name="nm_voice_input_button_title">Yerleşik sesli giriş düğmesi</string>
     <string name="nm_voice_input_button_sub">Varsayılan olarak kapalıdır; sesle yazmak için klavye diktesini kullanın veya yerleşik ses panelini açmak için etkinleştirin</string>
     <string name="nm_psync_title">API sağlayıcılarını cihazlarım arasında eşitle</string>
-    <string name="nm_psync_caption">API uç noktalarınız, modelleriniz ve anahtarlarınız oturum açmış tüm cihazların paylaşabilmesi için nanoMuse Cloud üzerinde AES-256-GCM ile şifrelenerek saklanır. Yerel loopback adresleri ve OAuth oturumları bu cihazda kalır.</string>
+    <string name="nm_psync_caption">API uç noktalarınız, modelleriniz ve anahtarlarınız oturum açmış tüm cihazların paylaşabilmesi için Peacock Mythos Cloud üzerinde AES-256-GCM ile şifrelenerek saklanır. Yerel loopback adresleri ve OAuth oturumları bu cihazda kalır.</string>
     <string name="nm_psync_sign_in">Eşitlemek için oturum açın.</string>
     <string name="nm_psync_kept">Şu ana kadar %1$d eşitlendi.</string>
     <string name="nm_psync_on_toast">Açık. API sağlayıcılarınız eşitleniyor.</string>
-    <string name="nm_psync_off_toast">Kapalı. Eşitlenen API sağlayıcıları nanoMuse Cloud üzerinden silindi.</string>
-    <string name="nm_psync_off_confirm">Kapatıldığında eşitlenen tüm API sağlayıcıları nanoMuse Cloud üzerinden hemen silinir. Her cihazdaki yerel ayarlar korunur.</string>
+    <string name="nm_psync_off_toast">Kapalı. Eşitlenen API sağlayıcıları Peacock Mythos Cloud üzerinden silindi.</string>
+    <string name="nm_psync_off_confirm">Kapatıldığında eşitlenen tüm API sağlayıcıları Peacock Mythos Cloud üzerinden hemen silinir. Her cihazdaki yerel ayarlar korunur.</string>
     <string name="nm_psync_turn_off">Kapat</string>
     <string name="nm_psync_delete">Eşitlenen API sağlayıcılarını sil</string>
-    <string name="nm_psync_delete_sub">Şifrelenmiş kopyaları nanoMuse Cloud üzerinden kaldırır. Her cihaz mevcut ayarlarını korur; eşitleme açık kalır.</string>
-    <string name="nm_psync_delete_confirm">Eşitlenen API sağlayıcıları ve şifrelenmiş anahtarlar nanoMuse Cloud üzerinden kaldırılacak. Cihazlarınızdaki ayarlar olduğu gibi kalır.</string>
+    <string name="nm_psync_delete_sub">Şifrelenmiş kopyaları Peacock Mythos Cloud üzerinden kaldırır. Her cihaz mevcut ayarlarını korur; eşitleme açık kalır.</string>
+    <string name="nm_psync_delete_confirm">Eşitlenen API sağlayıcıları ve şifrelenmiş anahtarlar Peacock Mythos Cloud üzerinden kaldırılacak. Cihazlarınızdaki ayarlar olduğu gibi kalır.</string>
     <string name="nm_psync_deleted">Eşitlenen API sağlayıcıları silindi.</string>
 
     <string name="nm_data_deleted_simple">Kaydedilen kayıtlar silindi.</string>
     <string name="nm_data_keep_on">Açık tut</string>
     <string name="nm_data_off_action">Kapat</string>
     <string name="nm_data_off_confirm">Bunu kapatmak hesabınızı sınırsız ücretsiz kotadan standart sınırlı ücretsiz kotaya geçirir. İstediğiniz zaman yeniden açabilirsiniz. Yine de kapatılsın mı?</string>
-    <string name="nm_data_off_title">“nanoMuse geliştirilmesine yardımcı ol” kapatılsın mı?</string>
+    <string name="nm_data_off_title">“Peacock Mythos geliştirilmesine yardımcı ol” kapatılsın mı?</string>
     <string name="nm_hands_overlay_scale_title">Kayan önizleme boyutu</string>
     <string name="nm_sync_media_sub">Varsayılan olarak açıktır. Sohbetlerdeki fotoğrafları, ekran görüntülerini ve ses ya da video dosyalarını cihazlar arasında eşitler. Yalnızca metin ve dosya adlarını eşitlemek için kapatın.</string>
     <string name="nm_sync_media_title">Görselleri ve medyayı eşitle</string>

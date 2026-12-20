@@ -1,5 +1,5 @@
 #!/usr/bin/env sh
-# Build the site for local development of the showcase: MobileGym with the nanoMuse app
+# Build the site for local development of the showcase: MobileGym with the Peacock Mythos app
 # installed and pointed at the gateway, as /phone.html, and the page around it (page/) at /.
 # Production builds the same thing inside caddy/Dockerfile; this is for running the gateway on
 # your machine with SITE_DIR.
@@ -11,7 +11,7 @@ set -eu
 here=$(cd "$(dirname "$0")" && pwd)
 root=$(cd "$here/../../.." && pwd)
 checkout=${1:-$here/mobilegym}
-gateway=${NANOMUSE_DEMO:-/api/demo}
+gateway=${PEACOCK_MYTHOS_DEMO:-/api/demo}
 # the phone's media (app images, launcher widgets, icon themes) is MobileGym's companion
 # dataset: /cdn on our own origin (the gateway's CDN_DIR, the compose file's ./data), or
 # MobileGym's CDN — MOBILEGYM_CDN_BASE=https://cdn.mobilegym.dev — when it is not downloaded

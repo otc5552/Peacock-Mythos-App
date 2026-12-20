@@ -1,8 +1,8 @@
 # What the image build never needs. The Dockerfile copies pyproject.toml, README.md and
-# nanomuse_cloud/ only, but without this file the whole directory, the database under
+# peacock_mythos_cloud/ only, but without this file the whole directory, the database under
 # data/ and .env included, is sent to the Docker daemon as the build context. A pattern
 # without `**/` matches at the root only (Go's filepath.Match, not gitignore), so the caches
-# under nanomuse_cloud/ need the prefix or they ride along in the COPY.
+# under peacock_mythos_cloud/ need the prefix or they ride along in the COPY.
 .env
 .env.*
 *.env
@@ -17,5 +17,5 @@ tests/
 **/.mypy_cache
 **/*.egg-info
 # the admin console's sources and dependencies: the image ships the built files under
-# nanomuse_cloud/console/admin only
+# peacock_mythos_cloud/console/admin only
 console/

@@ -6,9 +6,9 @@ import { platformOf } from "./client";
 
 describe("platformOf", () => {
   it("reads the product tokens the apps sign with", () => {
-    expect(platformOf("nanoMuse-Android/1.0.9")).toBe("android");
-    expect(platformOf("nanoMuse-iOS/1.0.9")).toBe("ios");
-    expect(platformOf("deepseek-harness 2.3 nanoMuse/1.0.9 (windows)")).toBe("desktop");
+    expect(platformOf("Peacock Mythos-Android/1.0.9")).toBe("android");
+    expect(platformOf("Peacock Mythos-iOS/1.0.9")).toBe("ios");
+    expect(platformOf("deepseek-harness 2.3 Peacock Mythos/1.0.9 (windows)")).toBe("desktop");
     expect(platformOf("Minis/0.4.1")).toBe("minis");
   });
 
@@ -17,8 +17,8 @@ describe("platformOf", () => {
   });
 
   it("reads the bracketed system out of a runtime's own string", () => {
-    expect(platformOf("nanoMuse/1.0.6 (iOS 26.1; iPhone)")).toBe("ios");
-    expect(platformOf("nanoMuse/1.0.9 (Windows NT 10.0)")).toBe("windows");
+    expect(platformOf("Peacock Mythos/1.0.6 (iOS 26.1; iPhone)")).toBe("ios");
+    expect(platformOf("Peacock Mythos/1.0.9 (Windows NT 10.0)")).toBe("windows");
   });
 
   it("leaves browsers and unknown strings where they belong", () => {

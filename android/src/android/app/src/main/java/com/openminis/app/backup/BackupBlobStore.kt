@@ -82,7 +82,7 @@ class BackupBlobStore(stagingRoot: File, private val maxFileBytes: Long?) {
         fileIndex.bufferedReader().useLines { lines ->
             for (line in lines) {
                 if (line.isBlank()) continue
-                // nanoMuse: verify every committed reference before reusing its staged payload.
+                // Peacock Mythos: verify every committed reference before reusing its staged payload.
                 val entry = try {
                     BackupFormat.json.decodeFromString(BackupFileIndexEntry.serializer(), line)
                 } catch (error: Exception) {
@@ -109,7 +109,7 @@ class BackupBlobStore(stagingRoot: File, private val maxFileBytes: Long?) {
                 restored++
             }
         }
-        // nanoMuse: discard payload left by the unfinished category, outside the committed index.
+        // Peacock Mythos: discard payload left by the unfinished category, outside the committed index.
         blobsRoot.takeIf { strict && it.exists() }?.walkBottomUp()?.forEach { file ->
             if (file.isFile && file.name !in seen) check(file.delete())
         }
@@ -124,7 +124,7 @@ class BackupBlobStore(stagingRoot: File, private val maxFileBytes: Long?) {
         file: File,
         logicalPath: String,
         sessionId: String? = null,
-        // nanoMuse: a caller may cap one tree tighter than the package (chats without their files, #561)
+        // Peacock Mythos: a caller may cap one tree tighter than the package (chats without their files, #561)
         capBytes: Long? = maxFileBytes,
     ): Outcome {
         val size = file.length()

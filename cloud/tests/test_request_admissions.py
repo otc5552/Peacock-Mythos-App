@@ -14,11 +14,11 @@ import pytest
 from test_allowance import make
 from test_cloud import APP_UA, sign_up
 
-from nanomuse_cloud.api import create_app
-from nanomuse_cloud.config import ModelSpec, Settings
-from nanomuse_cloud.db import Database
-from nanomuse_cloud.senders import LogSender
-from nanomuse_cloud.service import Caller, Cloud, CloudError
+from peacock_mythos_cloud.api import create_app
+from peacock_mythos_cloud.config import ModelSpec, Settings
+from peacock_mythos_cloud.db import Database
+from peacock_mythos_cloud.senders import LogSender
+from peacock_mythos_cloud.service import Caller, Cloud, CloudError
 
 
 def account(db: Database, name: str = "test-account") -> str:

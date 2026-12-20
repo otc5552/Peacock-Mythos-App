@@ -5,9 +5,9 @@ import android.net.Uri
 import androidx.browser.customtabs.CustomTabsIntent
 import com.openminis.app.auth.OAuthCallbackServer
 import com.openminis.app.logging.AppLogger
-// nanoMuse: Safe JSON token negotiation and localized exchange failures.
+// Peacock Mythos: Safe JSON token negotiation and localized exchange failures.
 import com.openminis.app.R
-import io.github.nanomuse.connectors.McpOAuthTokens
+import io.github.peacockmythos.connectors.McpOAuthTokens
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.suspendCancellableCoroutine
 import kotlinx.coroutines.withContext
@@ -133,17 +133,17 @@ class MCPOAuthController(private val context: Context) {
             resource = resource,
         )
         return try {
-            // nanoMuse: Negotiate JSON and include invalid endpoint errors in safe failure handling.
+            // Peacock Mythos: Negotiate JSON and include invalid endpoint errors in safe failure handling.
             val request = McpOAuthTokens.request(oauth.tokenEndpoint, body)
             http.newCall(request).execute().use { resp ->
-                // nanoMuse: Reject OAuth errors even on HTTP 200; never expose response text.
+                // Peacock Mythos: Reject OAuth errors even on HTTP 200; never expose response text.
                 val tokens = McpOAuthTokens.parse(resp.code, resp.body?.string().orEmpty())
                 val expiresIn = tokens.expiresIn
                 val expiresAt = if (expiresIn > 0) System.currentTimeMillis() + expiresIn * 1000 else 0L
                 MCPOAuthStore.setTokens(
                     context, server,
                     MCPOAuthStore.StoredTokens(
-                        // nanoMuse: Persist only validated token fields.
+                        // Peacock Mythos: Persist only validated token fields.
                         accessToken = tokens.accessToken,
                         refreshToken = tokens.refreshToken,
                         expiresAtMs = expiresAt,
@@ -151,13 +151,13 @@ class MCPOAuthController(private val context: Context) {
                 )
                 AppLogger.info(
                     TAG,
-                    // nanoMuse: Log token metadata only.
+                    // Peacock Mythos: Log token metadata only.
                     "[Authorize] '$server' OK (hasRefresh=${tokens.refreshToken != null}, expiresIn=${expiresIn}s)",
                 )
                 Result.Success
             }
         } catch (e: Exception) {
-            // nanoMuse: Provider bodies and exception messages may contain credentials.
+            // Peacock Mythos: Provider bodies and exception messages may contain credentials.
             val code = (e as? McpOAuthTokens.Failure)?.code ?: "connection_failed"
             AppLogger.error(TAG, "[Authorize] token exchange failed: $code")
             Result.Failed(context.getString(R.string.nm_mcp_oauth_token_failed, code))

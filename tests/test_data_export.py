@@ -18,7 +18,7 @@ from pathlib import Path
 
 import pytest
 
-from nanomuse.server import data_export as export
+from peacock_mythos.server import data_export as export
 
 EXCLUDED = b"excluded fixture content"
 
@@ -646,7 +646,7 @@ def test_the_export_carries_the_data_the_runtime_actually_keeps(tmp_path: Path) 
     """The manifest is a whitelist, and the runtime grew folders the list never learned:
     skills edited in the app, the contacts sources, the per-task traces, and the delivery
     outbox whose pending rows a restore must still owe — losing them silently is losing
-    the user's data while the zip says "your nanoMuse data, exported"."""
+    the user's data while the zip says "your Peacock Mythos data, exported"."""
     (tmp_path / "skills").mkdir()
     (tmp_path / "skills" / "morning-brief").mkdir()
     (tmp_path / "skills" / "morning-brief" / "SKILL.md").write_bytes(b"# brief")

@@ -444,11 +444,11 @@ object ThinkingRuleResolver {
             }
 
             is ThinkingWireFormat.QwenDual -> {
-                // nanoMuse: Qwen3.8 Max defaults to thinking, so summary requests must
+                // Peacock Mythos: Qwen3.8 Max defaults to thinking, so summary requests must
                 // explicitly disable it. Other Qwen models retain their existing OFF
                 // behavior until their ability to disable thinking is verified (#719).
                 if (!ctx.level.isEnabled) {
-                    io.github.nanomuse.models.QwenThinking.applyOff(ctx.modelId, body)
+                    io.github.peacockmythos.models.QwenThinking.applyOff(ctx.modelId, body)
                     return null to null
                 }
 

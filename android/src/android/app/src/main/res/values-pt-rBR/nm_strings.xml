@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- nanoMuse: strings added on top of upstream; kept in their own file so an
+<!-- Peacock Mythos: strings added on top of upstream; kept in their own file so an
      upstream pull never touches them. Anything missing here falls back to English. -->
 <resources xmlns:tools="http://schemas.android.com/tools">
     <string name="nm_about_build">Esta versão</string>
@@ -7,7 +7,7 @@
     <string name="nm_about_upstream">Baseado no OpenMinis 1.13</string>
     <string name="nm_about_upstream_detail">GPL-3.0 · modificado desde 2026-09-24 · código-fonte no GitHub</string>
     <string name="nm_about_trademark">Sem vínculo com a Meta</string>
-    <string name="nm_about_trademark_detail">Muse é uma marca registrada da Meta Platforms, Inc. O nanoMuse é um projeto independente de software livre.</string>
+    <string name="nm_about_trademark_detail">Muse é uma marca registrada da Meta Platforms, Inc. O Peacock Mythos é um projeto independente de software livre.</string>
 
     <!-- Chat header -->
     <string name="nm_avatar_content_description">Seu agente. Toque para mudar o nome, o ícone ou o estilo.</string>
@@ -22,28 +22,28 @@
     <string name="nm_star_action">Dar estrela no GitHub</string>
     <string name="nm_star_later">Agora não</string>
     <string name="nm_star_done">Já dei a estrela</string>
-    <string name="nm_star_signed_in">Bem-vindo. O nanoMuse é gratuito, de código aberto e sem fins lucrativos: um agente pessoal para quem quiser rodá-lo. Se isso vale algo para você, uma estrela no GitHub é como a próxima pessoa vai encontrá-lo.</string>
+    <string name="nm_star_signed_in">Bem-vindo. O Peacock Mythos é gratuito, de código aberto e sem fins lucrativos: um agente pessoal para quem quiser rodá-lo. Se isso vale algo para você, uma estrela no GitHub é como a próxima pessoa vai encontrá-lo.</string>
     <plurals name="nm_star_tasks">
-        <item quantity="one">%1$d tarefa concluída. Se o nanoMuse ajudou, uma estrela no GitHub diz isso a quem o constrói.</item>
-        <item quantity="other">%1$d tarefas concluídas. Se o nanoMuse é útil, uma estrela no GitHub ajuda a próxima pessoa a encontrá-lo.</item>
+        <item quantity="one">%1$d tarefa concluída. Se o Peacock Mythos ajudou, uma estrela no GitHub diz isso a quem o constrói.</item>
+        <item quantity="other">%1$d tarefas concluídas. Se o Peacock Mythos é útil, uma estrela no GitHub ajuda a próxima pessoa a encontrá-lo.</item>
     </plurals>
-    <string name="nm_star_days_used_week">Uma semana com o nanoMuse. Se ele conquistou um lugar no seu dia, uma estrela no GitHub ajuda a próxima pessoa a encontrá-lo.</string>
-    <string name="nm_star_days_used_month">Um mês com o nanoMuse. Se ele já faz parte da sua rotina, uma estrela no GitHub diz aos outros que vale a pena experimentar.</string>
+    <string name="nm_star_days_used_week">Uma semana com o Peacock Mythos. Se ele conquistou um lugar no seu dia, uma estrela no GitHub ajuda a próxima pessoa a encontrá-lo.</string>
+    <string name="nm_star_days_used_month">Um mês com o Peacock Mythos. Se ele já faz parte da sua rotina, uma estrela no GitHub diz aos outros que vale a pena experimentar.</string>
     <plurals name="nm_star_days_used">
-        <item quantity="one">%1$d dia com o nanoMuse. Se ele ajudou, uma estrela no GitHub ajuda a próxima pessoa a encontrá-lo.</item>
-        <item quantity="other">%1$d dias com o nanoMuse. Se ele conquistou um lugar no seu dia, uma estrela no GitHub ajuda a próxima pessoa a encontrá-lo.</item>
+        <item quantity="one">%1$d dia com o Peacock Mythos. Se ele ajudou, uma estrela no GitHub ajuda a próxima pessoa a encontrá-lo.</item>
+        <item quantity="other">%1$d dias com o Peacock Mythos. Se ele conquistou um lugar no seu dia, uma estrela no GitHub ajuda a próxima pessoa a encontrá-lo.</item>
     </plurals>
-    <string name="nm_star_goal_done">Meta alcançada. Se o nanoMuse ajudou você a chegar lá, uma estrela no GitHub diz isso a quem o constrói.</string>
-    <string name="nm_star_new_look">Um rosto novo, desenhado para você. Se gosta do rumo do nanoMuse, uma estrela no GitHub ajuda mais pessoas a encontrá-lo.</string>
-    <string name="nm_star_exhausted">A cota gratuita acabou. Obrigado por chegar até aqui. Se o nanoMuse mereceu, uma estrela no GitHub mantém o projeto à vista para a próxima pessoa.</string>
+    <string name="nm_star_goal_done">Meta alcançada. Se o Peacock Mythos ajudou você a chegar lá, uma estrela no GitHub diz isso a quem o constrói.</string>
+    <string name="nm_star_new_look">Um rosto novo, desenhado para você. Se gosta do rumo do Peacock Mythos, uma estrela no GitHub ajuda mais pessoas a encontrá-lo.</string>
+    <string name="nm_star_exhausted">A cota gratuita acabou. Obrigado por chegar até aqui. Se o Peacock Mythos mereceu, uma estrela no GitHub mantém o projeto à vista para a próxima pessoa.</string>
     <string name="nm_chat_menu_rename">Renomear conversa</string>
 
     <!-- Foreground-service notification title while no tool is running -->
     <string name="nm_notif_working">%1$s está trabalhando</string>
 
-    <!-- First conversation: the scripted opening (see io.github.nanomuse.onboarding) -->
-    <string name="nm_intro_hello">Oi, eu sou o nanoMuse, o assistente que mora no seu celular. Deixe comigo algumas das suas tarefas.</string>
-    <string name="nm_intro_how_i_work">Um pouco sobre como eu trabalho:\n\n- Tenho meu próprio computador (um sandbox Linux e um navegador), então posso rodar comandos, abrir sites e preencher formulários.\n- Posso ler e organizar os arquivos e fotos que você montar para mim, e cuidar de lembretes e tarefas agendadas.\n- Antes de qualquer passo que importe, eu pergunto a você primeiro.\n- Tudo roda neste celular. Suas mensagens vão para o modelo que você configurou; com o nanoMuse Cloud, esta conversa também acompanha você nos seus outros aparelhos; em Controles de dados dá para desligar isso.</string>
+    <!-- First conversation: the scripted opening (see io.github.peacockmythos.onboarding) -->
+    <string name="nm_intro_hello">Oi, eu sou o Peacock Mythos, o assistente que mora no seu celular. Deixe comigo algumas das suas tarefas.</string>
+    <string name="nm_intro_how_i_work">Um pouco sobre como eu trabalho:\n\n- Tenho meu próprio computador (um sandbox Linux e um navegador), então posso rodar comandos, abrir sites e preencher formulários.\n- Posso ler e organizar os arquivos e fotos que você montar para mim, e cuidar de lembretes e tarefas agendadas.\n- Antes de qualquer passo que importe, eu pergunto a você primeiro.\n- Tudo roda neste celular. Suas mensagens vão para o modelo que você configurou; com o Peacock Mythos Cloud, esta conversa também acompanha você nos seus outros aparelhos; em Controles de dados dá para desligar isso.</string>
     <string name="nm_intro_ask_name">Antes de começar, como devo chamar você?</string>
 
     <!-- First conversation: the name chooser -->
@@ -200,7 +200,7 @@
     <string name="nm_risk_class_outbound">Enviar</string>
     <string name="nm_risk_class_money">Pagar</string>
     <string name="nm_risk_class_install">Instalar</string>
-    <string name="nm_grants_header">Aprovações lembradas pelo nanoMuse</string>
+    <string name="nm_grants_header">Aprovações lembradas pelo Peacock Mythos</string>
     <string name="nm_grants_empty">Nada lembrado ainda</string>
     <string name="nm_grants_revoke">Revogar</string>
     <string name="nm_grants_revoke_confirm">Revogar esta aprovação? Na próxima vez que surgir, você será perguntado de novo.</string>
@@ -208,7 +208,7 @@
     <string name="nm_risk_remember_money_note">Confirmado com o bloqueio de tela. Pagamentos neste app ou site passam então a rodar sem cartão; aparecem primeiro em Configurações → Permissões, onde você pode revogar a qualquer momento.</string>
     <string name="nm_risk_remember_money_needs_lock">Para lembrar pagamentos, defina antes um bloqueio de tela (Configurações → Segurança): lembrar um pagamento é confirmado com ele.</string>
     <string name="nm_risk_lock_title">Confirme que é você</string>
-    <string name="nm_risk_lock_subtitle">O nanoMuse vai lembrar as aprovações de pagamento em %1$s e executá-las sem perguntar.</string>
+    <string name="nm_risk_lock_subtitle">O Peacock Mythos vai lembrar as aprovações de pagamento em %1$s e executá-las sem perguntar.</string>
     <string name="nm_risk_remembered_toast">Lembrado · veja Configurações → Permissões para revogar</string>
     <string name="nm_risk_tier_highest">Roda sem perguntar · pagamentos</string>
     <string name="nm_risk_tier_confirm">Lembrado pelo cartão · excluir e enviar</string>
@@ -280,7 +280,7 @@
     <string name="nm_sysfiles_open_memory">Abrir memória</string>
     <string name="nm_sysfiles_footer">Estes arquivos são do agente: quem ele é, o que sabe sobre você, o que lembra, o que escreve para você e quando acorda. Ficam no armazenamento do seu celular; o agente os lê e edita pelo shell em /var/minis/memory, e você pode editar qualquer coisa aqui.</string>
     <string name="nm_sysfile_about_lead">Sobre este arquivo.</string>
-    <string name="nm_sysfile_about_soul">Esta é a persona do agente: os valores e hábitos que ele tenta manter em toda conversa, seu nome e o estilo em que responde. Começa de um modelo que vem com o nanoMuse; o agente pode refiná-la com o tempo e avisa quando o faz. Você pode editá-la a qualquer momento. Esta nota não faz parte do arquivo.</string>
+    <string name="nm_sysfile_about_soul">Esta é a persona do agente: os valores e hábitos que ele tenta manter em toda conversa, seu nome e o estilo em que responde. Começa de um modelo que vem com o Peacock Mythos; o agente pode refiná-la com o tempo e avisa quando o faz. Você pode editá-la a qualquer momento. Esta nota não faz parte do arquivo.</string>
     <string name="nm_sysfile_about_user">O agente mantém este arquivo como suas anotações de trabalho sobre você: seu nome, como prefere ser chamado, seu fuso horário e o contexto de que ele precisa para ser útil, como aquilo em que você está trabalhando. Ele o preenche com o tempo a partir das suas conversas e o lê no início de cada uma. Reflete o entendimento atual do agente, então pode estar incompleto ou desatualizado. Você pode editar qualquer coisa aqui, e o agente seguirá o que você escrever. Esta nota não faz parte do arquivo.</string>
     <string name="nm_sysfile_about_memory">Notas duradouras que o agente guarda entre conversas: o que vale lembrar, nas palavras dele, mais o que você importou de outro assistente. O diário dia a dia fica ao lado, na pasta de memória. Lido no início de toda conversa quando a memória está ligada. Esta nota não faz parte do arquivo.</string>
     <string name="nm_sysfile_about_feed">Um parágrafo que orienta o feed: do que você quer mais, o que pular, que tamanho os posts devem ter. A rotina diária do feed o lê antes de escrever. Esta nota não faz parte do arquivo.</string>
@@ -329,7 +329,7 @@
     <string name="nm_avatar_menu_regenerate_moods">Redesenhar os humores</string>
     <string name="nm_avatar_menu_reset">Voltar ao rosto padrão</string>
     <string name="nm_avatar_menu_export">Salvar na galeria</string>
-    <string name="nm_avatar_export_done">Salvo na galeria em nanoMuse/avatar: imagens %1$d, clipes %2$d</string>
+    <string name="nm_avatar_export_done">Salvo na galeria em Peacock Mythos/avatar: imagens %1$d, clipes %2$d</string>
     <string name="nm_avatar_export_failed">Nada pôde ser salvo na galeria</string>
     <string name="nm_avatar_mood_idle">Em repouso</string>
     <string name="nm_avatar_mood_working">Trabalhando</string>
@@ -370,11 +370,11 @@
     <string name="nm_avatar_pick_body">Você pode desenhar mais quatro quando quiser; os antigos ficam guardados até lá.</string>
     <string name="nm_avatar_use_this">Usar este</string>
     <string name="nm_avatar_use_this_hint">Os humores (trabalhando, esperando, concluído, ops) são desenhados a partir dele em seguida, em segundo plano.</string>
-    <string name="nm_avatar_footer">As imagens ficam no armazenamento próprio do app neste celular, que nenhum gerenciador de arquivos abre. “Salvar na galeria”, no menu, copia o rosto, seus humores e seus clipes para Pictures e Movies em nanoMuse/avatar. Cada rosto custa cinco imagens do seu provedor: a que você escolheu mais quatro humores.</string>
+    <string name="nm_avatar_footer">As imagens ficam no armazenamento próprio do app neste celular, que nenhum gerenciador de arquivos abre. “Salvar na galeria”, no menu, copia o rosto, seus humores e seus clipes para Pictures e Movies em Peacock Mythos/avatar. Cada rosto custa cinco imagens do seu provedor: a que você escolheu mais quatro humores.</string>
     <string name="nm_own_clip_title">Seu próprio clipe</string>
     <string name="nm_own_clip_body">Um vídeo curto seu toca como o rosto em repouso, e os outros humores recorrem a ele. MP4 ou MOV com vídeo H.264, de até 15 segundos e 30 MB; toca sem som, em repetição.</string>
     <string name="nm_own_clip_on">Seu clipe está ativo e toca em todos os humores; onde uma imagem parada é mostrada, as desenhadas continuam em uso. “Rosto padrão” o remove.</string>
-    <string name="nm_own_clip_local">O clipe fica neste telefone. Não é enviado ao nanoMuse Cloud nem sincronizado com seus outros dispositivos.</string>
+    <string name="nm_own_clip_local">O clipe fica neste telefone. Não é enviado ao Peacock Mythos Cloud nem sincronizado com seus outros dispositivos.</string>
     <string name="nm_own_clip_choose">Escolher um clipe</string>
     <string name="nm_own_clip_replace">Substituir o clipe</string>
     <string name="nm_own_clip_default">Rosto padrão</string>
@@ -392,7 +392,7 @@
     <string name="nm_a11y_own_clip_preview">Prévia do seu clipe</string>
 
     <!-- First run (Muse-style welcome; the steps are OpenMinis' provider and model screens) -->
-    <string name="nm_setup_title">Bem-vindo ao nanoMuse</string>
+    <string name="nm_setup_title">Bem-vindo ao Peacock Mythos</string>
     <string name="nm_setup_step_models">Escolher modelos</string>
     <string name="nm_setup_step_models_sub">Os modelos que seu provedor oferece são listados para você; escolha até três</string>
     <string name="nm_setup_step_start">Conheça %1$s</string>
@@ -408,7 +408,7 @@
     <string name="nm_settings_no_model">Nenhum modelo ainda</string>
     <string name="nm_settings_no_model_sub">Adicione um provedor e escolha os modelos dele</string>
     <string name="nm_settings_change_model">Mudar</string>
-    <string name="nm_settings_version">nanoMuse %1$s (%2$d)</string>
+    <string name="nm_settings_version">Peacock Mythos %1$s (%2$d)</string>
     <string name="nm_version_title">Versão</string>
     <string name="nm_version_checking">Verificando a versão mais recente…</string>
     <string name="nm_version_have">Mais recente %1$s, você já tem</string>
@@ -488,7 +488,7 @@
     <string name="nm_avatar_share_title">Compartilhar meu avatar</string>
     <string name="nm_avatar_share_subtitle">Escolha um cartão. Ele sai pela tela de compartilhamento do sistema.</string>
     <string name="nm_avatar_share_system">Compartilhar</string>
-    <string name="nm_avatar_share_bubble">Oi, eu sou %1$s, um agente pessoal de IA. Conheça o nanoMuse: código aberto, roda no seu celular.</string>
+    <string name="nm_avatar_share_bubble">Oi, eu sou %1$s, um agente pessoal de IA. Conheça o Peacock Mythos: código aberto, roda no seu celular.</string>
     <string name="nm_avatar_share_tagline">Seu agente pessoal de IA, código aberto · github.com/nano-muse/nanoMuse</string>
 
     <!-- 0.1.10 · Motion -->
@@ -557,7 +557,7 @@
     <string name="nm_hands_wireless_notification_disabled">As notificações estão indisponíveis. Permita o envio nas configurações ou digite aqui o código em tela dividida.</string>
     <string name="nm_hands_wireless_notification_again">Nenhum código válido foi recebido. Solicite outra notificação ou digite o código aqui.</string>
     <string name="nm_hands_wireless_forget">Esquecer este pareamento</string>
-    <string name="nm_hands_wireless_forget_hint">A chave salva será removida do nanoMuse. Você também pode remover o nanoMuse dos dispositivos pareados em Depuração sem fio.</string>
+    <string name="nm_hands_wireless_forget_hint">A chave salva será removida do Peacock Mythos. Você também pode remover o Peacock Mythos dos dispositivos pareados em Depuração sem fio.</string>
     <string name="nm_hands_wireless_forget_error">Não foi possível remover o pareamento. Tente novamente.</string>
     <string name="nm_hands_background_screen">Tela em segundo plano</string>
     <string name="nm_hands_background_detail">O assistente usa um aplicativo compatível em uma tela separada enquanto você continua usando o celular. A tarefa termina se você precisar assumir o controle.</string>
@@ -573,7 +573,7 @@
     <string name="nm_hands_section_needs">Do que ele precisa</string>
     <string name="nm_hands_needs_footer">O serviço de acessibilidade tira a captura de tela e executa os gestos; ele não lê o conteúdo da tela. Sobrepor a outros apps é para a cápsula.</string>
     <string name="nm_hands_need_a11y">Serviço de acessibilidade</string>
-    <string name="nm_hands_need_a11y_fix">Ative o nanoMuse em Apps instalados nas configurações de acessibilidade</string>
+    <string name="nm_hands_need_a11y_fix">Ative o Peacock Mythos em Apps instalados nas configurações de acessibilidade</string>
     <string name="nm_hands_need_overlay">Sobrepor a outros apps</string>
     <string name="nm_hands_need_overlay_fix">Permita, para que a cápsula com Parar possa aparecer</string>
     <string name="nm_hands_need_model">Um modelo que enxerga imagens</string>
@@ -590,7 +590,7 @@
     <string name="nm_hands_why_default">o padrão das mãos com sua própria chave</string>
     <string name="nm_hands_why_chat">o modelo de chat que você escolheu</string>
     <string name="nm_hands_why_group">o primeiro do seu grupo padrão que enxerga</string>
-    <string name="nm_hands_why_menu">o modelo de tela do nanoMuse Cloud</string>
+    <string name="nm_hands_why_menu">o modelo de tela do Peacock Mythos Cloud</string>
     <string name="nm_hands_why_vision_group">seu Grupo de Visão</string>
     <string name="nm_hands_why_any">o único modelo ativo que enxerga</string>
     <string name="nm_hands_section_rules">Como ele se comporta</string>
@@ -611,7 +611,7 @@
     <string name="nm_hands_protected_screen">Esta tela é protegida e não pode ser lida. Termine esta parte você mesmo e depois toque em Continuar.</string>
     <string name="nm_hands_secret_field">Um campo de senha ou código: preencha você mesmo e depois toque em Continuar.</string>
     <string name="nm_hands_approval_title">Esperando sua aprovação</string>
-    <string name="nm_hands_approval_detail">Tocar em “%1$s”: confirme no nanoMuse (ele pede seu bloqueio de tela).</string>
+    <string name="nm_hands_approval_detail">Tocar em “%1$s”: confirme no Peacock Mythos (ele pede seu bloqueio de tela).</string>
     <string name="nm_hands_approval_here">Tocar em “%1$s”?</string>
     <string name="nm_hands_allow_once">Permitir</string>
     <string name="nm_hands_deny">Negar</string>
@@ -642,10 +642,10 @@
     <!-- Reach (0.1.13): the phone drives your computer -->
     <string name="nm_pc_title">Computadores</string>
     <string name="nm_pc_none_short">Nenhum</string>
-    <string name="nm_pc_intro">Diga aqui, feito no seu computador: um comando, um arquivo, uma página no navegador dele, uma olhada na tela dele, ou uma tarefa inteira para o nanoMuse de lá. O celular comanda o computador, nunca o contrário; toda aprovação é decidida aqui primeiro.</string>
-    <string name="nm_pc_hub_title">O jeito fácil: nanoMuse Desktop, mesma conta</string>
-    <string name="nm_pc_hub_body">Instale o nanoMuse Desktop no computador e entre com a conta deste celular; ele aparece em Conta → Dispositivos em segundos.</string>
-    <string name="nm_pc_hub_download">Baixar o nanoMuse Desktop</string>
+    <string name="nm_pc_intro">Diga aqui, feito no seu computador: um comando, um arquivo, uma página no navegador dele, uma olhada na tela dele, ou uma tarefa inteira para o Peacock Mythos de lá. O celular comanda o computador, nunca o contrário; toda aprovação é decidida aqui primeiro.</string>
+    <string name="nm_pc_hub_title">O jeito fácil: Peacock Mythos Desktop, mesma conta</string>
+    <string name="nm_pc_hub_body">Instale o Peacock Mythos Desktop no computador e entre com a conta deste celular; ele aparece em Conta → Dispositivos em segundos.</string>
+    <string name="nm_pc_hub_download">Baixar o Peacock Mythos Desktop</string>
     <string name="nm_pc_hub_account">Conta e dispositivos</string>
     <string name="nm_pc_section_paired">Computadores nesta conta</string>
     <string name="nm_pc_none">Nenhum computador ainda</string>
@@ -654,11 +654,11 @@
     <string name="nm_pc_last_seen">visto %1$s</string>
     <string name="nm_pc_offline">offline</string>
     <string name="nm_pc_online">online</string>
-    <string name="nm_pc_account_none">Este celular ainda não entrou no nanoMuse Cloud; entre primeiro, e depois o computador com a mesma conta.</string>
+    <string name="nm_pc_account_none">Este celular ainda não entrou no Peacock Mythos Cloud; entre primeiro, e depois o computador com a mesma conta.</string>
     <string name="nm_pc_account_hint">Este celular está conectado como %1$s; o computador precisa entrar com a mesma conta.</string>
     <string name="nm_pc_checking">Verificando…</string>
     <string name="nm_pc_answering">%1$s responde</string>
-    <string name="nm_pc_not_answering">%1$s não responde. O nanoMuse Desktop ainda está rodando lá?</string>
+    <string name="nm_pc_not_answering">%1$s não responde. O Peacock Mythos Desktop ainda está rodando lá?</string>
 
     <!-- the approval card -->
     <string name="nm_risk_desc_on_computer">No computador “%1$s”, não neste celular.</string>
@@ -677,16 +677,16 @@
     <string name="nm_risk_class_remote">Controle remoto</string>
     <string name="nm_hub_remote_reason">%1$s pode operar este celular</string>
 
-    <!-- nanoMuse Cloud: sign in with a phone/e-mail code for a starter allowance -->
+    <!-- Peacock Mythos Cloud: sign in with a phone/e-mail code for a starter allowance -->
     <string name="nm_setup_own_key">Tenho minha própria chave de API</string>
 
-    <!-- nanoMuse: the first-run pages -->
+    <!-- Peacock Mythos: the first-run pages -->
     <string name="nm_welcome_tagline">Um agente pessoal de código aberto para todos os seus dispositivos.</string>
     <string name="nm_welcome_email">Entrar (grátis)</string>
     <string name="nm_welcome_fine_print">Uma conta mantém seus dispositivos juntos e traz o uso gratuito do modelo; nada é cobrado. Sua própria chave de API pode ser adicionada logo depois.</string>
     <string name="nm_setup_source_title">Qual modelo responde?</string>
     <string name="nm_setup_source_sub">Sua conta já traz um. Você também pode adicionar sua própria chave de API e trocar a qualquer momento.</string>
-    <string name="nm_setup_source_cloud">Usar o modelo do nanoMuse Cloud</string>
+    <string name="nm_setup_source_cloud">Usar o modelo do Peacock Mythos Cloud</string>
     <string name="nm_setup_source_cloud_sub">DeepSeek para o chat e Qwen para as mãos, com uma cota gratuita por conta paga pelo desenvolvedor. Nada a configurar.</string>
     <string name="nm_setup_source_own_sub">OpenAI, Anthropic, DeepSeek, Bailian e outros endpoints compatíveis com OpenAI. A chave fica neste celular.</string>
     <string name="nm_setup_source_fine_print">Os dois não competem: o modelo do Cloud continua disponível, e cada grupo de modelos escolhe o seu.</string>
@@ -699,15 +699,15 @@
     <string name="nm_welcome_feat_hands">Mãos: ele usa seu celular</string>
     <string name="nm_welcome_feat_hands_sub">Reserva o trem, pede a comida, procura algo em um app; você acompanha e pode parar a qualquer momento</string>
     <string name="nm_welcome_feat_reach">Alcance: seus computadores, daqui</string>
-    <string name="nm_welcome_feat_reach_sub">Instale o nanoMuse Desktop em um Mac, Windows ou Linux, entre com a mesma conta e passe trabalho a ele pelo celular</string>
-    <string name="nm_welcome_notice">O nanoMuse é um projeto comunitário de código aberto, sem fins lucrativos: gratuito, para sempre. O modelo vem com uma cota gratuita paga pelo desenvolvedor; depois dela, sua própria chave. Nada é vendido; o que o relay guarda está na política de privacidade, e Configurações → Controles de dados é seu.</string>
+    <string name="nm_welcome_feat_reach_sub">Instale o Peacock Mythos Desktop em um Mac, Windows ou Linux, entre com a mesma conta e passe trabalho a ele pelo celular</string>
+    <string name="nm_welcome_notice">O Peacock Mythos é um projeto comunitário de código aberto, sem fins lucrativos: gratuito, para sempre. O modelo vem com uma cota gratuita paga pelo desenvolvedor; depois dela, sua própria chave. Nada é vendido; o que o relay guarda está na política de privacidade, e Configurações → Controles de dados é seu.</string>
     <string name="nm_welcome_hands_title">Deixe-o usar seu celular</string>
     <string name="nm_welcome_hands_sub">Com duas permissões ele pode abrir apps, tocar e digitar por você. Uma cápsula com cada passo e um botão Parar fica na tela; logins, senhas e códigos são sempre seus.</string>
     <string name="nm_welcome_hands_turn_on">Ligar</string>
     <string name="nm_welcome_skip">Pular por enquanto</string>
     <string name="nm_welcome_hands_fine_print">Todo o resto funciona sem isso. Elas ficam em Configurações → Mãos quando você quiser.</string>
     <string name="nm_welcome_meet_fine_print">Antes de qualquer coisa que não dê para desfazer (excluir, enviar, pagar) ele para e pergunta a você primeiro.</string>
-    <string name="nm_cloud_signin_title">Comece com o nanoMuse Cloud</string>
+    <string name="nm_cloud_signin_title">Comece com o Peacock Mythos Cloud</string>
     <string name="nm_cloud_signin_subtitle">Um código no seu celular ou e-mail, ou sua senha, depois de definir uma.</string>
     <string name="nm_cloud_mode_code">Com um código</string>
     <string name="nm_cloud_mode_password">Com uma senha</string>
@@ -732,7 +732,7 @@
     <string name="nm_cloud_server_https">Use https para um servidor fora da sua própria rede. http serve para um endereço privado (10.x, 192.168.x, 172.16-31.x, localhost, um nome .local ou .ts.net).</string>
     <string name="nm_lan_only_https">http:// sem criptografia só funciona para endereços da sua própria rede (10.x, 172.16-31.x, 192.168.x, nomes .local); use https:// para %1$s.</string>
     <string name="nm_cloud_server_unreachable">Nenhum relay respondeu em %1$s. Confira o endereço e se o relay está rodando.</string>
-    <string name="nm_cloud_server_default">Voltar ao nanoMuse Cloud</string>
+    <string name="nm_cloud_server_default">Voltar ao Peacock Mythos Cloud</string>
     <string name="nm_cloud_server_row">Servidor</string>
     <string name="nm_cloud_server_change">Trocar</string>
     <string name="nm_cloud_server_change_confirm">A chave deste telefone pertence ao servidor atual. Saia aqui primeiro e depois entre no outro servidor pela tela de login.</string>
@@ -753,11 +753,11 @@
     <string name="nm_cloud_used_today_open">Hoje %1$s</string>
     <string name="nm_cloud_refresh">Atualizar saldo</string>
     <string name="nm_cloud_refreshing">Atualizando…</string>
-    <string name="nm_cloud_how_it_works">O nanoMuse Cloud é um provedor comum neste app: seus modelos aparecem em Provedores e podem ser misturados aos seus em um grupo de modelos.</string>
+    <string name="nm_cloud_how_it_works">O Peacock Mythos Cloud é um provedor comum neste app: seus modelos aparecem em Provedores e podem ser misturados aos seus em um grupo de modelos.</string>
     <string name="nm_cloud_open_provider">Configurações do provedor</string>
     <string name="nm_cloud_sign_out">Sair</string>
     <string name="nm_cloud_sign_out_sub">A chave deste celular é revogada e o provedor Cloud é removido; a cota continua na sua conta.</string>
-    <string name="nm_cloud_sign_out_confirm">O provedor nanoMuse Cloud e seus modelos serão removidos deste celular.</string>
+    <string name="nm_cloud_sign_out_confirm">O provedor Peacock Mythos Cloud e seus modelos serão removidos deste celular.</string>
     <string name="nm_cloud_row_remaining">%1$s restantes</string>
     <string name="nm_cloud_row_sign_in">Entrar</string>
     <string name="nm_cloud_err_bad_identifier">Isso não parece um endereço de e-mail.</string>
@@ -775,7 +775,7 @@
     <string name="nm_cloud_err_allowance_abroad">A cota gratuita acabou. Convide um amigo (+¥%1$s para cada um de vocês) ou adicione sua própria chave em Configurações → Provedores; o OpenRouter é o caminho rápido: uma conta, uma chave, pague pelo uso.</string>
     <string name="nm_cloud_warn_line">A cota gratuita está quase no fim: restam ¥%1$s de ¥%2$s. Convide um amigo (+¥%3$s para cada um de vocês) ou adicione sua própria chave, ambos em Conta.</string>
     <string name="nm_cloud_err_rate_limited">Pedidos demais de uma vez. Um momento, por favor.</string>
-    <string name="nm_cloud_err_unreachable">Não foi possível alcançar o nanoMuse Cloud. Confira a conexão.</string>
+    <string name="nm_cloud_err_unreachable">Não foi possível alcançar o Peacock Mythos Cloud. Confira a conexão.</string>
     <string name="nm_cloud_err_generic">Algo deu errado.</string>
     <string name="nm_cloud_err_bad_credentials">E-mail ou senha errados.</string>
     <string name="nm_cloud_err_no_password">Esta conta ainda não tem senha. Entre com um código e depois defina uma em Conta.</string>
@@ -791,10 +791,10 @@
     <string name="nm_cloud_err_content_rejected">A verificação de conteúdo do provedor do modelo recusou esta solicitação. Tente outras palavras ou, se continuar acontecendo, comece uma nova conversa: as palavras recusadas podem estar mais acima na conversa.</string>
     <string name="nm_cloud_err_provider_busy">O provedor do modelo está ocupado agora. Tente de novo em instantes.</string>
     <string name="nm_cloud_err_provider_busy_wait">O provedor do modelo está ocupado agora. Tente de novo em %1$s.</string>
-    <string name="nm_cloud_err_model_not_offered">O nanoMuse Cloud não oferece mais esse modelo. Escolha outro em Ajustes → nanoMuse Cloud.</string>
-    <string name="nm_cloud_err_relay_down">O nanoMuse Cloud não respondeu. Tente de novo em instantes.</string>
-    <string name="nm_cloud_err_allowance_paused">O saldo gratuito está pausado neste relay por enquanto, não acabou. Adicione uma chave sua ou entre com um plano que você já paga, em Ajustes → nanoMuse Cloud. Seu login, seus dispositivos e o que resta continuam como estão.</string>
-    <string name="nm_cloud_err_service_paused">O nanoMuse Cloud está pausado pelo operador por enquanto; seu login e seus dados ficam guardados. Tente de novo mais tarde.</string>
+    <string name="nm_cloud_err_model_not_offered">O Peacock Mythos Cloud não oferece mais esse modelo. Escolha outro em Ajustes → Peacock Mythos Cloud.</string>
+    <string name="nm_cloud_err_relay_down">O Peacock Mythos Cloud não respondeu. Tente de novo em instantes.</string>
+    <string name="nm_cloud_err_allowance_paused">O saldo gratuito está pausado neste relay por enquanto, não acabou. Adicione uma chave sua ou entre com um plano que você já paga, em Ajustes → Peacock Mythos Cloud. Seu login, seus dispositivos e o que resta continuam como estão.</string>
+    <string name="nm_cloud_err_service_paused">O Peacock Mythos Cloud está pausado pelo operador por enquanto; seu login e seus dados ficam guardados. Tente de novo mais tarde.</string>
     <string name="nm_cloud_err_sync_paused">A sincronização de conversas está pausada neste relay por enquanto; o que está salvo fica guardado, e seus dispositivos continuam funcionando por conta própria.</string>
     <string name="nm_cloud_err_hub_paused">A ligação entre dispositivos está pausada neste relay por enquanto; cada dispositivo continua funcionando por conta própria.</string>
     <string name="nm_refusal_relay_says">O relay diz: %1$s</string>
@@ -838,7 +838,7 @@
     <string name="nm_cloud_invite_share">Compartilhar o link</string>
     <string name="nm_cloud_invite_copy">Copiar</string>
     <string name="nm_cloud_invite_copied">Copiado</string>
-    <string name="nm_cloud_invite_share_text">Experimente o nanoMuse comigo: um agente pessoal totalmente de código aberto, gratuito. Cadastre-se com meu código %1$s: %2$s</string>
+    <string name="nm_cloud_invite_share_text">Experimente o Peacock Mythos comigo: um agente pessoal totalmente de código aberto, gratuito. Cadastre-se com meu código %1$s: %2$s</string>
     <string name="nm_cloud_invite_count">%1$d amigos entraram</string>
     <string name="nm_cloud_invite_earned">¥%1$s somados por convites</string>
     <string name="nm_cloud_invite_have">Tem um código de convite?</string>
@@ -879,9 +879,9 @@
     <string name="nm_cloud_ev_contribute_deleted">Controles de dados: conversas guardadas excluídas</string>
     <string name="nm_cloud_ev_contribute_default">Controles de dados: ligado para contas novas</string>
     <string name="nm_data_title">Controles de dados</string>
-    <string name="nm_data_improve">Ajudar a melhorar os modelos de IA do nanoMuse</string>
+    <string name="nm_data_improve">Ajudar a melhorar os modelos de IA do Peacock Mythos</string>
     <string name="nm_data_why">Enquanto isto está ligado, o texto dessas conversas (o que você escreveu, o que o modelo respondeu e as ferramentas que ele escolheu chamar) também entra no conjunto de treino do modelo aberto da própria comunidade: sem a sua memória ou o SOUL (o prompt de sistema), sem o que as ferramentas retornaram, sem imagens e sem quem você é. Desligado, nada mais entra; o registro em si fica até você excluí-lo. Turnos com a sua própria chave ficam no registro, nunca no conjunto de treino.</string>
-    <string name="nm_data_record_why">O nanoMuse Cloud guarda por inteiro cada turno das suas conversas com os modelos dele como o registro da sua conta: o que foi enviado ao modelo, o que ele respondeu, as ferramentas e o que elas retornaram, as imagens como arquivos. A partir do app 1.0.7, os turnos respondidos com a sua própria chave também entram. São dados seus: só os seus dispositivos e quem opera o relay podem lê-los.</string>
+    <string name="nm_data_record_why">O Peacock Mythos Cloud guarda por inteiro cada turno das suas conversas com os modelos dele como o registro da sua conta: o que foi enviado ao modelo, o que ele respondeu, as ferramentas e o que elas retornaram, as imagens como arquivos. A partir do app 1.0.7, os turnos respondidos com a sua própria chave também entram. São dados seus: só os seus dispositivos e quem opera o relay podem lê-los.</string>
     <string name="nm_data_record_held">O registro guarda %1$d turnos desta conta (%2$d com as suas próprias chaves), com %3$d imagens.</string>
     <string name="nm_data_record_empty">O registro ainda não guarda nada desta conta.</string>
     <string name="nm_data_record_keep_days">Este relay guarda um turno por %1$d dias.</string>
@@ -895,7 +895,7 @@
     <string name="nm_data_delete_sub">Remove o registro das conversas desta conta e cada turno de treino guardado dela, esteja a chave ligada ou desligada agora. Desligar a chave mantém o que foi guardado até você excluir aqui.</string>
     <string name="nm_data_delete_confirm">O registro das suas conversas e os turnos de treino guardados são removidos do servidor. Isto não pode ser desfeito.</string>
     <string name="nm_data_deleted">Excluído: %1$d turnos do registro, %2$d arquivos, %3$d turnos de treino.</string>
-    <string name="nm_data_sign_in">Entre no nanoMuse Cloud para usar isto.</string>
+    <string name="nm_data_sign_in">Entre no Peacock Mythos Cloud para usar isto.</string>
     <string name="nm_data_privacy">Política de privacidade</string>
     <string name="nm_data_status_on">Ligado</string>
     <string name="nm_data_status_off">Desligado</string>
@@ -943,7 +943,7 @@
     <!-- 0.1.20: the coding agents on the account's computers -->
     <string name="nm_coding_title">Agentes de código</string>
     <string name="nm_coding_intro">Cursor, Codex e Claude Code nos seus computadores: as sessões deles, a última resposta e uma mensagem para qualquer um, daqui. Nada deles é copiado para o celular.</string>
-    <string name="nm_coding_no_computer">Nenhum computador com um agente de código está online. Rode o nanoMuse no computador onde o Cursor, o Codex ou o Claude Code está instalado, conectado com esta conta.</string>
+    <string name="nm_coding_no_computer">Nenhum computador com um agente de código está online. Rode o Peacock Mythos no computador onde o Cursor, o Codex ou o Claude Code está instalado, conectado com esta conta.</string>
     <string name="nm_coding_account_hint">Este celular está conectado como %1$s; o computador precisa usar a mesma conta.</string>
     <string name="nm_coding_refresh">Atualizar</string>
     <string name="nm_coding_all">Todos</string>
@@ -967,7 +967,7 @@
     <string name="nm_coding_fresh_hint">Uma nova conversa com %1$s. Sua primeira mensagem a inicia no computador.</string>
     <string name="nm_coding_no_transcript">Nada legível nesta sessão ainda.</string>
 
-    <!-- nanoMuse: money on the account page, and the community notice -->
+    <!-- Peacock Mythos: money on the account page, and the community notice -->
     <string name="nm_cloud_spend_member">Membro · sem limite</string>
     <string name="nm_cloud_spent_total">¥%1$s · $%2$s gastos no total, pagos pelo desenvolvedor</string>
     <string name="nm_cloud_allowance_used">Usado ¥%1$s · $%2$s</string>
@@ -977,13 +977,13 @@
     <string name="nm_cloud_tokens_line">%1$s tokens no total · %2$s hoje</string>
     <string name="nm_cloud_notice_title">Gratuito, código aberto, sem fins lucrativos</string>
     <string name="nm_cloud_notice_closing">Achou um erro, quer um recurso, tem um patch? O repositório no GitHub é o lugar.</string>
-    <string name="nm_cloud_notice">O nanoMuse é um projeto comunitário de código aberto, sem fins lucrativos: gratuito, para sempre. O modelo vem com uma cota gratuita paga pelo desenvolvedor; depois dela, sua própria chave. Nada é vendido; o que o relay guarda está na política de privacidade, e Configurações → Controles de dados é seu. Exclua a conta quando quiser.</string>
+    <string name="nm_cloud_notice">O Peacock Mythos é um projeto comunitário de código aberto, sem fins lucrativos: gratuito, para sempre. O modelo vem com uma cota gratuita paga pelo desenvolvedor; depois dela, sua própria chave. Nada é vendido; o que o relay guarda está na política de privacidade, e Configurações → Controles de dados é seu. Exclua a conta quando quiser.</string>
 
-    <!-- nanoMuse: devices on the hub -->
+    <!-- Peacock Mythos: devices on the hub -->
     <string name="nm_hub_channel">Mensagens dos seus dispositivos</string>
     <string name="nm_hub_service_channel">Conectado aos seus dispositivos</string>
-    <string name="nm_hub_service_title">nanoMuse · acessível pelos seus dispositivos</string>
-    <string name="nm_hub_service_connecting">Conectando ao nanoMuse Cloud…</string>
+    <string name="nm_hub_service_title">Peacock Mythos · acessível pelos seus dispositivos</string>
+    <string name="nm_hub_service_connecting">Conectando ao Peacock Mythos Cloud…</string>
     <string name="nm_hub_service_alone">Nenhum outro dispositivo está online agora</string>
     <plurals name="nm_hub_service_devices">
         <item quantity="one">%d dispositivo online</item>
@@ -1004,7 +1004,7 @@
     <string name="nm_devices_connected">Conectado</string>
     <string name="nm_devices_connecting">Conectando…</string>
     <string name="nm_devices_off">Desligado</string>
-    <string name="nm_devices_none">Nenhum outro dispositivo ainda. No seu computador, instale o nanoMuse Desktop e entre com a mesma conta; ele aparece aqui em segundos.</string>
+    <string name="nm_devices_none">Nenhum outro dispositivo ainda. No seu computador, instale o Peacock Mythos Desktop e entre com a mesma conta; ele aparece aqui em segundos.</string>
     <string name="nm_devices_online">online</string>
     <string name="nm_devices_offline">offline</string>
     <string name="nm_devices_web">Console web</string>
@@ -1023,7 +1023,7 @@
     <string name="nm_hub_err_not_controllable">Não é possível pedir coisas a esse dispositivo.</string>
     <string name="nm_hub_err_unknown_agent">Esse agente de código não está no computador.</string>
     <string name="nm_hub_err_no_session">Essa sessão não está mais no computador.</string>
-    <string name="nm_hub_err_unknown_action">O computador roda um nanoMuse mais antigo que não conhece esta ação.</string>
+    <string name="nm_hub_err_unknown_action">O computador roda um Peacock Mythos mais antigo que não conhece esta ação.</string>
     <string name="nm_hub_err_bad_key">Desconectado no relay; entre de novo.</string>
     <string name="nm_hub_err_generic">O computador não conseguiu fazer isso.</string>
     <string name="nm_devices_refused">Recusado pelo relay; entre de novo</string>
@@ -1042,7 +1042,7 @@
     <string name="nm_connectors_sign_in">Entrar</string>
     <string name="nm_connectors_disconnect">Desconectar</string>
     <string name="nm_connectors_docs">A página do fornecedor sobre este servidor</string>
-    <string name="nm_connectors_how_oauth">Entra com sua conta %1$s no navegador; o nanoMuse se registra sozinho no serviço, então não há nada para digitar. O token fica neste celular.</string>
+    <string name="nm_connectors_how_oauth">Entra com sua conta %1$s no navegador; o Peacock Mythos se registra sozinho no serviço, então não há nada para digitar. O token fica neste celular.</string>
     <string name="nm_connectors_how_key">Precisa de uma chave do serviço: %1$s. Ela fica só na entrada MCP deste celular.</string>
     <string name="nm_connectors_how_none">Aberto a todos; não precisa entrar.</string>
     <string name="nm_connectors_how_auto">Verifica antes do que o servidor precisa: nada, um login ou uma chave.</string>
@@ -1086,13 +1086,13 @@
 
     <!-- Conversation sync between the account's devices (contract C7) -->
     <string name="nm_sync_title">Sincronizar conversas entre meus dispositivos</string>
-    <string name="nm_sync_caption">O texto das suas conversas fica no nanoMuse Cloud para que todo dispositivo mostre as mesmas conversas. Arquivos e imagens ficam no dispositivo em que foram criados.</string>
+    <string name="nm_sync_caption">O texto das suas conversas fica no Peacock Mythos Cloud para que todo dispositivo mostre as mesmas conversas. Arquivos e imagens ficam no dispositivo em que foram criados.</string>
     <string name="nm_sync_sign_in">Entrar para sincronizar</string>
     <string name="nm_sync_on_toast">Ligado. As conversas deste celular estão sendo enviadas.</string>
     <string name="nm_sync_off_toast">Desligado. O que estava guardado foi excluído.</string>
     <string name="nm_sync_delete">Excluir conversas sincronizadas</string>
-    <string name="nm_sync_delete_sub">Remove o texto das suas conversas do nanoMuse Cloud. Cada dispositivo mantém o que já tem; a sincronização continua ligada.</string>
-    <string name="nm_sync_delete_confirm">As conversas guardadas no nanoMuse Cloud são removidas. As conversas nos seus dispositivos ficam como estão.</string>
+    <string name="nm_sync_delete_sub">Remove o texto das suas conversas do Peacock Mythos Cloud. Cada dispositivo mantém o que já tem; a sincronização continua ligada.</string>
+    <string name="nm_sync_delete_confirm">As conversas guardadas no Peacock Mythos Cloud são removidas. As conversas nos seus dispositivos ficam como estão.</string>
     <string name="nm_sync_deleted">Conversas sincronizadas excluídas.</string>
     <string name="nm_sync_from">De %1$s</string>
     <string name="nm_sync_attachment_note">[Anexo %1$s, fica no dispositivo em que foi criado]</string>
@@ -1107,7 +1107,7 @@
     <string name="nm_devices_ask_hint">Toque em um dispositivo online para escrever a ele pela conversa: a mensagem começa com @ e o nome dele, e esse dispositivo faz o trabalho.</string>
     <string name="nm_reach_the_provider">o provedor</string>
     <string name="nm_reach_unreachable_title">Não dá para alcançar %1$s nesta rede</string>
-    <string name="nm_reach_unreachable_body">Nada respondeu em %1$s. É o caminho deste telefone até o provedor; os servidores do nanoMuse não participam.</string>
+    <string name="nm_reach_unreachable_body">Nada respondeu em %1$s. É o caminho deste telefone até o provedor; os servidores do Peacock Mythos não participam.</string>
     <string name="nm_reach_region_title">A OpenAI não atende esta região</string>
     <string name="nm_reach_region_body">O pedido chegou à OpenAI, que respondeu que não oferece o serviço de onde vem esta conexão.</string>
     <string name="nm_reach_signed_out_title">O login do ChatGPT não vale mais</string>
@@ -1150,7 +1150,7 @@
     <string name="nm_network_test_fail">Não deu para alcançar %1$s pelo proxy: %2$s</string>
     <string name="nm_network_test_status">HTTP %1$d</string>
     <string name="nm_network_invalid">Informe um host e uma porta entre 1 e 65535.</string>
-    <string name="nm_network_proxy_caption">Só passam por ele os pedidos aos provedores que você adicionou com a própria chave e ao plano do ChatGPT. nanoMuse Cloud, seus computadores e a rede local, nunca. Fica só neste telefone.</string>
+    <string name="nm_network_proxy_caption">Só passam por ele os pedidos aos provedores que você adicionou com a própria chave e ao plano do ChatGPT. Peacock Mythos Cloud, seus computadores e a rede local, nunca. Fica só neste telefone.</string>
     <string name="nm_network_hosts_caption">Passa pelo proxy: %1$s</string>
     <string name="nm_ways_title_day">A parte de hoje da cota gratuita acabou.</string>
     <string name="nm_ways_day_sub">Ela volta com o novo dia; os caminhos abaixo funcionam agora.</string>
@@ -1161,7 +1161,7 @@
     <string name="nm_ways_devices">Dispositivos</string>
     <!-- 0.1.41 Choice: Settings → Models, the "Use it for" card, one turn on the Cloud -->
     <string name="nm_models_title">Modelos</string>
-    <string name="nm_models_intro">Qual modelo faz o quê. Cada linha abre um seletor; ali aparecem o nanoMuse Cloud e os provedores que você adicionou, com os modelos que servem.</string>
+    <string name="nm_models_intro">Qual modelo faz o quê. Cada linha abre um seletor; ali aparecem o Peacock Mythos Cloud e os provedores que você adicionou, com os modelos que servem.</string>
     <string name="nm_models_chat_title">Chat</string>
     <string name="nm_models_chat_sub">O modelo que conversa com você.</string>
     <string name="nm_models_hands_title">Operar a tela</string>
@@ -1173,19 +1173,19 @@
     <string name="nm_models_chat_applies">Vale para o chat principal e para novos chats; um chat paralelo mantém o próprio modelo.</string>
     <string name="nm_models_media_more">Mais opções de imagens e clipes</string>
     <string name="nm_models_media_more_sub">Digite o nome de um modelo, veja o que para sem cada modelo ou confira de novo quais modelos de vídeo uma chave pode usar.</string>
-    <string name="nm_models_cloud_switch">Usar modelos do nanoMuse Cloud</string>
-    <string name="nm_models_cloud_on_sub">O nanoMuse Cloud é uma das fontes das linhas abaixo; o que roda nele sai da sua cota.</string>
-    <string name="nm_models_cloud_off_sub">Desligado: nada roda no nanoMuse Cloud a menos que você toque em \"Usar o nanoMuse Cloud desta vez\". Você continua conectado para a sincronização e seus dispositivos.</string>
-    <string name="nm_models_cloud_off_refused">Adicione primeiro um provedor seu; com o nanoMuse Cloud desligado, nada mais poderia responder.</string>
+    <string name="nm_models_cloud_switch">Usar modelos do Peacock Mythos Cloud</string>
+    <string name="nm_models_cloud_on_sub">O Peacock Mythos Cloud é uma das fontes das linhas abaixo; o que roda nele sai da sua cota.</string>
+    <string name="nm_models_cloud_off_sub">Desligado: nada roda no Peacock Mythos Cloud a menos que você toque em \"Usar o Peacock Mythos Cloud desta vez\". Você continua conectado para a sincronização e seus dispositivos.</string>
+    <string name="nm_models_cloud_off_refused">Adicione primeiro um provedor seu; com o Peacock Mythos Cloud desligado, nada mais poderia responder.</string>
     <string name="nm_chat_no_model">Nenhum modelo pode responder agora. Escolha um em Configurações › Modelos.</string>
-    <string name="nm_cloud_provider_no_delete">Este provedor é a sua conta do nanoMuse Cloud. Desligue-o acima para parar de usar seus modelos; para sair, abra Ajustes › nanoMuse Cloud.</string>
+    <string name="nm_cloud_provider_no_delete">Este provedor é a sua conta do Peacock Mythos Cloud. Desligue-o acima para parar de usar seus modelos; para sair, abra Ajustes › Peacock Mythos Cloud.</string>
     <string name="nm_welcome_own_key">Usar minha própria chave de API</string>
     <string name="nm_useit_title">Usar para</string>
     <string name="nm_useit_body_signed_out">Escolha do que esta chave deve cuidar.</string>
     <string name="nm_useit_use">Usar</string>
     <string name="nm_useit_not_now">Agora não</string>
     <string name="nm_useit_footnote">Você pode mudar isso a qualquer momento em Configurações › Modelos.</string>
-    <string name="nm_retry_on_cloud">Usar o nanoMuse Cloud desta vez</string>
+    <string name="nm_retry_on_cloud">Usar o Peacock Mythos Cloud desta vez</string>
     <string name="nm_hands_why_chat_provider">o padrão das mãos do seu provedor de chat</string>
     <string name="nm_models_auto">Automático</string>
     <string name="nm_models_auto_currently">Atualmente %1$s</string>
@@ -1221,7 +1221,7 @@
     <string name="nm_font_scale_large">Grande</string>
     <string name="nm_font_scale_extra_large">Muito grande</string>
 
-    <!-- nanoMuse: backup choices and the headless run (#560, #561) -->
+    <!-- Peacock Mythos: backup choices and the headless run (#560, #561) -->
     <string name="nm_backup_chat_files">Arquivos das conversas</string>
     <string name="nm_backup_chat_files_on">Cada anexo, arquivo descarregado e arquivo do espaço de trabalho viaja com as mensagens.</string>
     <string name="nm_backup_chat_files_off">Só mensagens. Os arquivos são listados, não levados; uma restauração traz as conversas sem eles. Mantém o pacote pequeno para um servidor que recusa envios grandes.</string>
@@ -1273,7 +1273,7 @@
     <string name="nm_backup_resume">Retomar backup</string>
     <string name="nm_backup_discard">Descartar backup interrompido</string>
     <string name="nm_backup_resume_hint">Há um backup interrompido. Retome com as opções originais e digite novamente a senha se necessário, ou descarte para começar de novo.</string>
-<string name="nm_access_locked">O nanoMuse está bloqueado</string>
+<string name="nm_access_locked">O Peacock Mythos está bloqueado</string>
 <string name="nm_access_hint">Confirme com o bloqueio de tela deste aparelho.</string>
 <string name="nm_access_unlock">Desbloquear</string>
 <string name="nm_access_settings">Bloqueio do aplicativo</string>
@@ -1307,7 +1307,7 @@
     <string name="nm_stream_interrupted">A conexão foi interrompida antes de a resposta terminar.</string>
     <string name="nm_access_settings_title">Bloqueio do aplicativo e das conversas</string>
     <string name="nm_lock_app_after_background">Bloquear após sair do aplicativo</string>
-    <string name="nm_lock_app_hint">Use o bloqueio de tela do dispositivo para desbloquear o nanoMuse.</string>
+    <string name="nm_lock_app_hint">Use o bloqueio de tela do dispositivo para desbloquear o Peacock Mythos.</string>
     <string name="nm_lock_chat_group">Conversas protegidas</string>
     <string name="nm_lock_chat_relock">Bloquear novamente</string>
     <string name="nm_lock_chat_hint">Selecione “%1$s” no menu da conversa. Se você definir um intervalo, ele começa quando você desbloqueia essa conversa.</string>
@@ -1359,9 +1359,9 @@
     <string name="nm_hands_replay_open">Rever ações na tela</string>
     <string name="nm_sandbox_proot_missing">O executável do PRoot está ausente. Instale o APK arm64 completo sobre esta versão.</string>
     <string name="nm_sandbox_proot_not_executable">O Android não consegue executar o arquivo PRoot instalado. Verifique se o APK é compatível com este dispositivo.</string>
-    <string name="nm_hands_wireless_intro">Siga estas etapas para parear o nanoMuse com este telefone e usar a tela em segundo plano, sem instalar o Shizuku.</string>
+    <string name="nm_hands_wireless_intro">Siga estas etapas para parear o Peacock Mythos com este telefone e usar a tela em segundo plano, sem instalar o Shizuku.</string>
     <string name="nm_hands_wireless_success">A tela em segundo plano está pronta.</string>
-    <string name="nm_hands_wireless_success_note">Após reiniciar o telefone, ative a Depuração sem fio e o nanoMuse reconectará automaticamente.</string>
+    <string name="nm_hands_wireless_success_note">Após reiniciar o telefone, ative a Depuração sem fio e o Peacock Mythos reconectará automaticamente.</string>
     <string name="nm_hands_wireless_unavailable">A configuração da tela em segundo plano sem fio não está disponível neste dispositivo.</string>
     <string name="nm_hands_wireless_unavailable_reason">Não foi possível abrir as Opções do desenvolvedor nem encontrar o ajuste de Depuração sem fio.</string>
     <string name="nm_hands_wireless_later">Configurar depois</string>
@@ -1383,7 +1383,7 @@
     <string name="nm_hands_wireless_step_usb_brief">Mantém a tela em segundo plano se o Wi-Fi desconectar</string>
     <string name="nm_hands_wireless_step_usb_action">Abrir Opções do desenvolvedor</string>
     <string name="nm_hands_wireless_step_a11y">Ativar serviço de acessibilidade</string>
-    <string name="nm_hands_wireless_step_a11y_body">Ative o nanoMuse em Apps instalados. Quando ativado, o nanoMuse lê o código de 6 dígitos automaticamente.</string>
+    <string name="nm_hands_wireless_step_a11y_body">Ative o Peacock Mythos em Apps instalados. Quando ativado, o Peacock Mythos lê o código de 6 dígitos automaticamente.</string>
     <string name="nm_hands_wireless_step_a11y_brief">Lê o código de pareamento automaticamente e faz gestos</string>
     <string name="nm_hands_wireless_step_a11y_action">Abrir acessibilidade</string>
     <string name="nm_hands_wireless_a11y_skip">Ignorar e digitar código na notificação</string>
@@ -1397,15 +1397,15 @@
     <string name="nm_hands_wireless_step_pair_brief">Pareamento único com o código de 6 dígitos</string>
     <string name="nm_hands_wireless_step_pair_action">Abrir Depuração sem fio</string>
     <string name="nm_hands_wireless_step_connect">Conectar automaticamente</string>
-    <string name="nm_hands_wireless_step_connect_body">Após o pareamento, o nanoMuse conecta-se automaticamente e inicia o auxiliar de tela em segundo plano.</string>
+    <string name="nm_hands_wireless_step_connect_body">Após o pareamento, o Peacock Mythos conecta-se automaticamente e inicia o auxiliar de tela em segundo plano.</string>
     <string name="nm_hands_wireless_step_connect_brief">Conecta-se automaticamente após parear</string>
-    <string name="nm_hands_wireless_auto_read">Aguarde alguns segundos na janela do código. O nanoMuse lê o código e conclui o pareamento automaticamente sem sair dessa tela.</string>
+    <string name="nm_hands_wireless_auto_read">Aguarde alguns segundos na janela do código. O Peacock Mythos lê o código e conclui o pareamento automaticamente sem sair dessa tela.</string>
     <string name="nm_hands_wireless_auto_read_fallback">Se nada acontecer após alguns segundos, puxe a barra de notificações e responda a “%1$s”.</string>
     <string name="nm_hands_wireless_guide_1">Toque em Parear dispositivo com código de pareamento</string>
     <string name="nm_hands_wireless_guide_2">Observe a notificação no topo da tela</string>
     <string name="nm_hands_wireless_guide_3">Toque em “%1$s” na notificação e digite o código de 6 dígitos</string>
     <string name="nm_hands_wireless_port_found">Janela de pareamento detectada. Agora você pode digitar o código na notificação.</string>
-    <string name="nm_hands_wireless_need_notif">Permita notificações para que o nanoMuse peça o código sem você sair das Configurações.</string>
+    <string name="nm_hands_wireless_need_notif">Permita notificações para que o Peacock Mythos peça o código sem você sair das Configurações.</string>
     <string name="nm_hands_wireless_allow_notif">Permitir notificações</string>
     <string name="nm_hands_wireless_channel_off">O canal de notificação “%1$s” está desativado. Ative-o para receber o aviso de pareamento.</string>
     <string name="nm_hands_wireless_open_channel">Ativar notificações “%1$s”</string>
@@ -1457,8 +1457,8 @@
     <string name="nm_hands_wireless_notify_input">Código de pareamento de 6 dígitos</string>
     <string name="nm_hands_wireless_notify_working">Pareando e conectando…</string>
     <string name="nm_hands_wireless_notify_done_title">Pareamento concluído</string>
-    <string name="nm_hands_wireless_notify_done_text">A tela em segundo plano está pronta. Você pode voltar ao nanoMuse.</string>
-    <string name="nm_hands_wireless_notify_problem">Volte ao nanoMuse para ver como continuar.</string>
+    <string name="nm_hands_wireless_notify_done_text">A tela em segundo plano está pronta. Você pode voltar ao Peacock Mythos.</string>
+    <string name="nm_hands_wireless_notify_problem">Volte ao Peacock Mythos para ver como continuar.</string>
     <string name="nm_hands_wireless_repair">Parear novamente</string>
     <string name="nm_hands_wireless_repair_sub">Refaça o pareamento se o Android limpou os dispositivos pareados ou se a autorização expirou</string>
     <string name="nm_codex_catalogue_fallback">Não foi possível atualizar a lista de modelos do Codex. Os modelos salvos ou integrados são exibidos.</string>
@@ -1510,23 +1510,23 @@
     <string name="nm_voice_input_button_title">Botão de entrada de voz integrado</string>
     <string name="nm_voice_input_button_sub">Desativado por padrão; use o ditado do teclado para converter voz em texto ou ative para abrir o painel de voz integrado</string>
     <string name="nm_psync_title">Sincronizar provedores de API entre meus dispositivos</string>
-    <string name="nm_psync_caption">Seus endpoints de API, modelos e chaves são criptografados em repouso com AES-256-GCM no nanoMuse Cloud para uso em todos os dispositivos conectados. Endereços locais e logins OAuth ficam apenas neste dispositivo.</string>
+    <string name="nm_psync_caption">Seus endpoints de API, modelos e chaves são criptografados em repouso com AES-256-GCM no Peacock Mythos Cloud para uso em todos os dispositivos conectados. Endereços locais e logins OAuth ficam apenas neste dispositivo.</string>
     <string name="nm_psync_sign_in">Entre para sincronizar.</string>
     <string name="nm_psync_kept">%1$d sincronizados até agora.</string>
     <string name="nm_psync_on_toast">Ativado. Seus provedores de API estão sendo sincronizados.</string>
-    <string name="nm_psync_off_toast">Desativado. Os provedores sincronizados foram removidos do nanoMuse Cloud.</string>
-    <string name="nm_psync_off_confirm">Desativar remove imediatamente todos os provedores de API sincronizados do nanoMuse Cloud. Os configurados em cada dispositivo permanecem.</string>
+    <string name="nm_psync_off_toast">Desativado. Os provedores sincronizados foram removidos do Peacock Mythos Cloud.</string>
+    <string name="nm_psync_off_confirm">Desativar remove imediatamente todos os provedores de API sincronizados do Peacock Mythos Cloud. Os configurados em cada dispositivo permanecem.</string>
     <string name="nm_psync_turn_off">Desativar</string>
     <string name="nm_psync_delete">Excluir provedores de API sincronizados</string>
-    <string name="nm_psync_delete_sub">Remove as cópias criptografadas do nanoMuse Cloud. Cada dispositivo mantém o que já tem; a sincronização continua ativada.</string>
-    <string name="nm_psync_delete_confirm">Os provedores de API sincronizados e as chaves criptografadas serão removidos do nanoMuse Cloud. As configurações nos seus dispositivos permanecem intactas.</string>
+    <string name="nm_psync_delete_sub">Remove as cópias criptografadas do Peacock Mythos Cloud. Cada dispositivo mantém o que já tem; a sincronização continua ativada.</string>
+    <string name="nm_psync_delete_confirm">Os provedores de API sincronizados e as chaves criptografadas serão removidos do Peacock Mythos Cloud. As configurações nos seus dispositivos permanecem intactas.</string>
     <string name="nm_psync_deleted">Provedores de API sincronizados excluídos.</string>
 
     <string name="nm_data_deleted_simple">Registros salvos excluídos.</string>
     <string name="nm_data_keep_on">Manter ativado</string>
     <string name="nm_data_off_action">Desativar</string>
     <string name="nm_data_off_confirm">Ao desativar, sua conta muda da cota gratuita ilimitada para a cota gratuita limitada padrão. Você pode reativar quando quiser. Desativar mesmo assim?</string>
-    <string name="nm_data_off_title">Desativar “Ajudar a melhorar o nanoMuse”?</string>
+    <string name="nm_data_off_title">Desativar “Ajudar a melhorar o Peacock Mythos”?</string>
     <string name="nm_hands_overlay_scale_title">Tamanho da prévia flutuante</string>
     <string name="nm_sync_media_sub">Ativado por padrão. Sincroniza fotos, capturas de tela e arquivos de áudio e vídeo dos seus chats entre dispositivos. Desative para sincronizar apenas texto e nomes de arquivo.</string>
     <string name="nm_sync_media_title">Sincronizar imagens e mídia</string>

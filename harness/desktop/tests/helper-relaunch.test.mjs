@@ -10,7 +10,7 @@ const relaunch = source.statements.find((node) => ts.isFunctionDeclaration(node)
 let handler;
 function collect(node) {
   if (ts.isCallExpression(node) && node.expression.getText(source) === "electron_1.ipcMain.handle"
-      && ts.isStringLiteral(node.arguments[0]) && node.arguments[0].text === "nanomuse:relaunch") handler = node.getText(source);
+      && ts.isStringLiteral(node.arguments[0]) && node.arguments[0].text === "peacock-mythos:relaunch") handler = node.getText(source);
   ts.forEachChild(node, collect);
 }
 collect(source);

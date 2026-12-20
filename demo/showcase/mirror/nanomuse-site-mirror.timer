@@ -1,5 +1,5 @@
 [Unit]
-Description=nanoMuse site mirror (nanomuse.cn): every minute
+Description=Peacock Mythos site mirror (nanomuse.cn): every minute
 
 [Timer]
 OnBootSec=2min

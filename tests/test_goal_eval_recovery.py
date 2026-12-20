@@ -15,7 +15,7 @@ import goal_eval_recovery as benchmark
 import pytest
 from goal_eval_recovery_oracle import assess
 
-from nanomuse.schema import LLMResponse, Message
+from peacock_mythos.schema import LLMResponse, Message
 
 # The cases the two pre_fix defects reach; the other 30 pass for pre_fix and reconcile alike.
 PRE_FIX_FAILURES = {
@@ -597,7 +597,7 @@ def test_manifest_is_portable_and_environment_is_recorded_not_compared(
         "tests/goal_eval_recovery_oracle.py",
         "tests/goal_eval_recovery_policy.py",
         "tests/fixtures/goal_eval/recovery_v2.json",
-        "nanomuse/goals/evaluation.py",
+        "peacock_mythos/goals/evaluation.py",
     }
     assert set(manifest["environment"]) == {"python", "platform"}
     assert str(benchmark.ROOT) not in json.dumps(manifest)

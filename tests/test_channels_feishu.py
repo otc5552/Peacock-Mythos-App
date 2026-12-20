@@ -14,10 +14,10 @@ from typing import Any
 
 import pytest
 
-from nanomuse.channels import feishu
-from nanomuse.channels.base import InboundMessage
-from nanomuse.channels.feishu import FeishuChannel, _post_text, _strip_mentions
-from nanomuse.logger import logger
+from peacock_mythos.channels import feishu
+from peacock_mythos.channels.base import InboundMessage
+from peacock_mythos.channels.feishu import FeishuChannel, _post_text, _strip_mentions
+from peacock_mythos.logger import logger
 
 
 class Bus:
@@ -299,7 +299,7 @@ def test_rich_text_and_mentions():
 def test_sdk_missing_is_a_hint(monkeypatch: pytest.MonkeyPatch):
     monkeypatch.setitem(sys.modules, "lark_oapi", None)
     assert FeishuChannel.sdk_available() is False
-    assert FeishuChannel.install_hint() == "pip install 'nanomuse[feishu]'"
+    assert FeishuChannel.install_hint() == "pip install 'peacock-mythos[feishu]'"
     assert FeishuChannel.missing({"app_id": "x"}) == ["app_secret"]
 
 

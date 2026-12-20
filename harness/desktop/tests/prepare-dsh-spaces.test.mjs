@@ -14,8 +14,8 @@ import { shellArgs } from "../scripts/shell-args.mjs";
 
 test("an argument with spaces is quoted, a plain one is passed as it is", () => {
   assert.deepEqual(
-    shellArgs(["pack", "--pack-destination", "C:\\Users\\John Doe\\AppData\\Local\\Temp\\nanomuse-bundle-1"]),
-    ["pack", "--pack-destination", '"C:\\Users\\John Doe\\AppData\\Local\\Temp\\nanomuse-bundle-1"'],
+    shellArgs(["pack", "--pack-destination", "C:\\Users\\John Doe\\AppData\\Local\\Temp\\peacock-mythos-bundle-1"]),
+    ["pack", "--pack-destination", '"C:\\Users\\John Doe\\AppData\\Local\\Temp\\peacock-mythos-bundle-1"'],
   );
   assert.deepEqual(shellArgs(["install", "--registry=https://registry.npmjs.org"]), [
     "install",
@@ -25,7 +25,7 @@ test("an argument with spaces is quoted, a plain one is passed as it is", () => 
 
 test("through the shell a quoted argument with spaces arrives as one argument", { skip: process.platform !== "win32" }, () => {
   // a batch file that reports how cmd.exe split its arguments: %1 and %2 as cmd sees them
-  const dir = mkdtempSync(join(tmpdir(), "nanomuse-shell-args-"));
+  const dir = mkdtempSync(join(tmpdir(), "peacock-mythos-shell-args-"));
   try {
     const echo = join(dir, "echo-args.cmd");
     writeFileSync(echo, "@echo off\r\necho [%1][%2]\r\n");

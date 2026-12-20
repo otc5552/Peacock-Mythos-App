@@ -394,7 +394,7 @@ class GeminiProviderTest {
         throw AssertionError("Expected TransientError")
     }
 
-    // nanoMuse: both the preview and clipboard need the diagnostic after a long response prefix.
+    // Peacock Mythos: both the preview and clipboard need the diagnostic after a long response prefix.
     @Test
     fun `400 retains nested Gemini diagnostic after first 200 characters`() = runBlocking {
         val body = JSONObject().put("error", JSONObject().put("code", 400)

@@ -35,7 +35,7 @@ test("NO_PROXY is loopback, the default relay and trusted extra relays, each onc
 
 test("extra relay exceptions come only from trusted process configuration", () => {
   assert.deepEqual(trustedRelayHosts({}), []);
-  assert.deepEqual(trustedRelayHosts({ NANOMUSE_CLOUD_URL: "https://relay.example:8790" }), ["https://relay.example:8790"]);
+  assert.deepEqual(trustedRelayHosts({ PEACOCK_MYTHOS_CLOUD_URL: "https://relay.example:8790" }), ["https://relay.example:8790"]);
 });
 
 test("nothing is set when there is no proxy or it is not an address", () => {

@@ -5,7 +5,7 @@ import androidx.room.Dao
 import androidx.room.Insert
 import androidx.room.OnConflictStrategy
 import androidx.room.Query
-import androidx.room.Transaction // nanoMuse: consistent paged session restore.
+import androidx.room.Transaction // Peacock Mythos: consistent paged session restore.
 import androidx.room.RawQuery
 import androidx.sqlite.db.SupportSQLiteQuery
 import kotlinx.coroutines.flow.Flow
@@ -173,17 +173,17 @@ interface ChatDao {
     suspend fun clearFolderForSessions(folderId: String)
 
     // Messages
-    // nanoMuse: compaction validates IDs without materializing message bodies.
+    // Peacock Mythos: compaction validates IDs without materializing message bodies.
     @Query("SELECT id FROM messages WHERE session_id = :sessionId")
     suspend fun messageIdsForSession(sessionId: String): List<String>
 
-    // nanoMuse: two-pass restore reads the same snapshot, even if sync writes between pages.
+    // Peacock Mythos: two-pass restore reads the same snapshot, even if sync writes between pages.
     @Transaction
     suspend fun withMessageReadTransaction(read: suspend () -> Unit) {
         read()
     }
 
-    // nanoMuse: a failed append must leave no row that a retry could send twice.
+    // Peacock Mythos: a failed append must leave no row that a retry could send twice.
     @Transaction
     suspend fun appendWithPreview(message: MessageEntity, preview: String?): MessageEntity {
         val ordered = message.copy(sortOrder = nextSortOrder(message.sessionId))

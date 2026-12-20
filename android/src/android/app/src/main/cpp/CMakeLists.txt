@@ -1,7 +1,7 @@
 cmake_minimum_required(VERSION 3.22.1)
 project(minis_native CXX C)
 
-# nanoMuse: r27c needs explicit LOAD and RELRO alignment for 16 KiB Android devices.
+# Peacock Mythos: r27c needs explicit LOAD and RELRO alignment for 16 KiB Android devices.
 add_link_options("-Wl,-z,max-page-size=16384" "-Wl,-z,common-page-size=16384")
 
 add_library(pty_bridge SHARED pty_bridge.c)

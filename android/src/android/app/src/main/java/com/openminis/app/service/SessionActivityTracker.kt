@@ -26,7 +26,7 @@ object SessionActivityTracker {
 
     private const val TAG = "SessionTracker"
 
-    // nanoMuse: cancellation is distinct from both failure and a completed reply.
+    // Peacock Mythos: cancellation is distinct from both failure and a completed reply.
     private val cancelledReplies = java.util.Collections.synchronizedSet(mutableSetOf<String>())
     fun markReplyIncomplete(sessionId: String) { cancelledReplies.add(sessionId) }
 
@@ -164,7 +164,7 @@ object SessionActivityTracker {
      * [T-android-overlay-reply-status-34599] Truncated excerpt of the
      * most recent assistant reply for the currently-tracked session.
      * Published by ChatViewModel via [publishLastReply] right before
-     * [setInactive] so the overlay can show "what did nanoMuse just say".
+     * [setInactive] so the overlay can show "what did Peacock Mythos just say".
      * Null when no reply has been observed yet this session-cycle;
      * cleared when a fresh session goes active (so the previous
      * session's reply doesn't bleed into a newly-started turn).
@@ -213,7 +213,7 @@ object SessionActivityTracker {
      * state flows rather than tracking a derived flag.
      */
     private fun shouldRunService(): Boolean =
-        _activeSessions.value.isNotEmpty() || _presentSessions.value.isNotEmpty() || feedPreparationStop != null // nanoMuse
+        _activeSessions.value.isNotEmpty() || _presentSessions.value.isNotEmpty() || feedPreparationStop != null // Peacock Mythos
 
     /**
      * T50: per-session stream-cancel callbacks. Each ChatViewModel
@@ -228,7 +228,7 @@ object SessionActivityTracker {
      */
     private val streamCancellers = mutableMapOf<String, () -> Unit>()
 
-    // nanoMuse: keep a tool-free Feed request alive without marking a chat unread or sending a
+    // Peacock Mythos: keep a tool-free Feed request alive without marking a chat unread or sending a
     // chat-completion notice. The Feed allows at most one such request. Called on Main.
     @Volatile private var feedPreparationStop: (() -> Unit)? = null
 
@@ -325,7 +325,7 @@ object SessionActivityTracker {
      * action can fan out to every running session.
      */
     fun setActive(sessionId: String, onStop: (() -> Unit)? = null) {
-        // nanoMuse: begin a distinct unread-completion lifecycle.
+        // Peacock Mythos: begin a distinct unread-completion lifecycle.
         SessionBadgeStore.replies.started(sessionId)
         cancelledReplies.remove(sessionId)
         val wasIdle = !shouldRunService()
@@ -385,7 +385,7 @@ object SessionActivityTracker {
         }
         synchronized(streamCancellers) { streamCancellers.remove(sessionId) }
         val wasError = synchronized(pendingErrorFlag) { pendingErrorFlag.remove(sessionId) }
-        // nanoMuse: duplicate, failed, cancelled, and visible completions do not create unread badges.
+        // Peacock Mythos: duplicate, failed, cancelled, and visible completions do not create unread badges.
         val cancelled = cancelledReplies.remove(sessionId)
         SessionBadgeStore.replies.finished(sessionId, wasActive && !wasError && !cancelled, sessionId in _presentSessions.value)
         Log.d(TAG, "Session deactivated: $sessionId (total: ${_activeSessions.value.size})")
@@ -450,7 +450,7 @@ object SessionActivityTracker {
      * stream is in flight.
      */
     fun setPresent(sessionId: String) {
-        // nanoMuse: opening a reply marks it read, without clearing its pause indicator.
+        // Peacock Mythos: opening a reply marks it read, without clearing its pause indicator.
         SessionBadgeStore.replies.opened(sessionId)
         if (sessionId in _presentSessions.value) return
         val wasIdle = !shouldRunService()
@@ -510,7 +510,7 @@ object SessionActivityTracker {
      * so iterating the live map would ConcurrentModificationException.
      */
     fun cancelAllActiveStreams() {
-        val snapshot = synchronized(streamCancellers) { streamCancellers.values.toList() } + listOfNotNull(feedPreparationStop) // nanoMuse
+        val snapshot = synchronized(streamCancellers) { streamCancellers.values.toList() } + listOfNotNull(feedPreparationStop) // Peacock Mythos
         Log.d(TAG, "cancelAllActiveStreams: dispatching to ${snapshot.size} session(s)")
         for (cancel in snapshot) {
             try {
@@ -661,7 +661,7 @@ object SessionActivityTracker {
      */
     private fun sessionCountForNotification(): Int =
         if (_activeSessions.value.isNotEmpty()) _activeSessions.value.size
-        else maxOf(_presentSessions.value.size, if (feedPreparationStop != null) 1 else 0) // nanoMuse
+        else maxOf(_presentSessions.value.size, if (feedPreparationStop != null) 1 else 0) // Peacock Mythos
 
     /**
      * Tool status fallback: when nothing is streaming, expose "In session"
@@ -694,7 +694,7 @@ object SessionActivityTracker {
                     if (activeCount == 1) "1 task running" else "$activeCount tasks running"
                 }
             }
-            feedPreparationStop != null -> // nanoMuse: no personal record in the status notification
+            feedPreparationStop != null -> // Peacock Mythos: no personal record in the status notification
                 ctx?.getString(com.openminis.app.R.string.nm_feed_routine_label) ?: "Feed"
             _presentSessions.value.isNotEmpty() ->
                 ctx?.getString(com.openminis.app.R.string.notif_in_session) ?: "In session"

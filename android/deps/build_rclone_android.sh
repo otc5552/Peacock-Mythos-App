@@ -31,7 +31,7 @@ command -v gomobile >/dev/null || {
 mkdir -p "$BUILD"
 cd "$SRC"
 
-# nanoMuse: external linking applies both 16 KiB LOAD and RELRO alignment to Go's JNI library.
+# Peacock Mythos: external linking applies both 16 KiB LOAD and RELRO alignment to Go's JNI library.
 # arm64-v8a only, matching the app's existing ndk abiFilters.
 gomobile bind -v \
   -target=android/arm64 \

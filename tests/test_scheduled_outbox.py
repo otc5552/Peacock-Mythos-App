@@ -2,7 +2,7 @@ from __future__ import annotations
 
 from pathlib import Path
 
-from nanomuse.server.outbox import DeliveryOutbox
+from peacock_mythos.server.outbox import DeliveryOutbox
 
 
 def _claim(store: DeliveryOutbox):

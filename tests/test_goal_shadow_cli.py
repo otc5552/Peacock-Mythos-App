@@ -10,10 +10,10 @@ from unittest.mock import MagicMock
 import pytest
 from typer.testing import CliRunner
 
-from nanomuse.cli import app as cli_app
-from nanomuse.config import Settings
-from nanomuse.goals.evaluation import Contract, Criterion, Evidence, observation
-from nanomuse.goals.shadow import GoalShadowLedger, summarize_shadow_runs
+from peacock_mythos.cli import app as cli_app
+from peacock_mythos.config import Settings
+from peacock_mythos.goals.evaluation import Contract, Criterion, Evidence, observation
+from peacock_mythos.goals.shadow import GoalShadowLedger, summarize_shadow_runs
 
 NOW = 40_000
 
@@ -22,7 +22,7 @@ def _settings_for(tmp_path: Path, monkeypatch: pytest.MonkeyPatch, db_path: Path
     settings = Settings()
     settings.data_dir = db_path.parent
     settings.agent.workspace = tmp_path / "workspace"
-    monkeypatch.setattr("nanomuse.cli._settings", MagicMock(return_value=settings))
+    monkeypatch.setattr("peacock_mythos.cli._settings", MagicMock(return_value=settings))
     return settings
 
 

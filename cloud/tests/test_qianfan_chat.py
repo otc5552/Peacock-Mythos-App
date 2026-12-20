@@ -9,11 +9,11 @@ import httpx
 import pytest
 from test_cloud import APP_UA, sign_up
 
-from nanomuse_cloud.api import create_app
-from nanomuse_cloud.config import PREVIOUS_CLOUD_MODEL, QIANFAN_BASE, QIANFAN_CHAT, QIANFAN_GUI, QIANFAN_IMAGE, QIANFAN_VIDEO, Settings
-from nanomuse_cloud.db import Database
-from nanomuse_cloud.senders import LogSender
-from nanomuse_cloud.service import Cloud
+from peacock_mythos_cloud.api import create_app
+from peacock_mythos_cloud.config import PREVIOUS_CLOUD_MODEL, QIANFAN_BASE, QIANFAN_CHAT, QIANFAN_GUI, QIANFAN_IMAGE, QIANFAN_VIDEO, Settings
+from peacock_mythos_cloud.db import Database
+from peacock_mythos_cloud.senders import LogSender
+from peacock_mythos_cloud.service import Cloud
 
 
 @pytest.fixture
@@ -70,8 +70,8 @@ async def test_qianfan_cached_models_and_hands_share_the_same_account(qianfan):
         auth = {"Authorization": f"Bearer {signed['api_key']}"}
         listing = (await client.get("/v1/models", headers=auth)).json()
         assert [m["id"] for m in listing["data"]] == [QIANFAN_CHAT, QIANFAN_GUI, QIANFAN_IMAGE, QIANFAN_VIDEO]
-        assert listing["data"][0]["nanomuse"]["recommended_for"] == ["chat"]
-        assert listing["data"][1]["nanomuse"]["recommended_for"] == ["gui"]
+        assert listing["data"][0]["peacock-mythos"]["recommended_for"] == ["chat"]
+        assert listing["data"][1]["peacock-mythos"]["recommended_for"] == ["gui"]
         old = await client.get(f"/v1/models/{PREVIOUS_CLOUD_MODEL}", headers=auth)
         assert old.status_code == 200 and old.json()["id"] == QIANFAN_CHAT
         assert (await client.get("/v1/models/", headers=auth)).json() == listing
@@ -88,7 +88,7 @@ async def test_qianfan_cached_models_and_hands_share_the_same_account(qianfan):
             "content": "You are the hands of Muse, a personal agent, on the user's own Android phone. You see the screen only as a screenshot.",
         }
         for saved, messages, headers in (
-            (PREVIOUS_CLOUD_MODEL, [prompt], {**auth, "X-NanoMuse-Trajectory": "screen-run"}),
+            (PREVIOUS_CLOUD_MODEL, [prompt], {**auth, "X-PeacockMythos-Trajectory": "screen-run"}),
             (PREVIOUS_CLOUD_MODEL, [old_screen, prompt], auth),
             (QIANFAN_GUI, [prompt], auth),
         ):
@@ -140,7 +140,7 @@ async def test_qianfan_output_budget_follows_the_served_route(qianfan, stream, r
         headers = {"Authorization": f"Bearer {signed['api_key']}"}
         messages = [{"role": "user", "content": [{"type": "image_url", "image_url": {"url": "https://image.invalid/screen.png"}}]}]
         if route == "trajectory":
-            headers["X-NanoMuse-Trajectory"] = "screen-run"
+            headers["X-PeacockMythos-Trajectory"] = "screen-run"
         elif route == "legacy":
             messages.insert(
                 0, {"role": "system", "content": "You are the hands of Muse, a personal agent, on the user's own Android phone."}

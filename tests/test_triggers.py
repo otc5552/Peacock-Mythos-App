@@ -9,9 +9,9 @@ from pathlib import Path
 
 import pytest
 
-from nanomuse.schema import RiskLevel
-from nanomuse.tools import Triggers
-from nanomuse.triggers import TriggerStore, matches
+from peacock_mythos.schema import RiskLevel
+from peacock_mythos.tools import Triggers
+from peacock_mythos.triggers import TriggerStore, matches
 
 
 def test_matches_needs_every_word_anywhere():
@@ -215,8 +215,8 @@ def _mail(sender: str, subject: str, body: str) -> bytes:
 
 
 async def test_mail_watcher_reads_new_messages_by_uid(monkeypatch: pytest.MonkeyPatch):
-    from nanomuse.config import EmailSettings
-    from nanomuse.triggers.mail import MailWatcher
+    from peacock_mythos.config import EmailSettings
+    from peacock_mythos.triggers.mail import MailWatcher
 
     messages = {
         40: _mail("Old <old@example.com>", "Before you connected", "not replayed"),
@@ -270,7 +270,7 @@ async def test_mail_watcher_reads_new_messages_by_uid(monkeypatch: pytest.Monkey
 
     # a burst past MAX_PER_LOOK: the oldest come first and the mark stops at the last of
     # them, so the rest are the next look's, never skipped
-    from nanomuse.triggers import mail as mail_mod
+    from peacock_mythos.triggers import mail as mail_mod
 
     monkeypatch.setattr(mail_mod, "MAX_PER_LOOK", 1)
     mark = 40
@@ -358,7 +358,7 @@ def test_device_trigger_needs_the_hub_and_says_so(tmp_path: Path):
 def test_arrivals_seeds_the_first_frame_then_fires_on_the_transition():
     """The hub's `devices` frame: what was already online when the app started is not an
     arrival; a device that drops and comes back, or joins the account later, is."""
-    from nanomuse.triggers import arrivals
+    from peacock_mythos.triggers import arrivals
 
     me = {"id": "desk-1", "name": "Desk", "kind": "computer", "online": True}
     phone = {"id": "phone-1", "name": "Pixel", "kind": "phone", "online": True}
@@ -389,9 +389,9 @@ def test_arrivals_seeds_the_first_frame_then_fires_on_the_transition():
 
 async def test_context_observes_new_mail_in_an_initially_empty_inbox(monkeypatch):
     """Exercise the real IMAP parser including metadata following a bounded body literal."""
-    from nanomuse.config import EmailSettings
-    from nanomuse.server.context_sources import mail_samples
-    from nanomuse.triggers.mail import MailWatcher
+    from peacock_mythos.config import EmailSettings
+    from peacock_mythos.server.context_sources import mail_samples
+    from peacock_mythos.triggers.mail import MailWatcher
 
     watcher = MailWatcher(
         EmailSettings(enabled=True, imap_host="127.0.0.1", address="me@example.com", password="pw")

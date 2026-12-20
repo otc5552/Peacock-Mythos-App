@@ -3,7 +3,7 @@
 Date: 2026-12-20
 
 ## Original project
-nanoMuse (github.com/nano-muse/nanoMuse), GPL-3.0-or-later, Android app based on OpenMinis 1.13 subtree: Kotlin/Compose, Linux sandbox (proot/Alpine), browser automation, tools, persistent memory, provider catalogue, background agent service, accessibility/device integration. Fork: otc5552/nanoMuse, being renamed Peacock-Mythos-App (a pre-existing Peacock-Mythos repo prevented that exact name).
+Peacock Mythos (github.com/nano-muse/nanoMuse), GPL-3.0-or-later, Android app based on OpenMinis 1.13 subtree: Kotlin/Compose, Linux sandbox (proot/Alpine), browser automation, tools, persistent memory, provider catalogue, background agent service, accessibility/device integration. Fork: otc5552/nanoMuse, being renamed Peacock-Mythos-App (a pre-existing Peacock-Mythos repo prevented that exact name).
 
 ## Changes
 - App label Peacock Mythos in all locales; applicationId com.peacockai.mythos. Kotlin package and Gradle namespace intentionally kept (upstream AGENTS.md: never rename them, keeps subtree pullable).

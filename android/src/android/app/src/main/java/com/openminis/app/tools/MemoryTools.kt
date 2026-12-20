@@ -22,7 +22,7 @@ object MemoryTools {
                 put("type", "string")
                 put("description", "The memory content to write. Use concise Markdown with a short heading (## Topic) and context about what was done/learned.")
             })
-            // nanoMuse: single-home routing across daily logs, GLOBAL.md, and USER.md
+            // Peacock Mythos: single-home routing across daily logs, GLOBAL.md, and USER.md
             put("target", JSONObject().apply {
                 put("type", "string")
                 put("description", "Where to store the note: 'daily' (default, today's YYYY-MM-DD.md session log), 'global' (GLOBAL.md for durable facts, projects, decisions, environment conventions), or 'user' (USER.md for durable user profile, address, timezone, and communication preferences). Store each fact in ONE place only.")
@@ -128,7 +128,7 @@ object MemoryTools {
             if (content.isBlank()) {
                 ToolResult("Error: Missing required 'content' parameter", false, toolTitle)
             } else {
-                val result = repository.writeTargetMemory(target, content, replace) // nanoMuse: support daily/global/user targets
+                val result = repository.writeTargetMemory(target, content, replace) // Peacock Mythos: support daily/global/user targets
                 val success = result.startsWith("Memory saved")
                 ToolResult(result, success, toolTitle)
             }

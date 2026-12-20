@@ -5,10 +5,10 @@ from __future__ import annotations
 import httpx
 import openai
 
-from nanomuse.llm.codex import UpstreamError
-from nanomuse.llm.gemini_oauth import GeminiOAuthError
-from nanomuse.llm.openai_chat import EmptyCompletion, PartialStreamError
-from nanomuse.llm.retry import (
+from peacock_mythos.llm.codex import UpstreamError
+from peacock_mythos.llm.gemini_oauth import GeminiOAuthError
+from peacock_mythos.llm.openai_chat import EmptyCompletion, PartialStreamError
+from peacock_mythos.llm.retry import (
     extract_retry_after_seconds,
     is_retryable_llm_error,
     wait_with_retry_after,

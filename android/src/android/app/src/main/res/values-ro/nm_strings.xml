@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- nanoMuse: strings added on top of upstream; kept in their own file so an
+<!-- Peacock Mythos: strings added on top of upstream; kept in their own file so an
      upstream pull never touches them. Anything missing here falls back to English. -->
 <resources>
     <string name="nm_about_build">Această versiune</string>
@@ -7,7 +7,7 @@
     <string name="nm_about_upstream">Bazat pe OpenMinis 1.13</string>
     <string name="nm_about_upstream_detail">GPL-3.0 · modificat de la 2026-09-24 · sursa pe GitHub</string>
     <string name="nm_about_trademark">Fără legătură cu Meta</string>
-    <string name="nm_about_trademark_detail">Muse este o marcă înregistrată a Meta Platforms, Inc. nanoMuse este un proiect independent de software liber.</string>
+    <string name="nm_about_trademark_detail">Muse este o marcă înregistrată a Meta Platforms, Inc. Peacock Mythos este un proiect independent de software liber.</string>
 
     <!-- Chat header -->
     <string name="nm_avatar_content_description">Agentul tău. Atinge pentru a-i schimba numele, pictograma sau stilul.</string>
@@ -22,30 +22,30 @@
     <string name="nm_star_action">Dă o stea pe GitHub</string>
     <string name="nm_star_later">Nu acum</string>
     <string name="nm_star_done">Am dat deja steaua</string>
-    <string name="nm_star_signed_in">Bine ai venit. nanoMuse este gratuit, open source și nonprofit: un agent personal pentru oricine îl rulează. Dacă asta înseamnă ceva pentru tine, o stea pe GitHub este felul în care următoarea persoană îl găsește.</string>
+    <string name="nm_star_signed_in">Bine ai venit. Peacock Mythos este gratuit, open source și nonprofit: un agent personal pentru oricine îl rulează. Dacă asta înseamnă ceva pentru tine, o stea pe GitHub este felul în care următoarea persoană îl găsește.</string>
     <plurals name="nm_star_tasks">
-        <item quantity="one">O sarcină încheiată. Dacă nanoMuse a ajutat, o stea pe GitHub le spune celor care îl construiesc că a făcut-o.</item>
-        <item quantity="few">%1$d sarcini încheiate. Dacă nanoMuse e util, o stea pe GitHub ajută următoarea persoană să-l găsească.</item>
-        <item quantity="other">%1$d de sarcini încheiate. Dacă nanoMuse e util, o stea pe GitHub ajută următoarea persoană să-l găsească.</item>
+        <item quantity="one">O sarcină încheiată. Dacă Peacock Mythos a ajutat, o stea pe GitHub le spune celor care îl construiesc că a făcut-o.</item>
+        <item quantity="few">%1$d sarcini încheiate. Dacă Peacock Mythos e util, o stea pe GitHub ajută următoarea persoană să-l găsească.</item>
+        <item quantity="other">%1$d de sarcini încheiate. Dacă Peacock Mythos e util, o stea pe GitHub ajută următoarea persoană să-l găsească.</item>
     </plurals>
-    <string name="nm_star_days_used_week">O săptămână cu nanoMuse. Dacă și-a câștigat un loc în ziua ta, o stea pe GitHub ajută următoarea persoană să-l găsească.</string>
-    <string name="nm_star_days_used_month">O lună cu nanoMuse. Dacă a devenit parte din rutina ta, o stea pe GitHub le spune altora că merită încercat.</string>
+    <string name="nm_star_days_used_week">O săptămână cu Peacock Mythos. Dacă și-a câștigat un loc în ziua ta, o stea pe GitHub ajută următoarea persoană să-l găsească.</string>
+    <string name="nm_star_days_used_month">O lună cu Peacock Mythos. Dacă a devenit parte din rutina ta, o stea pe GitHub le spune altora că merită încercat.</string>
     <plurals name="nm_star_days_used">
-        <item quantity="one">O zi cu nanoMuse. Dacă a ajutat, o stea pe GitHub ajută următoarea persoană să-l găsească.</item>
-        <item quantity="few">%1$d zile cu nanoMuse. Dacă și-a câștigat un loc în ziua ta, o stea pe GitHub ajută următoarea persoană să-l găsească.</item>
-        <item quantity="other">%1$d de zile cu nanoMuse. Dacă și-a câștigat un loc în ziua ta, o stea pe GitHub ajută următoarea persoană să-l găsească.</item>
+        <item quantity="one">O zi cu Peacock Mythos. Dacă a ajutat, o stea pe GitHub ajută următoarea persoană să-l găsească.</item>
+        <item quantity="few">%1$d zile cu Peacock Mythos. Dacă și-a câștigat un loc în ziua ta, o stea pe GitHub ajută următoarea persoană să-l găsească.</item>
+        <item quantity="other">%1$d de zile cu Peacock Mythos. Dacă și-a câștigat un loc în ziua ta, o stea pe GitHub ajută următoarea persoană să-l găsească.</item>
     </plurals>
-    <string name="nm_star_goal_done">Obiectiv atins. Dacă nanoMuse te-a ajutat să ajungi aici, o stea pe GitHub le spune celor care îl construiesc.</string>
-    <string name="nm_star_new_look">O față nouă, desenată pentru tine. Dacă îți place direcția în care merge nanoMuse, o stea pe GitHub ajută mai mulți oameni să-l găsească.</string>
-    <string name="nm_star_exhausted">Creditul gratuit s-a epuizat. Mulțumim că ai ajuns până aici. Dacă nanoMuse a meritat-o, o stea pe GitHub ține proiectul la vedere pentru următoarea persoană.</string>
+    <string name="nm_star_goal_done">Obiectiv atins. Dacă Peacock Mythos te-a ajutat să ajungi aici, o stea pe GitHub le spune celor care îl construiesc.</string>
+    <string name="nm_star_new_look">O față nouă, desenată pentru tine. Dacă îți place direcția în care merge Peacock Mythos, o stea pe GitHub ajută mai mulți oameni să-l găsească.</string>
+    <string name="nm_star_exhausted">Creditul gratuit s-a epuizat. Mulțumim că ai ajuns până aici. Dacă Peacock Mythos a meritat-o, o stea pe GitHub ține proiectul la vedere pentru următoarea persoană.</string>
     <string name="nm_chat_menu_rename">Redenumește chatul</string>
 
     <!-- Foreground-service notification title while no tool is running -->
     <string name="nm_notif_working">%1$s lucrează</string>
 
-    <!-- First conversation: the scripted opening (see io.github.nanomuse.onboarding) -->
-    <string name="nm_intro_hello">Bună, sunt nanoMuse, asistentul care trăiește pe telefonul tău. Lasă-mă să-ți iau câteva lucruri de pe cap.</string>
-    <string name="nm_intro_how_i_work">Câteva lucruri despre cum lucrez:\n\n- Am propriul computer (un sandbox Linux și un browser), așa că pot rula comenzi, deschide site-uri și completa formulare.\n- Pot citi și organiza fișierele și fotografiile pe care mi le pui la dispoziție și pot avea grijă de mementouri și de sarcinile programate.\n- Înainte de orice pas care contează, te întreb mai întâi.\n- Totul rulează pe acest telefon. Mesajele tale ajung la modelul pe care l-ai configurat; cu nanoMuse Cloud, această conversație te urmează și pe celelalte dispozitive; se poate opri din Controlul datelor.</string>
+    <!-- First conversation: the scripted opening (see io.github.peacockmythos.onboarding) -->
+    <string name="nm_intro_hello">Bună, sunt Peacock Mythos, asistentul care trăiește pe telefonul tău. Lasă-mă să-ți iau câteva lucruri de pe cap.</string>
+    <string name="nm_intro_how_i_work">Câteva lucruri despre cum lucrez:\n\n- Am propriul computer (un sandbox Linux și un browser), așa că pot rula comenzi, deschide site-uri și completa formulare.\n- Pot citi și organiza fișierele și fotografiile pe care mi le pui la dispoziție și pot avea grijă de mementouri și de sarcinile programate.\n- Înainte de orice pas care contează, te întreb mai întâi.\n- Totul rulează pe acest telefon. Mesajele tale ajung la modelul pe care l-ai configurat; cu Peacock Mythos Cloud, această conversație te urmează și pe celelalte dispozitive; se poate opri din Controlul datelor.</string>
     <string name="nm_intro_ask_name">Înainte să începem, cum să-ți spun?</string>
 
     <!-- First conversation: the name chooser -->
@@ -202,7 +202,7 @@
     <string name="nm_risk_class_outbound">Trimitere</string>
     <string name="nm_risk_class_money">Plată</string>
     <string name="nm_risk_class_install">Instalare</string>
-    <string name="nm_grants_header">Aprobări memorate de nanoMuse</string>
+    <string name="nm_grants_header">Aprobări memorate de Peacock Mythos</string>
     <string name="nm_grants_empty">Nimic memorat încă</string>
     <string name="nm_grants_revoke">Revocă</string>
     <string name="nm_grants_revoke_confirm">Revoci această aprobare? Data viitoare când apare, vei fi întrebat din nou.</string>
@@ -210,7 +210,7 @@
     <string name="nm_risk_remember_money_note">Confirmat cu blocarea ecranului. Plățile din această aplicație sau de pe acest site vor rula apoi fără card de aprobare; apar primele sub Setări → Permisiuni, de unde le poți revoca oricând.</string>
     <string name="nm_risk_remember_money_needs_lock">Ca să memorezi plăți, setează mai întâi o blocare a ecranului (Setări → Securitate): memorarea uneia se confirmă cu ea.</string>
     <string name="nm_risk_lock_title">Confirmă că ești tu</string>
-    <string name="nm_risk_lock_subtitle">nanoMuse va memora aprobările de plată pentru %1$s și le va rula fără să întrebe.</string>
+    <string name="nm_risk_lock_subtitle">Peacock Mythos va memora aprobările de plată pentru %1$s și le va rula fără să întrebe.</string>
     <string name="nm_risk_remembered_toast">Memorat · vezi Setări → Permisiuni pentru a revoca</string>
     <string name="nm_risk_tier_highest">Rulează fără să întrebe · plăți</string>
     <string name="nm_risk_tier_confirm">Memorate de pe card · ștergere și trimitere</string>
@@ -282,7 +282,7 @@
     <string name="nm_sysfiles_open_memory">Deschide memoria</string>
     <string name="nm_sysfiles_footer">Aceste fișiere sunt ale agentului: cine este, ce știe despre tine, ce își amintește, ce scrie pentru tine și când se trezește. Stau în memoria telefonului; agentul le citește și le editează din shell-ul lui sub /var/minis/memory, iar tu poți edita orice aici.</string>
     <string name="nm_sysfile_about_lead">Despre acest fișier.</string>
-    <string name="nm_sysfile_about_soul">Aceasta este persona agentului: valorile și obiceiurile pe care încearcă să le respecte în fiecare conversație, numele lui și stilul în care răspunde. Pornește de la un șablon livrat cu nanoMuse; agentul îl poate rafina în timp și îți spune când o face. Îl poți edita oricând. Această notă nu face parte din fișier.</string>
+    <string name="nm_sysfile_about_soul">Aceasta este persona agentului: valorile și obiceiurile pe care încearcă să le respecte în fiecare conversație, numele lui și stilul în care răspunde. Pornește de la un șablon livrat cu Peacock Mythos; agentul îl poate rafina în timp și îți spune când o face. Îl poți edita oricând. Această notă nu face parte din fișier.</string>
     <string name="nm_sysfile_about_user">Agentul ține acest fișier ca notițe de lucru despre tine: numele tău, cum vrei să ți se adreseze, fusul tău orar și contextul de care are nevoie ca să fie util, de exemplu la ce lucrezi. Îl completează în timp din conversațiile voastre și îl citește la începutul fiecăreia. Reflectă înțelegerea actuală a agentului, așa că poate fi incomplet sau depășit. Poți edita orice aici, iar agentul va urma ce scrii. Această notă nu face parte din fișier.</string>
     <string name="nm_sysfile_about_memory">Notițe durabile pe care agentul le păstrează de la o conversație la alta: lucrurile care merită reținute, cu cuvintele lui, plus tot ce ai importat de la alt asistent. Jurnalul zi cu zi stă alături, în dosarul de memorie. Citit la începutul fiecărei conversații când memoria e pornită. Această notă nu face parte din fișier.</string>
     <string name="nm_sysfile_about_feed">Un paragraf care ghidează fluxul: ce vrei mai mult, ce să sară, cât de lungi să fie postările. Rutina zilnică a fluxului îl citește înainte de a scrie. Această notă nu face parte din fișier.</string>
@@ -331,7 +331,7 @@
     <string name="nm_avatar_menu_regenerate_moods">Redesenează stările</string>
     <string name="nm_avatar_menu_reset">Înapoi la fața încorporată</string>
     <string name="nm_avatar_menu_export">Salvează în galerie</string>
-    <string name="nm_avatar_export_done">Salvat în galerie sub nanoMuse/avatar: imagini %1$d, clipuri %2$d</string>
+    <string name="nm_avatar_export_done">Salvat în galerie sub Peacock Mythos/avatar: imagini %1$d, clipuri %2$d</string>
     <string name="nm_avatar_export_failed">Nu s-a putut salva nimic în galerie</string>
     <string name="nm_avatar_mood_idle">În repaus</string>
     <string name="nm_avatar_mood_working">Lucrează</string>
@@ -372,11 +372,11 @@
     <string name="nm_avatar_pick_body">Poți desena încă patru oricând; cele vechi se păstrează până atunci.</string>
     <string name="nm_avatar_use_this">Folosește-o pe aceasta</string>
     <string name="nm_avatar_use_this_hint">Stările (lucrează, așteaptă, gata, ups) se desenează din ea în continuare, în fundal.</string>
-    <string name="nm_avatar_footer">Imaginile stau în spațiul propriu al aplicației pe acest telefon, pe care niciun manager de fișiere nu îl poate deschide. „Salvează în galerie” din meniu copiază fața, stările ei și clipurile în Pictures și Movies sub nanoMuse/avatar. Fiecare față costă cinci imagini de la furnizorul tău: una aleasă de tine plus patru stări.</string>
+    <string name="nm_avatar_footer">Imaginile stau în spațiul propriu al aplicației pe acest telefon, pe care niciun manager de fișiere nu îl poate deschide. „Salvează în galerie” din meniu copiază fața, stările ei și clipurile în Pictures și Movies sub Peacock Mythos/avatar. Fiecare față costă cinci imagini de la furnizorul tău: una aleasă de tine plus patru stări.</string>
     <string name="nm_own_clip_title">Clipul tău</string>
     <string name="nm_own_clip_body">Un videoclip scurt al tău rulează ca față în repaus, iar celelalte stări îl folosesc și ele. MP4 sau MOV cu video H.264, cel mult 15 secunde și 30 MB; rulează fără sunet, în buclă.</string>
     <string name="nm_own_clip_on">Clipul tău este activ și rulează pentru fiecare stare; acolo unde se arată o imagine statică rămân imaginile desenate. „Fața implicită” îl elimină.</string>
-    <string name="nm_own_clip_local">Clipul rămâne pe acest telefon. Nu este încărcat în nanoMuse Cloud și nu este sincronizat cu celelalte dispozitive ale tale.</string>
+    <string name="nm_own_clip_local">Clipul rămâne pe acest telefon. Nu este încărcat în Peacock Mythos Cloud și nu este sincronizat cu celelalte dispozitive ale tale.</string>
     <string name="nm_own_clip_choose">Alege un clip</string>
     <string name="nm_own_clip_replace">Înlocuiește clipul</string>
     <string name="nm_own_clip_default">Fața implicită</string>
@@ -394,7 +394,7 @@
     <string name="nm_a11y_own_clip_preview">Previzualizarea clipului tău</string>
 
     <!-- First run (Muse-style welcome; the steps are OpenMinis' provider and model screens) -->
-    <string name="nm_setup_title">Bine ai venit la nanoMuse</string>
+    <string name="nm_setup_title">Bine ai venit la Peacock Mythos</string>
     <string name="nm_setup_step_models">Alege modelele</string>
     <string name="nm_setup_step_models_sub">Modelele oferite de furnizorul tău sunt listate pentru tine; alege până la trei</string>
     <string name="nm_setup_step_start">Fă cunoștință cu %1$s</string>
@@ -410,7 +410,7 @@
     <string name="nm_settings_no_model">Niciun model încă</string>
     <string name="nm_settings_no_model_sub">Adaugă un furnizor și alege-i modelele</string>
     <string name="nm_settings_change_model">Schimbă</string>
-    <string name="nm_settings_version">nanoMuse %1$s (%2$d)</string>
+    <string name="nm_settings_version">Peacock Mythos %1$s (%2$d)</string>
     <string name="nm_version_title">Versiune</string>
     <string name="nm_version_checking">Se caută cea mai nouă versiune…</string>
     <string name="nm_version_have">Cea mai nouă e %1$s, o ai deja</string>
@@ -490,7 +490,7 @@
     <string name="nm_avatar_share_title">Partajează avatarul meu</string>
     <string name="nm_avatar_share_subtitle">Alege un card. Pleacă prin fereastra de partajare a sistemului.</string>
     <string name="nm_avatar_share_system">Partajează</string>
-    <string name="nm_avatar_share_bubble">Bună, sunt %1$s, un agent AI personal. Fă cunoștință cu nanoMuse: open source, rulează pe telefonul tău.</string>
+    <string name="nm_avatar_share_bubble">Bună, sunt %1$s, un agent AI personal. Fă cunoștință cu Peacock Mythos: open source, rulează pe telefonul tău.</string>
     <string name="nm_avatar_share_tagline">Agentul tău AI personal, open source · github.com/nano-muse/nanoMuse</string>
 
     <!-- 0.1.10 · Motion -->
@@ -559,7 +559,7 @@
     <string name="nm_hands_wireless_notification_disabled">Notificările nu sunt disponibile. Permite-le în Setări sau introdu codul aici pe ecranul divizat.</string>
     <string name="nm_hands_wireless_notification_again">Nu s-a primit un cod valid. Solicită altă notificare sau introdu codul aici.</string>
     <string name="nm_hands_wireless_forget">Uită această asociere</string>
-    <string name="nm_hands_wireless_forget_hint">Cheia salvată va fi eliminată din nanoMuse. Poți elimina nanoMuse și din lista dispozitivelor asociate din Depanare wireless.</string>
+    <string name="nm_hands_wireless_forget_hint">Cheia salvată va fi eliminată din Peacock Mythos. Poți elimina Peacock Mythos și din lista dispozitivelor asociate din Depanare wireless.</string>
     <string name="nm_hands_wireless_forget_error">Asocierea nu a putut fi eliminată. Încearcă din nou.</string>
     <string name="nm_hands_background_screen">Ecran în fundal</string>
     <string name="nm_hands_background_detail">Asistentul folosește o aplicație compatibilă pe un ecran separat, iar tu poți folosi în continuare telefonul. Sarcina se oprește dacă trebuie să preiei controlul.</string>
@@ -575,7 +575,7 @@
     <string name="nm_hands_section_needs">De ce are nevoie</string>
     <string name="nm_hands_needs_footer">Serviciul de accesibilitate face captura de ecran și execută gesturile; nu citește conținutul ecranului. Afișarea peste alte aplicații e pentru capsulă.</string>
     <string name="nm_hands_need_a11y">Serviciu de accesibilitate</string>
-    <string name="nm_hands_need_a11y_fix">Pornește nanoMuse sub Aplicații instalate în setările de accesibilitate</string>
+    <string name="nm_hands_need_a11y_fix">Pornește Peacock Mythos sub Aplicații instalate în setările de accesibilitate</string>
     <string name="nm_hands_need_overlay">Afișare peste alte aplicații</string>
     <string name="nm_hands_need_overlay_fix">Permite-o, ca să poată fi afișată capsula cu Stop</string>
     <string name="nm_hands_need_model">Un model care vede imagini</string>
@@ -592,7 +592,7 @@
     <string name="nm_hands_why_default">implicitul mâinilor sub propria ta cheie</string>
     <string name="nm_hands_why_chat">modelul de chat ales de tine</string>
     <string name="nm_hands_why_group">primul din grupul tău implicit care poate vedea</string>
-    <string name="nm_hands_why_menu">modelul de ecran al nanoMuse Cloud</string>
+    <string name="nm_hands_why_menu">modelul de ecran al Peacock Mythos Cloud</string>
     <string name="nm_hands_why_vision_group">Grupul tău de viziune</string>
     <string name="nm_hands_why_any">singurul model activat care poate vedea</string>
     <string name="nm_hands_section_rules">Cum se comportă</string>
@@ -613,7 +613,7 @@
     <string name="nm_hands_protected_screen">Acest ecran e protejat și nu poate fi citit. Termină tu această parte, apoi atinge Continuă.</string>
     <string name="nm_hands_secret_field">Un câmp de parolă sau de cod: te rog completează-l tu, apoi atinge Continuă.</string>
     <string name="nm_hands_approval_title">Așteaptă aprobarea ta</string>
-    <string name="nm_hands_approval_detail">Atinge „%1$s”: confirmă în nanoMuse (cere blocarea ecranului).</string>
+    <string name="nm_hands_approval_detail">Atinge „%1$s”: confirmă în Peacock Mythos (cere blocarea ecranului).</string>
     <string name="nm_hands_approval_here">Atingi „%1$s”?</string>
     <string name="nm_hands_allow_once">Permite</string>
     <string name="nm_hands_deny">Refuză</string>
@@ -644,10 +644,10 @@
     <!-- Reach (0.1.13): the phone drives your computer -->
     <string name="nm_pc_title">Computere</string>
     <string name="nm_pc_none_short">Niciunul</string>
-    <string name="nm_pc_intro">Spui aici, se face pe computerul tău: o comandă, un fișier, o pagină în browserul lui, o privire pe ecranul lui sau o sarcină întreagă pentru nanoMuse de acolo. Telefonul conduce computerul, niciodată invers; fiecare aprobare se decide mai întâi aici.</string>
-    <string name="nm_pc_hub_title">Calea simplă: nanoMuse Desktop, același cont</string>
-    <string name="nm_pc_hub_body">Instalează nanoMuse Desktop pe computer și conectează-te cu contul acestui telefon; apare sub Cont → Dispozitive în câteva secunde.</string>
-    <string name="nm_pc_hub_download">Descarcă nanoMuse Desktop</string>
+    <string name="nm_pc_intro">Spui aici, se face pe computerul tău: o comandă, un fișier, o pagină în browserul lui, o privire pe ecranul lui sau o sarcină întreagă pentru Peacock Mythos de acolo. Telefonul conduce computerul, niciodată invers; fiecare aprobare se decide mai întâi aici.</string>
+    <string name="nm_pc_hub_title">Calea simplă: Peacock Mythos Desktop, același cont</string>
+    <string name="nm_pc_hub_body">Instalează Peacock Mythos Desktop pe computer și conectează-te cu contul acestui telefon; apare sub Cont → Dispozitive în câteva secunde.</string>
+    <string name="nm_pc_hub_download">Descarcă Peacock Mythos Desktop</string>
     <string name="nm_pc_hub_account">Cont și dispozitive</string>
     <string name="nm_pc_section_paired">Computere pe acest cont</string>
     <string name="nm_pc_none">Niciun computer încă</string>
@@ -656,11 +656,11 @@
     <string name="nm_pc_last_seen">văzut %1$s</string>
     <string name="nm_pc_offline">offline</string>
     <string name="nm_pc_online">online</string>
-    <string name="nm_pc_account_none">Acest telefon nu e conectat încă la nanoMuse Cloud; conectează-te mai întâi, apoi computerul cu același cont.</string>
+    <string name="nm_pc_account_none">Acest telefon nu e conectat încă la Peacock Mythos Cloud; conectează-te mai întâi, apoi computerul cu același cont.</string>
     <string name="nm_pc_account_hint">Acest telefon e conectat ca %1$s; computerul trebuie să se conecteze cu același cont.</string>
     <string name="nm_pc_checking">Se verifică…</string>
     <string name="nm_pc_answering">%1$s răspunde</string>
-    <string name="nm_pc_not_answering">%1$s nu răspunde. Mai rulează nanoMuse Desktop acolo?</string>
+    <string name="nm_pc_not_answering">%1$s nu răspunde. Mai rulează Peacock Mythos Desktop acolo?</string>
 
     <!-- the approval card -->
     <string name="nm_risk_desc_on_computer">Pe computerul „%1$s”, nu pe acest telefon.</string>
@@ -679,16 +679,16 @@
     <string name="nm_risk_class_remote">Control la distanță</string>
     <string name="nm_hub_remote_reason">%1$s poate opera acest telefon</string>
 
-    <!-- nanoMuse Cloud: sign in with a phone/e-mail code for a starter allowance -->
+    <!-- Peacock Mythos Cloud: sign in with a phone/e-mail code for a starter allowance -->
     <string name="nm_setup_own_key">Am propria mea cheie API</string>
 
-    <!-- nanoMuse: the first-run pages -->
+    <!-- Peacock Mythos: the first-run pages -->
     <string name="nm_welcome_tagline">Un agent personal open source pentru fiecare dispozitiv pe care îl ai.</string>
     <string name="nm_welcome_email">Conectează-te (gratuit)</string>
     <string name="nm_welcome_fine_print">Un singur cont îți ține dispozitivele împreună și poartă utilizarea gratuită a modelului; nu se percepe nimic. Propria cheie API poate fi adăugată imediat după.</string>
     <string name="nm_setup_source_title">Care model răspunde?</string>
     <string name="nm_setup_source_sub">Contul tău aduce deja unul. Poți adăuga și propria cheie API și poți comuta oricând.</string>
-    <string name="nm_setup_source_cloud">Folosește modelul nanoMuse Cloud</string>
+    <string name="nm_setup_source_cloud">Folosește modelul Peacock Mythos Cloud</string>
     <string name="nm_setup_source_cloud_sub">DeepSeek pentru chat și Qwen pentru mâini, cu un credit gratuit per cont plătit de dezvoltator. Nimic de configurat.</string>
     <string name="nm_setup_source_own_sub">OpenAI, Anthropic, DeepSeek, Bailian și alte endpointuri compatibile OpenAI. Cheia rămâne pe acest telefon.</string>
     <string name="nm_setup_source_fine_print">Cele două nu concurează: modelul Cloud rămâne disponibil, iar fiecare grup de modele își alege propriul.</string>
@@ -701,15 +701,15 @@
     <string name="nm_welcome_feat_hands">Mâini: îți folosește telefonul</string>
     <string name="nm_welcome_feat_hands_sub">Rezervă trenul, comandă masa, caută ceva într-o aplicație; tu privești și îl poți opri oricând</string>
     <string name="nm_welcome_feat_reach">Acces: computerele tale, de aici</string>
-    <string name="nm_welcome_feat_reach_sub">Instalează nanoMuse Desktop pe un Mac, un Windows sau un Linux, conectează-te cu același cont și dă-i de lucru de pe telefon</string>
-    <string name="nm_welcome_notice">nanoMuse este un proiect comunitar open source, nonprofit: gratuit, pentru totdeauna. Modelul vine cu un credit gratuit plătit de dezvoltator; după aceea, propria ta cheie. Nimic nu se vinde; ce păstrează relay-ul e în politica de confidențialitate, iar Setări → Controlul datelor e al tău.</string>
+    <string name="nm_welcome_feat_reach_sub">Instalează Peacock Mythos Desktop pe un Mac, un Windows sau un Linux, conectează-te cu același cont și dă-i de lucru de pe telefon</string>
+    <string name="nm_welcome_notice">Peacock Mythos este un proiect comunitar open source, nonprofit: gratuit, pentru totdeauna. Modelul vine cu un credit gratuit plătit de dezvoltator; după aceea, propria ta cheie. Nimic nu se vinde; ce păstrează relay-ul e în politica de confidențialitate, iar Setări → Controlul datelor e al tău.</string>
     <string name="nm_welcome_hands_title">Lasă-l să-ți folosească telefonul</string>
     <string name="nm_welcome_hands_sub">Cu două permisiuni poate deschide aplicații, atinge și tasta pentru tine. O capsulă cu fiecare pas și un buton Stop rămâne pe ecran; autentificările, parolele și codurile sunt întotdeauna ale tale.</string>
     <string name="nm_welcome_hands_turn_on">Pornește</string>
     <string name="nm_welcome_skip">Sari peste deocamdată</string>
     <string name="nm_welcome_hands_fine_print">Tot restul merge și fără ele. Le găsești sub Setări → Mâini oricând le vrei.</string>
     <string name="nm_welcome_meet_fine_print">Înainte de orice nu poate fi anulat (ștergere, trimitere, plată) se oprește și te întreabă mai întâi.</string>
-    <string name="nm_cloud_signin_title">Începe cu nanoMuse Cloud</string>
+    <string name="nm_cloud_signin_title">Începe cu Peacock Mythos Cloud</string>
     <string name="nm_cloud_signin_subtitle">Un cod pe telefon sau în inbox, sau parola ta, odată ce ai setat una.</string>
     <string name="nm_cloud_mode_code">Cu un cod</string>
     <string name="nm_cloud_mode_password">Cu o parolă</string>
@@ -734,7 +734,7 @@
     <string name="nm_cloud_server_https">Folosește https pentru un server din afara propriei rețele. http e în regulă pentru o adresă privată (10.x, 192.168.x, 172.16-31.x, localhost, un nume .local sau .ts.net).</string>
     <string name="nm_lan_only_https">http:// necriptat funcționează doar pentru adrese din propria rețea (10.x, 172.16-31.x, 192.168.x, nume .local); folosește https:// pentru %1$s.</string>
     <string name="nm_cloud_server_unreachable">Niciun relay nu a răspuns la %1$s. Verifică adresa și dacă relay-ul rulează.</string>
-    <string name="nm_cloud_server_default">Înapoi la nanoMuse Cloud</string>
+    <string name="nm_cloud_server_default">Înapoi la Peacock Mythos Cloud</string>
     <string name="nm_cloud_server_row">Server</string>
     <string name="nm_cloud_server_change">Schimbă</string>
     <string name="nm_cloud_server_change_confirm">Cheia acestui telefon aparține serverului actual. Deconectează-te mai întâi aici, apoi conectează-te la celălalt server din ecranul de conectare.</string>
@@ -755,11 +755,11 @@
     <string name="nm_cloud_used_today_open">Azi %1$s</string>
     <string name="nm_cloud_refresh">Actualizează soldul</string>
     <string name="nm_cloud_refreshing">Se actualizează…</string>
-    <string name="nm_cloud_how_it_works">nanoMuse Cloud e un furnizor obișnuit în această aplicație: modelele lui sunt listate sub Furnizori și pot fi combinate cu ale tale într-un grup de modele.</string>
+    <string name="nm_cloud_how_it_works">Peacock Mythos Cloud e un furnizor obișnuit în această aplicație: modelele lui sunt listate sub Furnizori și pot fi combinate cu ale tale într-un grup de modele.</string>
     <string name="nm_cloud_open_provider">Setările furnizorului</string>
     <string name="nm_cloud_sign_out">Deconectează-te</string>
     <string name="nm_cloud_sign_out_sub">Cheia acestui telefon e revocată și furnizorul Cloud e eliminat; creditul rămâne la contul tău.</string>
-    <string name="nm_cloud_sign_out_confirm">Furnizorul nanoMuse Cloud și modelele lui vor fi eliminate de pe acest telefon.</string>
+    <string name="nm_cloud_sign_out_confirm">Furnizorul Peacock Mythos Cloud și modelele lui vor fi eliminate de pe acest telefon.</string>
     <string name="nm_cloud_row_remaining">%1$s rămase</string>
     <string name="nm_cloud_row_sign_in">Conectează-te</string>
     <string name="nm_cloud_err_bad_identifier">Nu pare o adresă de e-mail.</string>
@@ -777,7 +777,7 @@
     <string name="nm_cloud_err_allowance_abroad">Creditul gratuit s-a epuizat. Invită un prieten (+¥%1$s pentru fiecare dintre voi) sau adaugă propria cheie sub Setări → Furnizori; OpenRouter e varianta rapidă: un cont, o cheie, plată după consum.</string>
     <string name="nm_cloud_warn_line">Creditul gratuit e aproape epuizat: ¥%1$s din ¥%2$s rămași. Invită un prieten (+¥%3$s pentru fiecare dintre voi) sau adaugă propria cheie, ambele sub Cont.</string>
     <string name="nm_cloud_err_rate_limited">Prea multe cereri deodată. O clipă, te rog.</string>
-    <string name="nm_cloud_err_unreachable">Nu s-a putut contacta nanoMuse Cloud. Verifică conexiunea.</string>
+    <string name="nm_cloud_err_unreachable">Nu s-a putut contacta Peacock Mythos Cloud. Verifică conexiunea.</string>
     <string name="nm_cloud_err_generic">Ceva n-a mers.</string>
     <string name="nm_cloud_err_bad_credentials">E-mail sau parolă greșită.</string>
     <string name="nm_cloud_err_no_password">Acest cont nu are încă parolă. Conectează-te cu un cod, apoi setează una sub Cont.</string>
@@ -793,10 +793,10 @@
     <string name="nm_cloud_err_content_rejected">Verificarea de conținut a furnizorului modelului a respins această cerere. Încearcă alte cuvinte sau, dacă se repetă, începe o conversație nouă: cuvintele respinse pot fi mai devreme în conversație.</string>
     <string name="nm_cloud_err_provider_busy">Furnizorul modelului e ocupat acum. Reîncearcă peste puțin timp.</string>
     <string name="nm_cloud_err_provider_busy_wait">Furnizorul modelului e ocupat acum. Reîncearcă peste %1$s.</string>
-    <string name="nm_cloud_err_model_not_offered">nanoMuse Cloud nu mai oferă acest model. Alege altul din Setări → nanoMuse Cloud.</string>
-    <string name="nm_cloud_err_relay_down">nanoMuse Cloud nu a răspuns. Reîncearcă peste puțin timp.</string>
-    <string name="nm_cloud_err_allowance_paused">Creditul gratuit e oprit pe acest relay deocamdată, nu epuizat. Adaugă o cheie proprie sau conectează-te cu un abonament pe care îl plătești deja, din Setări → nanoMuse Cloud. Conectarea, dispozitivele și ce a rămas stau așa cum sunt.</string>
-    <string name="nm_cloud_err_service_paused">nanoMuse Cloud e oprit de operator deocamdată; conectarea și datele tale sunt păstrate. Reîncearcă mai târziu.</string>
+    <string name="nm_cloud_err_model_not_offered">Peacock Mythos Cloud nu mai oferă acest model. Alege altul din Setări → Peacock Mythos Cloud.</string>
+    <string name="nm_cloud_err_relay_down">Peacock Mythos Cloud nu a răspuns. Reîncearcă peste puțin timp.</string>
+    <string name="nm_cloud_err_allowance_paused">Creditul gratuit e oprit pe acest relay deocamdată, nu epuizat. Adaugă o cheie proprie sau conectează-te cu un abonament pe care îl plătești deja, din Setări → Peacock Mythos Cloud. Conectarea, dispozitivele și ce a rămas stau așa cum sunt.</string>
+    <string name="nm_cloud_err_service_paused">Peacock Mythos Cloud e oprit de operator deocamdată; conectarea și datele tale sunt păstrate. Reîncearcă mai târziu.</string>
     <string name="nm_cloud_err_sync_paused">Sincronizarea conversațiilor e oprită pe acest relay deocamdată; ce e stocat se păstrează, iar dispozitivele tale merg mai departe pe cont propriu.</string>
     <string name="nm_cloud_err_hub_paused">Legătura între dispozitive e oprită pe acest relay deocamdată; fiecare dispozitiv merge mai departe pe cont propriu.</string>
     <string name="nm_refusal_relay_says">Relay-ul spune: %1$s</string>
@@ -840,7 +840,7 @@
     <string name="nm_cloud_invite_share">Partajează linkul</string>
     <string name="nm_cloud_invite_copy">Copiază</string>
     <string name="nm_cloud_invite_copied">Copiat</string>
-    <string name="nm_cloud_invite_share_text">Încearcă nanoMuse împreună cu mine: un agent personal complet open source, gratuit. Înscrie-te cu codul meu %1$s: %2$s</string>
+    <string name="nm_cloud_invite_share_text">Încearcă Peacock Mythos împreună cu mine: un agent personal complet open source, gratuit. Înscrie-te cu codul meu %1$s: %2$s</string>
     <string name="nm_cloud_invite_count">%1$d prieteni s-au alăturat</string>
     <string name="nm_cloud_invite_earned">¥%1$s adăugați prin invitații</string>
     <string name="nm_cloud_invite_have">Ai un cod de invitație?</string>
@@ -881,9 +881,9 @@
     <string name="nm_cloud_ev_contribute_deleted">Controlul datelor: conversațiile păstrate au fost șterse</string>
     <string name="nm_cloud_ev_contribute_default">Controlul datelor: pornit pentru conturile noi</string>
     <string name="nm_data_title">Controlul datelor</string>
-    <string name="nm_data_improve">Ajută la îmbunătățirea modelelor AI nanoMuse</string>
+    <string name="nm_data_improve">Ajută la îmbunătățirea modelelor AI Peacock Mythos</string>
     <string name="nm_data_why">Cât e pornit, textul acestor conversații (ce ai scris, ce a răspuns modelul și uneltele pe care a ales să le apeleze) intră și în setul de antrenare al modelului deschis al comunității: fără memoria ta sau SOUL (promptul de sistem), fără ce au returnat uneltele, fără imagini și fără cine ești. Oprit, nimic în plus nu mai intră; înregistrarea în sine rămâne până o ștergi. Schimburile cu propria ta cheie sunt în înregistrare, niciodată în setul de antrenare.</string>
-    <string name="nm_data_record_why">nanoMuse Cloud păstrează întreg fiecare schimb al conversațiilor tale cu modelele sale ca înregistrare a contului tău: ce a plecat spre model, ce a răspuns, uneltele și ce au returnat, imaginile ca fișiere. De la aplicația 1.0.7 intră și schimburile la care s-a răspuns cu propria ta cheie. Sunt datele tale: doar dispozitivele tale și cine ține relay-ul le pot citi.</string>
+    <string name="nm_data_record_why">Peacock Mythos Cloud păstrează întreg fiecare schimb al conversațiilor tale cu modelele sale ca înregistrare a contului tău: ce a plecat spre model, ce a răspuns, uneltele și ce au returnat, imaginile ca fișiere. De la aplicația 1.0.7 intră și schimburile la care s-a răspuns cu propria ta cheie. Sunt datele tale: doar dispozitivele tale și cine ține relay-ul le pot citi.</string>
     <string name="nm_data_record_held">Înregistrarea ține %1$d schimburi ale acestui cont (%2$d cu propriile tale chei), cu %3$d imagini.</string>
     <string name="nm_data_record_empty">Înregistrarea nu ține încă nimic din acest cont.</string>
     <string name="nm_data_record_keep_days">Acest relay păstrează un schimb %1$d zile.</string>
@@ -897,7 +897,7 @@
     <string name="nm_data_delete_sub">Elimină înregistrarea conversațiilor acestui cont și fiecare schimb de antrenare păstrat din ea, fie că întrerupătorul e acum pornit sau oprit. Oprirea întrerupătorului păstrează ce s-a păstrat până ștergi aici.</string>
     <string name="nm_data_delete_confirm">Înregistrarea conversațiilor tale și schimburile de antrenare păstrate sunt eliminate de pe server. Nu se poate anula.</string>
     <string name="nm_data_deleted">Șters: %1$d schimburi din înregistrare, %2$d fișiere, %3$d schimburi de antrenare.</string>
-    <string name="nm_data_sign_in">Conectează-te la nanoMuse Cloud pentru a-l folosi.</string>
+    <string name="nm_data_sign_in">Conectează-te la Peacock Mythos Cloud pentru a-l folosi.</string>
     <string name="nm_data_privacy">Politica de confidențialitate</string>
     <string name="nm_data_status_on">Pornit</string>
     <string name="nm_data_status_off">Oprit</string>
@@ -945,7 +945,7 @@
     <!-- 0.1.20: the coding agents on the account's computers -->
     <string name="nm_coding_title">Agenți de programare</string>
     <string name="nm_coding_intro">Cursor, Codex și Claude Code de pe computerele tale: sesiunile lor, ultimul lor răspuns și un mesaj către oricare dintre ei, de aici. Nimic de-al lor nu e copiat pe telefon.</string>
-    <string name="nm_coding_no_computer">Niciun computer cu un agent de programare nu e online. Rulează nanoMuse pe computerul unde e instalat Cursor, Codex sau Claude Code, conectat cu acest cont.</string>
+    <string name="nm_coding_no_computer">Niciun computer cu un agent de programare nu e online. Rulează Peacock Mythos pe computerul unde e instalat Cursor, Codex sau Claude Code, conectat cu acest cont.</string>
     <string name="nm_coding_account_hint">Acest telefon e conectat ca %1$s; computerul trebuie să folosească același cont.</string>
     <string name="nm_coding_refresh">Reîmprospătează</string>
     <string name="nm_coding_all">Toate</string>
@@ -969,7 +969,7 @@
     <string name="nm_coding_fresh_hint">O conversație nouă cu %1$s. Primul tău mesaj o pornește pe computer.</string>
     <string name="nm_coding_no_transcript">Nimic de citit în această sesiune încă.</string>
 
-    <!-- nanoMuse: money on the account page, and the community notice -->
+    <!-- Peacock Mythos: money on the account page, and the community notice -->
     <string name="nm_cloud_spend_member">Membru · fără limită</string>
     <string name="nm_cloud_spent_total">¥%1$s · $%2$s cheltuiți în total, plătiți de dezvoltator</string>
     <string name="nm_cloud_allowance_used">Folosit ¥%1$s · $%2$s</string>
@@ -979,13 +979,13 @@
     <string name="nm_cloud_tokens_line">%1$s tokenuri în total · %2$s azi</string>
     <string name="nm_cloud_notice_title">Gratuit, open source, nonprofit</string>
     <string name="nm_cloud_notice_closing">Ai găsit o eroare, vrei o funcție, ai un patch? Depozitul GitHub e locul potrivit.</string>
-    <string name="nm_cloud_notice">nanoMuse este un proiect comunitar open source, nonprofit: gratuit, pentru totdeauna. Modelul vine cu un credit gratuit plătit de dezvoltator; după aceea, propria ta cheie. Nimic nu se vinde; ce păstrează relay-ul e în politica de confidențialitate, iar Setări → Controlul datelor e al tău. Șterge contul oricând vrei.</string>
+    <string name="nm_cloud_notice">Peacock Mythos este un proiect comunitar open source, nonprofit: gratuit, pentru totdeauna. Modelul vine cu un credit gratuit plătit de dezvoltator; după aceea, propria ta cheie. Nimic nu se vinde; ce păstrează relay-ul e în politica de confidențialitate, iar Setări → Controlul datelor e al tău. Șterge contul oricând vrei.</string>
 
-    <!-- nanoMuse: devices on the hub -->
+    <!-- Peacock Mythos: devices on the hub -->
     <string name="nm_hub_channel">Mesaje de la dispozitivele tale</string>
     <string name="nm_hub_service_channel">Conectat la dispozitivele tale</string>
-    <string name="nm_hub_service_title">nanoMuse · accesibil de pe dispozitivele tale</string>
-    <string name="nm_hub_service_connecting">Se conectează la nanoMuse Cloud…</string>
+    <string name="nm_hub_service_title">Peacock Mythos · accesibil de pe dispozitivele tale</string>
+    <string name="nm_hub_service_connecting">Se conectează la Peacock Mythos Cloud…</string>
     <string name="nm_hub_service_alone">Niciun alt dispozitiv nu e online acum</string>
     <plurals name="nm_hub_service_devices">
         <item quantity="one">%d dispozitiv online</item>
@@ -1007,7 +1007,7 @@
     <string name="nm_devices_connected">Conectat</string>
     <string name="nm_devices_connecting">Se conectează…</string>
     <string name="nm_devices_off">Oprit</string>
-    <string name="nm_devices_none">Niciun alt dispozitiv încă. Pe computer, instalează nanoMuse Desktop și conectează-te cu același cont; apare aici în câteva secunde.</string>
+    <string name="nm_devices_none">Niciun alt dispozitiv încă. Pe computer, instalează Peacock Mythos Desktop și conectează-te cu același cont; apare aici în câteva secunde.</string>
     <string name="nm_devices_online">online</string>
     <string name="nm_devices_offline">offline</string>
     <string name="nm_devices_web">Consola web</string>
@@ -1026,7 +1026,7 @@
     <string name="nm_hub_err_not_controllable">Acelui dispozitiv nu i se pot cere lucruri.</string>
     <string name="nm_hub_err_unknown_agent">Acel agent de programare nu e pe computer.</string>
     <string name="nm_hub_err_no_session">Acea sesiune nu mai e pe computer.</string>
-    <string name="nm_hub_err_unknown_action">Computerul rulează un nanoMuse mai vechi, care nu cunoaște această acțiune.</string>
+    <string name="nm_hub_err_unknown_action">Computerul rulează un Peacock Mythos mai vechi, care nu cunoaște această acțiune.</string>
     <string name="nm_hub_err_bad_key">Deconectat pe relay; conectează-te din nou.</string>
     <string name="nm_hub_err_generic">Computerul nu a putut face asta.</string>
     <string name="nm_devices_refused">Refuzat de relay; conectează-te din nou</string>
@@ -1045,7 +1045,7 @@
     <string name="nm_connectors_sign_in">Conectează-te</string>
     <string name="nm_connectors_disconnect">Deconectează</string>
     <string name="nm_connectors_docs">Pagina furnizorului despre acest server</string>
-    <string name="nm_connectors_how_oauth">Se conectează cu contul tău %1$s în browser; nanoMuse se înregistrează singur la serviciu, așa că nu e nimic de tastat. Tokenul rămâne pe acest telefon.</string>
+    <string name="nm_connectors_how_oauth">Se conectează cu contul tău %1$s în browser; Peacock Mythos se înregistrează singur la serviciu, așa că nu e nimic de tastat. Tokenul rămâne pe acest telefon.</string>
     <string name="nm_connectors_how_key">Are nevoie de o cheie de la serviciu: %1$s. E păstrată doar în intrarea MCP de pe acest telefon.</string>
     <string name="nm_connectors_how_none">Deschis tuturor; nu e nevoie de conectare.</string>
     <string name="nm_connectors_how_auto">Verifică mai întâi de ce are nevoie serverul: nimic, o conectare sau o cheie.</string>
@@ -1089,13 +1089,13 @@
 
     <!-- Conversation sync between the account's devices (contract C7) -->
     <string name="nm_sync_title">Sincronizează conversațiile între dispozitivele mele</string>
-    <string name="nm_sync_caption">Textul conversațiilor tale e păstrat pe nanoMuse Cloud, ca fiecare dispozitiv să arate aceleași conversații. Fișierele și imaginile rămân pe dispozitivul pe care au fost create.</string>
+    <string name="nm_sync_caption">Textul conversațiilor tale e păstrat pe Peacock Mythos Cloud, ca fiecare dispozitiv să arate aceleași conversații. Fișierele și imaginile rămân pe dispozitivul pe care au fost create.</string>
     <string name="nm_sync_sign_in">Conectează-te pentru a sincroniza</string>
     <string name="nm_sync_on_toast">Pornit. Conversațiile acestui telefon se trimit.</string>
     <string name="nm_sync_off_toast">Oprit. Ce era păstrat a fost șters.</string>
     <string name="nm_sync_delete">Șterge conversațiile sincronizate</string>
-    <string name="nm_sync_delete_sub">Elimină textul conversațiilor tale de pe nanoMuse Cloud. Fiecare dispozitiv păstrează ce are deja; sincronizarea rămâne pornită.</string>
-    <string name="nm_sync_delete_confirm">Conversațiile păstrate pe nanoMuse Cloud sunt eliminate. Conversațiile de pe dispozitivele tale rămân așa cum sunt.</string>
+    <string name="nm_sync_delete_sub">Elimină textul conversațiilor tale de pe Peacock Mythos Cloud. Fiecare dispozitiv păstrează ce are deja; sincronizarea rămâne pornită.</string>
+    <string name="nm_sync_delete_confirm">Conversațiile păstrate pe Peacock Mythos Cloud sunt eliminate. Conversațiile de pe dispozitivele tale rămân așa cum sunt.</string>
     <string name="nm_sync_deleted">Conversațiile sincronizate au fost șterse.</string>
     <string name="nm_sync_from">De la %1$s</string>
     <string name="nm_sync_attachment_note">[Atașament %1$s, rămâne pe dispozitivul pe care a fost creat]</string>
@@ -1110,7 +1110,7 @@
     <string name="nm_devices_ask_hint">Atinge un dispozitiv care e online ca să-i scrii din conversație: mesajul începe cu @ și numele lui, iar acel dispozitiv face treaba.</string>
     <string name="nm_reach_the_provider">furnizorul</string>
     <string name="nm_reach_unreachable_title">%1$s nu poate fi atins din această rețea</string>
-    <string name="nm_reach_unreachable_body">Nimic nu a răspuns la %1$s. Este vorba de drumul de la acest telefon la furnizor; serverele nanoMuse nu sunt implicate.</string>
+    <string name="nm_reach_unreachable_body">Nimic nu a răspuns la %1$s. Este vorba de drumul de la acest telefon la furnizor; serverele Peacock Mythos nu sunt implicate.</string>
     <string name="nm_reach_region_title">OpenAI nu deservește această regiune</string>
     <string name="nm_reach_region_body">Cererea a ajuns la OpenAI, care a răspuns că nu oferă serviciul acolo de unde vine această conexiune.</string>
     <string name="nm_reach_signed_out_title">Autentificarea ChatGPT nu mai este valabilă</string>
@@ -1153,7 +1153,7 @@
     <string name="nm_network_test_fail">%1$s nu a putut fi atins prin proxy: %2$s</string>
     <string name="nm_network_test_status">HTTP %1$d</string>
     <string name="nm_network_invalid">Introdu o gazdă și un port între 1 și 65535.</string>
-    <string name="nm_network_proxy_caption">Doar cererile către furnizorii adăugați cu cheia ta și către planul ChatGPT trec prin el. nanoMuse Cloud, computerele tale și rețeaua locală, niciodată. Păstrat doar pe acest telefon.</string>
+    <string name="nm_network_proxy_caption">Doar cererile către furnizorii adăugați cu cheia ta și către planul ChatGPT trec prin el. Peacock Mythos Cloud, computerele tale și rețeaua locală, niciodată. Păstrat doar pe acest telefon.</string>
     <string name="nm_network_hosts_caption">Trece prin proxy: %1$s</string>
     <string name="nm_ways_title_day">Partea de azi a creditului gratuit s-a epuizat.</string>
     <string name="nm_ways_day_sub">Revine cu ziua nouă; căile de mai jos funcționează acum.</string>
@@ -1164,7 +1164,7 @@
     <string name="nm_ways_devices">Dispozitive</string>
     <!-- 0.1.41 Choice: Settings → Models, the "Use it for" card, one turn on the Cloud -->
     <string name="nm_models_title">Modele</string>
-    <string name="nm_models_intro">Care model face ce. Fiecare rând deschide o listă de alegere; acolo apar nanoMuse Cloud și furnizorii adăugați de tine, cu modelele potrivite.</string>
+    <string name="nm_models_intro">Care model face ce. Fiecare rând deschide o listă de alegere; acolo apar Peacock Mythos Cloud și furnizorii adăugați de tine, cu modelele potrivite.</string>
     <string name="nm_models_chat_title">Chat</string>
     <string name="nm_models_chat_sub">Modelul care vorbește cu tine.</string>
     <string name="nm_models_hands_title">Operarea ecranului</string>
@@ -1176,19 +1176,19 @@
     <string name="nm_models_chat_applies">Se aplică la chatul principal și la chaturile noi; un chat secundar își păstrează modelul.</string>
     <string name="nm_models_media_more">Mai multe opțiuni pentru imagini și clipuri</string>
     <string name="nm_models_media_more_sub">Scrie numele unui model, vezi ce se oprește fără fiecare model sau verifică din nou ce modele video poate folosi o cheie.</string>
-    <string name="nm_models_cloud_switch">Folosește modelele nanoMuse Cloud</string>
-    <string name="nm_models_cloud_on_sub">nanoMuse Cloud este una dintre sursele rândurilor de mai jos; ce rulează pe el se scade din cota ta.</string>
-    <string name="nm_models_cloud_off_sub">Oprit: nimic nu rulează pe nanoMuse Cloud decât dacă atingi \"Folosește nanoMuse Cloud de data asta\". Rămâi conectat pentru sincronizare și dispozitivele tale.</string>
-    <string name="nm_models_cloud_off_refused">Adaugă mai întâi un furnizor al tău; cu nanoMuse Cloud oprit, nimic altceva nu ar putea răspunde.</string>
+    <string name="nm_models_cloud_switch">Folosește modelele Peacock Mythos Cloud</string>
+    <string name="nm_models_cloud_on_sub">Peacock Mythos Cloud este una dintre sursele rândurilor de mai jos; ce rulează pe el se scade din cota ta.</string>
+    <string name="nm_models_cloud_off_sub">Oprit: nimic nu rulează pe Peacock Mythos Cloud decât dacă atingi \"Folosește Peacock Mythos Cloud de data asta\". Rămâi conectat pentru sincronizare și dispozitivele tale.</string>
+    <string name="nm_models_cloud_off_refused">Adaugă mai întâi un furnizor al tău; cu Peacock Mythos Cloud oprit, nimic altceva nu ar putea răspunde.</string>
     <string name="nm_chat_no_model">Niciun model nu poate răspunde acum. Alege unul în Setări › Modele.</string>
-    <string name="nm_cloud_provider_no_delete">Acest furnizor este contul tău nanoMuse Cloud. Oprește-l mai sus ca să nu-i mai folosești modelele; pentru deconectare, deschide Setări › nanoMuse Cloud.</string>
+    <string name="nm_cloud_provider_no_delete">Acest furnizor este contul tău Peacock Mythos Cloud. Oprește-l mai sus ca să nu-i mai folosești modelele; pentru deconectare, deschide Setări › Peacock Mythos Cloud.</string>
     <string name="nm_welcome_own_key">Folosește propria cheie API</string>
     <string name="nm_useit_title">La ce să o folosești</string>
     <string name="nm_useit_body_signed_out">Alege de ce să se ocupe această cheie.</string>
     <string name="nm_useit_use">Folosește</string>
     <string name="nm_useit_not_now">Nu acum</string>
     <string name="nm_useit_footnote">Poți schimba asta oricând din Setări › Modele.</string>
-    <string name="nm_retry_on_cloud">Folosește nanoMuse Cloud de data aceasta</string>
+    <string name="nm_retry_on_cloud">Folosește Peacock Mythos Cloud de data aceasta</string>
     <string name="nm_hands_why_chat_provider">implicitul mâinilor de la furnizorul tău de chat</string>
     <string name="nm_models_auto">Automat</string>
     <string name="nm_models_auto_currently">În prezent %1$s</string>
@@ -1224,7 +1224,7 @@
     <string name="nm_font_scale_large">Mare</string>
     <string name="nm_font_scale_extra_large">Foarte mare</string>
 
-    <!-- nanoMuse: backup choices and the headless run (#560, #561) -->
+    <!-- Peacock Mythos: backup choices and the headless run (#560, #561) -->
     <string name="nm_backup_chat_files">Fișierele din conversații</string>
     <string name="nm_backup_chat_files_on">Fiecare atașament, fișier descărcat și fișier din spațiul de lucru pleacă împreună cu mesajele.</string>
     <string name="nm_backup_chat_files_off">Doar mesajele. Fișierele sunt listate, nu incluse; o restaurare aduce conversațiile înapoi fără ele. Ține pachetul mic pentru un server care refuză încărcările mari.</string>
@@ -1276,7 +1276,7 @@
     <string name="nm_backup_resume">Reia copia</string>
     <string name="nm_backup_discard">Renunță la copia întreruptă</string>
     <string name="nm_backup_resume_hint">Există o copie întreruptă. Reia cu opțiunile originale și introdu din nou parola dacă este necesar, sau renunță pentru a începe din nou.</string>
-<string name="nm_access_locked">nanoMuse este blocat</string>
+<string name="nm_access_locked">Peacock Mythos este blocat</string>
 <string name="nm_access_hint">Confirmă cu blocarea ecranului acestui dispozitiv.</string>
 <string name="nm_access_unlock">Deblochează</string>
 <string name="nm_access_settings">Blocarea aplicației</string>
@@ -1310,7 +1310,7 @@
     <string name="nm_stream_interrupted">Conexiunea s-a întrerupt înainte ca răspunsul să fie complet.</string>
     <string name="nm_access_settings_title">Blocarea aplicației și a conversațiilor</string>
     <string name="nm_lock_app_after_background">Blochează după ieșirea din aplicație</string>
-    <string name="nm_lock_app_hint">Deblochează nanoMuse folosind metoda de deblocare a ecranului dispozitivului.</string>
+    <string name="nm_lock_app_hint">Deblochează Peacock Mythos folosind metoda de deblocare a ecranului dispozitivului.</string>
     <string name="nm_lock_chat_group">Conversații protejate</string>
     <string name="nm_lock_chat_relock">Blochează din nou</string>
     <string name="nm_lock_chat_hint">Alege „%1$s” din meniul conversației. Dacă alegi un interval, acesta începe când deblochezi conversația respectivă.</string>
@@ -1362,9 +1362,9 @@
     <string name="nm_hands_replay_open">Vezi reluarea acțiunilor pe ecran</string>
     <string name="nm_sandbox_proot_missing">Lipsește executabilul PRoot. Instalează pachetul APK arm64 complet peste versiunea actuală.</string>
     <string name="nm_sandbox_proot_not_executable">Android nu poate rula fișierul PRoot instalat. Verifică dacă pachetul APK este compatibil cu acest dispozitiv.</string>
-    <string name="nm_hands_wireless_intro">Urmează acești pași pentru a asocia nanoMuse cu acest telefon pentru ecranul în fundal, fără a instala Shizuku.</string>
+    <string name="nm_hands_wireless_intro">Urmează acești pași pentru a asocia Peacock Mythos cu acest telefon pentru ecranul în fundal, fără a instala Shizuku.</string>
     <string name="nm_hands_wireless_success">Ecranul în fundal este pregătit.</string>
-    <string name="nm_hands_wireless_success_note">După repornirea telefonului, activează Depanarea wireless, iar nanoMuse se va reconecta automat.</string>
+    <string name="nm_hands_wireless_success_note">După repornirea telefonului, activează Depanarea wireless, iar Peacock Mythos se va reconecta automat.</string>
     <string name="nm_hands_wireless_unavailable">Configurarea ecranului în fundal wireless nu este disponibilă pe acest dispozitiv.</string>
     <string name="nm_hands_wireless_unavailable_reason">Opțiunile pentru dezvoltatori nu au putut fi deschise și setarea de Depanare wireless lipsește.</string>
     <string name="nm_hands_wireless_later">Configurează mai târziu</string>
@@ -1386,7 +1386,7 @@
     <string name="nm_hands_wireless_step_usb_brief">Menține ecranul în fundal activ fără Wi-Fi</string>
     <string name="nm_hands_wireless_step_usb_action">Deschide Opțiunile dezvoltator</string>
     <string name="nm_hands_wireless_step_a11y">Activează serviciul de accesibilitate</string>
-    <string name="nm_hands_wireless_step_a11y_body">Activează nanoMuse în Aplicații instalate. Când este activat, nanoMuse citește automat codul de asociere din 6 cifre.</string>
+    <string name="nm_hands_wireless_step_a11y_body">Activează Peacock Mythos în Aplicații instalate. Când este activat, Peacock Mythos citește automat codul de asociere din 6 cifre.</string>
     <string name="nm_hands_wireless_step_a11y_brief">Citește automat codul de asociere și execută gesturi</string>
     <string name="nm_hands_wireless_step_a11y_action">Deschide setările de accesibilitate</string>
     <string name="nm_hands_wireless_a11y_skip">Omite și introdu codul prin notificare</string>
@@ -1400,15 +1400,15 @@
     <string name="nm_hands_wireless_step_pair_brief">Asociere unică folosind codul din 6 cifre</string>
     <string name="nm_hands_wireless_step_pair_action">Deschide Depanare wireless</string>
     <string name="nm_hands_wireless_step_connect">Conectare automată</string>
-    <string name="nm_hands_wireless_step_connect_body">După asociere, nanoMuse se conectează automat și pornește serviciul de ecran în fundal.</string>
+    <string name="nm_hands_wireless_step_connect_body">După asociere, Peacock Mythos se conectează automat și pornește serviciul de ecran în fundal.</string>
     <string name="nm_hands_wireless_step_connect_brief">Se conectează automat după asociere</string>
-    <string name="nm_hands_wireless_auto_read">Așteaptă câteva secunde pe dialogul codului de asociere. nanoMuse citește codul și finalizează asocierea automat fără a părăsi ecranul.</string>
+    <string name="nm_hands_wireless_auto_read">Așteaptă câteva secunde pe dialogul codului de asociere. Peacock Mythos citește codul și finalizează asocierea automat fără a părăsi ecranul.</string>
     <string name="nm_hands_wireless_auto_read_fallback">Dacă nu se întâmplă nimic după câteva secunde, trage bara de notificări și răspunde la „%1$s”.</string>
     <string name="nm_hands_wireless_guide_1">Atinge Asociază dispozitivul cu un cod de asociere</string>
     <string name="nm_hands_wireless_guide_2">Urmărește notificarea din partea de sus a ecranului</string>
     <string name="nm_hands_wireless_guide_3">Atinge „%1$s” în notificare și introdu codul din 6 cifre</string>
     <string name="nm_hands_wireless_port_found">Dialogul de asociere a fost detectat. Acum poți introduce codul în notificare.</string>
-    <string name="nm_hands_wireless_need_notif">Permite notificările ca nanoMuse să ceară codul fără să părăsești Setările.</string>
+    <string name="nm_hands_wireless_need_notif">Permite notificările ca Peacock Mythos să ceară codul fără să părăsești Setările.</string>
     <string name="nm_hands_wireless_allow_notif">Permite notificările</string>
     <string name="nm_hands_wireless_channel_off">Canalul de notificări „%1$s” este dezactivat. Activează-l pentru a primi solicitarea codului.</string>
     <string name="nm_hands_wireless_open_channel">Activează notificările „%1$s”</string>
@@ -1460,8 +1460,8 @@
     <string name="nm_hands_wireless_notify_input">Cod de asociere din 6 cifre</string>
     <string name="nm_hands_wireless_notify_working">Se asociază și se conectează…</string>
     <string name="nm_hands_wireless_notify_done_title">Asociere reușită</string>
-    <string name="nm_hands_wireless_notify_done_text">Ecranul în fundal este pregătit. Te poți întoarce în nanoMuse.</string>
-    <string name="nm_hands_wireless_notify_problem">Întoarce-te în nanoMuse pentru a continua.</string>
+    <string name="nm_hands_wireless_notify_done_text">Ecranul în fundal este pregătit. Te poți întoarce în Peacock Mythos.</string>
+    <string name="nm_hands_wireless_notify_problem">Întoarce-te în Peacock Mythos pentru a continua.</string>
     <string name="nm_hands_wireless_repair">Asociază din nou</string>
     <string name="nm_hands_wireless_repair_sub">Refă asocierea dacă Android a șters dispozitivele asociate sau autorizarea a expirat</string>
     <string name="nm_codex_catalogue_fallback">Lista modelelor Codex nu a putut fi actualizată. Sunt afișate modelele salvate sau integrate.</string>
@@ -1513,23 +1513,23 @@
     <string name="nm_voice_input_button_title">Buton integrat de introducere vocală</string>
     <string name="nm_voice_input_button_sub">Dezactivat implicit; folosește dictarea tastaturii pentru voce în text sau activează-l pentru a deschide panoul vocal integrat</string>
     <string name="nm_psync_title">Sincronizează furnizorii API între dispozitivele mele</string>
-    <string name="nm_psync_caption">Adresele API, modelele și cheile tale sunt criptate cu AES-256-GCM în nanoMuse Cloud pentru a fi partajate între toate dispozitivele conectate. Adresele locale loopback și conectările OAuth rămân pe acest dispozitiv.</string>
+    <string name="nm_psync_caption">Adresele API, modelele și cheile tale sunt criptate cu AES-256-GCM în Peacock Mythos Cloud pentru a fi partajate între toate dispozitivele conectate. Adresele locale loopback și conectările OAuth rămân pe acest dispozitiv.</string>
     <string name="nm_psync_sign_in">Conectează-te pentru a sincroniza.</string>
     <string name="nm_psync_kept">%1$d sincronizați până acum.</string>
     <string name="nm_psync_on_toast">Activat. Furnizorii tăi API sunt în curs de sincronizare.</string>
-    <string name="nm_psync_off_toast">Dezactivat. Furnizorii API sincronizați au fost șterși din nanoMuse Cloud.</string>
-    <string name="nm_psync_off_confirm">Dezactivarea șterge imediat toți furnizorii API sincronizați din nanoMuse Cloud. Configurările locale de pe fiecare dispozitiv rămân.</string>
+    <string name="nm_psync_off_toast">Dezactivat. Furnizorii API sincronizați au fost șterși din Peacock Mythos Cloud.</string>
+    <string name="nm_psync_off_confirm">Dezactivarea șterge imediat toți furnizorii API sincronizați din Peacock Mythos Cloud. Configurările locale de pe fiecare dispozitiv rămân.</string>
     <string name="nm_psync_turn_off">Dezactivează</string>
     <string name="nm_psync_delete">Șterge furnizorii API sincronizați</string>
-    <string name="nm_psync_delete_sub">Elimină copiile criptate din nanoMuse Cloud. Fiecare dispozitiv păstrează ce are deja; sincronizarea rămâne activă.</string>
-    <string name="nm_psync_delete_confirm">Furnizorii API sincronizați și cheile criptate vor fi șterși din nanoMuse Cloud. Configurările de pe dispozitivele tale rămân neschimbate.</string>
+    <string name="nm_psync_delete_sub">Elimină copiile criptate din Peacock Mythos Cloud. Fiecare dispozitiv păstrează ce are deja; sincronizarea rămâne activă.</string>
+    <string name="nm_psync_delete_confirm">Furnizorii API sincronizați și cheile criptate vor fi șterși din Peacock Mythos Cloud. Configurările de pe dispozitivele tale rămân neschimbate.</string>
     <string name="nm_psync_deleted">Furnizorii API sincronizați au fost șterși.</string>
 
     <string name="nm_data_deleted_simple">Înregistrările salvate au fost șterse.</string>
     <string name="nm_data_keep_on">Păstrează activat</string>
     <string name="nm_data_off_action">Dezactivează</string>
     <string name="nm_data_off_confirm">Dezactivarea trece contul de la cota gratuită nelimitată la cota gratuită limitată standard. O poți reactiva oricând. Dezactivezi oricum?</string>
-    <string name="nm_data_off_title">Dezactivezi „Ajută la îmbunătățirea nanoMuse”?</string>
+    <string name="nm_data_off_title">Dezactivezi „Ajută la îmbunătățirea Peacock Mythos”?</string>
     <string name="nm_hands_overlay_scale_title">Dimensiunea previzualizării flotante</string>
     <string name="nm_sync_media_sub">Activat implicit. Sincronizează fotografiile, capturile de ecran și fișierele audio și video din conversații între dispozitive. Dezactivează pentru a sincroniza doar textul și numele fișierelor.</string>
     <string name="nm_sync_media_title">Sincronizează imagini și fișiere media</string>

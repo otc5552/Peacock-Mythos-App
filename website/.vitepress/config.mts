@@ -1,4 +1,4 @@
-// The nanoMuse docs site: VitePress over ../docs. Nothing is copied — the pages under
+// The Peacock Mythos docs site: VitePress over ../docs. Nothing is copied — the pages under
 // docs/ are the source, and this file only says how they are arranged and where the
 // links that leave docs/ go.
 //
@@ -101,11 +101,11 @@ const useIt: DefaultTheme.SidebarItem[] = [
 ]
 
 const runIt: DefaultTheme.SidebarItem[] = [
-  { text: 'Run nanoMuse yourself', link: '/self-hosting' },
+  { text: 'Run Peacock Mythos yourself', link: '/self-hosting' },
   { text: 'The runtime in Docker', link: '/deployment' },
   { text: 'Configuration', link: '/configuration' },
   { text: 'Task budgets', link: '/runtime-budgets' },
-  { text: 'nanoMuse Cloud, the relay', link: '/cloud' },
+  { text: 'Peacock Mythos Cloud, the relay', link: '/cloud' },
 ]
 
 const understandIt: DefaultTheme.SidebarItem[] = [
@@ -115,7 +115,7 @@ const understandIt: DefaultTheme.SidebarItem[] = [
   { text: 'What stays on a phone, and whose it is', link: '/sync' },
   { text: 'The hub', link: '/hub' },
   { text: 'Design: how it looks, and why', link: '/design' },
-  { text: 'nanoMuse on DeepSeek Harness', link: '/harness' },
+  { text: 'Peacock Mythos on DeepSeek Harness', link: '/harness' },
   { text: 'The phone’s own capabilities', link: '/device' },
   { text: 'The app, as designed', link: '/app' },
   { text: 'The local runtime on the phone', link: '/local-runtime' },
@@ -165,11 +165,11 @@ const zhUseIt: DefaultTheme.SidebarItem[] = [
 ]
 
 const zhRunIt: DefaultTheme.SidebarItem[] = [
-  { text: '自己运行 nanoMuse', link: '/zh/self-hosting' },
+  { text: '自己运行 Peacock Mythos', link: '/zh/self-hosting' },
   { text: '用 Docker 部署运行时', link: '/zh/deployment' },
   { text: '配置', link: '/zh/configuration' },
   { text: '任务预算', link: '/zh/runtime-budgets' },
-  { text: 'nanoMuse Cloud：中继', link: '/zh/cloud' },
+  { text: 'Peacock Mythos Cloud：中继', link: '/zh/cloud' },
 ]
 
 const zhUnderstandIt: DefaultTheme.SidebarItem[] = [
@@ -200,7 +200,7 @@ const zhContribute: DefaultTheme.SidebarItem[] = [
 ]
 
 export default defineConfig({
-  title: 'nanoMuse',
+  title: 'Peacock Mythos',
   description: 'An open-source personal agent for every device you own.',
   lang: 'en',
   base,
@@ -216,7 +216,7 @@ export default defineConfig({
       label: 'English',
       lang: 'en',
       themeConfig: {
-        siteTitle: 'nanoMuse docs',
+        siteTitle: 'Peacock Mythos docs',
         // Home and Try it are the project site and the demo, the same two the homepage's bar has.
         nav: [
           { text: 'Home', link: 'https://nanomuse.cn/' },
@@ -236,8 +236,8 @@ export default defineConfig({
         outline: { level: [2, 3], label: 'On this page' },
         editLink: { pattern: `${REPO}/edit/main/docs/:path`, text: 'Edit this page on GitHub' },
         footer: {
-          message: 'GPL-3.0-or-later. nanoMuse is an independent community project, not affiliated with Meta.',
-          copyright: 'The nanoMuse contributors',
+          message: 'GPL-3.0-or-later. Peacock Mythos is an independent community project, not affiliated with Meta.',
+          copyright: 'The Peacock Mythos contributors',
         },
         langMenuLabel: 'Change language',
       },
@@ -246,10 +246,10 @@ export default defineConfig({
       label: '简体中文',
       lang: 'zh-Hans',
       link: '/zh/',
-      title: 'nanoMuse',
+      title: 'Peacock Mythos',
       description: '开源的个人智能体，面向你的每一台设备。',
       themeConfig: {
-        siteTitle: 'nanoMuse 文档',
+        siteTitle: 'Peacock Mythos 文档',
         nav: [
           { text: '首页', link: 'https://nanomuse.cn/' },
           { text: '试一试', link: 'https://demo.nanomuse.dev/' },
@@ -284,8 +284,8 @@ export default defineConfig({
           code: '404',
         },
         footer: {
-          message: 'GPL-3.0-or-later。nanoMuse 是独立的社区项目，与 Meta 无关。',
-          copyright: 'nanoMuse 贡献者',
+          message: 'GPL-3.0-or-later。Peacock Mythos 是独立的社区项目，与 Meta 无关。',
+          copyright: 'Peacock Mythos 贡献者',
         },
       },
     },
@@ -298,7 +298,7 @@ export default defineConfig({
     resolve: { alias: [{ find: /^vue(\/.*)?$/, replacement: `${fileURLToPath(new URL('../node_modules/vue', import.meta.url))}$1` }] },
   },
   head: [
-    ['link', { rel: 'icon', type: 'image/svg+xml', href: `${base}nanomuse-icon.svg` }],
+    ['link', { rel: 'icon', type: 'image/svg+xml', href: `${base}peacock-mythos-icon.svg` }],
   ],
   // Internal links are checked at build time. The link_open rule below turns every link that
   // leaves docs/ into a GitHub URL, so nothing should remain here; add a pattern only for a

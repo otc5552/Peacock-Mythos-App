@@ -9,8 +9,8 @@ from typing import Any
 
 import pytest
 
-from nanomuse.channels.dingtalk import DingTalkChannel
-from nanomuse.channels.feishu import FeishuChannel
+from peacock_mythos.channels.dingtalk import DingTalkChannel
+from peacock_mythos.channels.feishu import FeishuChannel
 
 
 @pytest.mark.parametrize("channel", [DingTalkChannel, FeishuChannel])

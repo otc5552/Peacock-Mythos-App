@@ -75,7 +75,7 @@ data class SoulMetadata(
         const val DISPLAY_EMOJI = "🐾"
 
         val DEFAULT = SoulMetadata(
-            name = "nanoMuse",
+            name = "Peacock Mythos",
             // Default emoji is intentionally empty — UI uses the fixed
             // [displayEmoji] sparkle and [SoulMDParser.serialize] no longer
             // writes the `emoji:` line. The field is kept on the struct only
@@ -318,7 +318,7 @@ object SoulStore {
      * `SoulStore.defaultContent` byte-for-byte (74c0daf).
      */
     val DEFAULT_CONTENT: String = """---
-name: "nanoMuse"
+name: "Peacock Mythos"
 style: ""
 lang: "auto"
 ---
@@ -377,9 +377,9 @@ lang: "auto"
             tmp.delete()
         }
         _cachedMetadata.value = file.metadata
-        // nanoMuse: the agent's name is the account's — the other devices hear of a change
-        io.github.nanomuse.cloud.ProfileSync.changed()
-        io.github.nanomuse.sync.DocsSync.changed("soul")
+        // Peacock Mythos: the agent's name is the account's — the other devices hear of a change
+        io.github.peacockmythos.cloud.ProfileSync.changed()
+        io.github.peacockmythos.sync.DocsSync.changed("soul")
     }
 
     /**
@@ -485,7 +485,7 @@ object SystemPromptBuilder {
         val file = SoulStore.load(context)
         val name = (file?.metadata?.name ?: SoulMetadata.DEFAULT.name)
             .trim()
-            .ifEmpty { "nanoMuse" }
+            .ifEmpty { "Peacock Mythos" }
 
         val style = (file?.metadata?.style ?: "").trim()
 
@@ -526,7 +526,7 @@ object SystemPromptBuilder {
             return identityTrimmed + styleBlock(style) + "\n\n" + soulEditHint + "\n\n"
         }
 
-        // nanoMuse: soft length recommendation only — never drop the user's SOUL.md body silently.
+        // Peacock Mythos: soft length recommendation only — never drop the user's SOUL.md body silently.
         // Only apply a generous safety ceiling (16,000 chars) so extreme pastes cannot blow context.
         val check = SoulStore.isOverLimit(trimmed)
         if (check.isOverLimit) {

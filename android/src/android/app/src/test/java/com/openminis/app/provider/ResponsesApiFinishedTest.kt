@@ -1,6 +1,6 @@
 package com.openminis.app.provider
 
-import com.openminis.app.data.model.LLMError // nanoMuse: partial EOF enters bounded retry.
+import com.openminis.app.data.model.LLMError // Peacock Mythos: partial EOF enters bounded retry.
 import com.openminis.app.data.model.LLMMessage
 import com.openminis.app.data.model.LLMModel
 import com.openminis.app.data.model.LLMStreamChunk
@@ -41,7 +41,7 @@ class ResponsesApiFinishedTest {
 
     /** Streams against a provider configured for /v1/responses. */
     private fun responsesChunks(
-        body: String, received: MutableList<LLMStreamChunk> = mutableListOf(), // nanoMuse: preserve pre-error deltas.
+        body: String, received: MutableList<LLMStreamChunk> = mutableListOf(), // Peacock Mythos: preserve pre-error deltas.
     ): List<LLMStreamChunk> {
         server.enqueue(
             MockResponse()
@@ -135,7 +135,7 @@ class ResponsesApiFinishedTest {
     @Test
     fun `truncated responses stream still reports no finish reason`() {
         // Deltas then silence — a genuine drop, with no response.completed.
-        // nanoMuse: keep received content but make the interruption retryable.
+        // Peacock Mythos: keep received content but make the interruption retryable.
         val body = """
             data: {"type":"response.output_text.delta","delta":"partial reply "}
 

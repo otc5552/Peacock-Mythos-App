@@ -1,11 +1,11 @@
-# nanoMuse Desktop
+# Peacock Mythos Desktop
 
-The computer's Muse, in a window: nanoMuse built on
+The computer's Muse, in a window: Peacock Mythos built on
 [DeepSeek Harness](https://github.com/deepseek-ai/deepseek-harness) (`dsh`), laid out
 screen by screen in [desktop-muse.md](desktop-muse.md), with the account, the face,
 Hands on this computer's screen and Reach to every other device of the account as
 plugins ([harness.md](harness.md)). Windows 10+, macOS 12+, and Linux (x64 and arm64); one
-installer each, nothing to install first: the harness, the nanoMuse bundle and the
+installer each, nothing to install first: the harness, the Peacock Mythos bundle and the
 runtime for the hands are inside.
 
 Device authorization cards follow the selected light or dark appearance. In the
@@ -34,9 +34,9 @@ reason when you decline a chat approval.
 
 | | |
 | --- | --- |
-| Windows | `nanoMuse-Desktop-<version>-win-x64.exe` (NSIS; no certificate, so SmartScreen asks for *Run anyway*) |
-| macOS | `nanoMuse-Desktop-<version>-mac-arm64.dmg` / `-mac-x64.dmg` (and `.zip`); ad-hoc signed unless a release was signed and notarized, then *Open Anyway* once in System Settings → Privacy & Security |
-| Linux | `nanoMuse-Desktop-<version>-linux-x64.deb` / `-linux-arm64.deb` (preferred), plus x64 `.AppImage` / `.tar.gz`; see [Linux notes](#linux-notes) |
+| Windows | `Peacock Mythos-Desktop-<version>-win-x64.exe` (NSIS; no certificate, so SmartScreen asks for *Run anyway*) |
+| macOS | `Peacock Mythos-Desktop-<version>-mac-arm64.dmg` / `-mac-x64.dmg` (and `.zip`); ad-hoc signed unless a release was signed and notarized, then *Open Anyway* once in System Settings → Privacy & Security |
+| Linux | `Peacock Mythos-Desktop-<version>-linux-x64.deb` / `-linux-arm64.deb` (preferred), plus x64 `.AppImage` / `.tar.gz`; see [Linux notes](#linux-notes) |
 
 Every release carries them (`.github/workflows/desktop-app.yml`; `SHA256SUMS-desktop.txt`
 beside them). Windows releases also carry the update metadata electron-updater reads: `latest.yml`,
@@ -48,10 +48,10 @@ download mirror's [nanomuse.cn/dl/win/](https://nanomuse.cn/dl/win/), which move
 release only once its `latest.yml`, installer and `.blockmap` are all there and the installer's
 bytes match; until then it serves the previous release. The code is under
 [`harness/`](../harness/): the bundle of plugins in
-`harness/dsh-nanomuse`, the Electron shell in `harness/desktop`; how to build it yourself is
+`harness/dsh-peacock-mythos`, the Electron shell in `harness/desktop`; how to build it yourself is
 in [harness/README.md](../harness/README.md). Up to 0.1.29 the same installers wrapped the
 Python runtime and the web app in an Electron shell of their own (`desktop/app`) and the
-harness build shipped beside them as *nanoMuse Harness*; from 0.1.30 there is the one
+harness build shipped beside them as *Peacock Mythos Harness*; from 0.1.30 there is the one
 desktop, and it installs over the old one (same application id).
 
 
@@ -67,7 +67,7 @@ If the desktop host exits after startup, the app tries to restart it once. After
 
 ## Following public sources
 
-In Feed settings, *Public sources* lists accounts, projects, researchers, topics and websites nanoMuse can check for you. For example, mentioning a repository you maintain can start a watch for issues there. Repeated references can suggest a source for confirmation. A site can advertise its own RSS or Atom feed. You can follow, pause or dismiss individual sources. The first read establishes a baseline. With desktop running, daily preparation and chat check-ins enabled, a relevant new item can start a conversation in your main chat. Read the [source coverage](app.md#following-public-sources-over-time) for the research identifiers, polling intervals and limits.
+In Feed settings, *Public sources* lists accounts, projects, researchers, topics and websites Peacock Mythos can check for you. For example, mentioning a repository you maintain can start a watch for issues there. Repeated references can suggest a source for confirmation. A site can advertise its own RSS or Atom feed. You can follow, pause or dismiss individual sources. The first read establishes a baseline. With desktop running, daily preparation and chat check-ins enabled, a relevant new item can start a conversation in your main chat. Read the [source coverage](app.md#following-public-sources-over-time) for the research identifiers, polling intervals and limits.
 
 To also see these updates on your phone, turn on conversation sync for both devices. Sharing public updates is on by default in this computer’s Feed settings, unless you previously turned it off. Future messages based only on public evidence can then appear in the main chat of the same account. Older updates are not copied, and messages based on private sources stay on this computer.
 
@@ -113,19 +113,19 @@ mixed copies or stale installation registration need to be sorted out separately
 
 If you run a relay, Desktop can use its address. Follow [Running your own](cloud.md#running-your-own)
 to set up the server first. The example below needs your relay's HTTPS origin and the path
-to the installed `nanomuse-desktop.exe`; `relay.example` and the installation path are placeholders.
+to the installed `peacock-mythos-desktop.exe`; `relay.example` and the installation path are placeholders.
 Accounts, devices and server-side conversation history belong to each relay separately.
 An account on the hosted service does not become an account on a new relay.
 
-1. Choose **Quit** in nanoMuse, including its tray menu, and let it finish quitting.
+1. Choose **Quit** in Peacock Mythos, including its tray menu, and let it finish quitting.
    Closing the window can leave the app running. A second launch would then reuse that
    process, including its previous environment.
 2. Open PowerShell and start the app with your relay and a separate data directory:
 
    ```powershell
-   $env:NANOMUSE_CLOUD_URL = 'https://relay.example'
-   $env:NANOMUSE_DESKTOP_HOME = Join-Path $env:LOCALAPPDATA 'nanoMuse-self-hosted'
-   Start-Process -FilePath 'C:\Path\To\nanomuse-desktop.exe'
+   $env:PEACOCK_MYTHOS_CLOUD_URL = 'https://relay.example'
+   $env:PEACOCK_MYTHOS_DESKTOP_HOME = Join-Path $env:LOCALAPPDATA 'Peacock Mythos-self-hosted'
+   Start-Process -FilePath 'C:\Path\To\peacock-mythos-desktop.exe'
    ```
 
 3. Sign in or register on that relay. Keep the same data directory when launching it
@@ -134,7 +134,7 @@ An account on the hosted service does not become an account on a new relay.
    environment. A later launch from the Start menu does not inherit this example's
    variables; use the same commands for subsequent launches of this relay profile.
 
-The bundled profile uses `NANOMUSE_CLOUD_URL` as the `nanomuse-cloud` plugin's
+The bundled profile uses `PEACOCK_MYTHOS_CLOUD_URL` as the `peacock-mythos-cloud` plugin's
 `config.baseURL`. A saved override for that plugin in
 `<desktop-home>/profiles/nanomuse/cordis.patch.yml` is applied after the bundled profile
 and takes priority. If reusing a customised profile, remove that specific override or
@@ -142,18 +142,18 @@ set it to the same relay address. The separate home above starts with its own pr
 and credentials. Changing an own-key model provider's base URL does not change the
 account relay.
 
-The app's **Network** proxy setting bypasses nanoMuse Cloud, including the relay's
+The app's **Network** proxy setting bypasses Peacock Mythos Cloud, including the relay's
 sign-in, Hub and sync traffic. `DEFAULT_RELAY_HOST` in the shell's `proxy.ts` contributes
 to `NO_PROXY`; it does not select another relay. This launch option points Desktop at
 your server. It does not repair a connection reset on the hosted relay's network path.
 
 ## Using your own relay on Linux
 
-Fully quit nanoMuse, including its tray process, before launching the AppImage with your relay and a separate data directory:
+Fully quit Peacock Mythos, including its tray process, before launching the AppImage with your relay and a separate data directory:
 
 ```sh
-env NANOMUSE_CLOUD_URL='https://relay.example' \
-  NANOMUSE_DESKTOP_HOME="$HOME/.nanomuse/desktop-self-hosted" \
+env PEACOCK_MYTHOS_CLOUD_URL='https://relay.example' \
+  PEACOCK_MYTHOS_DESKTOP_HOME="$HOME/.nanomuse/desktop-self-hosted" \
   /path/to/nanoMuse.AppImage
 ```
 
@@ -168,7 +168,7 @@ right-click an editable field to cut, copy, paste or select all. The Edit menu a
 usual keyboard shortcuts also work. Page scripts cannot read the clipboard; pasting
 through the native menu or a keyboard shortcut is your explicit editing action.
 
-On first start, choose an example task, connect a model or skip that step, and start the conversation. The selected task is placed in the main chat composer when it is empty; an existing draft is kept. You can sign in to nanoMuse Cloud, sign in with ChatGPT, or add a provider key on the model page. A new Cloud account is offered a password, and macOS asks for the permissions the hands need.
+On first start, choose an example task, connect a model or skip that step, and start the conversation. The selected task is placed in the main chat composer when it is empty; an existing draft is kept. You can sign in to Peacock Mythos Cloud, sign in with ChatGPT, or add a provider key on the model page. A new Cloud account is offered a password, and macOS asks for the permissions the hands need.
 
 On Windows, ChatGPT sign-in and its status check can start a runtime through a recognized Node `.cmd` launcher, including the supported npm form. Other batch programs are refused; use the runtime executable or a supported Node launcher.
 
@@ -183,11 +183,11 @@ the Settings pages (Connectors, Computer use, File system access, Dictation,
 Permissions, Data controls with export and reset), a search box in the nav to
 find a setting by the words on it, the full-window first run. The agent
 is dsh's (its agent loop, tools, skills, goals, plan mode, compaction, sub-agents, MCP),
-speaking as nanoMuse through the `nanomuse` preset, with:
+speaking as Peacock Mythos through the `peacock-mythos` preset, with:
 
 - **the account**: a phone number or an e-mail and a code (or a password, with a friend's
-  invite code) against [nanoMuse Cloud](cloud.md); the key in dsh's credential store; the
-  account's models as the *nanoMuse Cloud* provider of the harness's own OpenAI-compatible
+  invite code) against [Peacock Mythos Cloud](cloud.md); the key in dsh's credential store; the
+  account's models as the *Peacock Mythos Cloud* provider of the harness's own OpenAI-compatible
   adapter (nothing of ours sits in the model path); Settings → Account is the whole account
   as the phone has it (the pool in yuan with the ways on when it runs low, the invite code,
   usage by kind and by model, the password, the devices holding a key, the timeline, deletion),
@@ -199,15 +199,15 @@ speaking as nanoMuse through the `nanomuse` preset, with:
   Linux builds do not; a clip the preview cannot play is refused there), previews it in the
   face's round frame, and plays it muted in a loop for every mood;
   it stays on this computer as `$DSH_HOME/nanomuse/avatar/own-clip.mp4`, is never sent to
-  nanoMuse Cloud, and *Default face* removes it (the fallback rule is in
+  Peacock Mythos Cloud, and *Default face* removes it (the fallback rule is in
   [avatar.md](avatar.md));
-- **Hands** on this computer: `nanomuse mcp` from the bundled runtime over stdio, the
+- **Hands** on this computer: `peacock-mythos mcp` from the bundled runtime over stdio, the
   runtime's `computer_screen` and `computer_act` tools with their approvals, so "what is
   on my screen?" and "open the settings and turn the volume down" work out of the box.
   The mouse, the keyboard and the screenshot are the app's own (`src/operator.ts`, a
   port of UI-TARS-desktop's operator on `@computer-use/nut-js`), answered to the runtime
-  over a loopback HTTP server with a per-launch token (`NANOMUSE_OPERATOR_URL` /
-  `NANOMUSE_OPERATOR_TOKEN` in the runtime's environment; `GET /info`, `POST
+  over a loopback HTTP server with a per-launch token (`PEACOCK_MYTHOS_OPERATOR_URL` /
+  `PEACOCK_MYTHOS_OPERATOR_TOKEN` in the runtime's environment; `GET /info`, `POST
   /screenshot`, `POST /execute`): one capture path and one pointer space on every
   platform, no `xdotool` or `pyautogui` needed, and coordinates that are pixels of the
   picture the model saw ([gui.md](gui.md#hands-on-the-computer-the-picture-is-the-unit)).
@@ -217,7 +217,7 @@ speaking as nanoMuse through the `nanomuse` preset, with:
   The connectors the runtime's `config.toml` turns on (mailbox, calendar, address book)
   arrive over the same server, and Settings → Connectors shows how to set each one up;
 - **the rooms**: Feed, Ideas, Goals and Library as the phone has them, kept by the host in
-  `nanomuse/rooms.json` and written by the agent in hidden chats (feed and ideas) or
+  `peacock_mythos/rooms.json` and written by the agent in hidden chats (feed and ideas) or
   chats of their own (goals, with the harness's schedule plugin for their automations;
   Library creations under `~/nanoMuse/Library`; every chat the plugin opens, for the person,
   for a batch of its own or for a task another device sent, starts in the `~/nanoMuse`
@@ -237,21 +237,21 @@ speaking as nanoMuse through the `nanomuse` preset, with:
   CLI, the run streams in with its tools, *Stop* ends it) and then the account's other computers',
   over the `coding.*` hub actions this computer announces too; a device card's *Coding
   agents* chip opens the page on that computer ([coding-agents.md](coding-agents.md)).
-- **Network** (Settings → nanoMuse Cloud → Network): one proxy for what the app sends out
+- **Network** (Settings → Peacock Mythos Cloud → Network): one proxy for what the app sends out
   (`http://host:port`, `https://`, `socks5://` or `socks5h://`, a `user:pass@` allowed and
   shown masked). Everything the dsh Host sends goes through it: your own keys, the ChatGPT
   sign-in's calls, *List models*, the pages the tools read, connectors, the update check,
-  and the hands' runtime (`nanomuse mcp` inherits the same variables). nanoMuse Cloud (the relay, the hub's WebSocket, the sync) and loopback never
+  and the hands' runtime (`peacock-mythos mcp` inherits the same variables). Peacock Mythos Cloud (the relay, the hub's WebSocket, the sync) and loopback never
   do. The shell keeps it in `desktop.json` (mode 0600, since the address may carry a
   password) next to *open at login* and puts it on the dsh
   Host's environment at start (`HTTP_PROXY`, `HTTPS_PROXY`, `ALL_PROXY` for SOCKS, `NO_PROXY`
   with `localhost,127.0.0.1,::1`, `cloud.nanomuse.cn` and the relay named by the trusted
-  `NANOMUSE_CLOUD_URL` launch setting, and
+  `PEACOCK_MYTHOS_CLOUD_URL` launch setting, and
   `NODE_USE_ENV_PROXY=1`, which is what makes Node's fetch read them), so it takes effect
   after a restart; *Restart now* under the row restarts the Host with the window up, and
   asks first when a reply, the hands, a task from another device or an approval is under
   way, as quitting does (two bullets down). A self-hosted relay is on
-  `NO_PROXY` when the shell was started with `NANOMUSE_CLOUD_URL`, the setting the plugin
+  `NO_PROXY` when the shell was started with `PEACOCK_MYTHOS_CLOUD_URL`, the setting the plugin
   reads too. The
   phones have the same setting in the provider form, the web app in the own-key form, the
   runtime in `[llm] proxy` ([own-key.md](own-key.md#when-the-provider-cannot-be-reached));
@@ -283,7 +283,7 @@ speaking as nanoMuse through the `nanomuse` preset, with:
   fails, the restart is cancelled and the work gate is opened again.
 - **Each model call tells the account's record where it sat** (relay 0.31). The harness's
   model adapter sends a provider's headers the same on every request, and a call's
-  provenance changes with each, so the `nanoMuse Cloud` provider row points at a loopback
+  provenance changes with each, so the `Peacock Mythos Cloud` provider row points at a loopback
   door of the plugin's own (`http://127.0.0.1:<port>/v1`). The door asks for the port it had
   at the last start (kept in the plugin's state as `doorPort`), so the row is right as it is;
   when that port is taken, or the row was written by 1.0.7 and names the relay itself, the row
@@ -291,8 +291,8 @@ speaking as nanoMuse through the `nanomuse` preset, with:
   where waiting for the write held the Host before it announced its address (1.0.8, #701).
   The door sends a request on only when it carries the
   account's own key (anything else is a 401 here, as it would be at the relay), with the
-  device, the platform (`X-NanoMuse-Platform: desktop`) and what the `llm/stream` hook
-  announced for that call: who started the turn (`X-NanoMuse-Run`: `person`, `schedule`,
+  device, the platform (`X-PeacockMythos-Platform: desktop`) and what the `llm/stream` hook
+  announced for that call: who started the turn (`X-PeacockMythos-Run`: `person`, `schedule`,
   `goal`, or `hub` for a task another device asked for), the turn's number and the step's
   within the conversation, and the hands' run and step while this computer's screen is being
   operated. The relay's reply streams back as it came, and the id the relay gave the turn is
@@ -332,7 +332,7 @@ show, under the turn that did not run, in the chat:
 - one sentence (*The free allowance is used up.*) and that your sign-in and your devices
   keep working whichever way you pick;
 - **your own model key**: the provider rows for where you are (the same rows as Settings →
-  nanoMuse Cloud, with *Add key* and *Get a key* inline), *Other providers and what each key
+  Peacock Mythos Cloud, with *Add key* and *Get a key* inline), *Other providers and what each key
   covers* folded under them, the list the relay sends with the refusal and with `/v1/me`
   (`spend.guidance`, [cloud.md](cloud.md#allowance)), not one written into the app, and
   the *Step-by-step guide* ([own-key.md](own-key.md));
@@ -343,7 +343,7 @@ show, under the turn that did not run, in the chat:
   the app's; its sentence is the app's too unless the relay's policy carries one (`star.text`,
   `star.text_zh`, up to 200 characters; a Chinese UI takes `text_zh`, else `text`;
   [cloud.md](cloud.md));
-- *Open Settings → nanoMuse Cloud* and *Try again* (the same words are sent again once a
+- *Open Settings → Peacock Mythos Cloud* and *Try again* (the same words are sent again once a
   way on is set up).
 
 The relay's other refusals are one plain sentence each, in the app's language, never the
@@ -353,34 +353,34 @@ status code or the JSON body:
 | --- | --- | --- |
 | `413` (the request is too big for the relay or the model's window) | *That message is too large for the model's window. Shorten it, leave out some attachments, or start a new chat.* | *New chat* |
 | `400 content_rejected` (the provider's content check declined the words; a provider's own `DataInspectionFailed` on your own key reads the same) | *The model provider's content check declined this request. Try different words, or start a new chat if it keeps happening: the words it objects to can be earlier in the conversation.* | *New chat*, *Try again* |
-| `401` (the key was retired elsewhere: a sign-out of every device, a deleted account) | *This sign-in is no longer valid. Sign in again under Settings → nanoMuse Cloud.* The desktop signs itself out at the same time, as it does when `/v1/me` answers 401. | *Sign in* |
-| `403` (the account is disabled, or the relay does not take it) | *This account cannot use nanoMuse Cloud right now.*, with the relay's own words under it | *Open Settings → nanoMuse Cloud* |
+| `401` (the key was retired elsewhere: a sign-out of every device, a deleted account) | *This sign-in is no longer valid. Sign in again under Settings → Peacock Mythos Cloud.* The desktop signs itself out at the same time, as it does when `/v1/me` answers 401. | *Sign in* |
+| `403` (the account is disabled, or the relay does not take it) | *This account cannot use Peacock Mythos Cloud right now.*, with the relay's own words under it | *Open Settings → Peacock Mythos Cloud* |
 | `429` without the allowance code (too many requests at once, the provider busy) | *Too many requests at once. Wait a moment and try again.*, with the relay's `retry_after` when it sent one | *Try again* |
 | `429 daily_cap` (a relay that sets a daily share) | *Today's share of the allowance is used up. It resets tomorrow.*, with the relay's own words under it | *Try again* |
-| `404 model_not_offered` | *nanoMuse Cloud does not offer that model any more.* | *Open Settings → nanoMuse Cloud* |
-| `5xx`, or no answer at all (connection refused, timeout) | *nanoMuse Cloud did not answer.* / *Could not reach nanoMuse Cloud. Check the connection and try again.* | *Try again* |
+| `404 model_not_offered` | *Peacock Mythos Cloud does not offer that model any more.* | *Open Settings → Peacock Mythos Cloud* |
+| `5xx`, or no answer at all (connection refused, timeout) | *Peacock Mythos Cloud did not answer.* / *Could not reach Peacock Mythos Cloud. Check the connection and try again.* | *Try again* |
 | `429 allowance_exhausted` with `paused: true` (relay 0.22: the operator paused the free allowance, [cloud.md](cloud.md#controls)) | the same allowance card, led by *The free allowance is paused on this relay for now, not used up. Your sign-in, your devices and what is left stay as they are.* | the ways on, *Try again* |
-| `503 service_paused` | *nanoMuse Cloud is paused by its operator for now; your sign-in and your data are kept. Try again later.* | *Try again* |
+| `503 service_paused` | *Peacock Mythos Cloud is paused by its operator for now; your sign-in and your data are kept. Try again later.* | *Try again* |
 | `503 sync_paused` | *Conversation sync is paused on this relay for now; what is stored is kept and your devices keep working on their own.* | *Try again* |
 | `503 hub_paused` | *The device hub is paused on this relay for now; each device keeps working on its own.* | *Try again* |
-| `403 signup_closed` (at sign-in only) | the relay's own sentence: *New sign-ups are paused on this relay for now; existing accounts keep working.* | *Open Settings → nanoMuse Cloud* |
+| `403 signup_closed` (at sign-in only) | the relay's own sentence: *New sign-ups are paused on this relay for now; existing accounts keep working.* | *Open Settings → Peacock Mythos Cloud* |
 
 A refusal is not retried: before 0.1.40 the harness took the relay's `429` for a rate
 limit and tried five more times (about twenty seconds) before the raw reply appeared; now
 the card is there at once. A turn on your own key that a provider refused gets the same
 shape: one sentence by the kind of failure, what came back folded under *What came back*.
 The pieces are `src/refusals.ts` (the host reads the relay's reply on the `llm/stream`
-waterfall and rewrites the failure to `nanomuse/<kind>`) and the chat's `turn-error` seat in
+waterfall and rewrites the failure to `peacock_mythos/<kind>`) and the chat's `turn-error` seat in
 `src/client/RefusalCard.tsx`.
 
 The pages outside the chat that talk to the relay (sign-in, the models list, the account
 sheet, the avatar studio, the connectors, the devices) follow the same rule for the common
-cases: the relay out of reach says *nanoMuse Cloud could not be reached. Check the connection
-and try again.*, a deadline passed *nanoMuse Cloud did not answer in time. Try again in a
+cases: the relay out of reach says *Peacock Mythos Cloud could not be reached. Check the connection
+and try again.*, a deadline passed *Peacock Mythos Cloud did not answer in time. Try again in a
 moment.*, a `429` *Too many requests just now. Wait a moment and try again.*, a `401` *Not
-signed in to nanoMuse Cloud, or the sign-in has expired. Sign in again.*, a `5xx` *nanoMuse
+signed in to Peacock Mythos Cloud, or the sign-in has expired. Sign in again.*, a `5xx` *Peacock Mythos
 Cloud ran into a problem (503). Try again in a minute.* with the status; and when the
-desktop's own host on loopback does not answer at all, *This computer's nanoMuse is not
+desktop's own host on loopback does not answer at all, *This computer's Peacock Mythos is not
 answering. Restart the app and try again.* Anything else reads *That did not work:* with the
 message as it came (`failureText` in `src/client/api.ts`; the host turns a `fetch failed` or
 a timeout on its side into the codes `unreachable` 503 and `timeout` 504).
@@ -452,24 +452,24 @@ The development desktop smoke test imports Electron through a file URL on Window
 
 Closing the window while its page loads no longer reports a startup failure or quits the app. A page load that fails while the window remains open still reports its error.
 
-`~/.nanomuse/desktop` (`NANOMUSE_DESKTOP_HOME` moves it) is the app's dsh home: the
+`~/.nanomuse/desktop` (`PEACOCK_MYTHOS_DESKTOP_HOME` moves it) is the app's dsh home: the
 profile under `profiles/nanomuse` (the bundle list, the person's own `cordis.patch.yml`
-where Settings and the sign-in write the `nanoMuse Cloud` provider), dsh's credential
+where Settings and the sign-in write the `Peacock Mythos Cloud` provider), dsh's credential
 store with the account key, the sessions, `desktop.log` with the shell's and the Host's
 lines, and `port`, the loopback port the Host had last time, tried first on the next
 launch (then 38421, then any free one) so the window's origin, and with it everything
 the browser side keeps in that origin's storage, stays the same from launch to launch. A
-home kept by nanoMuse Harness 0.1.28–0.1.29 under `~/.nanomuse/harness`
-is taken over once. `NANOMUSE_CLOUD_URL` points the account at another relay;
-`NANOMUSE_PY` points the preset at another runtime for the hands. The CLI's own `~/.dsh`
-is not touched. `nanomuse/hands.json` under the home (mode 0600) is the hands model as
+home kept by Peacock Mythos Harness 0.1.28–0.1.29 under `~/.nanomuse/harness`
+is taken over once. `PEACOCK_MYTHOS_CLOUD_URL` points the account at another relay;
+`PEACOCK_MYTHOS_PY` points the preset at another runtime for the hands. The CLI's own `~/.dsh`
+is not touched. `peacock_mythos/hands.json` under the home (mode 0600) is the hands model as
 Settings → Models resolves it (provider, model, base URL and the key), the same values
-the plugin hands the runtime as its `NANOMUSE_GUI_*` environment. Since 0.1.41 the hands'
-MCP client is mounted by the plugin itself (`dsh-nanomuse/hands-tools`) rather than by a
+the plugin hands the runtime as its `PEACOCK_MYTHOS_GUI_*` environment. Since 0.1.41 the hands'
+MCP client is mounted by the plugin itself (`dsh-peacock-mythos/hands-tools`) rather than by a
 fixed preset row: a change under *Operating the screen* disposes the client and starts
-`nanomuse mcp` again with the new environment, so it takes effect without a restart (a
+`peacock-mythos mcp` again with the new environment, so it takes effect without a restart (a
 hands call in flight finishes first). The file is removed when nothing is configured;
-`nanomuse/rooms.json` keeps the rooms (feed, goals with their steps and progress, which
+`peacock_mythos/rooms.json` keeps the rooms (feed, goals with their steps and progress, which
 ideas were tried, the library index, memory).
 
 On Windows, the Computer use checks in Settings can start a runtime through a recognized Node `.cmd` launcher, including the supported npm form. Arbitrary batch programs, including wrappers that invoke Python directly, are refused; use the runtime executable or a supported Node launcher.
@@ -479,8 +479,8 @@ copy is kept as `desktop.json.bak`: a save that fails (a full disk, a crash) lea
 last good settings, and a damaged file is replaced from the copy at the next start. Both
 are readable by the owner alone, as the proxy address may carry a password. *Download your
 agent data* writes its zip one file at a time, leaves out links, anything over 64 MB,
-and credential stores (`nanomuse/hands.json`, `nanomuse/connectors.json`, backup copies,
-and unknown files under `nanomuse/`), and removes a password from the proxy address in
+and credential stores (`peacock_mythos/hands.json`, `peacock_mythos/connectors.json`, backup copies,
+and unknown files under `peacock_mythos/`), and removes a password from the proxy address in
 the `desktop.json` it packs. It stops instead of producing an invalid zip if the export
 exceeds 65,000 files or 3 GiB.
 
@@ -501,7 +501,7 @@ successful pull continues from the saved cursor.
 
 The preset also includes `skill-creator`, a guide for writing and checking reusable skills. Its model-neutral instructions are shared with Android and the Python runtime. Both bundled guides load only when requested and do not change approval permissions.
 
-The nanoMuse preset includes a `nanomuse-desktop` skill. Its description appears in the
+The Peacock Mythos preset includes a `peacock-mythos-desktop` skill. Its description appears in the
 native DeepSeek Harness skill catalog; the `skill` tool loads its full guide only when
 needed. Ask how to connect a second-brain folder or configure a desktop capability, and
 the agent has local instructions for the current desktop instead of searching app source.
@@ -517,10 +517,10 @@ settings without an agent-facing tool stay in their existing settings pages.
 ## Models
 
 Settings → Models, right after General, is one row per thing a model does: *Chat*,
-*Operating the screen*, *Making pictures*, *Making clips*. Each picker lists nanoMuse Cloud
+*Operating the screen*, *Making pictures*, *Making clips*. Each picker lists Peacock Mythos Cloud
 first while you are signed in only when the relay's live menu covers that row, its
 lane-specific recommendation marked, then one group per provider
-you added under Settings → nanoMuse Cloud, each group holding only the models that can do
+you added under Settings → Peacock Mythos Cloud, each group holding only the models that can do
 that row's job (the screen needs a model that sees images; the hands speak OpenAI's shape,
 so an Anthropic or native Gemini key is named under the row but not listed). A row nothing
 can do shows one sentence naming who could and *Add a provider*.
@@ -531,18 +531,18 @@ that row and your current choice first, with *Show {n} more* at the foot of the 
 the lists hold more than eight models in all, a *Search models* field at the top filters
 every group by model id or name as you type (*No model matches* when nothing does). Esc
 or a click outside closes the panel; the same picker serves Settings → Media. The folding
-and the search live in `harness/dsh-nanomuse/src/client/model-list.ts`, checked by
+and the search live in `harness/dsh-peacock-mythos/src/client/model-list.ts`, checked by
 `tests/model-list.test.mjs`. If you trim a provider's `models` catalog in the `llm-pi-ai`
 settings (or pass `catalogOnly: true` to `POST /nanomuse/cloud/providers/save`), the
 desktop keeps that trimmed chat model list in `cloud.json`, the model pickers, across
 restarts and across later key updates instead of merging the full `/models` list back in.
 
 What a row uses when you have not chosen: the provider new chats answer through, when it
-is one of your own and has a model for the job (its catalogue default); else nanoMuse
+is one of your own and has a model for the job (its catalogue default); else Peacock Mythos
 Cloud while signed in only when its live menu offers the job; else the first of your
 providers that can. Version 1.0.10 uses the [Cloud web tools](cloud.md) for hosted pictures and character video. The three rows that
 follow this order have *Automatic* as their first entry, with the row saying what it gives
-right now (*Currently nanoMuse Cloud · qwen3.5-397b-a17b* for screen operation, say); pick it to drop a choice you
+right now (*Currently Peacock Mythos Cloud · qwen3.5-397b-a17b* for screen operation, say); pick it to drop a choice you
 made and let the row follow the order again. A chat pick is the default for new chats and
 moves the main chat with it (*Applies to the main chat and to new chats; a side chat keeps
 its model.*); a side chat keeps the model it was given, and the same pick twice writes
@@ -558,7 +558,7 @@ explicitly enabled its legacy DashScope media proxy). Hosted character video tak
 
 After you save a key, a small card asks *Use it for* with a toggle per thing the key can
 handle, all on; *Use it* switches those rows to that provider, *Not now* changes nothing.
-When a model of your own fails under a turn, the card offers *Use nanoMuse Cloud this
+When a model of your own fails under a turn, the card offers *Use Peacock Mythos Cloud this
 time* while signed in: that one message is sent again through the account and the chat
 goes back to its model when the turn ends; the Models page stays as it was. *Use it* with
 chat ticked moves the main chat too. Nothing falls
@@ -570,12 +570,12 @@ because of that setting and keeps the original error under *What came back*. Ret
 after the model configuration is corrected, or open Settings → Models to choose
 another model. Starting a new chat does not correct an invalid output setting.
 
-While signed in, the page starts with one switch, *Use nanoMuse Cloud models*. Off, the
+While signed in, the page starts with one switch, *Use Peacock Mythos Cloud models*. Off, the
 account's models leave every picker and the automatic order, the harness's side calls (a
 chat's title, a compaction) run on the chat row's own model instead, and a chat that still
 sits on a Cloud model is not sent: a card says so and offers another model, a new chat, or
-*Use nanoMuse Cloud this time*, the only thing that spends the allowance while the switch
-is off. You stay signed in; sync, your devices and Settings → nanoMuse Cloud keep working.
+*Use Peacock Mythos Cloud this time*, the only thing that spends the allowance while the switch
+is off. You stay signed in; sync, your devices and Settings → Peacock Mythos Cloud keep working.
 Switching off while the chat row is the account's moves that row to your own chat model
 when you have one; when you have none, the switch is refused with one sentence under it and
 stays on, since nothing else could answer (the same rule on every client). The rule holds the
@@ -583,10 +583,10 @@ other way round too: removing the last own key while the switch is off puts the 
 models back on and the chat row on the account's chat model, and the key's row says so in one
 sentence; before 1.0.1 the chat fell onto dsh's stock default, which no key served.
 
-The profile's `node_modules/dsh-nanomuse` is a link (a junction on Windows) to the plugin
+The profile's `node_modules/dsh-peacock-mythos` is a link (a junction on Windows) to the plugin
 inside the installed app, rewritten at every launch whose install folder differs from the
-link's target: an update that moved the app, say from `Programs\nanoMuse\nanomuse-desktop`
-to `Programs\nanomuse-desktop`, leaves a link pointing nowhere, and 0.1.39 could not start
+link's target: an update that moved the app, say from `Programs\Peacock Mythos\peacock-mythos-desktop`
+to `Programs\peacock-mythos-desktop`, leaves a link pointing nowhere, and 0.1.39 could not start
 over it (`EEXIST: file already exists, symlink …` in `desktop.log`). Since 0.1.40 the stale
 link is removed as a link and remade; should that still fail, the message names the path to
 remove by hand. An entry the file system reports as busy, as the installer still holds it
@@ -594,21 +594,21 @@ just after an in-app update, is tried again for about a second before the start 
 as failed.
 
 On Windows, read-only and workspace-write PowerShell commands run through DSH's restricted-token
-ACL sandbox. Because the Electron-hosted process has no console of its own, nanoMuse puts a
+ACL sandbox. Because the Electron-hosted process has no console of its own, Peacock Mythos puts a
 short-lived Node-mode trampoline in front of that exact runner and gives it a windowless (or
 hidden fallback) console before the token is restricted. The PowerShell child inherits the
 console instead of failing during DLL initialization with `0xC0000142`, including after a
 temporary sandbox directory has been cleaned and recreated. The trampoline does not weaken the
 ACL policy and is not used for full-access commands.
 
-Before starting the Windows host, nanoMuse checks whether a fresh child of the inherited
+Before starting the Windows host, Peacock Mythos checks whether a fresh child of the inherited
 temporary directory accepts the sandbox's Low integrity label. If that fails, it tries an
 app-specific directory under local app data, then the desktop's user-data directory. Only
 the host's `TEMP`, `TMP` and `TMPDIR` change; Windows account settings, existing files and
 sandbox restrictions stay unchanged. `desktop.log` records each rejected path, the failed
 stage and error code. If no candidate works, sandbox commands remain blocked: choose a
 writable Windows temporary directory that supports Low integrity labels, fully quit
-nanoMuse, then restart it. Closing the window alone can leave the host running.
+Peacock Mythos, then restart it. Closing the window alone can leave the host running.
 
 A first start can be slow, on Windows in particular. The Host prints its address only once
 every plugin of the profile has been loaded, and a fresh install has some 20 000 files under
@@ -624,15 +624,15 @@ is still starting. `desktop.log` carries `host: ready after N min` when a start 
 than half a minute. A second start is quicker, since the files have been checked once;
 should every start stay slow, excluding the install folder from real-time scanning helps.
 
-Edits to an own-key provider in Advanced model settings survive app restarts. Removing its provider row removes the saved nanoMuse source and moves the chat selection to another available source; saved keys stay in the credential vault. A chat-model list loaded empty from configuration disables that source instead of restoring the default catalog, while image and video entries remain. The host can refuse deletion of a custom source's last model; remove the provider row to disable that source. To remove a source and its key together, use Settings → Account. Use Settings → Models to choose another source or switch nanoMuse Cloud models off.
+Edits to an own-key provider in Advanced model settings survive app restarts. Removing its provider row removes the saved Peacock Mythos source and moves the chat selection to another available source; saved keys stay in the credential vault. A chat-model list loaded empty from configuration disables that source instead of restoring the default catalog, while image and video entries remain. The host can refuse deletion of a custom source's last model; remove the provider row to disable that source. To remove a source and its key together, use Settings → Account. Use Settings → Models to choose another source or switch Peacock Mythos Cloud models off.
 
 ## macOS permissions
 
 The hands need two things from macOS: *Screen Recording* for the screenshots and
 *Accessibility* for the mouse and the keyboard. Since 0.1.38 both belong to a small app of
-their own, **nanoMuse Computer Use** (`nanoMuse.app/Contents/Helpers/nanoMuse Computer
-Use.app`, bundle id `io.github.nanomuse.desktop.computer-use`): that is the row you switch
-on in System Settings → Privacy & Security → Screen Recording and → Accessibility. nanoMuse
+their own, **Peacock Mythos Computer Use** (`Peacock Mythos.app/Contents/Helpers/nanoMuse Computer
+Use.app`, bundle id `io.github.peacockmythos.desktop.computer-use`): that is the row you switch
+on in System Settings → Privacy & Security → Screen Recording and → Accessibility. Peacock Mythos
 Desktop itself holds neither.
 
 Why a second app. macOS attributes a permission request to the *responsible process*, the
@@ -655,30 +655,30 @@ Screen Recording granted, which 0.1.39 logged as `helper screenshot failed (no s
 noImage)` and then covered with a `desktopCapturer` frame that was black or stale. The app
 starts the helper at launch (to read the grants and to ask for the missing ones) and
 quits it when it quits; the helper also leaves on its own when the app is gone. It has no
-window and no Dock icon; Activity Monitor lists it as *nanoMuse Computer Use*.
+window and no Dock icon; Activity Monitor lists it as *Peacock Mythos Computer Use*.
 
 If the helper quits during a click or drag, its next launch checks the recorded mouse button. It releases the button if it is still down. If Accessibility permission was removed, restore it so the next action can finish the release.
 
 What you do, once, on a Mac that has not granted anything yet (checked on macOS 27.0.1,
 Apple silicon):
 
-1. Open nanoMuse from the Applications folder (drag it there from the disk image first; see
+1. Open Peacock Mythos from the Applications folder (drag it there from the disk image first; see
    *The quarantine flag* below). Settings → Computer use → Permissions, or the first time the
    hands are about to be used: a short dialog of ours says what is being asked and why.
-2. **Screen Recording.** The system's dialog appears (*"nanoMuse Computer Use" would like to
+2. **Screen Recording.** The system's dialog appears (*"Peacock Mythos Computer Use" would like to
    record this computer's screen and audio*) with *Open System Settings*. The pane (called
-   *Screen & System Audio Recording* on macOS 15 and later) lists **nanoMuse Computer Use**;
+   *Screen & System Audio Recording* on macOS 15 and later) lists **Peacock Mythos Computer Use**;
    switch it on. macOS may offer to *Quit & Reopen* the helper: either answer is fine, the
    app starts the helper again by itself and the next screenshot is the real screen. Nothing
-   of nanoMuse itself restarts; the conversation goes on.
-3. **Accessibility.** The system's dialog again, then the switch next to **nanoMuse Computer
+   of Peacock Mythos itself restarts; the conversation goes on.
+3. **Accessibility.** The system's dialog again, then the switch next to **Peacock Mythos Computer
    Use** in the Accessibility pane; macOS asks for your password or Touch ID to flip it. It
    takes effect at once.
 
 The Permissions page shows both rows live, names the helper as the thing to switch on, and
 its *Try it* buttons take a test screenshot and move the mouse through the real chain (the
 app → the runtime → the helper), so what passes there passes in a chat. Switch a grant off in
-the pane and the hands say so on their next step: *macOS: switch on nanoMuse Computer Use
+the pane and the hands say so on their next step: *macOS: switch on Peacock Mythos Computer Use
 under System Settings → Privacy & Security → Screen Recording. The helper restarts by itself;
 the app does not need to.* (`403` from the operator; the runtime never falls back to `mss` or
 `screencapture`).
@@ -696,15 +696,15 @@ system's own dialog (`CGRequestScreenCaptureAccess`) plus the deep link to the p
 never takes a `desktopCapturer` frame in the helper's place, since a black or stale picture would
 reach the model as if it were the screen. What the chat and `computer_screen` say instead:
 
-- Screen Recording missing for the helper: *macOS: switch on nanoMuse Computer Use under
+- Screen Recording missing for the helper: *macOS: switch on Peacock Mythos Computer Use under
   System Settings → Privacy & Security → Screen Recording. The helper restarts by itself; the
   app does not need to.* (the `403`; Settings → Computer use says the same).
-- ScreenCaptureKit failed with the grant in place: *no screenshot: nanoMuse Computer Use
+- ScreenCaptureKit failed with the grant in place: *no screenshot: Peacock Mythos Computer Use
   could not take the picture: ScreenCaptureKit userDeclined (-3801): …*, the
   SCK error by name and code, followed by the system's text (`noDisplayList`,
   `failedToStart`, `internalError`, …; a reader can look the code up).
 - The helper did not start (quarantine kept, no port, App Translocation): *no screenshot:
-  nanoMuse Computer Use did not start (…)* with the reason the `helper:` log lines give;
+  Peacock Mythos Computer Use did not start (…)* with the reason the `helper:` log lines give;
   Settings → Computer use shows the same reason as *not available*.
 
 The pre-0.1.38 `desktopCapturer` path remains only for a build without the helper bundle
@@ -712,10 +712,10 @@ The pre-0.1.38 `desktopCapturer` path remains only for a build without the helpe
 
 **Checking it on a Mac.** `~/.nanomuse/desktop/desktop.log` has the chain:
 
-- `helper: nanoMuse Computer Use <version> (pid …) at http://127.0.0.1:… — screen granted,
+- `helper: Peacock Mythos Computer Use <version> (pid …) at http://127.0.0.1:… — screen granted,
   accessibility true, capture ScreenCaptureKit`: the helper is up and, on macOS 14+, says
   which path takes the picture (`CoreGraphics` on 12 and 13).
-- `permissions: accessibility=granted screen=granted (nanoMuse Computer Use <version>,
+- `permissions: accessibility=granted screen=granted (Peacock Mythos Computer Use <version>,
   capture ScreenCaptureKit)`: the grants as the app read them at launch; a `screen=denied`
   here with the switch on in the pane carries ScreenCaptureKit's reason after the version.
 - `operator: helper screenshot failed (…) — not falling back to desktopCapturer`: the
@@ -726,19 +726,19 @@ Then Settings → Computer use → *Try it*: the test screenshot is the helper's
 error above.
 
 **The quarantine flag.** The disk image you download carries macOS's quarantine flag, and so
-does every file copied out of it, the helper included. Opening nanoMuse settles the flag for
-nanoMuse (Gatekeeper's dialog, *Open Anyway*) but not for the helper, which LaunchServices
+does every file copied out of it, the helper included. Opening Peacock Mythos settles the flag for
+Peacock Mythos (Gatekeeper's dialog, *Open Anyway*) but not for the helper, which LaunchServices
 starts as an app of its own. A quarantined, unapproved helper is started from a *translocated*
 copy (a read-only mount under `/private/var/folders/…/AppTranslocation/<random>/d/` whose
 name changes on every launch), and Gatekeeper's own *could not verify* dialog can come up
 for it as well, with the helper never answering. That is what 0.1.38 did: the helper ran (Activity Monitor showed it),
-Accessibility could be granted, and no *nanoMuse Computer Use* row ever appeared in the
+Accessibility could be granted, and no *Peacock Mythos Computer Use* row ever appeared in the
 Screen Recording pane, because tccd had recorded a path that no longer existed. Since 0.1.39
 the app removes the flag from the helper before the first launch (`xattr -dr
 com.apple.quarantine` on `Contents/Helpers/nanoMuse Computer Use.app`; the log says
 `helper: removed the quarantine flag…`), after which the helper starts in place and its rows
 stay. This needs the bundle to be writable; your own copy in Applications is. Run from the
-disk image or straight from Downloads, nanoMuse itself is translocated, the helper cannot be
+disk image or straight from Downloads, Peacock Mythos itself is translocated, the helper cannot be
 fixed and is not started; the log says *move it to the Applications folder and open it
 again*, and the hands use the app's own path meanwhile (below).
 
@@ -758,23 +758,23 @@ More to know:
   and takes the window's picture through the helper too (`GET /windows`, `POST /window`;
   ScreenCaptureKit's `SCContentFilter(desktopIndependentWindow:)` on macOS 14+), so the
   helper's Screen Recording row covers it. The events are still posted from the runtime
-  (`CGEventPostToPid`), which macOS attributes to **nanoMuse** itself: window mode needs
-  the *nanoMuse* row in the Accessibility pane on top of the helper's two, and falls back to
+  (`CGEventPostToPid`), which macOS attributes to **Peacock Mythos** itself: window mode needs
+  the *Peacock Mythos* row in the Accessibility pane on top of the helper's two, and falls back to
   the whole screen with a notice when it is missing. Without the helper bundle the runtime
   captures windows itself (`CGWindowListCreateImage`; the runtime's log says `window mode:
-  the runtime captures windows itself …`) and needs the *nanoMuse* Screen Recording row as
+  the runtime captures windows itself …`) and needs the *Peacock Mythos* Screen Recording row as
   well. Settings → Computer use says whether window mode is available.
 - macOS 15 and later asks again from time to time whether an app that captures the screen
-  without the system's picker may go on; answer *Allow* for nanoMuse Computer Use.
+  without the system's picker may go on; answer *Allow* for Peacock Mythos Computer Use.
 - To start the permission flow over: `tccutil reset ScreenCapture
-  io.github.nanomuse.desktop.computer-use; tccutil reset Accessibility
-  io.github.nanomuse.desktop.computer-use`, then Settings → Computer use → Permissions again.
-  A grant left on *nanoMuse Desktop* / *nanoMuse* from an earlier version is used by window
+  io.github.peacockmythos.desktop.computer-use; tccutil reset Accessibility
+  io.github.peacockmythos.desktop.computer-use`, then Settings → Computer use → Permissions again.
+  A grant left on *Peacock Mythos Desktop* / *Peacock Mythos* from an earlier version is used by window
   mode only (above) and can otherwise be switched off.
 
 Without the helper bundle (a build without it, a development run before `build.sh`) the
-app works as before 0.1.38: the grants are nanoMuse Desktop's own
-(`io.github.nanomuse.desktop`), read through `@computer-use/node-mac-permissions` and
+app works as before 0.1.38: the grants are Peacock Mythos Desktop's own
+(`io.github.peacockmythos.desktop`), read through `@computer-use/node-mac-permissions` and
 `@computer-use/mac-screen-capture-permissions`, the picture comes from `desktopCapturer`
 and the input from `@computer-use/nut-js`, and a Screen Recording grant needs the app
 restarted (*Restart now*). A bundle that is there but did not start (the log's `helper:`
@@ -811,17 +811,17 @@ Developer ID Application certificate under the hardened runtime
 staples. The certificate is exported from Keychain Access as a `.p12` and base64-encoded;
 the App Store Connect key is the `.p8`'s text.
 
-The helper, *nanoMuse Computer Use.app*, is built on the macOS runner by
+The helper, *Peacock Mythos Computer Use.app*, is built on the macOS runner by
 `harness/desktop/mac/computer-use/build.sh` (plain `swiftc`, arm64 and x86_64 joined with
 `lipo`, deployment target macOS 12.3, the first with ScreenCaptureKit, which the binary
 links; the SCK capture runs on 14+, CoreGraphics before) before electron-builder copies it into
 `Contents/Helpers` (`mac.extraFiles` in `electron-builder.yml`). `package-mac.sh` signs it
 first, as a bundle of its own (same identity, hardened runtime, its own identifier
-`io.github.nanomuse.desktop.computer-use`, none of the app's entitlements) and then the
+`io.github.peacockmythos.desktop.computer-use`, none of the app's entitlements) and then the
 outer app. A local macOS build wants `build.sh` run before `npm run dist:dir`; without it
 electron-builder only warns that the source is missing and the app ships without the
 helper, on the pre-0.1.38 path. A Swift warning in the helper fails `build.sh`, as a
-warning in the iOS app fails its build: the helper is nanoMuse code.
+warning in the iOS app fails its build: the helper is Peacock Mythos code.
 
 ## Linux notes
 
@@ -875,7 +875,7 @@ warning in the iOS app fails its build: the helper is nanoMuse code.
   without a `DISPLAY`, which counts too.
 - **Hands on this computer** (X11). Nothing to grant: the app's own operator moves the
   pointer and types through libnut (XTEST) and takes the picture through Electron's
-  capturer, and the runtime's `nanomuse mcp` reaches it over loopback; no `xdotool`,
+  capturer, and the runtime's `peacock-mythos mcp` reaches it over loopback; no `xdotool`,
   `pyautogui` or `mss` is needed, and none is used while the app's operator answers. The
   pointer moves on the X display the app was started on (`DISPLAY`), in root pixels: on a
   HiDPI desktop that is the logical size × the scale factor (a 1920×1080 scale-2 display is

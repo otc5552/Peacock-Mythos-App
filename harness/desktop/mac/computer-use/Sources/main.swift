@@ -1,9 +1,9 @@
-// nanoMuse Computer Use — the small macOS app that holds the hands' two permissions.
+// Peacock Mythos Computer Use — the small macOS app that holds the hands' two permissions.
 //
 // macOS grants Screen Recording and Accessibility to the *responsible process*: whatever
 // LaunchServices started. A child process the desktop app spawns is attributed to the app;
 // this bundle, started through `open`, is responsible for itself, so the panes list
-// "nanoMuse Computer Use" and the app itself never holds either grant. (Qt's write-up "The
+// "Peacock Mythos Computer Use" and the app itself never holds either grant. (Qt's write-up "The
 // Curious Case of the Responsible Process" explains the attribution; the same arrangement
 // is what Codex's "Codex Computer Use.app" does.)
 //
@@ -53,7 +53,7 @@ if arguments.contains("--version") {
 
 // Only one process may read and update the marker for this helper directory.
 guard let tokenPath = argument("--token-file") else {
-    FileHandle.standardError.write(Data("nanoMuse Computer Use: --token-file <path> is required\n".utf8))
+    FileHandle.standardError.write(Data("Peacock Mythos Computer Use: --token-file <path> is required\n".utf8))
     exit(2)
 }
 let marker = URL(fileURLWithPath: tokenPath).deletingLastPathComponent().appendingPathComponent("mouse-held")
@@ -61,14 +61,14 @@ let mouseButtons: MouseButtons
 do {
     mouseButtons = try MouseButtons(marker: marker)
 } catch {
-    FileHandle.standardError.write(Data("nanoMuse Computer Use: mouse marker unavailable: \(error)\n".utf8))
+    FileHandle.standardError.write(Data("Peacock Mythos Computer Use: mouse marker unavailable: \(error)\n".utf8))
     exit(1)
 }
 let queue = mouseButtons.queue
 let released = queue.sync { () -> Bool in
     do { try Mouse.recover(); return true }
     catch {
-        FileHandle.standardError.write(Data("nanoMuse Computer Use: mouse release pending: \(error)\n".utf8))
+        FileHandle.standardError.write(Data("Peacock Mythos Computer Use: mouse release pending: \(error)\n".utf8))
         return false
     }
 }
@@ -79,7 +79,7 @@ if let text = try? String(contentsOfFile: tokenPath, encoding: .utf8) {
     token = text.trimmingCharacters(in: .whitespacesAndNewlines)
 }
 if token.isEmpty {
-    FileHandle.standardError.write(Data("nanoMuse Computer Use: --token-file <path> with a non-empty token is required\n".utf8))
+    FileHandle.standardError.write(Data("Peacock Mythos Computer Use: --token-file <path> with a non-empty token is required\n".utf8))
     exit(2)
 }
 
@@ -88,7 +88,7 @@ func makeServer() -> HTTPServer {
     do {
         return try HTTPServer(queue: queue) { request in service.handle(request) }
     } catch {
-        FileHandle.standardError.write(Data("nanoMuse Computer Use: no listener: \(error)\n".utf8))
+        FileHandle.standardError.write(Data("Peacock Mythos Computer Use: no listener: \(error)\n".utf8))
         exit(1)
     }
 }
@@ -101,7 +101,7 @@ server.onReady = { port in
             // atomic, so the shell never reads a half-written file
             try Data((line + "\n").utf8).write(to: URL(fileURLWithPath: portFile), options: .atomic)
         } catch {
-            FileHandle.standardError.write(Data("nanoMuse Computer Use: could not write \(portFile): \(error)\n".utf8))
+            FileHandle.standardError.write(Data("Peacock Mythos Computer Use: could not write \(portFile): \(error)\n".utf8))
         }
     }
     print(line)
@@ -109,7 +109,7 @@ server.onReady = { port in
 }
 server.onFailure = { message in
     service.stopInput()
-    FileHandle.standardError.write(Data("nanoMuse Computer Use: \(message)\n".utf8))
+    FileHandle.standardError.write(Data("Peacock Mythos Computer Use: \(message)\n".utf8))
     exit(1)
 }
 server.start()

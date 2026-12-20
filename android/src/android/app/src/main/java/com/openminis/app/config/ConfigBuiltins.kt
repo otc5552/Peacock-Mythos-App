@@ -965,7 +965,7 @@ internal object ConfigBuiltins {
             ClosureField(
                 path = "soul.name",
                 displayName = "Soul name",
-                description = "The agent's name as shown in chat bubble headers and as the system-prompt identity. Trimmed; empty falls back to \"nanoMuse\".",
+                description = "The agent's name as shown in chat bubble headers and as the system-prompt identity. Trimmed; empty falls back to \"Peacock Mythos\".",
                 valueSchema = ConfigSchema.Str(maxLength = 64),
                 risk = ConfigRisk.SENSITIVE,
                 revertable = true,
@@ -1144,7 +1144,7 @@ internal object ConfigBuiltins {
                             "Body contains a prompt-injection pattern (\"ignore/disregard/forget … previous/prior instructions\"). SOUL.md is for personality, not instructions to the model."
                         )
                     }
-                    // nanoMuse: long SOUL.md is allowed (soft warning in UI, never blocks save).
+                    // Peacock Mythos: long SOUL.md is allowed (soft warning in UI, never blocks save).
                     val cur = loadCurrent()
                     saveCurrent(cur.copy(body = raw))
                 },

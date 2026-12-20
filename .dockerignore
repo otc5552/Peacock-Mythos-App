@@ -1,5 +1,5 @@
 # What never enters a build context rooted here: the runtime image (Dockerfile) copies
-# pyproject.toml, README.md, LICENSE, nanomuse/ and config/config.example.toml; the showcase's
+# pyproject.toml, README.md, LICENSE, peacock_mythos/ and config/config.example.toml; the showcase's
 # Caddy image (demo/showcase/caddy/Dockerfile, built from this root too) copies demo/mobilegym/
 # and demo/showcase/site/. A pattern without `**/` matches at the root only (Go's
 # filepath.Match, not gitignore), so the caches are listed with it.
@@ -23,7 +23,7 @@ docs/
 dist/
 build/
 # the other trees: the Android and iPhone apps with their native builds, the desktop, the
-# relay, the web console's sources (its build is committed under nanomuse/server/static/),
+# relay, the web console's sources (its build is committed under peacock_mythos/server/static/),
 # the docs site, the project page
 android/
 harness/

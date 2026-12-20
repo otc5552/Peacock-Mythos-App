@@ -4,13 +4,13 @@ from __future__ import annotations
 
 from pathlib import Path
 
-from nanomuse.app import NanoMuseApp
-from nanomuse.cloud import CLOUD_KEY, DEFAULT_CHAT_MODEL, DEFAULT_GUI_MODEL, model_url
-from nanomuse.config import LLMSettings, Settings
-from nanomuse.llm.mock import MockLLM
-from nanomuse.llm.openai_chat import OpenAIChatLLM
-from nanomuse.llm.vision import model_takes_images
-from nanomuse.server.connections import PROVIDERS
+from peacock_mythos.app import NanoMuseApp
+from peacock_mythos.cloud import CLOUD_KEY, DEFAULT_CHAT_MODEL, DEFAULT_GUI_MODEL, model_url
+from peacock_mythos.config import LLMSettings, Settings
+from peacock_mythos.llm.mock import MockLLM
+from peacock_mythos.llm.openai_chat import OpenAIChatLLM
+from peacock_mythos.llm.vision import model_takes_images
+from peacock_mythos.server.connections import PROVIDERS
 from tests.test_phone import AutoApproveUI
 
 
@@ -94,9 +94,9 @@ def test_hands_model_shares_the_chat_models_proxy(settings: Settings):
 
 
 def test_llm_ready_reads_the_vault_and_the_sign_in(settings: Settings, tmp_path: Path):
-    from nanomuse.llm.chatgpt import Token, TokenStore
-    from nanomuse.llm.factory import llm_ready
-    from nanomuse.vault import CredentialVault
+    from peacock_mythos.llm.chatgpt import Token, TokenStore
+    from peacock_mythos.llm.factory import llm_ready
+    from peacock_mythos.vault import CredentialVault
 
     vault = CredentialVault(tmp_path / "v.json", tmp_path / "v.key")
     llm = LLMSettings(api_key="")

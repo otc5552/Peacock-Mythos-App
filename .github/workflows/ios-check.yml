@@ -41,15 +41,15 @@ jobs:
 
       - name: Announcement parsing and dismissal checks
         run: |
-          swiftc android/src/ios/NanoMuse/NanoMuseAnnouncementPolicy.swift android/src/ios/MinisTests/Standalone/AnnouncementChecks.swift -o "$RUNNER_TEMP/announcement-checks"
+          swiftc android/src/ios/PeacockMythos/NanoMuseAnnouncementPolicy.swift android/src/ios/MinisTests/Standalone/AnnouncementChecks.swift -o "$RUNNER_TEMP/announcement-checks"
           "$RUNNER_TEMP/announcement-checks"
 
       - name: Exit diagnostic evidence checks
         run: |
-          swiftc android/src/ios/NanoMuse/NanoMuseCrashEvidence.swift \
+          swiftc android/src/ios/PeacockMythos/NanoMuseCrashEvidence.swift \
             tests/ios/CrashEvidenceChecks.swift -o "$RUNNER_TEMP/crash-evidence-checks"
           "$RUNNER_TEMP/crash-evidence-checks"
-          swiftc android/src/ios/NanoMuse/NanoMuseAnthropicPrompt.swift \
+          swiftc android/src/ios/PeacockMythos/NanoMuseAnthropicPrompt.swift \
             tests/ios/AnthropicPromptChecks.swift -o "$RUNNER_TEMP/anthropic-prompt-checks"
           "$RUNNER_TEMP/anthropic-prompt-checks"
 
@@ -57,21 +57,21 @@ jobs:
         timeout-minutes: 2
         run: |
           swiftc -target "$(uname -m)-apple-macosx14.0" \
-            android/src/ios/NanoMuse/NanoMuseDeviceConversations.swift \
+            android/src/ios/PeacockMythos/NanoMuseDeviceConversations.swift \
             tests/ios/DeviceConversationsChecks.swift -o "$RUNNER_TEMP/device-conversations-checks"
           "$RUNNER_TEMP/device-conversations-checks"
 
       - name: Cross-device approval grant checks
         timeout-minutes: 2
         run: |
-          swiftc android/src/ios/NanoMuse/NanoMuseApprovalGrantTarget.swift \
+          swiftc android/src/ios/PeacockMythos/NanoMuseApprovalGrantTarget.swift \
             tests/ios/ApprovalGrantChecks.swift -o "$RUNNER_TEMP/approval-grant-checks"
           "$RUNNER_TEMP/approval-grant-checks"
 
       - name: App language configuration checks
         timeout-minutes: 2
         run: |
-          swiftc android/src/ios/NanoMuse/NanoMuseAppLanguage.swift \
+          swiftc android/src/ios/PeacockMythos/NanoMuseAppLanguage.swift \
             tests/ios/AppLanguageChecks.swift -o "$RUNNER_TEMP/app-language-checks"
           "$RUNNER_TEMP/app-language-checks"
 
@@ -124,7 +124,7 @@ jobs:
             -derivedDataPath build/DerivedData \
             CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY= DEVELOPMENT_TEAM= \
             -skipPackagePluginValidation -skipMacroValidation \
-            2>&1 | tee build/xcodebuild.log | grep -E "error:|/NanoMuse/.*warning:|BUILD|Compiling|Linking" || true
+            2>&1 | tee build/xcodebuild.log | grep -E "error:|/PeacockMythos/.*warning:|BUILD|Compiling|Linking" || true
           grep -q "\*\* BUILD SUCCEEDED \*\*" build/xcodebuild.log
 
       # The bundled iSH and FFmpeg frameworks contain device-only slices, so the app cannot
@@ -146,13 +146,13 @@ jobs:
             2>&1 | tee build/xcodebuild-tests.log
           grep -q "\*\* TEST BUILD SUCCEEDED \*\*" build/xcodebuild-tests.log
 
-      # docs/ios.md: the device build must finish with zero warnings in NanoMuse/. Upstream's
+      # docs/ios.md: the device build must finish with zero warnings in PeacockMythos/. Upstream's
       # files are theirs; ours are held to the bar here, so a warning cannot sit on main unnoticed.
-      - name: Zero warnings in NanoMuse/
+      - name: Zero warnings in PeacockMythos/
         working-directory: android/src/ios
         run: |
-          if grep -E "/NanoMuse/[^:]+:[0-9]+:[0-9]+: warning:" build/xcodebuild.log | sort -u | tee build/nanomuse-warnings.txt | grep -q .; then
-            echo "::error::warnings in NanoMuse/ (see above)"
+          if grep -E "/PeacockMythos/[^:]+:[0-9]+:[0-9]+: warning:" build/xcodebuild.log | sort -u | tee build/nanomuse-warnings.txt | grep -q .; then
+            echo "::error::warnings in PeacockMythos/ (see above)"
             exit 1
           fi
 

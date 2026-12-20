@@ -10,12 +10,12 @@ from typing import Any
 
 import pytest
 
-from nanomuse.coding import agents
-from nanomuse.coding import service as coding_service
-from nanomuse.coding.protocol import PageError, page, preview, scope
-from nanomuse.coding.runner import Run
-from nanomuse.coding.service import CodingError, CodingService
-from nanomuse.coding.timeline import Timeline, history, patch_files
+from peacock_mythos.coding import agents
+from peacock_mythos.coding import service as coding_service
+from peacock_mythos.coding.protocol import PageError, page, preview, scope
+from peacock_mythos.coding.runner import Run
+from peacock_mythos.coding.service import CodingError, CodingService
+from peacock_mythos.coding.timeline import Timeline, history, patch_files
 
 FIXTURES = json.loads((Path(__file__).parent / "fixtures/coding-timeline.json").read_text())
 
@@ -23,7 +23,7 @@ FIXTURES = json.loads((Path(__file__).parent / "fixtures/coding-timeline.json").
 def test_codex_saved_titles_and_context_filter(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    monkeypatch.setenv("NANOMUSE_CODING_HOME", str(tmp_path))
+    monkeypatch.setenv("PEACOCK_MYTHOS_CODING_HOME", str(tmp_path))
     root = tmp_path / ".codex"
     store = root / "sessions"
     store.mkdir(parents=True)

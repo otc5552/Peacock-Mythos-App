@@ -8,7 +8,7 @@ import android.util.Log
 import io.codeconcept.realtimecutvadlibrary.VADCallback
 import io.codeconcept.realtimecutvadlibrary.VADWrapper
 import kotlinx.coroutines.CoroutineScope
-// nanoMuse: an allocated recorder must reach its finally even when dispatch is cancelled.
+// Peacock Mythos: an allocated recorder must reach its finally even when dispatch is cancelled.
 import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -213,7 +213,7 @@ class VoiceActivityDetector(
     @Volatile
     var maxSegmentSeconds: Int = 59
 
-    // nanoMuse: the bare lock became ReentrantSafeRelease (upstream 1.14, T-android-vad-reentrant-release); see `vad` below
+    // Peacock Mythos: the bare lock became ReentrantSafeRelease (upstream 1.14, T-android-vad-reentrant-release); see `vad` below
 
     /**
      * [T-android-vad] Optional tap on the RAW captured PCM16, before AGC.
@@ -235,7 +235,7 @@ class VoiceActivityDetector(
     @Volatile
     var rawAudioSink: ((ByteArray, Int) -> Unit)? = null
 
-    // nanoMuse: upstream 1.14's gate. A stop from inside onVoiceEnd (same thread, inside
+    // Peacock Mythos: upstream 1.14's gate. A stop from inside onVoiceEnd (same thread, inside
     // processAudio) used to reach release() through the re-entrant monitor and free the native
     // object algorithm() was still running on: SIGSEGV, fault addr 0x38 (#602). The gate defers
     // that free until processAudio has returned; a stop from another thread still waits.
@@ -304,7 +304,7 @@ class VoiceActivityDetector(
             Log.e(TAG, "VAD init failed", t)
             return "Voice detection unavailable: ${t.javaClass.simpleName}"
         }
-        vad.attach(wrapper) // nanoMuse: through the gate (ReentrantSafeRelease)
+        vad.attach(wrapper) // Peacock Mythos: through the gate (ReentrantSafeRelease)
 
         val minBuf = AudioRecord.getMinBufferSize(
             SAMPLE_RATE,
@@ -335,12 +335,12 @@ class VoiceActivityDetector(
         }
         recorder = rec
 
-        // nanoMuse: the worker owns this allocation even before it is dispatched.
+        // Peacock Mythos: the worker owns this allocation even before it is dispatched.
         captureJob = launchCapture(rec)
         return null
     }
 
-    // nanoMuse: enter the cleanup owner even if cancellation wins before IO dispatch.
+    // Peacock Mythos: enter the cleanup owner even if cancellation wins before IO dispatch.
     @OptIn(ExperimentalCoroutinesApi::class)
     private fun launchCapture(rec: AudioRecord): Job =
         scope.launch(start = CoroutineStart.ATOMIC) {
@@ -359,7 +359,7 @@ class VoiceActivityDetector(
     }
 
     private fun captureLoop(rec: AudioRecord) {
-        // nanoMuse: release on startup failure, callback failure and pre-dispatch cancellation too.
+        // Peacock Mythos: release on startup failure, callback failure and pre-dispatch cancellation too.
         try {
             if (!running.get() || cancelled.get()) return
             captureFrames(rec)
@@ -368,7 +368,7 @@ class VoiceActivityDetector(
         }
     }
 
-    // nanoMuse: stop may throw when startup failed; release must still be attempted.
+    // Peacock Mythos: stop may throw when startup failed; release must still be attempted.
     private fun releaseRecorder(rec: AudioRecord) {
         runCatching { rec.stop() }
         rec.release()
@@ -480,7 +480,7 @@ class VoiceActivityDetector(
             // it. Frames are ~10 ms of audio and inference is well under that,
             // so the wait is bounded and stop() stays responsive.
             //
-            // nanoMuse (upstream 1.14, T-android-vad-reentrant-release): the lock alone did
+            // Peacock Mythos (upstream 1.14, T-android-vad-reentrant-release): the lock alone did
             // not cover the SAME thread. onVoiceEnd fires inside processAudio, and a listener
             // that stops the take there reached release() through the re-entrant monitor,
             // freeing RealTimeCutVAD while algorithm() was still on the stack (SIGSEGV, fault
@@ -516,7 +516,7 @@ class VoiceActivityDetector(
             }
         }
 
-        // nanoMuse: captureLoop owns recorder release for every exit path.
+        // Peacock Mythos: captureLoop owns recorder release for every exit path.
     }
 
     /** iOS's noise-aware AGC, ported verbatim (`VoiceActivityDetector.swift:617-655`). */
@@ -608,7 +608,7 @@ class VoiceActivityDetector(
         captureJob?.let { runCatching { it.cancel() } }
         captureJob = null
         recorder = null
-        // nanoMuse: detach and free the native object. From another thread this waits for
+        // Peacock Mythos: detach and free the native object. From another thread this waits for
         // any in-flight frame; from inside a VAD callback (same thread, already in
         // processAudio) the free is deferred until processAudio returns (#602).
         vad.tearDown()

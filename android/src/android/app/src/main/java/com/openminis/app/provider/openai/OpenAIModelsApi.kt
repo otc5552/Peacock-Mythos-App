@@ -16,7 +16,7 @@ import org.json.JSONObject
 
 object OpenAIModelsApi {
     private const val TAG = "OpenAIModelsApi"
-    private val client = OkHttpClient.Builder().proxyAuthenticator(io.github.nanomuse.net.OwnProviderProxy.authenticator).build() // nanoMuse: Settings → Network, a proxy with a password
+    private val client = OkHttpClient.Builder().proxyAuthenticator(io.github.peacockmythos.net.OwnProviderProxy.authenticator).build() // Peacock Mythos: Settings → Network, a proxy with a password
     private val cache = ProviderModelsCache("openai")
 
     /**
@@ -28,7 +28,7 @@ object OpenAIModelsApi {
     // (`/v1/responses` requires the `reasoning` object on this auth path),
     // so set supportsReasoning = true up front. Without it the Thinking
     // pill in chat is disabled and the user can't pick low/medium/high.
-    // nanoMuse: GPT-6 series and live Codex OAuth models refresh (#475)
+    // Peacock Mythos: GPT-6 series and live Codex OAuth models refresh (#475)
     private val builtInCodexOAuthModels: List<LLMModel> = listOf(
         LLMModel("gpt-6.2-sol", "GPT-6.2 Sol", "OpenAI", supportsReasoning = true),
         LLMModel("gpt-6.2-astra", "GPT-6.2 Astra", "OpenAI", supportsReasoning = true),
@@ -49,7 +49,7 @@ object OpenAIModelsApi {
         LLMModel("gpt-5.4-mini", "GPT-5.4 Mini", "OpenAI", supportsReasoning = true),
     )
 
-    // nanoMuse: these explicit Codex tool variants are not part of its chat-model discovery feed.
+    // Peacock Mythos: these explicit Codex tool variants are not part of its chat-model discovery feed.
     internal val codexImageModels = mapOf(
         "gpt-image-2" to "GPT Image 2",
         "gpt-image-2.5-sunburst" to "GPT Image 2.5 Sunburst",
@@ -58,7 +58,7 @@ object OpenAIModelsApi {
         LLMModel(id, name, "OpenAI", inputModalities = listOf("text", "image"), outputModalities = listOf("image"))
     }
 
-    // nanoMuse: Codex OAuth chat models always answer in text; keep "text" if external catalog enrichment drops it.
+    // Peacock Mythos: Codex OAuth chat models always answer in text; keep "text" if external catalog enrichment drops it.
     internal fun ensureCodexChatTextOutput(models: List<LLMModel>): List<LLMModel> {
         val imageIds = codexImageModels.map { it.id.lowercase() }.toSet()
         return models.map { model ->
@@ -77,7 +77,7 @@ object OpenAIModelsApi {
         ensureCodexChatTextOutput(ModelsDevApi.enrichModels(it))
     } + codexImageModels
 
-    // nanoMuse: use the same Codex client version for model discovery and responses.
+    // Peacock Mythos: use the same Codex client version for model discovery and responses.
     suspend fun fetchLiveModelsOAuth(accessToken: String?, accountId: String? = null): List<LLMModel>? = withContext(Dispatchers.IO) {
         val token = accessToken?.trim().orEmpty()
         if (token.isEmpty()) return@withContext null
@@ -100,12 +100,12 @@ object OpenAIModelsApi {
             AppLogger.warning(TAG, "Codex live models fetch failed: ${e.javaClass.simpleName}")
             null
         } ?: return@withContext null
-        // nanoMuse: a live catalogue is authoritative for this account/client.
+        // Peacock Mythos: a live catalogue is authoritative for this account/client.
         // Do not append built-in entries that may be rejected with HTTP 400.
         ensureCodexChatTextOutput(ModelsDevApi.enrichModels(live.filterNot { row -> codexImageModels.any { it.id == row.id } })) + codexImageModels
     }
 
-    // nanoMuse: parse `{"models":[{"slug":"gpt-6.1-sol","display_name":"...","visibility":"list"}, ...]}`
+    // Peacock Mythos: parse `{"models":[{"slug":"gpt-6.1-sol","display_name":"...","visibility":"list"}, ...]}`
     internal fun parseCodexModelsJson(body: String): List<LLMModel> {
         val rows = JSONObject(body).getJSONArray("models")
         val out = mutableListOf<LLMModel>()
@@ -206,21 +206,21 @@ object OpenAIModelsApi {
                 // stays disabled.
                 val idLower = id.lowercase()
                 val knownReasoning = idLower.startsWith("gpt-5") ||
-                    idLower.startsWith("gpt-6") || // nanoMuse: GPT-6 series (#475)
+                    idLower.startsWith("gpt-6") || // Peacock Mythos: GPT-6 series (#475)
                     idLower.startsWith("o1") ||
                     idLower.startsWith("o3") ||
                     idLower.startsWith("o4") ||
                     idLower.contains("codex")
 
                 parsed.add(
-                    io.github.nanomuse.cloud.ModelCapacity.apply(LLMModel(
+                    io.github.peacockmythos.cloud.ModelCapacity.apply(LLMModel(
                         id = id,
                         displayName = displayName,
                         provider = if (isCustomBase) "Custom" else "OpenAI",
                         inputModalities = inputModalities,
                         outputModalities = outputModalities,
                         supportsReasoning = if (knownReasoning) true else null,
-                    ), obj) // nanoMuse: retain capacities disclosed by the serving endpoint.
+                    ), obj) // Peacock Mythos: retain capacities disclosed by the serving endpoint.
                 )
             }
             if (parsed.isEmpty()) return@withContext fallback

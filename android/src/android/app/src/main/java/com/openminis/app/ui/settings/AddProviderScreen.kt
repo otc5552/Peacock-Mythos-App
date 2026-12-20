@@ -92,21 +92,21 @@ fun AddProviderScreen(
     providerRepository: ProviderRepository,
     onBack: () -> Unit,
     onSaved: () -> Unit,
-    preset: String? = null, // nanoMuse: open straight on the form, pre-filled for a known vendor
+    preset: String? = null, // Peacock Mythos: open straight on the form, pre-filled for a known vendor
 ) {
-    // nanoMuse: a preset (from "use your own key" — a vendor of the own-key catalogue) skips the
+    // Peacock Mythos: a preset (from "use your own key" — a vendor of the own-key catalogue) skips the
     // type and credential steps; the form opens with the vendor's name and public endpoint —
     // `<id>:oauth` on its sign-in (OpenAIOAuthManager for a ChatGPT plan, ClaudeOAuthManager,
     // OpenRouterOAuthManager, Kimi's device code), a key with no paste.
     val presetContext = LocalContext.current
-    val presetTemplate = remember(preset) { io.github.nanomuse.cloud.OwnKeyPresets.template(presetContext, preset) }
+    val presetTemplate = remember(preset) { io.github.peacockmythos.cloud.OwnKeyPresets.template(presetContext, preset) }
     var step by remember { mutableStateOf(if (presetTemplate != null) AddProviderStep.CONFIGURE else AddProviderStep.CHOOSE_TYPE) }
     var selectedType by remember { mutableStateOf<ProviderType?>(presetTemplate?.providerType) }
     var selectedCredential by remember {
         mutableStateOf<ProviderCredential?>(
             when {
                 presetTemplate == null -> null
-                io.github.nanomuse.cloud.OwnKeyPresets.signIn(presetContext, preset) -> ProviderCredential.oauth
+                io.github.peacockmythos.cloud.OwnKeyPresets.signIn(presetContext, preset) -> ProviderCredential.oauth
                 else -> ProviderCredential.apiKey
             },
         )
@@ -115,7 +115,7 @@ fun AddProviderScreen(
     // Voice Chat Provider template row — preseeds type/base URL/label/appendV1
     // on the configure step (mirrors iOS applyVoiceTemplate).
     var selectedVoiceTemplate by remember {
-        mutableStateOf<com.openminis.app.data.model.VoiceProviderTemplate?>(presetTemplate) // nanoMuse: a preset opens on its template
+        mutableStateOf<com.openminis.app.data.model.VoiceProviderTemplate?>(presetTemplate) // Peacock Mythos: a preset opens on its template
     }
 
     // Unified back handler: reuse each step's onBack so predictive-back gesture
@@ -128,7 +128,7 @@ fun AddProviderScreen(
                 selectedType = null
             }
             AddProviderStep.CONFIGURE -> {
-                // nanoMuse: a preset came straight to the form; back leaves the screen.
+                // Peacock Mythos: a preset came straight to the form; back leaves the screen.
                 if (presetTemplate != null && selectedVoiceTemplate === presetTemplate) {
                     onBack()
                 }
@@ -229,16 +229,16 @@ private fun providerIcon(type: ProviderType): Pair<ImageVector, Color> = when (t
 private fun availableCredentials(type: ProviderType): List<ProviderCredential> {
     return when (type) {
         ProviderType.openRouter -> listOf(ProviderCredential.apiKey, ProviderCredential.oauth)
-        // nanoMuse: the Claude sign-in only on a build that carries Anthropic's identifier; the
+        // Peacock Mythos: the Claude sign-in only on a build that carries Anthropic's identifier; the
         // public build has none, so it offers the API key alone (#373)
         ProviderType.anthropic ->
-            if (io.github.nanomuse.cloud.ClaudeSignIn.available) listOf(ProviderCredential.apiKey, ProviderCredential.oauth)
+            if (io.github.peacockmythos.cloud.ClaudeSignIn.available) listOf(ProviderCredential.apiKey, ProviderCredential.oauth)
             else listOf(ProviderCredential.apiKey)
         ProviderType.openAI -> listOf(ProviderCredential.apiKey, ProviderCredential.oauth)
-        // nanoMuse: Gemini OAuth only when Google Cloud Desktop OAuth credentials are configured
+        // Peacock Mythos: Gemini OAuth only when Google Cloud Desktop OAuth credentials are configured
         // (public builds ship zero embedded secrets and offer AI Studio API key alone).
         ProviderType.gemini ->
-            if (io.github.nanomuse.cloud.GeminiSignIn.available) listOf(ProviderCredential.apiKey, ProviderCredential.oauth)
+            if (io.github.peacockmythos.cloud.GeminiSignIn.available) listOf(ProviderCredential.apiKey, ProviderCredential.oauth)
             else listOf(ProviderCredential.apiKey)
         // xAI Grok primarily targets SuperGrok / X Premium+ OAuth, but also
         // offers a plain API key path (api.x.ai). Mirror OpenAI's pattern
@@ -597,8 +597,8 @@ private fun ColumnScope.ApiKeyConfigSection(
         } else {
             "The URL is used verbatim. Include the full path up to (but not including) the endpoint."
         }
-        // nanoMuse: plain http:// only for addresses on the local network (io.github.nanomuse.net.LanOnly)
-        val baseUrlProblem = io.github.nanomuse.net.LanOnly.refusedHost(customBaseURL)?.let { stringResource(R.string.nm_lan_only_https, it) }
+        // Peacock Mythos: plain http:// only for addresses on the local network (io.github.peacockmythos.net.LanOnly)
+        val baseUrlProblem = io.github.peacockmythos.net.LanOnly.refusedHost(customBaseURL)?.let { stringResource(R.string.nm_lan_only_https, it) }
         SettingsSection(
             header = stringResource(R.string.add_provider_endpoint),
             footer = baseUrlProblem ?: baseUrlFooter,
@@ -684,8 +684,8 @@ private fun ColumnScope.ApiKeyConfigSection(
         // (custom base URL filled in) — ollama / LM Studio / LiteLLM /
         // private relays need no key. Official endpoints and OAuth flows
         // keep requiring a credential. Mirrors iOS AddProviderView.
-        // nanoMuse: no saving while the endpoint is a plain http:// address off the local network
-        enabled = io.github.nanomuse.net.LanOnly.refusedHost(customBaseURL) == null && (
+        // Peacock Mythos: no saving while the endpoint is a plain http:// address off the local network
+        enabled = io.github.peacockmythos.net.LanOnly.refusedHost(customBaseURL) == null && (
             apiKey.isNotBlank() || (
                 customBaseURL.isNotBlank() &&
                     (providerType == ProviderType.openAI || providerType == ProviderType.anthropic)
@@ -882,8 +882,8 @@ private fun ColumnScope.OAuthConfigSection(
                         Text(signInLabel)
                     }
                 }
-                // nanoMuse: a proxy or VPN can swallow the localhost callback; after ten seconds the person can paste the address (#441).
-                io.github.nanomuse.oauth.OAuthCallbackRescue(active = isAuthenticating, providerType = providerType)
+                // Peacock Mythos: a proxy or VPN can swallow the localhost callback; after ten seconds the person can paste the address (#441).
+                io.github.peacockmythos.oauth.OAuthCallbackRescue(active = isAuthenticating, providerType = providerType)
                 if (errorMessage != null) {
                     Spacer(Modifier.height(8.dp))
                     Text(
@@ -908,8 +908,8 @@ private fun ColumnScope.OAuthConfigSection(
             ProviderType.antigravity,
             ProviderType.unsupported -> ""
         }
-        // nanoMuse: plain http:// only for addresses on the local network
-        val manualBaseProblem = io.github.nanomuse.net.LanOnly.refusedHost(customBaseURL)?.let { stringResource(R.string.nm_lan_only_https, it) }
+        // Peacock Mythos: plain http:// only for addresses on the local network
+        val manualBaseProblem = io.github.peacockmythos.net.LanOnly.refusedHost(customBaseURL)?.let { stringResource(R.string.nm_lan_only_https, it) }
         SettingsSection(
             header = stringResource(R.string.add_provider_or_configure_manually),
             footer = manualBaseProblem ?: stringResource(R.string.add_provider_for_third_party_coding_plans_e_g_minimax),
@@ -962,7 +962,7 @@ private fun ColumnScope.OAuthConfigSection(
             modifier = Modifier
                 .fillMaxWidth()
                 .padding(horizontal = 16.dp),
-            enabled = manualToken.isNotBlank() && manualBaseProblem == null, // nanoMuse: LanOnly
+            enabled = manualToken.isNotBlank() && manualBaseProblem == null, // Peacock Mythos: LanOnly
         ) {
             Text(stringResource(R.string.provider_list_add_provider))
         }

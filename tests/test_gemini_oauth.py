@@ -11,10 +11,10 @@ import httpx
 import pytest
 from fastapi.testclient import TestClient
 
-from nanomuse.config import LLMSettings
-from nanomuse.llm.factory import create_llm, llm_ready
-from nanomuse.llm.gemini_backend import GeminiOAuthClient, GeminiOAuthLLM, to_gemini_payload
-from nanomuse.llm.gemini_oauth import (
+from peacock_mythos.config import LLMSettings
+from peacock_mythos.llm.factory import create_llm, llm_ready
+from peacock_mythos.llm.gemini_backend import GeminiOAuthClient, GeminiOAuthLLM, to_gemini_payload
+from peacock_mythos.llm.gemini_oauth import (
     Auth,
     ClientCredentials,
     GeminiOAuthError,
@@ -29,22 +29,22 @@ from nanomuse.llm.gemini_oauth import (
     refresh_access_token,
     resolve_client_credentials,
 )
-from nanomuse.llm.gemini_proxy import create_proxy_app
-from nanomuse.schema import Message
+from peacock_mythos.llm.gemini_proxy import create_proxy_app
+from peacock_mythos.schema import Message
 
 
 def test_resolve_client_credentials_requires_user_supplied_values(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
-    monkeypatch.delenv("NANOMUSE_GEMINI_OAUTH_CLIENT_ID", raising=False)
-    monkeypatch.delenv("NANOMUSE_GEMINI_OAUTH_CLIENT_SECRET", raising=False)
+    monkeypatch.delenv("PEACOCK_MYTHOS_GEMINI_OAUTH_CLIENT_ID", raising=False)
+    monkeypatch.delenv("PEACOCK_MYTHOS_GEMINI_OAUTH_CLIENT_SECRET", raising=False)
     with pytest.raises(GeminiOAuthError) as exc:
         resolve_client_credentials()
     assert exc.value.code == "missing_client_credentials"
     assert "June 18, 2026" in exc.value.message
 
-    monkeypatch.setenv("NANOMUSE_GEMINI_OAUTH_CLIENT_ID", "test-cid.apps.googleusercontent.com")
-    monkeypatch.setenv("NANOMUSE_GEMINI_OAUTH_CLIENT_SECRET", "test-secret-value")
+    monkeypatch.setenv("PEACOCK_MYTHOS_GEMINI_OAUTH_CLIENT_ID", "test-cid.apps.googleusercontent.com")
+    monkeypatch.setenv("PEACOCK_MYTHOS_GEMINI_OAUTH_CLIENT_SECRET", "test-secret-value")
     creds = resolve_client_credentials()
     assert creds.client_id == "test-cid.apps.googleusercontent.com"
     assert creds.client_secret == "test-secret-value"

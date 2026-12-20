@@ -1,4 +1,4 @@
-import { NANOMUSE_CONFIG } from './data';
+import { PEACOCK_MYTHOS_CONFIG } from './data';
 import { endDemoSession, setReplyLanguage, type ReplyLanguage } from './demo';
 import { useNanoMuseStore, type DemoRecord, type LinkState } from './state';
 
@@ -10,7 +10,7 @@ import { useNanoMuseStore, type DemoRecord, type LinkState } from './state';
  * to this app through `window.__NANOMUSE__` on the frame's window (the way MobileGym itself
  * exposes `__OS__` and `__SIM_INPUT__`) and hears from it through `subscribe`:
  *
- *   open()           bring the nanoMuse app to the front
+ *   open()           bring the Peacock Mythos app to the front
  *   draft(text)      open it and put `text` in the chat's composer — sending is the person's tap
  *   start()          what the Start pill does: ask the showcase for a Muse and open the chat;
  *                    false when the page is not at that step (no sign-in yet, a Muse already)
@@ -18,12 +18,12 @@ import { useNanoMuseStore, type DemoRecord, type LinkState } from './state';
  *   language(code)   'en' or 'zh': the page's language; a hosted Muse answers in it (its
  *                    reply language is set, now and for the sessions that follow)
  *   state()          where things stand: configured, link, the hosted session, the web app, the sign-in,
- *                    whether nanoMuse is the app on the screen, whether start() would do anything
+ *                    whether Peacock Mythos is the app on the screen, whether start() would do anything
  *   subscribe(fn)    fn(state) now and on every change; returns the unsubscribe
  *
  * The web app inside the phone is on another origin (the session's hostname); the draft goes
  * to it with postMessage, which it accepts from its parent window only, and it says
- * `nanomuse:ready` when it has a composer to put the text in — a draft handed over before
+ * `peacock-mythos:ready` when it has a composer to put the text in — a draft handed over before
  * that waits.
  */
 
@@ -41,9 +41,9 @@ export interface HostState {
   name: string;
   /** Whether a hosted showcase is available at all (set at build time). */
   hosted: boolean;
-  /** The visitor is signed in to nanoMuse Cloud for the showcase (holds a ticket). */
+  /** The visitor is signed in to Peacock Mythos Cloud for the showcase (holds a ticket). */
   signedIn: boolean;
-  /** nanoMuse is the app on the screen right now (the page's dock lights its icon). */
+  /** Peacock Mythos is the app on the screen right now (the page's dock lights its icon). */
   front: boolean;
   /** The welcome or meet page is up with its Start pill: `start()` would press it. */
   startable: boolean;
@@ -88,9 +88,9 @@ function current(): HostState {
     demo: s.demo,
     web,
     name,
-    hosted: !!NANOMUSE_CONFIG.demoGateway,
+    hosted: !!PEACOCK_MYTHOS_CONFIG.demoGateway,
     signedIn: !!s.ticket,
-    front: os()?.getState?.()?.activeAppId === NANOMUSE_CONFIG.appId,
+    front: os()?.getState?.()?.activeAppId === PEACOCK_MYTHOS_CONFIG.appId,
     startable: starter !== null && !s.serverUrl,
   };
 }
@@ -101,7 +101,7 @@ function notify() {
     try {
       fn(state);
     } catch (err) {
-      console.error('[nanoMuse host] listener failed', err);
+      console.error('[Peacock Mythos host] listener failed', err);
     }
   }
 }
@@ -115,7 +115,7 @@ function webOrigin(): string {
 }
 
 function post(text: string) {
-  frame?.contentWindow?.postMessage({ type: 'nanomuse:draft', text }, webOrigin());
+  frame?.contentWindow?.postMessage({ type: 'peacock-mythos:draft', text }, webOrigin());
 }
 
 /** MusePage mounts and unmounts the web app's frame here. */
@@ -127,7 +127,7 @@ export function attachFrame(el: HTMLIFrameElement | null) {
 }
 
 function openApp() {
-  os()?.launchApp?.(NANOMUSE_CONFIG.appId);
+  os()?.launchApp?.(PEACOCK_MYTHOS_CONFIG.appId);
 }
 
 function draft(text: string) {
@@ -140,8 +140,8 @@ function draft(text: string) {
 
 async function reset() {
   const s = useNanoMuseStore.getState();
-  if (s.demo && NANOMUSE_CONFIG.demoGateway) {
-    await endDemoSession(NANOMUSE_CONFIG.demoGateway, s.demo.id, s.token);
+  if (s.demo && PEACOCK_MYTHOS_CONFIG.demoGateway) {
+    await endDemoSession(PEACOCK_MYTHOS_CONFIG.demoGateway, s.demo.id, s.token);
   }
   queued = null;
   s.disconnect();
@@ -150,7 +150,7 @@ async function reset() {
 
 /**
  * The Start pill, pressed by the page around the phone (it turns the phone on and brings
- * nanoMuse up without a tap, and starts the Muse once it has reason to think a person is
+ * Peacock Mythos up without a tap, and starts the Muse once it has reason to think a person is
  * looking). Only the pill's own step: a welcome page that asks for a sign-in first, or a
  * Muse already running, leaves this a no-op.
  */
@@ -189,7 +189,7 @@ function subscribe(fn: Listener): () => void {
   try {
     fn(current());
   } catch (err) {
-    console.error('[nanoMuse host] listener failed', err);
+    console.error('[Peacock Mythos host] listener failed', err);
   }
   return () => {
     listeners.delete(fn);
@@ -206,10 +206,10 @@ export function installHost() {
   window.addEventListener('message', (ev: MessageEvent) => {
     if (!frame || ev.source !== frame.contentWindow) return;
     const data = ev.data as { type?: unknown; name?: unknown; theme?: unknown } | null;
-    if (!data || (data.type !== 'nanomuse:ready' && data.type !== 'nanomuse:theme')) return;
+    if (!data || (data.type !== 'peacock-mythos:ready' && data.type !== 'peacock-mythos:theme')) return;
     // the web app's colour scheme, so the strips around its frame match it (it cannot be seen from outside)
     if (data.theme === 'light' || data.theme === 'dark') useNanoMuseStore.getState().setWebTheme(data.theme);
-    if (data.type !== 'nanomuse:ready') return;
+    if (data.type !== 'peacock-mythos:ready') return;
     web = 'ready';
     name = typeof data.name === 'string' ? data.name : '';
     if (queued) {

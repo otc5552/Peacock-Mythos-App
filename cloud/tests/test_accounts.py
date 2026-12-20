@@ -9,15 +9,15 @@ import httpx
 import pytest
 from test_cloud import fake_upstream, sign_up
 
-from nanomuse_cloud.api import create_app
-from nanomuse_cloud.config import Settings
-from nanomuse_cloud.db import INVITER_GONE, Database
-from nanomuse_cloud.identifiers import BadIdentifier, parse
-from nanomuse_cloud.senders import LogSender
-from nanomuse_cloud.service import Cloud, CloudError, check_password, hash_password
+from peacock_mythos_cloud.api import create_app
+from peacock_mythos_cloud.config import Settings
+from peacock_mythos_cloud.db import INVITER_GONE, Database
+from peacock_mythos_cloud.identifiers import BadIdentifier, parse
+from peacock_mythos_cloud.senders import LogSender
+from peacock_mythos_cloud.service import Cloud, CloudError, check_password, hash_password
 
 # the tests call the models as one of the apps would; `apps_only` (0.28) refuses other software
-APP_UA = {"User-Agent": "nanoMuse/0.0 (tests)"}
+APP_UA = {"User-Agent": "Peacock Mythos/0.0 (tests)"}
 
 
 def make(**overrides):
@@ -521,7 +521,7 @@ async def test_admin_series_and_traffic(tmp_path):
     conn.execute("COMMIT")
     conn.execute(
         "INSERT INTO github(day, ts, stars, forks, watchers, downloads, assets) VALUES (?,?,?,?,?,?,?)",
-        (mod.local_day(ts), int(ts), 24, 5, 3, 188, json.dumps({"v0.1.22": {"nanoMuse-0.1.22-arm64.apk": 100}})),
+        (mod.local_day(ts), int(ts), 24, 5, 3, 188, json.dumps({"v0.1.22": {"Peacock Mythos-0.1.22-arm64.apk": 100}})),
     )
     conn.close()
 
@@ -532,7 +532,7 @@ async def test_admin_series_and_traffic(tmp_path):
     day = tr["days"][-1]
     assert day["pages"] == 3 and day["visitors"] == 2 and day["bots"] == 1 and day["downloads"] == 1 and day["requests"] == 6
     assert tr["pages"][0] == {"name": "/", "hits": 2} and tr["referrers"] == [{"name": "github.com", "hits": 3}]
-    assert tr["downloads"] == [{"name": "nanoMuse-0.1.22-arm64.apk", "hits": 1, "bytes": 1000}]
+    assert tr["downloads"] == [{"name": "Peacock Mythos-0.1.22-arm64.apk", "hits": 1, "bytes": 1000}]
     assert tr["github"]["stars"] == 24 and tr["github"]["downloads"] == 188 and tr["github"]["days"][0]["stars"] == 24
     assert "203.0.113.7" not in r.text
 
@@ -629,7 +629,7 @@ async def test_existing_invited_accounts_are_marked_settled_once_by_the_migratio
     afterwards starts pending."""
     import sqlite3
 
-    from nanomuse_cloud.db import Database
+    from peacock_mythos_cloud.db import Database
 
     path = str(tmp_path / "paid.db")
     conn = sqlite3.connect(path)
@@ -979,7 +979,7 @@ async def test_the_carriers_limit_for_a_number_reads_as_too_often_not_as_a_fault
     """Aliyun refuses a number that asked too often with its own limit (one a minute, five an
     hour, ten a day) before ours would: the person hears the same `429 code_too_often` as for
     our limit, and the relay keeps `502 send_failed` for a send that actually failed."""
-    from nanomuse_cloud.senders import SendError
+    from peacock_mythos_cloud.senders import SendError
 
     app, client, sender, up, cloud, settings = make()
     monkeypatch.setattr(sender, "send", lambda ident, code: (_ for _ in ()).throw(SendError("sms", reason="too_often")))

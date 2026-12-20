@@ -91,7 +91,7 @@ fun OnboardingModelSelectionScreen(
 
     Scaffold(
         topBar = {
-            io.github.nanomuse.ui.muse.MuseTopAppBar( // nanoMuse: Muse's bar (drop-in for TopAppBar)
+            io.github.peacockmythos.ui.muse.MuseTopAppBar( // Peacock Mythos: Muse's bar (drop-in for TopAppBar)
                 title = { Text(stringResource(R.string.onboarding_select_models_title)) },
                 navigationIcon = {
                     IconButton(onClick = onBack) {
@@ -155,7 +155,7 @@ fun OnboardingModelSelectionScreen(
                     for ((instanceId, entries) in grouped) {
                         val instance = config.instances.find { it.id == instanceId }
                         item(key = "header_$instanceId") {
-                            // nanoMuse: label each unavailable account catalogue in the initial picker too.
+                            // Peacock Mythos: label each unavailable account catalogue in the initial picker too.
                             Column {
                                 Text(
                                     instance?.label ?: instanceId,
@@ -163,7 +163,7 @@ fun OnboardingModelSelectionScreen(
                                     color = MaterialTheme.colorScheme.primary,
                                     modifier = Modifier.padding(vertical = 8.dp),
                                 )
-                                if (instance != null) io.github.nanomuse.ui.models.CodexCatalogueNotice(instance, providerRepository.codexCatalogues)
+                                if (instance != null) io.github.peacockmythos.ui.models.CodexCatalogueNotice(instance, providerRepository.codexCatalogues)
                             }
                         }
                         items(entries, key = { it.id }) { entry ->

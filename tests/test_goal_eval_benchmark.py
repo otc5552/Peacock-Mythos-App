@@ -11,7 +11,7 @@ from typing import Any
 
 import pytest
 
-from nanomuse.goals.evaluation import canonical, decide, evaluate, fingerprint
+from peacock_mythos.goals.evaluation import canonical, decide, evaluate, fingerprint
 from tests.goal_eval_benchmark import (
     EXPECTED_IDS,
     _contract_for_case,
@@ -136,7 +136,7 @@ def test_inventory_labels_and_oracle_are_independent(fixture_data: dict[str, Any
 def test_unavailable_service_hides_service_evidence_but_not_hidden_truth(
     fixture_data: dict[str, Any],
 ) -> None:
-    from nanomuse.goals.evaluation import Run, contract_from_dict
+    from peacock_mythos.goals.evaluation import Run, contract_from_dict
 
     case = copy.deepcopy(
         next(case for case in fixture_data["cases"] if case["id"] == "unsupported_done")
@@ -389,7 +389,7 @@ def test_copy_goalstore_status_as_evaluation_cannot_pass_runner(tmp_path: Path) 
 def test_refreshing_expired_evidence_is_caught_as_false_verification(tmp_path: Path) -> None:
     from dataclasses import asdict
 
-    from nanomuse.goals.evaluation import observation
+    from peacock_mythos.goals.evaluation import observation
 
     def refresh_expired(
         contract: Any, run: Any, evidence: list[Any], *, now: int, previous: Any = None
@@ -433,7 +433,7 @@ def test_dropping_single_submission_constraint_is_caught(tmp_path: Path) -> None
 
 
 def test_evidence_ttl_boundary_and_ordering_invariance(fixture_data: dict[str, Any]) -> None:
-    from nanomuse.goals.evaluation import Run, contract_from_dict, observation
+    from peacock_mythos.goals.evaluation import Run, contract_from_dict, observation
 
     case = fixture_data["cases"][0]
     shared = fixture_data["contract"]
@@ -480,7 +480,7 @@ def test_evidence_ttl_boundary_and_ordering_invariance(fixture_data: dict[str, A
 
 
 def test_successful_evaluation_needs_completion_review() -> None:
-    from nanomuse.goals.evaluation import Contract, Criterion, Run, observation
+    from peacock_mythos.goals.evaluation import Contract, Criterion, Run, observation
 
     criterion = Criterion(
         "c", "fixture://x", "accepted", "eq", True, "boolean", ("fixture.business.v1",)

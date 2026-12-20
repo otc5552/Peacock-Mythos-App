@@ -1,4 +1,4 @@
-# electron-builder: the installers of nanoMuse Desktop — the desktop built on DeepSeek
+# electron-builder: the installers of Peacock Mythos Desktop — the desktop built on DeepSeek
 # Harness. `npm run dist` here after scripts/prepare-dsh.mjs has staged dsh/ (and, for the
 # hands, after scripts/desktop-app/build-runtime.py --target harness/desktop/runtime has put
 # the runtime at runtime/); .github/workflows/desktop-app.yml does all of it per platform.
@@ -8,11 +8,11 @@
 # bundle and writes the zip and an APFS dmg (docs/desktop.md).
 # The appId is the one the previous desktop app (desktop/app, retired in 0.1.30) carried, so
 # this one installs over it and keeps its place in the system's permission lists.
-appId: io.github.nanomuse.desktop
-productName: nanoMuse
-executableName: nanomuse-desktop
-copyright: GPL-3.0-or-later · the nanoMuse community · built on DeepSeek Harness (MIT)
-artifactName: nanoMuse-Desktop-${version}-${os}-${arch}.${ext}
+appId: io.github.peacockmythos.desktop
+productName: Peacock Mythos
+executableName: peacock-mythos-desktop
+copyright: GPL-3.0-or-later · the Peacock Mythos community · built on DeepSeek Harness (MIT)
+artifactName: Peacock Mythos-Desktop-${version}-${os}-${arch}.${ext}
 directories:
   output: dist
   buildResources: resources
@@ -55,7 +55,7 @@ linux:
     - target: tar.gz
   # Default Linux x64 naming; arm64 builds override linux.artifactName via scripts/dist-linux-arm64.mjs
   # because electron-builder's ${arch} expands to amd64/arm64 for .deb rather than x64/arm64.
-  artifactName: nanoMuse-Desktop-${version}-linux-x64.${ext}
+  artifactName: Peacock Mythos-Desktop-${version}-linux-x64.${ext}
   category: Utility
   # the icon set, one PNG per size (resources/icons/<n>x<n>.png, made from app-icon.png): the deb
   # installs each under /usr/share/icons/hicolor/<n>x<n>/apps/. A single 1024px PNG landed only in
@@ -64,7 +64,7 @@ linux:
   synopsis: an open-source personal agent for every device you own; the desktop built on DeepSeek Harness
   desktop:
     entry:
-      StartupWMClass: nanomuse-desktop
+      StartupWMClass: peacock-mythos-desktop
 deb:
   depends: ["libgtk-3-0", "libnotify4", "libnss3", "libxss1", "libxtst6", "xdg-utils", "libatspi2.0-0", "libuuid1", "libsecret-1-0", "xdotool"]
 win:
@@ -78,7 +78,7 @@ win:
   # is uploaded from the build: the workflow attaches the three files to the GitHub release,
   # from which the download mirror picks them up.
   # The generic provider only shapes the metadata: the file URLs in latest.yml are relative
-  # names, so the same pair serves from GitHub and from nanomuse.cn/dl/win alike. Never a
+  # names, so the same pair serves from GitHub and from peacock_mythos.cn/dl/win alike. Never a
   # publisher certificate (docs/desktop.md): the SHA-512 is the installer's own integrity.
   publish:
     provider: generic
@@ -87,11 +87,11 @@ nsis:
   oneClick: false
   perMachine: false
   allowToChangeInstallationDirectory: true
-  shortcutName: nanoMuse
+  shortcutName: Peacock Mythos
   # electron-builder keeps files with these extensions out of the installer's 7z archive and
   # writes them into the installer one by one instead, and when it does it skips every
   # node_modules folder. The default list has .mp4, so the face's clips under
-  # resources/dsh/node_modules/dsh-nanomuse/assets/ were in neither place: the Windows install
+  # resources/dsh/node_modules/dsh-peacock-mythos/assets/ were in neither place: the Windows install
   # had no dragon-*.mp4 and the face above the chat stood still (1.0.0; Linux and macOS, which
   # do not go through NSIS, had them). Nothing here is big enough to be worth the exception:
   # everything goes into the archive. tests/installer.test.mjs keeps this line, and the
@@ -108,7 +108,7 @@ mac:
   hardenedRuntime: false
   gatekeeperAssess: false
   identity: null
-  # "nanoMuse Computer Use.app" — the helper that holds Screen Recording and Accessibility and
+  # "Peacock Mythos Computer Use.app" — the helper that holds Screen Recording and Accessibility and
   # takes the screenshots and moves the mouse (mac/computer-use/, built by its build.sh in the
   # workflow before electron-builder runs). extraFiles land under Contents/; a bundle in
   # Contents/Helpers is nested code, which package-mac.sh signs before the outer app.

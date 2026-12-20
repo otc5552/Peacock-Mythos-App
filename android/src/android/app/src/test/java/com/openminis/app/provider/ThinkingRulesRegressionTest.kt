@@ -380,7 +380,7 @@ class ThinkingRulesRegressionTest {
             "literal 'ultra' must never be sent (backends 400 on it): $body",
             body.optString("reasoning_effort", "") == "ultra",
         )
-        // nanoMuse: GPT-6 series models reach MAX in ThinkingLevelCatalog (#475)
+        // Peacock Mythos: GPT-6 series models reach MAX in ThinkingLevelCatalog (#475)
         for (id in listOf("gpt-6.1-sol", "gpt-6-sol", "gpt-6-luna", "gpt-6-astra")) {
             org.junit.Assert.assertEquals(
                 ThinkingLevel.MAX,
@@ -722,7 +722,7 @@ class ThinkingRulesRegressionTest {
                 .catalogMaxThinkingLevel,
         )
     }
-    // nanoMuse: keep the live model catalogue and real Codex requests in sync.
+    // Peacock Mythos: keep the live model catalogue and real Codex requests in sync.
     @Test
     fun `Codex OAuth requests advertise a modern client version`() {
         assertEquals("0.171.0", OpenAIProvider.CODEX_CLIENT_VERSION)

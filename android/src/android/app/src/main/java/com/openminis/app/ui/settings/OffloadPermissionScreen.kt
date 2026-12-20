@@ -91,7 +91,7 @@ fun OffloadPermissionScreen(
             }
         },
     ) {
-        io.github.nanomuse.ui.guard.SafetyLevelSection() // nanoMuse: how agent requests are handled
+        io.github.peacockmythos.ui.guard.SafetyLevelSection() // Peacock Mythos: how agent requests are handled
         // T-config: master switch for the minis-config CLI surface.
         SettingsSection(
             header = stringResource(R.string.perm_section_config_tool),
@@ -107,8 +107,8 @@ fun OffloadPermissionScreen(
             )
         }
 
-        // nanoMuse: the approvals the user chose to remember, revocable here.
-        io.github.nanomuse.ui.guard.GrantsSection()
+        // Peacock Mythos: the approvals the user chose to remember, revocable here.
+        io.github.peacockmythos.ui.guard.GrantsSection()
 
         autoCategories.forEach { (category, tools) ->
             SettingsSection(header = stringResource(categoryHeaderRes(category))) {
@@ -232,9 +232,9 @@ fun OffloadPermissionScreen(
                 MinisTextButton(onClick = {
                     OffloadPermissionManager.resetAll()
                     com.openminis.app.config.MinisConfigPermissionStore.setEnabled(true)
-                    io.github.nanomuse.guard.SafetyLevels.select(io.github.nanomuse.guard.SafetyLevel.BALANCED) // nanoMuse: reset the broad approval choice.
+                    io.github.peacockmythos.guard.SafetyLevels.select(io.github.peacockmythos.guard.SafetyLevel.BALANCED) // Peacock Mythos: reset the broad approval choice.
                     AppLogger.info("PermissionsScreen", "user confirmed Reset All — all tool permissions cleared, minis-config switch reset to default")
-                    io.github.nanomuse.guard.DeclineNotes.clear() // nanoMuse: remove remembered declines along with permissions
+                    io.github.peacockmythos.guard.DeclineNotes.clear() // Peacock Mythos: remove remembered declines along with permissions
                     showResetConfirm = false
                 }) {
                     Text(stringResource(R.string.perm_reset_confirm))

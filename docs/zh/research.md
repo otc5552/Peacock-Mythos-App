@@ -1,6 +1,6 @@
 # 研究
 
-**nanoMuse Team**
+**Peacock Mythos Team**
 
 如何构建高效的个人智能体，可靠地完成跨应用、跨设备的复杂任务，并持续从经验中学习？
 
@@ -58,7 +58,7 @@ AAAI 2027
 
 ## 基础平台与综述 {#foundation}
 
-### nanoMuse
+### Peacock Mythos
 
 arXiv 2026
 

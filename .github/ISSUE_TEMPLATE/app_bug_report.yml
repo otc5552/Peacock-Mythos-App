@@ -1,5 +1,5 @@
 name: App bug report (Android) / Android 应用问题报告
-description: Something in the nanoMuse Android app does not work. (The iPhone app, the desktop app and the web console use the other form.) / nanoMuse Android 应用的某处不工作。（iPhone 应用、桌面版和网页控制台用另一张表单。）
+description: Something in the Peacock Mythos Android app does not work. (The iPhone app, the desktop app and the web console use the other form.) / Peacock Mythos Android 应用的某处不工作。（iPhone 应用、桌面版和网页控制台用另一张表单。）
 labels: ["bug", "android"]
 body:
   - type: markdown
@@ -33,7 +33,7 @@ body:
   - type: input
     id: version
     attributes:
-      label: nanoMuse version / nanoMuse 版本
+      label: Peacock Mythos version / Peacock Mythos 版本
       description: "Settings → About, e.g. 1.0.11 (58) / 设置 → 关于，例如 1.0.11 (58)"
     validations:
       required: true
@@ -48,10 +48,10 @@ body:
     id: model
     attributes:
       label: Model and provider / 模型和服务商
-      description: "e.g. nanoMuse Cloud, deepseek-v4.1-flash via 阿里云百炼, or deepseek-flash via api.deepseek.com / 例如 nanoMuse Cloud，deepseek-v4.1-flash via 阿里云百炼，或 deepseek-flash via api.deepseek.com"
+      description: "e.g. Peacock Mythos Cloud, deepseek-v4.1-flash via 阿里云百炼, or deepseek-flash via api.deepseek.com / 例如 Peacock Mythos Cloud，deepseek-v4.1-flash via 阿里云百炼，或 deepseek-flash via api.deepseek.com"
   - type: textarea
     id: logs
     attributes:
       label: Relevant log / 相关日志
-      description: "Settings → Export logs, or `adb logcat -s nanoMuse.*`. Remove anything private. / 设置 → 导出日志，或 `adb logcat -s nanoMuse.*`。去掉私密内容。"
+      description: "Settings → Export logs, or `adb logcat -s Peacock Mythos.*`. Remove anything private. / 设置 → 导出日志，或 `adb logcat -s Peacock Mythos.*`。去掉私密内容。"
       render: text

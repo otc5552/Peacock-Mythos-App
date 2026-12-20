@@ -204,19 +204,19 @@ class HTTPTransport:
         if tokens.get("resource"):
             form["resource"] = tokens["resource"]
         try:
-            # nanoMuse: OAuth providers may default to form responses without Accept.
+            # Peacock Mythos: OAuth providers may default to form responses without Accept.
             resp = httpx.post(token_endpoint, data=form,
                               headers={"Accept": "application/json"}, timeout=30)
         except httpx.HTTPError:
             return None
-        # nanoMuse: Only a successful JSON object without an OAuth error can replace tokens.
+        # Peacock Mythos: Only a successful JSON object without an OAuth error can replace tokens.
         if not 200 <= resp.status_code < 300:
             return None
         try:
             payload = resp.json()
         except ValueError:
             return None
-        # nanoMuse: Error responses can use HTTP 200; never persist malformed token fields.
+        # Peacock Mythos: Error responses can use HTTP 200; never persist malformed token fields.
         if not isinstance(payload, dict) or "error" in payload:
             return None
         access = payload.get("access_token")
@@ -226,7 +226,7 @@ class HTTPTransport:
         new_tokens = dict(tokens)
         new_tokens["access_token"] = access
         # Some providers rotate the refresh token on every grant.
-        # nanoMuse: Preserve the current refresh token unless a valid replacement is provided.
+        # Peacock Mythos: Preserve the current refresh token unless a valid replacement is provided.
         refreshed = payload.get("refresh_token")
         if isinstance(refreshed, str) and refreshed.strip():
             new_tokens["refresh_token"] = refreshed

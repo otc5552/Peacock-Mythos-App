@@ -9,10 +9,10 @@ from zoneinfo import ZoneInfo
 import httpx
 import pytest
 
-from nanomuse.calendar import CalendarFeeds, expand, make_ics, parse_ics
-from nanomuse.calendar.ics import parse_duration, unescape, unfold
-from nanomuse.config import CalendarFeedSettings, CalendarSettings
-from nanomuse.tools import Calendar
+from peacock_mythos.calendar import CalendarFeeds, expand, make_ics, parse_ics
+from peacock_mythos.calendar.ics import parse_duration, unescape, unfold
+from peacock_mythos.config import CalendarFeedSettings, CalendarSettings
+from peacock_mythos.tools import Calendar
 
 TZ = ZoneInfo("Asia/Shanghai")
 

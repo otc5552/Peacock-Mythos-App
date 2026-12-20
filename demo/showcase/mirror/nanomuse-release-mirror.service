@@ -1,8 +1,8 @@
-# One pass of the release mirror (nanomuse.cn/dl); nanomuse-release-mirror.timer runs it every
+# One pass of the release mirror (nanomuse.cn/dl); peacock-mythos-release-mirror.timer runs it every
 # fifteen minutes. Installed by install.sh, which links release-sync.py to
 # /usr/local/bin/nanomuse-release-mirror.
 [Unit]
-Description=nanoMuse release mirror (nanomuse.cn/dl): fetch new releases from GitHub
+Description=Peacock Mythos release mirror (nanomuse.cn/dl): fetch new releases from GitHub
 After=network-online.target
 Wants=network-online.target
 

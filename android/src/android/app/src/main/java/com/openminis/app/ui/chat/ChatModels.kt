@@ -203,8 +203,8 @@ data class QueuedPrompt(
     val id: String,
     val text: String,
     val attachments: List<InputAttachment> = emptyList(),
-    val feedScope: String? = null, // nanoMuse: opt-in receipt for locally authored queued text.
-    val localApproval: Boolean = false, // nanoMuse: only the native composer can mark a local instruction.
+    val feedScope: String? = null, // Peacock Mythos: opt-in receipt for locally authored queued text.
+    val localApproval: Boolean = false, // Peacock Mythos: only the native composer can mark a local instruction.
 )
 
 /**
@@ -273,8 +273,8 @@ data class AssistantBlock(
      * Null for non-Gemini providers and thinking-off Gemini calls.
      */
     val thoughtSignature: String? = null,
-    val handsRunId: String? = null, // nanoMuse: validated local screen-run receipt for the replay entry.
-    @Transient val handsProgress: String? = null, // nanoMuse: live, display-safe status; never persisted.
+    val handsRunId: String? = null, // Peacock Mythos: validated local screen-run receipt for the replay entry.
+    @Transient val handsProgress: String? = null, // Peacock Mythos: live, display-safe status; never persisted.
 ) {
     val isText: Boolean get() = kind == "text"
 }

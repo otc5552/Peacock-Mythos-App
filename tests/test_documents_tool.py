@@ -2,7 +2,7 @@
 
 import pytest
 
-from nanomuse.tools.documents import Documents, is_arabic
+from peacock_mythos.tools.documents import Documents, is_arabic
 
 
 @pytest.fixture()

@@ -8,11 +8,11 @@ from pathlib import Path
 
 import pytest
 
-from nanomuse.llm import MockLLM
-from nanomuse.schema import LLMResponse
-from nanomuse.server import context_review, context_sources
-from nanomuse.server.context_sources import ContextSample
-from nanomuse.server.service import MuseService
+from peacock_mythos.llm import MockLLM
+from peacock_mythos.schema import LLMResponse
+from peacock_mythos.server import context_review, context_sources
+from peacock_mythos.server.context_sources import ContextSample
+from peacock_mythos.server.service import MuseService
 
 
 def choice(reason, *quotes):
@@ -217,9 +217,9 @@ def test_disagreeing_cloud_and_synced_account_has_no_access(settings, monkeypatc
 
 
 async def test_each_calendar_establishes_its_own_silent_baseline(settings):
-    from nanomuse.calendar import FeedState
-    from nanomuse.calendar.ics import Event
-    from nanomuse.config import CalendarFeedSettings
+    from peacock_mythos.calendar import FeedState
+    from peacock_mythos.calendar.ics import Event
+    from peacock_mythos.config import CalendarFeedSettings
 
     now = datetime.now().astimezone().replace(hour=12)
     svc = MuseService(settings, llm=MockLLM())

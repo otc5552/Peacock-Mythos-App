@@ -268,7 +268,7 @@ export function People() {
               <Search value={f.q} onChange={(v) => set({ q: v })} placeholder={T.pe.search} className="w-full max-w-[420px]" />
               <span className="hint">{T.pe.shown(shown.length, list.length)}</span>
               <div className="ml-auto flex flex-wrap gap-2">
-                <CsvButton name="nanomuse-accounts" columns={csvCols} rows={shown} label={T.pe.export} />
+                <CsvButton name="peacock-mythos-accounts" columns={csvCols} rows={shown} label={T.pe.export} />
                 <Btn size="sm" onClick={() => batch(shown, false)} disabled={!shown.some((a) => !a.member)}>
                   {T.pe.batch} ({shown.filter((a) => !a.member).length})
                 </Btn>

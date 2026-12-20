@@ -23,15 +23,15 @@ import pytest
 from fastapi.testclient import TestClient
 from websockets.asyncio.server import ServerConnection, serve
 
-from nanomuse.cloud import CloudClient, hub_url, model_url
-from nanomuse.config import Settings, apply_app_settings, load_app_settings, save_app_settings
-from nanomuse.hub import actions
-from nanomuse.hub.client import HubClient, HubError
-from nanomuse.llm import MockLLM
-from nanomuse.schema import Function, LLMResponse, Message, ToolCall
-from nanomuse.sentinel.grants import normalize_wire_grant_target, wire_grant_target
-from nanomuse.server import create_app
-from nanomuse.server.service import MuseService
+from peacock_mythos.cloud import CloudClient, hub_url, model_url
+from peacock_mythos.config import Settings, apply_app_settings, load_app_settings, save_app_settings
+from peacock_mythos.hub import actions
+from peacock_mythos.hub.client import HubClient, HubError
+from peacock_mythos.llm import MockLLM
+from peacock_mythos.schema import Function, LLMResponse, Message, ToolCall
+from peacock_mythos.sentinel.grants import normalize_wire_grant_target, wire_grant_target
+from peacock_mythos.server import create_app
+from peacock_mythos.server.service import MuseService
 
 PHONE = {
     "id": "phone-1",
@@ -163,8 +163,8 @@ def test_notify_passes_untrusted_text_without_script_interpolation(
     cmd, kwargs = calls.pop()
     assert cmd == ["powershell", "-NoProfile", "-Command", actions._PS_NOTIFY_SCRIPT]
     assert "Start-Process" not in cmd[3]
-    assert kwargs["env"]["NANOMUSE_NOTIFY_TITLE"] == "a" * 399 + "'"
-    assert kwargs["env"]["NANOMUSE_NOTIFY_TEXT"] == win_text
+    assert kwargs["env"]["PEACOCK_MYTHOS_NOTIFY_TITLE"] == "a" * 399 + "'"
+    assert kwargs["env"]["PEACOCK_MYTHOS_NOTIFY_TEXT"] == win_text
 
     # Linux: '--' stops a leading '-' in title from being parsed as a notify-send option.
     monkeypatch.setattr(actions.sys, "platform", "linux")
@@ -173,7 +173,7 @@ def test_notify_passes_untrusted_text_without_script_interpolation(
     res = actions.notify("hello\x00world", "--icon=/etc/passwd")
     assert res == {"ok": True, "shown": True}
     cmd, _ = calls.pop()
-    assert cmd == ["notify-send", "-a", "nanoMuse", "--", "--icon=/etc/passwd", "helloworld"]
+    assert cmd == ["notify-send", "-a", "Peacock Mythos", "--", "--icon=/etc/passwd", "helloworld"]
 
     with pytest.raises(actions.ActionError) as exc:
         actions.notify("\x00   ")
@@ -211,7 +211,7 @@ def test_notify_preserves_literal_boundary_character(
     text = "x" * 399 + tail + "suffix"
     assert actions.notify(text, "\x00") == {"ok": True, "shown": True}
     command = calls[0]
-    assert command[-2:] == ["x" * 399 + tail, "nanoMuse"]
+    assert command[-2:] == ["x" * 399 + tail, "Peacock Mythos"]
     assert "suffix" not in command[2]
     assert "x" * 399 not in command[2]
 
@@ -255,7 +255,7 @@ def test_notify_arguments_remain_literal_in_native_powershell(
     actions.notify(text, title)
     command, kwargs = captured[0]
     command[3] = (
-        "[Console]::Write($env:NANOMUSE_NOTIFY_TITLE + [char]10 + $env:NANOMUSE_NOTIFY_TEXT)"
+        "[Console]::Write($env:PEACOCK_MYTHOS_NOTIFY_TITLE + [char]10 + $env:PEACOCK_MYTHOS_NOTIFY_TEXT)"
     )
     result = run(command, **kwargs, check=True)
     assert result.stdout.replace(b"\r\n", b"\n") == (title + "\n" + text).encode("ascii")
@@ -293,7 +293,7 @@ def test_cloud_urls() -> None:
                 {
                     "id": "a",
                     "for": ["gui"],
-                    "nanomuse": {"recommended": True, "recommended_for": ["gui"]},
+                    "peacock-mythos": {"recommended": True, "recommended_for": ["gui"]},
                 },
                 {"id": "qwen3.8-27b", "for": ["gui"]},
             ],
@@ -301,18 +301,18 @@ def test_cloud_urls() -> None:
         )
         == "a"
     )
-    # the relay 0.17 shape: the lanes live under `nanomuse`, next to its other flags
+    # the relay 0.17 shape: the lanes live under `peacock-mythos`, next to its other flags
     menu = [
         {
             "id": "deepseek-v4.1-flash",
-            "nanomuse": {"for": ["chat"], "recommended": True, "recommended_for": ["chat"]},
+            "peacock-mythos": {"for": ["chat"], "recommended": True, "recommended_for": ["chat"]},
         },
         {
             "id": "qwen3.8-27b",
-            "nanomuse": {"for": ["gui", "chat"], "recommended": True, "recommended_for": ["gui"]},
+            "peacock-mythos": {"for": ["gui", "chat"], "recommended": True, "recommended_for": ["gui"]},
         },
-        {"id": "qwen3.8-flash", "nanomuse": {"for": ["chat"], "recommended": False}},
-        {"id": "qwen-image-3.0", "nanomuse": {"for": [], "kind": "image"}},
+        {"id": "qwen3.8-flash", "peacock-mythos": {"for": ["chat"], "recommended": False}},
+        {"id": "qwen-image-3.0", "peacock-mythos": {"for": [], "kind": "image"}},
     ]
     assert [m["id"] for m in CloudClient.models_for(menu, "chat")] == [
         "deepseek-v4.1-flash",
@@ -609,7 +609,7 @@ def test_client_connects_calls_and_answers(relay: FakeRelay) -> None:
 def test_abandoned_task_stops_its_exact_call(
     relay: FakeRelay, monkeypatch: pytest.MonkeyPatch, failure: str, stop_answers: bool
 ) -> None:
-    monkeypatch.setattr("nanomuse.hub.client.TASK_STOP_TIMEOUT_S", 0.05)
+    monkeypatch.setattr("peacock_mythos.hub.client.TASK_STOP_TIMEOUT_S", 0.05)
 
     def phone(frame: dict[str, Any]) -> list[dict[str, Any]]:
         if frame["action"] == "stop":
@@ -673,7 +673,7 @@ def test_non_task_timeout_does_not_stop_a_task(relay: FakeRelay) -> None:
 
 @pytest.mark.parametrize("cancel", [False, True])
 def test_abandoned_task_bounds_the_stop_send(monkeypatch: pytest.MonkeyPatch, cancel: bool) -> None:
-    monkeypatch.setattr("nanomuse.hub.client.TASK_STOP_TIMEOUT_S", 0.02)
+    monkeypatch.setattr("peacock_mythos.hub.client.TASK_STOP_TIMEOUT_S", 0.02)
 
     async def scenario() -> None:
         client = HubClient("ws://relay.invalid", "test-key", "pc-1", "Desk", actions=[])
@@ -752,7 +752,7 @@ def test_a_paused_hub_is_waited_out_not_hammered(monkeypatch: pytest.MonkeyPatch
             aw.close()
 
         monkeypatch.setattr(client, "_session", paused)
-        monkeypatch.setattr("nanomuse.hub.client.asyncio.wait_for", spy)
+        monkeypatch.setattr("peacock_mythos.hub.client.asyncio.wait_for", spy)
         client.start()
         for _ in range(100):
             if seen:
@@ -815,7 +815,7 @@ def hub_server(
     ) -> dict[str, Any]:
         relay.invites.append(invite)  # what the web/app sent along (a friend's code, or "")
         if code != "123456":
-            from nanomuse.cloud import CloudError
+            from peacock_mythos.cloud import CloudError
 
             raise CloudError(400, "bad_code", "wrong code")
         self.api_key = "test-key"
@@ -824,14 +824,14 @@ def hub_server(
     async def fake_models(self: CloudClient) -> list[dict[str, Any]]:
         return [{"id": "qwen3.8-27b"}, {"id": "other"}]
 
-    def fake_notify(text: str, title: str = "nanoMuse") -> dict[str, Any]:
+    def fake_notify(text: str, title: str = "Peacock Mythos") -> dict[str, Any]:
         assert text and title
         return {"ok": True, "shown": True}
 
     monkeypatch.setattr(CloudClient, "request_code", fake_request_code)
     monkeypatch.setattr(CloudClient, "verify", fake_verify)
     monkeypatch.setattr(CloudClient, "models", fake_models)
-    monkeypatch.setattr("nanomuse.hub.actions.notify", fake_notify)
+    monkeypatch.setattr("peacock_mythos.hub.actions.notify", fake_notify)
     service = MuseService(settings, llm=llm)
     app = create_app(settings, service)
     with TestClient(app) as client:
@@ -889,8 +889,8 @@ def test_sign_in_joins_hub_and_lists_devices(hub_server) -> None:
     # the relay as the model provider: the key stays a vault reference
     llm = client.post("/api/cloud/use-as-model", json={}).json()
     assert llm["model"] == "qwen3.8-27b" and llm["base_url"] == model_url(relay.base_url)
-    assert service.settings.llm.api_key == "{{vault:NANOMUSE_CLOUD_KEY}}"
-    assert service.app.vault.get("NANOMUSE_CLOUD_KEY") == "test-key"
+    assert service.settings.llm.api_key == "{{vault:PEACOCK_MYTHOS_CLOUD_KEY}}"
+    assert service.app.vault.get("PEACOCK_MYTHOS_CLOUD_KEY") == "test-key"
     assert client.get("/api/cloud").json()["is_model"] is True
     # leaving takes the tools away; signing out clears the account
     client.post("/api/hub/leave")
@@ -907,8 +907,8 @@ def test_hosted_runtime_reloads_saved_relay_model_after_seeding_key(
     settings.llm.provider = "openai"
     settings.llm.tool_mode = "native"
     settings.llm.base_url = relay.base_url + "/v1"
-    settings.llm.api_key = "{{vault:NANOMUSE_CLOUD_KEY}}"
-    monkeypatch.setenv("NANOMUSE_CLOUD_KEY", "test-key")
+    settings.llm.api_key = "{{vault:PEACOCK_MYTHOS_CLOUD_KEY}}"
+    monkeypatch.setenv("PEACOCK_MYTHOS_CLOUD_KEY", "test-key")
 
     service = MuseService(settings)
     original = service.app.llm
@@ -930,7 +930,7 @@ def test_hosted_saved_model_uses_the_current_key_on_its_first_request_after_rest
         "model": "saved-chat-model",
         "tool_mode": "native",
         "base_url": model_url(relay.base_url) + ("/" if trailing_slash else ""),
-        "api_key": "{{vault:NANOMUSE_CLOUD_KEY}}",
+        "api_key": "{{vault:PEACOCK_MYTHOS_CLOUD_KEY}}",
         "stream": False,
     }
     save_app_settings(settings.data_dir, {"llm": saved_llm})
@@ -962,7 +962,7 @@ def test_hosted_saved_model_uses_the_current_key_on_its_first_request_after_rest
         )
 
     monkeypatch.setattr(
-        "nanomuse.llm.openai_chat.proxied_http",
+        "peacock_mythos.llm.openai_chat.proxied_http",
         lambda *_: httpx.AsyncClient(transport=httpx.MockTransport(answer)),
     )
     # Sign out after boot one, then sign in as a different account on the same saved
@@ -970,7 +970,7 @@ def test_hosted_saved_model_uses_the_current_key_on_its_first_request_after_rest
     for index, (env_key, expected_key) in enumerate(
         [("first-key", "first-key"), ("second-key", "second-key"), ("unused-key", "second-key")]
     ):
-        monkeypatch.setenv("NANOMUSE_CLOUD_KEY", env_key)
+        monkeypatch.setenv("PEACOCK_MYTHOS_CLOUD_KEY", env_key)
         boot_settings = settings.model_copy(deep=True)
         apply_app_settings(boot_settings, load_app_settings(settings.data_dir))
         service = MuseService(boot_settings)
@@ -979,7 +979,7 @@ def test_hosted_saved_model_uses_the_current_key_on_its_first_request_after_rest
             response = client.portal.call(service.app.llm.ask, [Message.user("hello")])
             assert response.content == "Hello."
             assert seen[-1] == f"Bearer {expected_key}"
-            assert service.app.vault.get("NANOMUSE_CLOUD_KEY") == expected_key
+            assert service.app.vault.get("PEACOCK_MYTHOS_CLOUD_KEY") == expected_key
             assert (service.app.llm is original) is (index == 2)
             if index != 2:
                 wait_for(original.client.is_closed)
@@ -1001,7 +1001,7 @@ def test_hosted_sign_in_does_not_reload_an_unrelated_model(
     settings.llm.provider = "openai"
     settings.llm.tool_mode = "native"
     settings.llm.base_url = model_url(relay.base_url)
-    settings.llm.api_key = "{{vault:NANOMUSE_CLOUD_KEY}}"
+    settings.llm.api_key = "{{vault:PEACOCK_MYTHOS_CLOUD_KEY}}"
     if source == "literal":
         settings.llm.api_key = "personal-model-key"
     elif source == "other_vault":
@@ -1010,12 +1010,12 @@ def test_hosted_sign_in_does_not_reload_an_unrelated_model(
         settings.llm.base_url = "https://other-relay.example/v1"
     else:
         settings.llm.base_url += "-other"
-    monkeypatch.setenv("NANOMUSE_CLOUD_KEY", "new-cloud-key")
+    monkeypatch.setenv("PEACOCK_MYTHOS_CLOUD_KEY", "new-cloud-key")
     service = MuseService(settings)
     original = service.app.llm
     original_key = original.client.api_key
     with TestClient(create_app(settings, service)):
-        assert service.app.vault.get("NANOMUSE_CLOUD_KEY") == "new-cloud-key"
+        assert service.app.vault.get("PEACOCK_MYTHOS_CLOUD_KEY") == "new-cloud-key"
         assert service.app.llm is original
         assert service.app.llm.client.api_key == original_key
 
@@ -1023,16 +1023,16 @@ def test_hosted_sign_in_does_not_reload_an_unrelated_model(
 def test_hosted_runtime_starts_signed_in_from_the_environment(
     settings: Settings, relay: FakeRelay, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    """nanoMuse Web: the gateway hands the container the account key; the runtime comes up
+    """Peacock Mythos Web: the gateway hands the container the account key; the runtime comes up
     signed in, on the hub under the given name, with the relay as its model and no first run."""
     settings.server.token = "secret-token"
     settings.cloud.base_url = relay.base_url
     settings.hub.name = "Web"
     settings.llm.api_key = ""
-    monkeypatch.setenv("NANOMUSE_CLOUD_KEY", "test-key")
-    monkeypatch.setenv("NANOMUSE_CLOUD_HINT", "a***@example.com")
-    monkeypatch.setenv("NANOMUSE_CLOUD_CHANNEL", "email")
-    monkeypatch.setenv("NANOMUSE_ONBOARDED", "1")
+    monkeypatch.setenv("PEACOCK_MYTHOS_CLOUD_KEY", "test-key")
+    monkeypatch.setenv("PEACOCK_MYTHOS_CLOUD_HINT", "a***@example.com")
+    monkeypatch.setenv("PEACOCK_MYTHOS_CLOUD_CHANNEL", "email")
+    monkeypatch.setenv("PEACOCK_MYTHOS_ONBOARDED", "1")
 
     async def fake_models(self: CloudClient) -> list[dict[str, Any]]:
         return [{"id": "qwen3.8-27b"}]
@@ -1045,7 +1045,7 @@ def test_hosted_runtime_starts_signed_in_from_the_environment(
         account = client.get("/api/cloud").json()
         assert account["signed_in"] is True and account["hint"] == "a***@example.com"
         assert account["is_model"] is True
-        assert service.app.vault.get("NANOMUSE_CLOUD_KEY") == "test-key"
+        assert service.app.vault.get("PEACOCK_MYTHOS_CLOUD_KEY") == "test-key"
         assert client.get("/api/state").json()["settings"]["onboarded"] is True
         wait_for(lambda: client.get("/api/hub").json()["state"] == "connected")
         assert relay.hello["device"]["name"] == "Web"
@@ -1068,20 +1068,20 @@ def test_a_signed_in_runtime_with_no_model_key_makes_the_relay_its_model(
 
     monkeypatch.setattr(CloudClient, "models", fake_models)
     service = MuseService(settings, llm=MockLLM([]))
-    service.app.vault.set("NANOMUSE_CLOUD_KEY", "old-key")
+    service.app.vault.set("PEACOCK_MYTHOS_CLOUD_KEY", "old-key")
     app = create_app(settings, service)
     with TestClient(app) as client:
         client.headers["Authorization"] = "Bearer secret-token"
         account = client.get("/api/cloud").json()
         assert account["signed_in"] is True and account["is_model"] is True
         assert settings.llm.base_url.startswith(relay.base_url)
-        assert settings.llm.api_key == "{{vault:NANOMUSE_CLOUD_KEY}}"
+        assert settings.llm.api_key == "{{vault:PEACOCK_MYTHOS_CLOUD_KEY}}"
 
     settings2 = settings.model_copy(deep=True)
     settings2.llm.api_key = ""
     settings2.llm.base_url = "http://localhost:11434/v1"
     service2 = MuseService(settings2, llm=MockLLM([]))
-    service2.app.vault.set("NANOMUSE_CLOUD_KEY", "old-key")
+    service2.app.vault.set("PEACOCK_MYTHOS_CLOUD_KEY", "old-key")
     service2.hub.data.pop("llm", None)
     with TestClient(create_app(settings2, service2)) as client:
         client.headers["Authorization"] = "Bearer secret-token"
@@ -1093,7 +1093,7 @@ def test_the_model_picker_groups_the_menu_and_the_models_under_the_key(
     settings: Settings, relay: FakeRelay, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     """Relay 0.10 lists, for a member, the usable models under the operator's key after the
-    menu (`nanomuse.catalog`); /api/llm/models for the Cloud preset hands the pickers the
+    menu (`peacock_mythos.catalog`); /api/llm/models for the Cloud preset hands the pickers the
     whole list in groups — menu, the rest, the picture / clip models likewise — plus which
     chat models read pictures. Nothing to type: the member picks."""
     settings.server.token = "secret-token"
@@ -1110,7 +1110,7 @@ def test_the_model_picker_groups_the_menu_and_the_models_under_the_key(
         return {
             "id": mid,
             "architecture": {"input_modalities": inputs, "output_modalities": out},
-            "nanomuse": nm,
+            "peacock-mythos": nm,
         }
 
     async def fake_models(self: CloudClient) -> list[dict[str, Any]]:
@@ -1126,10 +1126,10 @@ def test_the_model_picker_groups_the_menu_and_the_models_under_the_key(
 
     monkeypatch.setattr(CloudClient, "models", fake_models)
     service = MuseService(settings, llm=MockLLM([]))
-    service.app.vault.set("NANOMUSE_CLOUD_KEY", "member-key")
+    service.app.vault.set("PEACOCK_MYTHOS_CLOUD_KEY", "member-key")
     with TestClient(create_app(settings, service)) as client:
         client.headers["Authorization"] = "Bearer secret-token"
-        got = client.post("/api/llm/models", json={"preset": "nanomuse_cloud"}).json()
+        got = client.post("/api/llm/models", json={"preset": "peacock_mythos_cloud"}).json()
     assert got["source"] == "live"
     assert got["models"] == ["qwen3.8-27b", "qwen3.8-flash", "deepseek-v4.1-flash", "qwen3-vl-plus"]
     assert got["menu"] == ["qwen3.8-27b", "qwen3.8-flash"]
@@ -1195,7 +1195,7 @@ def test_task_from_a_device_runs_in_a_visible_side_chat(hub_server) -> None:
 
 
 def test_phone_turn_owns_thread_until_answer_and_deduplicates(hub_server, monkeypatch) -> None:
-    from nanomuse.hub.turns import LiveTurn
+    from peacock_mythos.hub.turns import LiveTurn
 
     client, service, llm, relay = hub_server
     sign_in(client)
@@ -1284,8 +1284,8 @@ def test_phone_turn_owns_thread_until_answer_and_deduplicates(hub_server, monkey
 def test_old_task_forwarding_cannot_stop_a_successor(
     hub_server, monkeypatch: pytest.MonkeyPatch, finish: str
 ) -> None:
-    from nanomuse.hub.client import IncomingCall
-    from nanomuse.hub.service import HubService
+    from peacock_mythos.hub.client import IncomingCall
+    from peacock_mythos.hub.service import HubService
 
     client, service, llm, relay = hub_server
     sign_in(client)
@@ -1510,7 +1510,7 @@ def test_device_chat_abandonment_stops_target_and_clears_working_state(
 ) -> None:
     client, service, _llm, relay = hub_server
     if finish == "timeout":
-        monkeypatch.setattr("nanomuse.hub.service.REMOTE_TASK_TIMEOUT_S", 0.05)
+        monkeypatch.setattr("peacock_mythos.hub.service.REMOTE_TASK_TIMEOUT_S", 0.05)
 
     def phone(frame: dict[str, Any]) -> list[dict[str, Any]]:
         if frame["action"] == "task":
@@ -1691,7 +1691,7 @@ def test_coding_actions_are_served_to_other_devices(
     hub_server, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     """The phone asks this computer about its coding agents (docs/coding-agents.md)."""
-    from nanomuse.coding import agents as coding_agents
+    from peacock_mythos.coding import agents as coding_agents
 
     home = tmp_path / "home"
     ws = tmp_path / "ws"
@@ -1713,7 +1713,7 @@ def test_coding_actions_are_served_to_other_devices(
         )
         + "\n"
     )
-    monkeypatch.setenv("NANOMUSE_CODING_HOME", str(home))
+    monkeypatch.setenv("PEACOCK_MYTHOS_CODING_HOME", str(home))
     monkeypatch.setattr(coding_agents, "which", lambda agent: None)
     client, service, _llm, relay = hub_server
     sign_in(client)
@@ -1757,7 +1757,7 @@ def test_password_sign_in_and_account_management(
     async def fake_login(
         self: CloudClient, identifier: str, password: str, device: str = ""
     ) -> dict[str, Any]:
-        from nanomuse.cloud import CloudError
+        from peacock_mythos.cloud import CloudError
 
         calls.append(("login", (identifier, password, device)))
         if password != "correct horse":
@@ -1825,7 +1825,7 @@ def test_password_sign_in_and_account_management(
         and account["account_id"] == "acc_1"
     )
     assert calls[-1][1][2] == "Desk"  # the device name travels with the sign-in
-    assert service.app.vault.get("NANOMUSE_CLOUD_KEY") == "test-key"
+    assert service.app.vault.get("PEACOCK_MYTHOS_CLOUD_KEY") == "test-key"
     wait_for(lambda: client.get("/api/hub").json()["state"] == "connected")
 
     # change the password (the relay checks the current one)
@@ -1850,7 +1850,7 @@ def test_password_sign_in_and_account_management(
     r = client.post("/api/cloud/sign-out-all", json={"all": True})
     assert r.json()["signed_out"] == 2
     assert client.get("/api/cloud").json()["signed_in"] is False
-    assert service.app.vault.get("NANOMUSE_CLOUD_KEY") is None
+    assert service.app.vault.get("PEACOCK_MYTHOS_CLOUD_KEY") is None
     assert client.get("/api/cloud/sessions").status_code == 401
 
 
@@ -1890,7 +1890,7 @@ def _fake_profile_relay(
 
     monkeypatch.setattr(CloudClient, "profile", fake_profile)
     monkeypatch.setattr(CloudClient, "put_profile", fake_put)
-    monkeypatch.setattr("nanomuse.hub.profile.PUSH_DELAY_S", 0.05)
+    monkeypatch.setattr("peacock_mythos.hub.profile.PUSH_DELAY_S", 0.05)
     return puts
 
 
@@ -2026,7 +2026,7 @@ def test_connections_travel_by_name_only(hub_server, monkeypatch: pytest.MonkeyP
     """Contract C3: the remote MCP servers this device connected go to the account as a
     name, an address and a kind — never the key — and the other devices' come back and show
     under Connections as held elsewhere."""
-    from nanomuse.config import MCPServerSettings
+    from peacock_mythos.config import MCPServerSettings
 
     client, service, _llm, relay = hub_server
     phone_entry = {
@@ -2098,7 +2098,7 @@ def test_connections_travel_by_name_only(hub_server, monkeypatch: pytest.MonkeyP
 
 def test_hello_names_the_model_only_when_the_ids_are_plain() -> None:
     """`device.llm` is two ids; a URL, a key or a space is not one, and then nothing is sent."""
-    from nanomuse.hub.client import HubClient
+    from peacock_mythos.hub.client import HubClient
 
     def make(provider: str, model: str) -> HubClient:
         return HubClient("wss://x", "nm_k", "d", "Desk", actions=[], llm=lambda: (provider, model))

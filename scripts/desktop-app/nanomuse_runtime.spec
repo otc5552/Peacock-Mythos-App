@@ -1,5 +1,5 @@
 # -*- mode: python ; coding: utf-8 -*-
-"""PyInstaller spec for the runtime nanoMuse Desktop carries: one folder with a `nanomuse`
+"""PyInstaller spec for the runtime Peacock Mythos Desktop carries: one folder with a `peacock-mythos`
 executable that serves the app, talks to the hub and moves this computer's hands.
 
     python -m PyInstaller --noconfirm --clean scripts/desktop-app/nanomuse_runtime.spec
@@ -18,16 +18,16 @@ ROOT = os.path.abspath(os.path.join(SPECPATH, "..", ".."))
 sys.path.insert(0, ROOT)
 
 hidden = []
-hidden += collect_submodules("nanomuse")
+hidden += collect_submodules("peacock-mythos")
 hidden += collect_submodules("uvicorn")
 hidden += collect_submodules("websockets")
 hidden += collect_submodules("anyio")
 hidden += ["pydantic.deprecated.decorator", "tzdata", "PIL.Image", "PIL.ImageDraw", "PIL.ImageFont"]
 
 datas = [
-    (os.path.join(ROOT, "nanomuse", "server", "static"), os.path.join("nanomuse", "server", "static")),
-    (os.path.join(ROOT, "nanomuse", "skills", "builtin"), os.path.join("nanomuse", "skills", "builtin")),
-    (os.path.join(ROOT, "config", "config.example.toml"), "nanomuse"),
+    (os.path.join(ROOT, "peacock-mythos", "server", "static"), os.path.join("peacock-mythos", "server", "static")),
+    (os.path.join(ROOT, "peacock-mythos", "skills", "builtin"), os.path.join("peacock-mythos", "skills", "builtin")),
+    (os.path.join(ROOT, "config", "config.example.toml"), "peacock-mythos"),
 ]
 binaries = []
 
@@ -71,7 +71,7 @@ exe = EXE(
     a.scripts,
     [],
     exclude_binaries=True,
-    name="nanomuse",
+    name="peacock-mythos",
     debug=False,
     bootloader_ignore_signals=False,
     strip=False,
@@ -89,5 +89,5 @@ coll = COLLECT(
     a.datas,
     strip=False,
     upx=False,
-    name="nanomuse",
+    name="peacock-mythos",
 )

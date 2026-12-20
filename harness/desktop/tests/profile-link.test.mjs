@@ -21,9 +21,9 @@ function scratch() {
 
 test("a fresh link is made and reported", () => {
   const dir = scratch();
-  const target = join(dir, "resources", "dsh-nanomuse");
+  const target = join(dir, "resources", "dsh-peacock-mythos");
   mkdirSync(target, { recursive: true });
-  const link = join(dir, "node_modules", "dsh-nanomuse");
+  const link = join(dir, "node_modules", "dsh-peacock-mythos");
   mkdirSync(join(dir, "node_modules"));
   assert.equal(relink(link, target), true);
   assert.equal(sameTarget(readlinkSync(link), target), true);
@@ -32,14 +32,14 @@ test("a fresh link is made and reported", () => {
 
 test("a dangling link from an earlier install is replaced", () => {
   const dir = scratch();
-  const old = join(dir, "Programs", "nanoMuse", "nanomuse-desktop", "dsh-nanomuse");
+  const old = join(dir, "Programs", "Peacock Mythos", "peacock-mythos-desktop", "dsh-peacock-mythos");
   mkdirSync(old, { recursive: true });
-  const link = join(dir, "node_modules", "dsh-nanomuse");
+  const link = join(dir, "node_modules", "dsh-peacock-mythos");
   mkdirSync(join(dir, "node_modules"));
   symlinkSync(old, link, process.platform === "win32" ? "junction" : "dir");
   rmSync(join(dir, "Programs"), { recursive: true, force: true }); // the old version is gone
   assert.equal(sameTarget(linkTarget(link), old), true, "the stale link is still there");
-  const target = join(dir, "Programs", "nanomuse-desktop", "dsh-nanomuse");
+  const target = join(dir, "Programs", "peacock-mythos-desktop", "dsh-peacock-mythos");
   mkdirSync(target, { recursive: true });
   assert.equal(relink(link, target), true);
   assert.equal(sameTarget(readlinkSync(link), target), true);
@@ -47,9 +47,9 @@ test("a dangling link from an earlier install is replaced", () => {
 
 test("a real directory in the link's place is removed, a missing one is fine", () => {
   const dir = scratch();
-  const target = join(dir, "resources", "dsh-nanomuse");
+  const target = join(dir, "resources", "dsh-peacock-mythos");
   mkdirSync(target, { recursive: true });
-  const link = join(dir, "node_modules", "dsh-nanomuse");
+  const link = join(dir, "node_modules", "dsh-peacock-mythos");
   mkdirSync(link, { recursive: true });
   writeFileSync(join(link, "index.js"), "");
   assert.equal(linkTarget(link), "(not a link)");
@@ -82,9 +82,9 @@ function failing(name, times, code) {
 
 test("a removal the file system calls busy for a moment is completed", () => {
   const dir = scratch();
-  const target = join(dir, "resources", "dsh-nanomuse");
+  const target = join(dir, "resources", "dsh-peacock-mythos");
   mkdirSync(target, { recursive: true });
-  const link = join(dir, "node_modules", "dsh-nanomuse");
+  const link = join(dir, "node_modules", "dsh-peacock-mythos");
   mkdirSync(link, { recursive: true });
   writeFileSync(join(link, "index.js"), ""); // a real directory in the link's place
   // the shape of the first start after an in-app update, 1.0.6 on Windows (#618)
@@ -100,9 +100,9 @@ test("a removal the file system calls busy for a moment is completed", () => {
 
 test("a busy entry that never clears is reported, not waited out forever", () => {
   const dir = scratch();
-  const target = join(dir, "resources", "dsh-nanomuse");
+  const target = join(dir, "resources", "dsh-peacock-mythos");
   mkdirSync(target, { recursive: true });
-  const link = join(dir, "node_modules", "dsh-nanomuse");
+  const link = join(dir, "node_modules", "dsh-peacock-mythos");
   mkdirSync(link, { recursive: true });
   const patch = failing("rmSync", Number.POSITIVE_INFINITY, "EBUSY");
   const started = Date.now();
@@ -117,9 +117,9 @@ test("a busy entry that never clears is reported, not waited out forever", () =>
 
 test("an error that is not the entry being busy is reported at once", () => {
   const dir = scratch();
-  const target = join(dir, "resources", "dsh-nanomuse");
+  const target = join(dir, "resources", "dsh-peacock-mythos");
   mkdirSync(target, { recursive: true });
-  const link = join(dir, "node_modules", "dsh-nanomuse");
+  const link = join(dir, "node_modules", "dsh-peacock-mythos");
   mkdirSync(link, { recursive: true });
   const patch = failing("rmSync", Number.POSITIVE_INFINITY, "EINVAL");
   try {
@@ -132,9 +132,9 @@ test("an error that is not the entry being busy is reported at once", () => {
 
 test("a link whose creation is busy for a moment is still made", () => {
   const dir = scratch();
-  const target = join(dir, "resources", "dsh-nanomuse");
+  const target = join(dir, "resources", "dsh-peacock-mythos");
   mkdirSync(target, { recursive: true });
-  const link = join(dir, "node_modules", "dsh-nanomuse");
+  const link = join(dir, "node_modules", "dsh-peacock-mythos");
   mkdirSync(join(dir, "node_modules"));
   const patch = failing("symlinkSync", 2, "EPERM");
   try {

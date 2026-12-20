@@ -11,13 +11,13 @@ import urllib.parse
 import httpx
 import pytest
 
-from nanomuse_cloud import senders
-from nanomuse_cloud.config import Settings
-from nanomuse_cloud.identifiers import parse
-from nanomuse_cloud.senders import AliyunSmsSender, BothSender, SendError, SmtpSender, make_sender
+from peacock_mythos_cloud import senders
+from peacock_mythos_cloud.config import Settings
+from peacock_mythos_cloud.identifiers import parse
+from peacock_mythos_cloud.senders import AliyunSmsSender, BothSender, SendError, SmtpSender, make_sender
 
 # the tests call the models as one of the apps would; `apps_only` (0.28) refuses other software
-APP_UA = {"User-Agent": "nanoMuse/0.0 (tests)"}
+APP_UA = {"User-Agent": "Peacock Mythos/0.0 (tests)"}
 
 
 def aliyun_settings(**overrides) -> Settings:
@@ -121,7 +121,7 @@ def test_rejections_and_wrong_channels_are_send_errors_without_the_number(monkey
 
 
 def test_make_sender_both_routes_phones_to_sms_and_addresses_to_mail(monkeypatch):
-    s = aliyun_settings(sender="both", smtp_host="smtp.test", smtp_from="nanoMuse <no-reply@test>")
+    s = aliyun_settings(sender="both", smtp_host="smtp.test", smtp_from="Peacock Mythos <no-reply@test>")
     both = make_sender(s)
     assert isinstance(both, BothSender) and isinstance(both.mail, SmtpSender) and isinstance(both.sms, AliyunSmsSender)
     fake = FakeGet({"Code": "OK"})
@@ -171,11 +171,11 @@ def test_the_code_mail_states_the_lifetime_in_whole_minutes_like_the_sms(monkeyp
     as zero. The mail is composed with the settings' figure, in both languages."""
     sent = []
     monkeypatch.setattr(senders, "smtp_send", lambda s, msg: sent.append(msg))
-    mail = SmtpSender(aliyun_settings(sender="smtp", smtp_host="smtp.test", smtp_from="nanoMuse <no-reply@test>"))
+    mail = SmtpSender(aliyun_settings(sender="smtp", smtp_host="smtp.test", smtp_from="Peacock Mythos <no-reply@test>"))
     mail.send(parse("dev-a@example.com"), "482913")
     body = sent[-1].get_body(("plain",)).get_content()
     assert "482913" in body and "10 分钟内有效" in body and "expires in 10 minutes" in body
-    short = SmtpSender(aliyun_settings(sender="smtp", smtp_host="smtp.test", smtp_from="nanoMuse <no-reply@test>", code_ttl_s=30))
+    short = SmtpSender(aliyun_settings(sender="smtp", smtp_host="smtp.test", smtp_from="Peacock Mythos <no-reply@test>", code_ttl_s=30))
     short.send(parse("dev-a@example.com"), "482913")
     body = sent[-1].get_body(("plain",)).get_content()
     assert "1 分钟内有效" in body and "expires in 1 minutes" in body and "0 分钟" not in body
@@ -199,7 +199,7 @@ def test_senders_say_up_front_whom_they_can_reach():
     assert dysms.accepts(parse("13800138000"))
     assert not dysms.accepts(parse("+85212345678"))  # 短信服务 could, but the relay keeps to the mainland
     assert not dysms.accepts(parse("dev-a@example.com"))
-    mail = SmtpSender(aliyun_settings(sender="smtp", smtp_host="smtp.test", smtp_from="nanoMuse <no-reply@test>"))
+    mail = SmtpSender(aliyun_settings(sender="smtp", smtp_host="smtp.test", smtp_from="Peacock Mythos <no-reply@test>"))
     assert mail.accepts(parse("dev-a@example.com")) and not mail.accepts(parse("13800138000"))
     both = BothSender(mail, dypns)
     assert both.accepts(parse("13800138000")) and both.accepts(parse("dev-a@example.com"))
@@ -211,11 +211,11 @@ def test_a_number_the_sender_cannot_reach_is_a_400_before_any_code_exists(monkey
     not a 502 — and nothing is counted against it."""
     import asyncio
 
-    from nanomuse_cloud.api import create_app
-    from nanomuse_cloud.db import Database
-    from nanomuse_cloud.service import Cloud
+    from peacock_mythos_cloud.api import create_app
+    from peacock_mythos_cloud.db import Database
+    from peacock_mythos_cloud.service import Cloud
 
-    s = aliyun_settings(sender="both", smtp_host="smtp.test", smtp_from="nanoMuse <no-reply@test>", public_base="http://cloud.test")
+    s = aliyun_settings(sender="both", smtp_host="smtp.test", smtp_from="Peacock Mythos <no-reply@test>", public_base="http://cloud.test")
     calls = FakeGet({"Code": "OK"})
     monkeypatch.setattr(senders.httpx, "get", calls)
     cloud = Cloud(s, Database(":memory:"), make_sender(s))

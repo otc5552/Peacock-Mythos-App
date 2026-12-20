@@ -8,13 +8,13 @@ import httpx
 from test_accounts import auth, make
 from test_cloud import sign_up
 
-from nanomuse_cloud.api import create_app
-from nanomuse_cloud.db import Database
-from nanomuse_cloud.senders import LogSender
-from nanomuse_cloud.service import Cloud
+from peacock_mythos_cloud.api import create_app
+from peacock_mythos_cloud.db import Database
+from peacock_mythos_cloud.senders import LogSender
+from peacock_mythos_cloud.service import Cloud
 
 # the tests call the models as one of the apps would; `apps_only` (0.28) refuses other software
-APP_UA = {"User-Agent": "nanoMuse/0.0 (tests)"}
+APP_UA = {"User-Agent": "Peacock Mythos/0.0 (tests)"}
 
 ADMIN = {"X-Admin-Token": "admin"}
 

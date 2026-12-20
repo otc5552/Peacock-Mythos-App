@@ -19,7 +19,7 @@ const AGENT_META: Record<string, { label: string; tone: string; glyph: string }>
 
 /**
  * Your coding agents — Cursor, Codex, Claude Code — on this computer or on any other of
- * yours that runs nanoMuse: what they are working on, what was said in each chat, and a
+ * yours that runs Peacock Mythos: what they are working on, what was said in each chat, and a
  * way to tell them something from wherever you are. The agent works on that computer; the
  * reply streams back here.
  */
@@ -191,7 +191,7 @@ export function CodingScreen() {
         {/* past runs sent from here */}
         {runs.filter((r) => r.status !== "running").length > 0 && (
           <section className="space-y-2">
-            <h2 className="px-1 text-[12px] font-semibold uppercase tracking-wide text-muted">{t("Sent through nanoMuse")}</h2>
+            <h2 className="px-1 text-[12px] font-semibold uppercase tracking-wide text-muted">{t("Sent through Peacock Mythos")}</h2>
             <ul className="divide-y divide-border/60 overflow-hidden rounded-3xl border border-border/70 bg-surface">
               {runs
                 .filter((r) => r.status !== "running")
@@ -395,7 +395,7 @@ function LiveRun({ live, agent, hideFinishedText }: { live: CodingLive; agent: s
   const meta = AGENT_META[agent];
   return (
     <>
-      <Bubble who="you" agent={agent} badge={t("via nanoMuse")}>
+      <Bubble who="you" agent={agent} badge={t("via Peacock Mythos")}>
         <span className="whitespace-pre-wrap">{run.text}</span>
       </Bubble>
       {(tools.length > 0 || run.status === "running") && (
@@ -525,7 +525,7 @@ export function NewChatSheet({ agent: initial, agents, device, onClose, onStarte
           <label htmlFor={textId} className="text-[12px] text-muted">{t("What to do")}</label>
           <textarea id={textId} value={text} onChange={(e) => setText(e.target.value)} rows={4} autoFocus placeholder={t("Add tests for the parser and run them")} className={cx(inputCls, "mt-1 resize-none")} />
         </div>
-        <p className="text-[12px] text-muted">{t("The agent runs on that computer with its own permissions; nanoMuse only carries the message and brings the answer back.")}</p>
+        <p className="text-[12px] text-muted">{t("The agent runs on that computer with its own permissions; Peacock Mythos only carries the message and brings the answer back.")}</p>
         <button type="button" onClick={onClose} className={cx(secondaryBtn, "w-full")}>
           {t("Cancel")}
         </button>

@@ -1,9 +1,9 @@
 package com.openminis.app.data
 
 import com.openminis.app.ui.chat.ChatViewModel
-// nanoMuse: separate provider inactivity from the shared deadline across all summary segments.
+// Peacock Mythos: separate provider inactivity from the shared deadline across all summary segments.
 import com.openminis.app.data.model.LLMStreamChunk
-import io.github.nanomuse.chat.CompactSummary
+import io.github.peacockmythos.chat.CompactSummary
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.TimeoutCancellationException
 import kotlinx.coroutines.delay
@@ -14,7 +14,7 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
-// nanoMuse: active reasoning can exceed the old transcript-size deadline without stalling.
+// Peacock Mythos: active reasoning can exceed the old transcript-size deadline without stalling.
 /** Bound idle waits, total elapsed time, and split fan-out independently. */
 @OptIn(ExperimentalCoroutinesApi::class)
 class CompactBudgetTest {

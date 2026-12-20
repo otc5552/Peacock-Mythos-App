@@ -299,7 +299,7 @@ class TextToSpeechManager : TextToSpeech.OnInitListener {
      * Stops all speech immediately.
      */
     fun stop() {
-        // nanoMuse: pending speech is cleared below even while the system engine is binding.
+        // Peacock Mythos: pending speech is cleared below even while the system engine is binding.
         if (isInitialized) tts?.stop()
         isPaused = false
         pendingTexts.clear()

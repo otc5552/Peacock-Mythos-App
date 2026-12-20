@@ -6,11 +6,11 @@ from pathlib import Path
 
 import pytest
 
-from nanomuse.llm import MockLLM
-from nanomuse.memory import MemoryStore, tidy
-from nanomuse.memory.consolidate import plan
-from nanomuse.schema import LLMResponse
-from nanomuse.tools.memory_tools import Remember
+from peacock_mythos.llm import MockLLM
+from peacock_mythos.memory import MemoryStore, tidy
+from peacock_mythos.memory.consolidate import plan
+from peacock_mythos.schema import LLMResponse
+from peacock_mythos.tools.memory_tools import Remember
 
 
 def seeded(tmp_path: Path) -> MemoryStore:
@@ -134,7 +134,7 @@ async def test_remember_updates_instead_of_duplicating(tmp_path: Path):
 
 
 async def test_forget_tool_names_what_it_forgot(tmp_path: Path):
-    from nanomuse.tools.memory_tools import Forget
+    from peacock_mythos.tools.memory_tools import Forget
 
     store = MemoryStore(tmp_path / "m.db")
     tool = Forget(store=store)
@@ -162,8 +162,8 @@ async def test_forget_tool_names_what_it_forgot(tmp_path: Path):
 
 
 def test_tidy_summary_follows_the_reply_language():
-    from nanomuse.memory import MemoryChange, MemoryItem, TidyReport
-    from nanomuse.server.service import _tidy_summary
+    from peacock_mythos.memory import MemoryChange, MemoryItem, TidyReport
+    from peacock_mythos.server.service import _tidy_summary
 
     def item(content: str) -> MemoryItem:
         return MemoryItem(
@@ -211,8 +211,8 @@ def test_tidy_summary_follows_the_reply_language():
 def test_the_guard_judges_every_script_and_refuses_what_it_cannot_judge():
     """#270: the tokenizer was ASCII only, so a Russian merge had nothing to compare
     against and the guard approved anything, invented facts included."""
-    from nanomuse.memory import MemoryItem
-    from nanomuse.memory.consolidate import _no_new_words
+    from peacock_mythos.memory import MemoryItem
+    from peacock_mythos.memory.consolidate import _no_new_words
 
     def item(content: str) -> MemoryItem:
         return MemoryItem(id="m", content=content, category="fact", created_at="", source="user")
@@ -242,7 +242,7 @@ def test_the_guard_judges_every_script_and_refuses_what_it_cannot_judge():
 
 
 def test_tokens_and_similarity_cover_cyrillic_and_the_other_alphabets():
-    from nanomuse.memory.store import similarity, tokenize
+    from peacock_mythos.memory.store import similarity, tokenize
 
     assert tokenize("Пользователь предпочитает окна у прохода") == {
         "пользователь",

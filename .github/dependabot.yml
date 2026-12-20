@@ -18,7 +18,7 @@ updates:
   # a React major is not ours to take here.
   - package-ecosystem: npm
     # the Electron shell (npm), the dsh plugin (pnpm) and the docs site (npm)
-    directories: ["/harness/desktop", "/harness/dsh-nanomuse", "/website"]
+    directories: ["/harness/desktop", "/harness/dsh-peacock-mythos", "/website"]
     schedule:
       interval: monthly
     groups:
@@ -65,7 +65,7 @@ updates:
 
   # the relay's admin console (cloud/console), built into the relay package the same way the
   # web app is built into the runtime: a bump that changes the committed build under
-  # cloud/nanomuse_cloud/console/admin gets its rebuild right after, as for /web
+  # cloud/peacock_mythos_cloud/console/admin gets its rebuild right after, as for /web
   - package-ecosystem: npm
     directory: /cloud/console
     schedule:

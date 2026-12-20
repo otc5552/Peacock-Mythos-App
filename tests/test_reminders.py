@@ -6,9 +6,9 @@ from pathlib import Path
 
 import pytest
 
-from nanomuse.reminders import ReminderStore, parse_when
-from nanomuse.schema import RiskLevel
-from nanomuse.tools import Reminders
+from peacock_mythos.reminders import ReminderStore, parse_when
+from peacock_mythos.schema import RiskLevel
+from peacock_mythos.tools import Reminders
 
 
 def test_parse_when_reads_what_the_model_writes():

@@ -2,9 +2,9 @@
  *  that carry a raw user agent (sessions, the showcase's visitors). */
 
 const APP_TOKENS: [string, string][] = [
-  ["nanoMuse-Android", "android"],
-  ["nanoMuse-iOS", "ios"],
-  ["nanoMuse-Desktop", "desktop"],
+  ["Peacock Mythos-Android", "android"],
+  ["Peacock Mythos-iOS", "ios"],
+  ["Peacock Mythos-Desktop", "desktop"],
   ["deepseek-harness", "desktop"],
   // the Python runtime of 1.0.6 and earlier signed its model calls with the OpenAI SDK's
   // own string; the relay's client.py reads it, and so does this mirror of it
@@ -28,7 +28,7 @@ export const PLATFORMS = ["android", "ios", "desktop", "windows", "macos", "linu
 export function platformOf(ua: string | null | undefined): string {
   const s = String(ua || "");
   for (const [tok, p] of APP_TOKENS) if (s.startsWith(tok)) return p;
-  if (s.startsWith("nanoMuse/")) {
+  if (s.startsWith("Peacock Mythos/")) {
     const a = s.indexOf("("),
       b = s.indexOf(")");
     const system = a >= 0 && b > a ? s.slice(a + 1, b).toLowerCase() : "";
@@ -43,7 +43,7 @@ export const isApp = (platform: string) => platform !== "other";
 
 export function clientVersion(ua: string | null | undefined): string {
   const head = String(ua || "").split(" ", 1)[0];
-  if (head.includes("/") && head.startsWith("nanoMuse")) return head.split("/", 2)[1].slice(0, 24);
+  if (head.includes("/") && head.startsWith("Peacock Mythos")) return head.split("/", 2)[1].slice(0, 24);
   return "";
 }
 

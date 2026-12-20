@@ -5,9 +5,9 @@ from types import SimpleNamespace as NS
 import openai
 import pytest
 
-from nanomuse.config import LLMSettings
-from nanomuse.llm.openai_chat import PartialStreamError
-from nanomuse.llm.openai_responses import OpenAIResponsesLLM, _response_failure
+from peacock_mythos.config import LLMSettings
+from peacock_mythos.llm.openai_chat import PartialStreamError
+from peacock_mythos.llm.openai_responses import OpenAIResponsesLLM, _response_failure
 
 
 class _Stream:

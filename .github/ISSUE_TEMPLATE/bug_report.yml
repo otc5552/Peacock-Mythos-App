@@ -25,7 +25,7 @@ body:
     attributes:
       label: Steps to reproduce / 复现步骤
       placeholder: |
-        1. nanomuse serve
+        1. peacock-mythos serve
         2. In the app, ask "…" / 在应用里问「……」
         3. Approve the shell call / 批准那条 shell 调用
         4. See … / 看到……
@@ -34,8 +34,8 @@ body:
   - type: input
     id: version
     attributes:
-      label: nanoMuse version / nanoMuse 版本
-      description: "`nanomuse --version`, or the commit hash if you run from source. The output of `nanomuse doctor --no-model` in the description helps. / `nanomuse --version` 的输出，从源码运行就写提交哈希。把 `nanomuse doctor --no-model` 的输出贴在描述里会更好。"
+      label: Peacock Mythos version / Peacock Mythos 版本
+      description: "`peacock-mythos --version`, or the commit hash if you run from source. The output of `peacock-mythos doctor --no-model` in the description helps. / `peacock-mythos --version` 的输出，从源码运行就写提交哈希。把 `peacock-mythos doctor --no-model` 的输出贴在描述里会更好。"
     validations:
       required: true
   - type: dropdown
@@ -43,12 +43,12 @@ body:
     attributes:
       label: Where / 在哪里
       options:
-        - Web console (nanomuse serve) / 网页控制台
+        - Web console (peacock-mythos serve) / 网页控制台
         - Desktop app / 桌面版
         - iPhone app / iPhone 应用
-        - nanoMuse Cloud (the relay) / 中继
-        - Terminal (nanomuse chat / run) / 终端
-        - Daemon (nanomuse daemon / goals run) / 后台进程
+        - Peacock Mythos Cloud (the relay) / 中继
+        - Terminal (peacock-mythos chat / run) / 终端
+        - Daemon (peacock-mythos daemon / goals run) / 后台进程
         - Docker
         - Library / API
         - The showcase (demo.nanomuse.dev) / 展示站

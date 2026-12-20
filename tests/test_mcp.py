@@ -7,9 +7,9 @@ from types import SimpleNamespace as NS
 
 import pytest
 
-from nanomuse.config import MCPServerSettings
-from nanomuse.schema import RiskLevel
-from nanomuse.tools import MCPManager, ToolCollection
+from peacock_mythos.config import MCPServerSettings
+from peacock_mythos.schema import RiskLevel
+from peacock_mythos.tools import MCPManager, ToolCollection
 
 SERVER = Path(__file__).with_name("mcp_echo_server.py")
 
@@ -44,7 +44,7 @@ async def test_mcp_tools_are_exposed_and_callable():
 async def test_per_tool_policy_overrides_the_servers_defaults():
     """`[mcp.servers.tools.<name>]` makes one tool stricter (or looser) than its server;
     a field left out keeps the server's value."""
-    from nanomuse.config import MCPToolPolicy
+    from peacock_mythos.config import MCPToolPolicy
 
     manager = MCPManager(
         [
@@ -156,7 +156,7 @@ async def test_a_refused_key_is_not_written_to_the_log():
     import http.server
     import threading
 
-    from nanomuse.logger import logger
+    from peacock_mythos.logger import logger
 
     class Refuse(http.server.BaseHTTPRequestHandler):
         def do_GET(self) -> None:
@@ -228,7 +228,7 @@ def test_a_server_on_another_host_sends_data_out_unless_the_owner_says_otherwise
 async def test_a_call_the_server_never_answers_fails_after_its_timeout():
     """One call has a clock; a server that stops answering costs the model a failed call,
     not the whole run."""
-    from nanomuse.tools.mcp_tools import MCPTool
+    from peacock_mythos.tools.mcp_tools import MCPTool
 
     class Hangs:
         async def call_tool(self, name, args):

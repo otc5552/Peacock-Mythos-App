@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# nanoMuse Cloud — your own relay in one command.
+# Peacock Mythos Cloud — your own relay in one command.
 #
 #   bash scripts/self-host.sh           # a server with a domain: Caddy fetches the certificate
 #   bash scripts/self-host.sh --local   # this machine only: http://127.0.0.1:8787, codes in the log
@@ -19,7 +19,7 @@
 #   --no-start         write cloud/.env only
 #
 # Needs: docker with the compose plugin (or docker-compose), curl. docs/self-hosting.md
-# explains the three ways to run nanoMuse yourself; this script is the second.
+# explains the three ways to run Peacock Mythos yourself; this script is the second.
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
@@ -193,7 +193,7 @@ if [ "$SENDER" = smtp ] || [ "$SENDER" = both ]; then
   ask V "     SMTP user" "$(get SMTP_USER)"; set_kv SMTP_USER "$V"
   ask_secret V "     SMTP password" "$([ -n "$(get SMTP_PASSWORD)" ] && echo 1 || echo 0)"
   [ -n "$V" ] && set_kv SMTP_PASSWORD "$V"
-  ask V "     From (e.g. nanoMuse <no-reply@$DOMAIN>)" "$(get SMTP_FROM)"; set_kv SMTP_FROM "$V"
+  ask V "     From (e.g. Peacock Mythos <no-reply@$DOMAIN>)" "$(get SMTP_FROM)"; set_kv SMTP_FROM "$V"
 fi
 if [ "$SENDER" = aliyun ] || [ "$SENDER" = both ]; then
   ask V "     Aliyun AccessKey id" "$(get ALIYUN_ACCESS_KEY_ID)"; set_kv ALIYUN_ACCESS_KEY_ID "$V"
@@ -265,15 +265,15 @@ write_runtime_env() {
   fi
   # A fixed token keeps the web app's URL the same across restarts. It is generated once and
   # never rotated, and it is the one the URL printed at the end carries.
-  if [ -z "$(get NANOMUSE_SERVER_TOKEN "$RUNTIME_ENV")" ]; then
-    set_kv NANOMUSE_SERVER_TOKEN "$(random_hex)" "$RUNTIME_ENV"
+  if [ -z "$(get PEACOCK_MYTHOS_SERVER_TOKEN "$RUNTIME_ENV")" ]; then
+    set_kv PEACOCK_MYTHOS_SERVER_TOKEN "$(random_hex)" "$RUNTIME_ENV"
   fi
   # The relay is one more OpenAI-compatible provider to the runtime: signing in on the
   # runtime's page is what gives it the account's key, so no model key belongs here. The
   # address is the relay's name on the network the two stacks share, not 127.0.0.1 — inside
   # its container the runtime is 127.0.0.1, and under TLS the relay publishes no port at all.
-  if [ -z "$(get NANOMUSE_CLOUD_BASE_URL "$RUNTIME_ENV")" ]; then
-    set_kv NANOMUSE_CLOUD_BASE_URL "http://relay:8787" "$RUNTIME_ENV"
+  if [ -z "$(get PEACOCK_MYTHOS_CLOUD_BASE_URL "$RUNTIME_ENV")" ]; then
+    set_kv PEACOCK_MYTHOS_CLOUD_BASE_URL "http://relay:8787" "$RUNTIME_ENV"
   fi
   chmod 600 "$RUNTIME_ENV"
 }
@@ -301,7 +301,7 @@ up_runtime() {
   cd "$ROOT" || return 1
   # Created first, started afterwards, so it joins the relay's network before its first
   # request; on a second run it is already joined and the connect is a no-op.
-  NANOMUSE_RUNTIME_BIND="$RUNTIME_BIND" NANOMUSE_RUNTIME_PORT="$RUNTIME_PORT" \
+  PEACOCK_MYTHOS_RUNTIME_BIND="$RUNTIME_BIND" PEACOCK_MYTHOS_RUNTIME_PORT="$RUNTIME_PORT" \
     "${COMPOSE[@]}" -f docker-compose.yml up -d --build --no-start app || return 1
   id="$("${COMPOSE[@]}" -f docker-compose.yml ps -a -q app 2>/dev/null | awk 'NR==1' || true)"
   RUNTIME_JOINED=0
@@ -394,14 +394,14 @@ fi
 if [ "$RUNTIME" = 1 ]; then
   if ! up_runtime; then exit 1; fi
   RUNTIME_URL="http://$RUNTIME_SHOWN:$RUNTIME_PORT/"
-  RUNTIME_TOKEN="$(get NANOMUSE_SERVER_TOKEN "$RUNTIME_ENV")"
+  RUNTIME_TOKEN="$(get PEACOCK_MYTHOS_SERVER_TOKEN "$RUNTIME_ENV")"
   if [ -n "$RUNTIME_TOKEN" ]; then
     RUNTIME_URL="${RUNTIME_URL}#token=$RUNTIME_TOKEN"
   fi
 fi
 
 say
-say "nanoMuse Cloud is up."
+say "Peacock Mythos Cloud is up."
 say
 say "  Console   $BASE/app/           sign in here; the web console lives on the relay"
 say "  Admin     $BASE/app/admin/     accounts, allowance, usage"
@@ -415,14 +415,14 @@ if [ "$RUNTIME" = 1 ]; then
   say
   say "  Runtime   $RUNTIME_URL"
   say "            the agent and the web app on this machine; the token is the"
-  say "            NANOMUSE_SERVER_TOKEN line in .env, so the link survives a restart"
+  say "            PEACOCK_MYTHOS_SERVER_TOKEN line in .env, so the link survives a restart"
   say "  Logs      ${COMPOSE[*]} -f docker-compose.yml logs app    (from the repository root)"
 fi
 say
 say "Point each app at $BASE: on Android and iPhone, tap \"Use a different server\" on the"
 say "sign-in screen; on the desktop, set the plugin's baseURL in cordis.patch.yml; for the"
-say "terminal runtime, export NANOMUSE_CLOUD_BASE_URL=$BASE. The exact steps: docs/self-hosting.md."
-if [ "$RUNTIME" = 1 ] && [ "$(get NANOMUSE_CLOUD_BASE_URL "$RUNTIME_ENV")" = http://relay:8787 ]; then
+say "terminal runtime, export PEACOCK_MYTHOS_CLOUD_BASE_URL=$BASE. The exact steps: docs/self-hosting.md."
+if [ "$RUNTIME" = 1 ] && [ "$(get PEACOCK_MYTHOS_CLOUD_BASE_URL "$RUNTIME_ENV")" = http://relay:8787 ]; then
   say "The runtime started here already points at this relay (http://relay:8787, the relay's name"
   say "on the network the two containers share): sign in on its page and chat goes through the"
   say "relay's provider, within the account's allowance."

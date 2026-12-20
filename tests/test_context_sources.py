@@ -4,10 +4,10 @@ import sys
 from pathlib import Path
 from types import SimpleNamespace as NS
 
-from nanomuse.config import MCPServerSettings
-from nanomuse.llm import MockLLM
-from nanomuse.server.service import MuseService
-from nanomuse.tools.mcp_resources import MCPResourceReader
+from peacock_mythos.config import MCPServerSettings
+from peacock_mythos.llm import MockLLM
+from peacock_mythos.server.service import MuseService
+from peacock_mythos.tools.mcp_resources import MCPResourceReader
 
 
 async def test_read_selected_resource_only_while_connected(settings, tmp_path, monkeypatch):
@@ -85,10 +85,10 @@ async def test_resource_discovery_keeps_credential_uris_private_and_checks_resul
 def test_calendar_preview_uses_fresh_upcoming_busy_events_and_hides_private_links():
     from datetime import UTC, datetime, timedelta
 
-    from nanomuse.calendar import CalendarFeeds, FeedState
-    from nanomuse.calendar.ics import Event
-    from nanomuse.config import CalendarFeedSettings, CalendarSettings
-    from nanomuse.server.context_sources import calendar_samples
+    from peacock_mythos.calendar import CalendarFeeds, FeedState
+    from peacock_mythos.calendar.ics import Event
+    from peacock_mythos.config import CalendarFeedSettings, CalendarSettings
+    from peacock_mythos.server.context_sources import calendar_samples
 
     now = datetime(2026, 2, 3, 9, tzinfo=UTC)
     cal = CalendarFeeds(
@@ -121,7 +121,7 @@ def test_calendar_preview_uses_fresh_upcoming_busy_events_and_hides_private_link
 def test_resource_preview_filters_json_fields_and_preserves_newest_updates():
     import json
 
-    from nanomuse.server.context_sources import resource_preview
+    from peacock_mythos.server.context_sources import resource_preview
 
     assert not resource_preview('{"privateNotes":"do not review","refreshToken":"hidden"}')
     assert not resource_preview('{"privateNotes":"interrupted at boundary')

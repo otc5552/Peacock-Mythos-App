@@ -2,7 +2,7 @@
 
 ## 固定在设备上的对话 {#persistent-device-conversations}
 
-运行 `nanomuse serve` 的电脑开启远程控制后，也可以接收这些对话。已接收的轮次保存在本机数据目录，按中继地址、已验证账号和发起设备隔离。断线后可用原来的会话 ID 和轮次 ID 查询结果。电脑在任务中途重启后，该轮显示 `interrupted`，不会重新执行。用同一轮次 ID 发送不同的正文、语言或首轮标志时返回 `conflict`。
+运行 `peacock-mythos serve` 的电脑开启远程控制后，也可以接收这些对话。已接收的轮次保存在本机数据目录，按中继地址、已验证账号和发起设备隔离。断线后可用原来的会话 ID 和轮次 ID 查询结果。电脑在任务中途重启后，该轮显示 `interrupted`，不会重新执行。用同一轮次 ID 发送不同的正文、语言或首轮标志时返回 `conflict`。
 
 运行时接收后续消息前，会核对已保存的对话历史是否匹配最近的检查点。历史保存失败时返回 `failed` 和 `error: "storage"`；历史已清空、缺失或退回旧版本时，需要新建对话。电脑上的正常后续消息也会更新检查点。任务接收和执行期间，本地发送与清空操作不能替换远程输入；删除或停止对话会取消待执行的轮次。清空或删除也会移除缓存的回复原文，仅保留不含回复原文的终态记录，防止同轮再次执行。接收回执和执行共用 15 分钟任务时限。这些检查不会撤销失败或中断前已经完成的外部操作。
 
@@ -22,17 +22,17 @@ Android、桌面版和 iPhone 都可从「新建对话」创建独立的设备�
 
 查不到记录表示送达情况未确定。目标设备重启后，已接收但没有最终记录的任务显示为中断，部分操作可能已经执行。恢复时不重发。使用 `stop {conversation, turn_id}` 请求停止指定轮次，`stopped` 表示请求是否到达正在执行的任务，最终状态确认停止结果。已请求停止的轮次结束后保存为 `cancelled`，晚到的回复不能把它改为 `completed`。Android 的持久对话只接受本轮已保存用户消息之后、下一条用户消息之前的回复。会话正在运行或压缩、发送未启动、结果为空或出错时，均报告失败，不复用旧回复。审批沿用既有权限范围。中继仅转发消息，不保存对话和结果。
 
-在手机、电脑和浏览器中登录同一个 nanoMuse Cloud 账号后，这些设备就能发现彼此。手机和电脑各自运行智能体，并使用本机的操作工具，也就是「手」：手机可以访问 App 和沙箱，电脑可以使用 shell（系统命令）和屏幕。无论连接哪个网络，设备都能向账号下的其他设备请求操作。网页控制台自身没有操作工具，它负责把请求交给其他设备。
+在手机、电脑和浏览器中登录同一个 Peacock Mythos Cloud 账号后，这些设备就能发现彼此。手机和电脑各自运行智能体，并使用本机的操作工具，也就是「手」：手机可以访问 App 和沙箱，电脑可以使用 shell（系统命令）和屏幕。无论连接哪个网络，设备都能向账号下的其他设备请求操作。网页控制台自身没有操作工具，它负责把请求交给其他设备。
 
 > 术语说明：hub 是设备互联服务；中继是验证账号并转发设备消息的服务器；WebSocket 是保持连接、双向传消息的协议；帧是该连接中传递的一条消息；运行时是执行智能体和工具的程序。
 
 ```
-phone ──┐                         ┌── computer (nanoMuse Desktop)
-        ├──▶  nanoMuse Cloud  ◀───┤
+phone ──┐                         ┌── computer (Peacock Mythos Desktop)
+        ├──▶  Peacock Mythos Cloud  ◀───┤
 web  ───┘        /v1/hub          └── another phone / computer
 ```
 
-每台设备都会主动向中继建立一条 WebSocket 并保持连接。设备不开放监听端口，不需要端口转发，也不必连接同一 Wi-Fi。中继只在同一账号的设备之间转发消息帧，不分析任务内容。添加电脑时，在电脑上安装 nanoMuse 桌面版并登录同一账号即可，不用另外手动下载组件或输入配对码。以前通过局域网配对的独立主机脚本已在 0.1.13–0.1.23 之后移除，现在只通过账号接入。如果手机设备列表中没有电脑，通常是两端登录了不同账号；手机的设置 → 电脑可以查看当前账号。
+每台设备都会主动向中继建立一条 WebSocket 并保持连接。设备不开放监听端口，不需要端口转发，也不必连接同一 Wi-Fi。中继只在同一账号的设备之间转发消息帧，不分析任务内容。添加电脑时，在电脑上安装 Peacock Mythos 桌面版并登录同一账号即可，不用另外手动下载组件或输入配对码。以前通过局域网配对的独立主机脚本已在 0.1.13–0.1.23 之后移除，现在只通过账号接入。如果手机设备列表中没有电脑，通常是两端登录了不同账号；手机的设置 → 电脑可以查看当前账号。
 
 设备重连时，中继会先登记新连接，再关闭旧连接。旧连接的清理不会把新连接从在线列表中移除。删除或停用账号会先在数据库生效，再关闭该账号的连接，避免清理期间重新登录。
 
@@ -51,11 +51,11 @@ Codex 会话写入被占用时，运行可携带 `resume_conflict: {process, con
 
 在手机的任意聊天中，可以这样说：
 
-- 「在我 Mac 上列一下下载文件夹」：`nanomuse-pc ls ~/Downloads --on mac`
-- 「让电脑把项目编译一遍，把日志发给我」：`nanomuse-pc task "…" --on desk`
-- 「电脑截个图给我看」：`nanomuse-pc screen --on desk`
+- 「在我 Mac 上列一下下载文件夹」：`peacock-mythos-pc ls ~/Downloads --on mac`
+- 「让电脑把项目编译一遍，把日志发给我」：`peacock-mythos-pc task "…" --on desk`
+- 「电脑截个图给我看」：`peacock-mythos-pc screen --on desk`
 
-在电脑的 nanoMuse 桌面版或终端 `nanomuse chat` 中，可以这样说：
+在电脑的 Peacock Mythos 桌面版或终端 `peacock-mythos chat` 中，可以这样说：
 
 - 「在我手机上截个图」：`device_screen`
 - 「让手机的 Muse 把最后一条通知读给我」：`delegate`
@@ -74,7 +74,7 @@ hub 传递以下请求：
 
   运行时收到的 `task` 如果指定了正在执行任务的对话，会立即返回 `busy`。发起方应等待前一任务完成，或先停止它，再发起新任务。超过 hub 时限仍无回答时返回 `timeout`；目标智能体无法执行时返回 `failed`。任务虽已送达对话，但在请求模型前就被拒绝、未开始执行时，也返回 `failed` 并提供说明，不会返回空答案。桌面版收到新任务时，如果对应聊天在上次交付后已归档，会恢复该聊天，与用户打开聊天继续输入的行为一致。
 
-  `stream: true` 表示发起方会把每条 `text` 更新到上一个 `tool` 之后的文字位置。此时 nanoMuse 桌面版还会发送 `text {text, interim, partial: true}`，包含模型正在撰写的消息，最多每 250 ms 更新一次，完成后仍发送完整消息。未请求流式显示的客户端每条消息只收到一次；Android 的 `nanomuse-pc task` 会把每条 `text` 列为一个步骤。运行时目前忽略 `stream`。
+  `stream: true` 表示发起方会把每条 `text` 更新到上一个 `tool` 之后的文字位置。此时 Peacock Mythos 桌面版还会发送 `text {text, interim, partial: true}`，包含模型正在撰写的消息，最多每 250 ms 更新一次，完成后仍发送完整消息。未请求流式显示的客户端每条消息只收到一次；Android 的 `peacock-mythos-pc task` 会把每条 `text` 列为一个步骤。运行时目前忽略 `stream`。
 
   运行时和 iPhone 发起任务后最多等待 15 分钟，与桌面版和运行时目标的任务时限一致。本地等待超时或收到中继的 `timeout` 后，发起方会使用原始调用 ID 发送 `stop {call}`，另外最多等待 15 秒清理。运行时取消任务时也使用同一个精确调用 ID。这项清理只是尽力执行：断线目标可能收不到，因此调用方保留原始失败信息，不宣称远程工作已经停止。目标自身的任务时限仍然有效。明确指定的调用已结束时，必须返回 `{stopped: false}`，不能转而停止该对话后来的任务。这些规则不改变帧格式，旧客户端仍可使用。
 
@@ -83,19 +83,19 @@ hub 传递以下请求：
   调用方将 `text` 替换到上一个 `tool` 之后的文字位置，因此目标可以多次发送同一消息逐渐增长的内容，界面也会逐步更新；每条消息只发送一次的目标仍正常显示。`grant_target` 指定授权覆盖范围，格式为 `{version:1, tool, resource, action}`。`resource` 是完整的 Sentinel 目标或主参数，`action` 是工具名与完整 canonical 参数的 SHA-256，使用 `sha256:` 前缀；仅用于显示的 `step` 不影响摘要。客户端校验所有字段，并同时按发送设备、风险类别和会话隔离。缺少有效 `grant_target` 的旧事件只能选择「允许一次」，不能命中已有授权，也不显示或建立会话及长期授权。新事件继续携带 `grant_key` 一个版本，供 1.0.6 客户端兼容；新客户端不再把它当作授权依据。发送方无法取得完整 canonical 参数时，会省略两个授权字段，而不是构造范围更宽的目标。
 - **编程助手请求**。`coding.agents`、`coding.sessions`、`coding.session`、`coding.send`、`coding.stop`、`coding.runs` 用于电脑上的 Cursor、Codex、Claude Code 会话。目标电脑的运行时或桌面版从磁盘读取会话，并通过相应助手的 CLI（命令行工具）控制它。`coding.send {agent, text, session_id?, workspace?, wait}` 通过 `event` 帧返回 `started`、`text`、`tool`、`done`、`error`，每条都带运行 ID，供调用方使用 `coding.stop`；最终返回完整执行结果。只有安装相关模块的电脑运行时或桌面版会声明支持这些动作，见 [coding-agents.md](coding-agents.md)。
 
-每台设备决定自己接受哪些远程操作。手机的设置 → nanoMuse Cloud → 设备中，关闭「允许其他设备操作这台手机」后，只回应 `info`，但仍可查看和控制其他设备。运行时关闭远程控制后，`info` 也只返回电脑名称和系统，不返回账号名、主目录、工作目录或 shell 信息，支持动作列表中仅保留 `info`。
+每台设备决定自己接受哪些远程操作。手机的设置 → Peacock Mythos Cloud → 设备中，关闭「允许其他设备操作这台手机」后，只回应 `info`，但仍可查看和控制其他设备。运行时关闭远程控制后，`info` 也只返回电脑名称和系统，不返回账号名、主目录、工作目录或 shell 信息，支持动作列表中仅保留 `info`。
 
 开启远程控制后，`shell`、`files`、`file.get`、`file.put`、`open`、`screen`、`coding.send`、`coding.stop` 等会在目标设备上执行、读写的直接动作，还需目标设备旁的用户同意。审批选项为「允许一次」或「对这台设备总是允许」；后者会在「权限」中保存为 `remote_control:<device id>`。桌面版默认也显示同样的卡片；设置 → 设备中的「免询问远程控制」允许账号下所有设备直接执行远程操作。无人回答、卡片过期时，调用方收到 `not_allowed`。
 
 `info` 和 `notify` 不需要审批。`task` 则受目标设备自己的哨兵约束，任务内审批仍发回调用方。设备只能回答自己发起的任务中、已发送给它的卡片，不能替目标设备回答「是否允许它远程操作」的卡片。唯一例外是电脑主动推送、带 `any_device` 的卡片，账号下任意设备都能回答，见[下文](#a-computer-s-own-cards-on-the-phone)。
 
-Python 运行时把 `notify` 的标题和正文作为普通文本交给系统，包括引号、换行和开头的连字符。每个字段会移除 NUL 字符并限制为 400 个字符；空标题使用 `nanoMuse`。系统无法显示通知时，结果仍返回 `shown: false`。通知权限和 Hub 消息格式不变。
+Python 运行时把 `notify` 的标题和正文作为普通文本交给系统，包括引号、换行和开头的连字符。每个字段会移除 NUL 字符并限制为 400 个字符；空标题使用 `Peacock Mythos`。系统无法显示通知时，结果仍返回 `shown: false`。通知权限和 Hub 消息格式不变。
 
 ### 在手机上回答电脑自身任务的审批 {#a-computer-s-own-cards-on-the-phone}
 
 桌面版执行定时任务时，电脑旁可能没人，因此会把审批卡片推送给账号下的手机。这些卡片没有对应的远程调用，使用中继 0.31 的推送机制，见[消息帧](#frames)。只有 `welcome.server.features` 包含 `event_push` 时，电脑才发送；中继只交给 `hello` 中声明了 `approve.any` 的设备，目前是 Android 和 iPhone App。
 
-推送仅用于这种无人值守的桌面任务。用户正在电脑或网页控制台聊天时，审批留在原界面；其他设备委派的任务，审批沿原调用返回发起设备，见[上文](#what-you-can-say)。Python 运行时 `nanomuse serve` 目前不推送，它的定时任务卡片仍在网页版等待，见 [#704](https://github.com/nano-muse/nanoMuse/issues/704)。
+推送仅用于这种无人值守的桌面任务。用户正在电脑或网页控制台聊天时，审批留在原界面；其他设备委派的任务，审批沿原调用返回发起设备，见[上文](#what-you-can-say)。Python 运行时 `peacock-mythos serve` 目前不推送，它的定时任务卡片仍在网页版等待，见 [#704](https://github.com/nano-muse/nanoMuse/issues/704)。
 
 ```
 → event {to:"*", body:{stage:"approval", approval_id, preview, preview_zh, reason, app,
@@ -186,9 +186,9 @@ Python 运行时的 `files` 最多返回 2,000 个目录项。如果还有更多
 
 后续验证码或密码登录如果明确提交同一个设备 ID，会替换这台设备的旧凭据。旧 key 仍可访问账号，但不能再代表该设备。key 被撤销或失效后会释放 ID。
 
-为兼容旧客户端，中继保留一个版本的过渡：登录时同时省略两个身份字段的凭据，在首次有效 `hello` 时绑定，但只能使用尚未被占用的 ID，不能冒充签发时已经绑定的新设备。`/v1/auth/session-key` 签发的会话 key 会立即绑定到中继生成的 `computer` 预留身份。nanoMuse Web 网关不知道容器运行时将在内部生成的安装 ID，因此运行时首次发送 `computer` 类型的 `hello` 时，可以原子地将预留身份替换为自己的 ID，但该 ID 必须空闲。此后凭据固定到这台可被调用的电脑，不能占用已有手机或电脑的身份。升级前签发且尚未绑定的会话 key 在一个兼容版本内也可按相同的空闲 ID 规则绑定，但只能使用 `computer` 类型。网关无需传入 Hub ID 或类型环境变量。
+为兼容旧客户端，中继保留一个版本的过渡：登录时同时省略两个身份字段的凭据，在首次有效 `hello` 时绑定，但只能使用尚未被占用的 ID，不能冒充签发时已经绑定的新设备。`/v1/auth/session-key` 签发的会话 key 会立即绑定到中继生成的 `computer` 预留身份。Peacock Mythos Web 网关不知道容器运行时将在内部生成的安装 ID，因此运行时首次发送 `computer` 类型的 `hello` 时，可以原子地将预留身份替换为自己的 ID，但该 ID 必须空闲。此后凭据固定到这台可被调用的电脑，不能占用已有手机或电脑的身份。升级前签发且尚未绑定的会话 key 在一个兼容版本内也可按相同的空闲 ID 规则绑定，但只能使用 `computer` 类型。网关无需传入 Hub ID 或类型环境变量。
 
-智能体的名称和形象属于账号，通过中继 `GET` / `PUT /v1/me/profile` 保存。形象可以是龙、带底色的 emoji，或形象工作室绘制的面孔及其小幅静态图。最后一次写入生效；中继用 `profile` 帧通知其他设备获取新的 `rev`。运行时实现在 `nanomuse/hub/profile.py`，Android 实现在 `io.github.nanomuse.cloud.ProfileSync`，写入设备会忽略自己的回传通知。
+智能体的名称和形象属于账号，通过中继 `GET` / `PUT /v1/me/profile` 保存。形象可以是龙、带底色的 emoji，或形象工作室绘制的面孔及其小幅静态图。最后一次写入生效；中继用 `profile` 帧通知其他设备获取新的 `rev`。运行时实现在 `peacock_mythos/hub/profile.py`，Android 实现在 `io.github.peacockmythos.cloud.ProfileSync`，写入设备会忽略自己的回传通知。
 
 同一配置档案从 0.1.34 起还记录**各设备连接了哪些服务**。`connectors` 列表中的每项包含连接器 ID、名称、可用时的地址、登录方式 `oauth` / `key` / `open`、设备名称和 ID、是否启用及时间。OAuth 是由用户在服务商页面确认授权的登录方式。每台设备只更新自己持有的条目，中继保留其他设备条目，最多存 64 项。包含 token、secret、key、authorization 或 password 字段的条目会被拒绝，凭据始终留在登录设备。其他设备在连接器目录中显示「已在〈设备〉连接；如需在本设备使用，请在这里登录」，实际操作仍是在本机正常登录。
 
@@ -204,11 +204,11 @@ Python 运行时的 `files` 最多返回 2,000 个目录项。如果还有更多
 
 设备页、面向某台设备的旁聊、两端审批及电脑操作工具如何使用这些帧，见 [every-device.md](every-device.md)。
 
-- 中继：[`cloud/nanomuse_cloud/hub.py`](../../cloud/nanomuse_cloud/hub.py) 管理按账号划分的设备注册、路由、`GET /v1/devices`、`DELETE /v1/devices/{id}`；控制台位于 [`cloud/nanomuse_cloud/console/`](../../cloud/nanomuse_cloud/console/)。
-- Android：`io.github.nanomuse.hub` 中，`HubClient` 负责 OkHttp 连接与重连；`Hub` 管理状态、偏好和 `call` / `find`；`HubActions` 实现手机接受的动作，包括通过无界面聊天执行器运行且遵守 `language` 的 `task`；`HubService` 以前台 `remoteMessaging` 服务运行。`io.github.nanomuse.reach` 的 `nanomuse-pc` 让手机沙箱 shell 访问 hub 设备。
-- nanoMuse 桌面版：[`harness/dsh-nanomuse/src/hub.ts`](../../harness/dsh-nanomuse/src/hub.ts) 管理 socket 和重连；[`harness/dsh-nanomuse/src/actions.ts`](../../harness/dsh-nanomuse/src/actions.ts) 实现电脑接受的动作，以及远程操作前的审批卡片，见 [desktop.md](desktop.md)。
-- iOS：[`NanoMuse/NanoMuseHub.swift`](../../android/src/ios/NanoMuse/NanoMuseHub.swift) 支持 `info`、`open`、遵守 `language` 的 `task`、`notify` 和 `stop`。`screen` 返回 `no_screen`，shell 和文件动作返回 `not_supported`。目标为 iPhone 时，`task` 内的审批步骤不会以 `event` 回传：nanoMuse 在前台就显示本机卡片，后台则拒绝并在回答中说明。反过来，手机通过 `@〈设备〉` 发起的任务，见 [`NanoMuseDeviceMention.swift`](../../android/src/ios/NanoMuse/NanoMuseDeviceMention.swift)，会由 [`NanoMuseRemoteApproval.swift`](../../android/src/ios/NanoMuse/NanoMuseRemoteApproval.swift) 显示收到的 `approval`，将 `approve` 发回，并在收到 `approval_result` 后关闭卡片。电脑[主动推送的审批](#a-computer-s-own-cards-on-the-phone)也使用这张卡片，提供「允许一次」「此定时任务中始终允许」「拒绝」。[`NanoMuseDeviceReply.swift`](../../android/src/ios/NanoMuse/NanoMuseDeviceReply.swift) 在目标工作时持续更新回复，以步骤胶囊显示 `tool` / `tool_result`，逐段显示 `text`；停止按钮发送 `stop {call}`。
-- 运行时 `nanomuse serve`：[`nanomuse/cloud.py`](../../nanomuse/cloud.py) 管理账号；[`nanomuse/hub/client.py`](../../nanomuse/hub/client.py) 管理连接与重连；[`nanomuse/hub/actions.py`](../../nanomuse/hub/actions.py) 实现电脑动作；[`nanomuse/hub/service.py`](../../nanomuse/hub/service.py) 将收到的 `task` 放入可见旁聊，处理双向 `tool` / `tool_result` / `approval` / `approval_result` 及设备线程；[`nanomuse/tools/devices.py`](../../nanomuse/tools/devices.py) 提供 `devices`、`device_*`、`delegate`。`/api/cloud/*` 和 `/api/hub/*` 定义在 [`nanomuse/server/api.py`](../../nanomuse/server/api.py)。`tests/test_hub.py` 使用模拟中继测试。
+- 中继：[`cloud/peacock_mythos_cloud/hub.py`](../../cloud/peacock_mythos_cloud/hub.py) 管理按账号划分的设备注册、路由、`GET /v1/devices`、`DELETE /v1/devices/{id}`；控制台位于 [`cloud/peacock_mythos_cloud/console/`](../../cloud/peacock_mythos_cloud/console/)。
+- Android：`io.github.peacockmythos.hub` 中，`HubClient` 负责 OkHttp 连接与重连；`Hub` 管理状态、偏好和 `call` / `find`；`HubActions` 实现手机接受的动作，包括通过无界面聊天执行器运行且遵守 `language` 的 `task`；`HubService` 以前台 `remoteMessaging` 服务运行。`io.github.peacockmythos.reach` 的 `peacock-mythos-pc` 让手机沙箱 shell 访问 hub 设备。
+- Peacock Mythos 桌面版：[`harness/dsh-peacock-mythos/src/hub.ts`](../../harness/dsh-peacock-mythos/src/hub.ts) 管理 socket 和重连；[`harness/dsh-peacock-mythos/src/actions.ts`](../../harness/dsh-peacock-mythos/src/actions.ts) 实现电脑接受的动作，以及远程操作前的审批卡片，见 [desktop.md](desktop.md)。
+- iOS：[`PeacockMythos/NanoMuseHub.swift`](../../android/src/ios/PeacockMythos/NanoMuseHub.swift) 支持 `info`、`open`、遵守 `language` 的 `task`、`notify` 和 `stop`。`screen` 返回 `no_screen`，shell 和文件动作返回 `not_supported`。目标为 iPhone 时，`task` 内的审批步骤不会以 `event` 回传：Peacock Mythos 在前台就显示本机卡片，后台则拒绝并在回答中说明。反过来，手机通过 `@〈设备〉` 发起的任务，见 [`NanoMuseDeviceMention.swift`](../../android/src/ios/PeacockMythos/NanoMuseDeviceMention.swift)，会由 [`NanoMuseRemoteApproval.swift`](../../android/src/ios/PeacockMythos/NanoMuseRemoteApproval.swift) 显示收到的 `approval`，将 `approve` 发回，并在收到 `approval_result` 后关闭卡片。电脑[主动推送的审批](#a-computer-s-own-cards-on-the-phone)也使用这张卡片，提供「允许一次」「此定时任务中始终允许」「拒绝」。[`NanoMuseDeviceReply.swift`](../../android/src/ios/PeacockMythos/NanoMuseDeviceReply.swift) 在目标工作时持续更新回复，以步骤胶囊显示 `tool` / `tool_result`，逐段显示 `text`；停止按钮发送 `stop {call}`。
+- 运行时 `peacock-mythos serve`：[`peacock_mythos/cloud.py`](../../nanomuse/cloud.py) 管理账号；[`peacock_mythos/hub/client.py`](../../nanomuse/hub/client.py) 管理连接与重连；[`peacock_mythos/hub/actions.py`](../../nanomuse/hub/actions.py) 实现电脑动作；[`peacock_mythos/hub/service.py`](../../nanomuse/hub/service.py) 将收到的 `task` 放入可见旁聊，处理双向 `tool` / `tool_result` / `approval` / `approval_result` 及设备线程；[`peacock_mythos/tools/devices.py`](../../nanomuse/tools/devices.py) 提供 `devices`、`device_*`、`delegate`。`/api/cloud/*` 和 `/api/hub/*` 定义在 [`peacock_mythos/server/api.py`](../../nanomuse/server/api.py)。`tests/test_hub.py` 使用模拟中继测试。
 - 网页版：[`web/src/`](../../web/src/) 中的 `DevicesScreen`、设备聊天和远程审批卡片，见 [every-device.md](every-device.md)。
 
 ## 信任边界 {#trust}

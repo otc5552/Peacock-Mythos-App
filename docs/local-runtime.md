@@ -1,46 +1,46 @@
-# nanoMuse on the phone: the local runtime
+# Peacock Mythos on the phone: the local runtime
 
 > **Design record of the Python line.** The current Android app runs its agent on the
 > phone through OpenMinis's own Linux sandbox, not through this PRoot + Alpine + Python
 > arrangement; there is no `rootfs.yml`, no `local`/`connect` flavour and no
-> `nanomuse-device` CLI in the APK you download. See [android.md](android.md). The files this
+> `peacock-mythos-device` CLI in the APK you download. See [android.md](android.md). The files this
 > page names (`scripts/rootfs/`, `android/native/`, the Kotlin under `runtime/`) have left the
 > tree; they are in the history at the tag `pre-openminis`.
 
 
-The Python line's Android app came in two flavours. **connect** was the remote for a `nanomuse serve` on your computer ([archive/android-python-line.md](archive/android-python-line.md)). **local** was the whole thing: the same Python server, its tools and its Linux sandbox, running on the phone itself with nothing else to install. This page is about the second.
+The Python line's Android app came in two flavours. **connect** was the remote for a `peacock-mythos serve` on your computer ([archive/android-python-line.md](archive/android-python-line.md)). **local** was the whole thing: the same Python server, its tools and its Linux sandbox, running on the phone itself with nothing else to install. This page is about the second.
 
-The idea in one sentence: the APK carries a small Alpine Linux root file system with Python and `nanomuse` inside; on first start the app unpacks it into its private storage and runs `nanomuse serve` in it under [PRoot](https://proot-me.github.io/), a user-mode `chroot` that needs no root; the app's WebView then opens `http://127.0.0.1:<port>/`. The brain is unchanged. Kotlin only hosts it.
+The idea in one sentence: the APK carries a small Alpine Linux root file system with Python and `peacock-mythos` inside; on first start the app unpacks it into its private storage and runs `peacock-mythos serve` in it under [PRoot](https://proot-me.github.io/), a user-mode `chroot` that needs no root; the app's WebView then opens `http://127.0.0.1:<port>/`. The brain is unchanged. Kotlin only hosts it.
 
 ```
-┌─ nanoMuse.apk ───────────────────────────────────────────────────┐
+┌─ Peacock Mythos.apk ───────────────────────────────────────────────────┐
 │  Kotlin shell            assets/rootfs.tar.xz     lib/…/libproot.so │
 │  ConnectActivity         Alpine 3.21 aarch64      PRoot 5.1        │
-│  RuntimeService  ──┐     python 3.12, nanomuse    libproot-loader.so│
+│  RuntimeService  ──┐     python 3.12, peacock-mythos    libproot-loader.so│
 │  WebView ──────────┼──►  node 22 (optional)                        │
 └────────────────────┼─────────────────────────────────────────────┘
                      │ starts, watches, restarts
         ┌────────────▼──────────────────────────────────────────────┐
         │ proot -0 -r files/rootfs -b files/home:/root … \           │
         │       /bin/sh /usr/local/bin/nanomuse-serve                │
-        │   └─ nanomuse serve --host 127.0.0.1 --port N --token T    │
+        │   └─ peacock-mythos serve --host 127.0.0.1 --port N --token T    │
         │        shell / python / files / browser / MCP / skills     │
         └───────────────────────────────────────────────────────────┘
 ```
 
 ## What the user sees
 
-The first screen asks **where your nanoMuse should live**: *Run on this phone* or *Connect to my computer*. The first choice unpacks the root file system (about 330 MB on disk, a minute or so) with a progress bar, starts the runtime, waits for its first health check, and opens the app. From then on the app starts the runtime whenever it is opened; a quiet notification (*Running on this phone*, or what the agent is doing right now) shows it is alive, with a **Stop** action. After a reboot the runtime comes back on its own so routines and check-ins keep running.
+The first screen asks **where your Peacock Mythos should live**: *Run on this phone* or *Connect to my computer*. The first choice unpacks the root file system (about 330 MB on disk, a minute or so) with a progress bar, starts the runtime, waits for its first health check, and opens the app. From then on the app starts the runtime whenever it is opened; a quiet notification (*Running on this phone*, or what the agent is doing right now) shows it is alive, with a **Stop** action. After a reboot the runtime comes back on its own so routines and check-ins keep running.
 
 Failures land on one screen with the runtime's last log lines, a **Try again** and a **Start over**. Starting over returns to the first screen; it does not delete the phone's data.
 
 ## Where things live
 
-Everything is under the app's private files directory (`/data/data/io.github.nanomuse.app/files`), which no other app can read:
+Everything is under the app's private files directory (`/data/data/io.github.peacockmythos.app/files`), which no other app can read:
 
 | Path | Inside the box | What |
 | --- | --- | --- |
-| `rootfs/` | `/` | Alpine + python + `nanomuse`. Replaced whole when the app updates |
+| `rootfs/` | `/` | Alpine + python + `peacock-mythos`. Replaced whole when the app updates |
 | `home/` | `/root` | The data dir (`~/.nanomuse`), the workspace, npm's globals, uv's cache. Kept across updates |
 | `etc/resolv.conf`, `etc/hosts` | `/etc/…` | Written from the phone's network settings before each start |
 | `proc/` | `/proc/stat` … | Stand-ins for the `/proc` files Android hides from apps |
@@ -68,14 +68,14 @@ libproot.so -0 --kill-on-exit --link2symlink
 - `--link2symlink`: Android's file system refuses hard links to an app's files; PRoot emulates them with symlinks (pip and apk both make hard links).
 - The loader lives outside the root file system: `PROOT_LOADER` points at `libproot-loader.so` in the app's `nativeLibraryDir`, the one place a modern Android lets an app execute a binary from (W^X). The same is why PRoot itself ships as a `.so` under `jniLibs/` rather than as an asset.
 
-And the environment (`nanomuse-serve` in the rootfs reads it):
+And the environment (`peacock-mythos-serve` in the rootfs reads it):
 
 | Variable | Value |
 | --- | --- |
-| `NANOMUSE_SERVER_PORT` / `NANOMUSE_SERVER_TOKEN` | A free loopback port picked once; a 32-byte random token. The WebView uses the same pair |
-| `NANOMUSE_DEVICE=android`, `NANOMUSE_DEVICE_MODEL`, `NANOMUSE_DEVICE_SDK` | The Python side knows it is on a phone (`nanomuse/runtime.py`) |
-| `NANOMUSE_HOST_URL` / `NANOMUSE_HOST_TOKEN` | The app's own local API, when it runs one: its device capabilities join as the MCP server `device` |
-| `NANOMUSE_REGION` | The phone's region; `CN` switches the apk and pip mirrors on first start (`nanomuse-mirror cn`) |
+| `PEACOCK_MYTHOS_SERVER_PORT` / `PEACOCK_MYTHOS_SERVER_TOKEN` | A free loopback port picked once; a 32-byte random token. The WebView uses the same pair |
+| `PEACOCK_MYTHOS_DEVICE=android`, `PEACOCK_MYTHOS_DEVICE_MODEL`, `PEACOCK_MYTHOS_DEVICE_SDK` | The Python side knows it is on a phone (`peacock_mythos/runtime.py`) |
+| `PEACOCK_MYTHOS_HOST_URL` / `PEACOCK_MYTHOS_HOST_TOKEN` | The app's own local API, when it runs one: its device capabilities join as the MCP server `device` |
+| `PEACOCK_MYTHOS_REGION` | The phone's region; `CN` switches the apk and pip mirrors on first start (`peacock-mythos-mirror cn`) |
 | `TZ` | The phone's IANA time zone, so routines fire at the right hour |
 | `http_proxy` / `https_proxy` | The system proxy, when one is set |
 | `UV_LINK_MODE=symlink` | uv would hard-link otherwise |
@@ -91,33 +91,33 @@ With the screen off, Doze freezes the app's process between maintenance windows,
 - `RuntimeService` reads it (from `/api/upcoming` after the connection comes up, then from each `schedule` event) and sets one alarm for it (`WakeAlarms`): `setExactAndAllowWhileIdle` when the app may schedule exact alarms, `setAndAllowWhileIdle` otherwise. Android 14 denies `SCHEDULE_EXACT_ALARM` to a fresh install, so the inexact path is the common one until the user grants it under *Settings → Keep it running*; inexact means within Android's batching window, a few minutes late at most, never early.
 - When the alarm fires, `WakeReceiver` pokes the service: it takes the wake lock for up to 45 s, calls `POST /api/tick`, and re-arms for whatever the runtime announces next. `tick` sets the event, the scheduler wakes, sees what is due, runs it, and the `status` events from the run keep the wake lock held for as long as the task takes, exactly as when the user started it.
 
-Nothing is due → no alarm, and the runtime idles until the WebView or a notification action wakes it. On a computer the same `next_wake_at` is just informative (`nanomuse serve` never sleeps), and `POST /api/tick` is harmless: it ends the current nap early and nothing more.
+Nothing is due → no alarm, and the runtime idles until the WebView or a notification action wakes it. On a computer the same `next_wake_at` is just informative (`peacock-mythos serve` never sleeps), and `POST /api/tick` is harmless: it ends the current nap early and nothing more.
 
 ## The Python side on a phone
 
-`nanomuse.runtime.device()` reads `NANOMUSE_DEVICE*`. With it:
+`peacock_mythos.runtime.device()` reads `PEACOCK_MYTHOS_DEVICE*`. With it:
 
 - The sandbox describes itself honestly: there is no bubblewrap under PRoot, and the app's own root file system *is* the box. `Sandbox.describe()` says so in the system prompt, and the shell runs directly.
-- `nanomuse serve` adds the app's device capabilities as the MCP server `device` when `NANOMUSE_HOST_URL` is set: the Kotlin side runs a small MCP server on `127.0.0.1` and the tools appear as `device__<name>` (`device__calendar_list`, `device__clipboard_read` …), each with its own Sentinel default. The tools, their permissions and what they ask the user: [device.md](device.md).
-- **The CLI bridge.** Every `shell` and `python_execute` call gets a one-command token (`NANOMUSE_BRIDGE`, `NANOMUSE_BRIDGE_TOKEN`), added after the sandbox has scrubbed all `NANOMUSE_*` from the environment, and revoked when the command ends (30 s of grace for backgrounded children). Three small stdlib-only CLIs in the rootfs use it to call back into the server:
+- `peacock-mythos serve` adds the app's device capabilities as the MCP server `device` when `PEACOCK_MYTHOS_HOST_URL` is set: the Kotlin side runs a small MCP server on `127.0.0.1` and the tools appear as `device__<name>` (`device__calendar_list`, `device__clipboard_read` …), each with its own Sentinel default. The tools, their permissions and what they ask the user: [device.md](device.md).
+- **The CLI bridge.** Every `shell` and `python_execute` call gets a one-command token (`PEACOCK_MYTHOS_BRIDGE`, `PEACOCK_MYTHOS_BRIDGE_TOKEN`), added after the sandbox has scrubbed all `PEACOCK_MYTHOS_*` from the environment, and revoked when the command ends (30 s of grace for backgrounded children). Three small stdlib-only CLIs in the rootfs use it to call back into the server:
 
   | CLI | Does |
   | --- | --- |
-  | `nanomuse-device <capability> [action] [k=v …]` | A device tool: `clipboard read`, `calendar list from=2026-09-24`, `alarm set hour=7 minute=30 message=Train`, `contacts search query=张`, `notify title=Done body=Booked`, `location`, `photo pick`; `nanomuse-device list` shows what this phone has ([device.md](device.md)) |
-  | `nanomuse-browser <action> [k=v …]` | The `browser` tool: `navigate` / `extract` / `click` / `type` / `key` / `scroll` / `back` / `wait` / `screenshot` / `fetch URL [--post BODY]` (with the browser's cookies) / `profile mobile\|desktop` / `close` ([browser.md](browser.md)) |
-  | `nanomuse-open <url>` | Opens the page in the in-app take-over sheet; the rootfs sets it as `BROWSER` |
+  | `peacock-mythos-device <capability> [action] [k=v …]` | A device tool: `clipboard read`, `calendar list from=2026-09-24`, `alarm set hour=7 minute=30 message=Train`, `contacts search query=张`, `notify title=Done body=Booked`, `location`, `photo pick`; `peacock-mythos-device list` shows what this phone has ([device.md](device.md)) |
+  | `peacock-mythos-browser <action> [k=v …]` | The `browser` tool: `navigate` / `extract` / `click` / `type` / `key` / `scroll` / `back` / `wait` / `screenshot` / `fetch URL [--post BODY]` (with the browser's cookies) / `profile mobile\|desktop` / `close` ([browser.md](browser.md)) |
+  | `peacock-mythos-open <url>` | Opens the page in the in-app take-over sheet; the rootfs sets it as `BROWSER` |
 
-  The server runs the request as a nested tool call inside the calling command's context: the same Sentinel, the same permissions, the same timeline (`tool` events carry `via: "shell"`), so a script can no more escape the rules than the model can. Off the phone (no `NANOMUSE_BRIDGE` in the environment) the CLIs exit 2 with a one-line note; on a computer these things are done from the desktop anyway.
+  The server runs the request as a nested tool call inside the calling command's context: the same Sentinel, the same permissions, the same timeline (`tool` events carry `via: "shell"`), so a script can no more escape the rules than the model can. Off the phone (no `PEACOCK_MYTHOS_BRIDGE` in the environment) the CLIs exit 2 with a one-line note; on a computer these things are done from the desktop anyway.
 
 ## Limits
 
 - **PRoot is user-mode.** No real root, no mounting, no raw sockets, no `ptrace` inside (PRoot already uses it). Programs that read `/proc/self/…` or `/proc/stat` get the real Android values or the stand-ins. Anything that wants a capability Android does not grant apps (binding to ports below 1024, changing uid) fails the same way it would in Termux.
-- **Slower syscalls.** PRoot works by `ptrace`-ing every syscall. Compute-bound Python is barely affected; syscall-heavy work (a `git clone` of a big tree, `pip install` of many small files, `find /`) is 2–5× slower than native. `nanomuse serve` itself is idle most of the time.
+- **Slower syscalls.** PRoot works by `ptrace`-ing every syscall. Compute-bound Python is barely affected; syscall-heavy work (a `git clone` of a big tree, `pip install` of many small files, `find /`) is 2–5× slower than native. `peacock-mythos serve` itself is idle most of the time.
 - **musl, not glibc.** Alpine uses musl. Most Python wheels come as `musllinux`; a prebuilt binary that assumes glibc needs `apk add gcompat`. Node is the Alpine build.
-- **No Chromium in the rootfs.** Playwright cannot run a browser here; the browser is always the app's own WebView (the `Browser` tool's device backend, `nanomuse-browser` from scripts; [browser.md](browser.md)). `apk add chromium` does install but does not start under PRoot on Android.
+- **No Chromium in the rootfs.** Playwright cannot run a browser here; the browser is always the app's own WebView (the `Browser` tool's device backend, `peacock-mythos-browser` from scripts; [browser.md](browser.md)). `apk add chromium` does install but does not start under PRoot on Android.
 - **Storage.** About 330 MB after unpacking, plus whatever the user installs. The compressed rootfs is under 70 MB; the APK a little more.
 - **Background limits.** Android may still kill the service under memory pressure or aggressive vendor battery managers (the per-vendor battery allowances are in [archive/android-python-line.md](archive/android-python-line.md#keeping-it-running)). The service is `START_STICKY` and restarts; the alarm above survives the process, and the scheduler catches up on missed routines when it is back.
-- **What is in the box.** Alpine's `apk`, `git`, `curl`, `jq`, `bash`, `openssh-client`, `python3` with `pip`, and Node with `npm`. `uv` is not (35 MB); `pip install uv` gets it. `nanomuse-mirror cn|default` switches apk, pip and npm between the upstream servers and mirrors in mainland China; the first start picks from the phone's region.
+- **What is in the box.** Alpine's `apk`, `git`, `curl`, `jq`, `bash`, `openssh-client`, `python3` with `pip`, and Node with `npm`. `uv` is not (35 MB); `pip install uv` gets it. `peacock-mythos-mirror cn|default` switches apk, pip and npm between the upstream servers and mirrors in mainland China; the first start picks from the phone's region.
 - **Node is optional.** `NODE=0 scripts/rootfs/build.sh` produced a rootfs without it, about 12 MB smaller compressed. The default includes it because the showcase's Chinese services (lark-cli, `@tencentcloud/tmeet`, `12306-mcp`) are npm packages.
 
 ## Building the pieces (as it was, at `pre-openminis`)
@@ -138,7 +138,7 @@ ANDROID_NDK_HOME=~/Android/Sdk/ndk/27.2.12479018 android/native/build-proot.sh
 cd android && ./gradlew assembleLocalDebug assembleConnectDebug   # app/build/outputs/apk/{local,connect}/debug/
 ```
 
-`scripts/rootfs/Dockerfile` is the whole recipe: a wheel stage builds `nanomuse` from the checkout, the rootfs stage installs Alpine packages, Python and the wheel into `/opt/nanomuse`, Node when asked, the two helper scripts (`nanomuse-serve`, `nanomuse-mirror`), then trims tests, docs and caches. `/etc/nanomuse-rootfs` stamps what went in. The size gate (`ROOTFS_MAX_MB`, 80) fails the build when the compressed tar outgrows the budget.
+`scripts/rootfs/Dockerfile` is the whole recipe: a wheel stage builds `peacock-mythos` from the checkout, the rootfs stage installs Alpine packages, Python and the wheel into `/opt/nanomuse`, Node when asked, the two helper scripts (`peacock-mythos-serve`, `peacock-mythos-mirror`), then trims tests, docs and caches. `/etc/nanomuse-rootfs` stamps what went in. The size gate (`ROOTFS_MAX_MB`, 80) fails the build when the compressed tar outgrows the budget.
 
 PRoot is built from the [Termux fork](https://github.com/termux/proot) (`5.1.107.94`, which carries the Android fixes: `--link2symlink`, ashmem/memfd, the loader as a separate file) with talloc `2.4.3`, both pinned by SHA-256, with the NDK's clang for API 26. PRoot is GPL-2.0; it runs as a separate executable that the app starts, and is not linked into the app. Its notice and the source offer are in `THIRD_PARTY_NOTICES.md`.
 
@@ -152,7 +152,7 @@ In the Python line's CI a `rootfs.yml` workflow built both and put them into the
 | `…/runtime/TarUnpacker.kt` | A tar reader for the root file system: ustar / PAX / GNU long names, symlinks, hard links, modes; refuses entries that would escape |
 | `…/runtime/RuntimeService.kt` | The foreground service: start, health, restart with backoff, `/ws` → notification text and wake lock, the Stop action |
 | `…/Notifier.kt` | Events → notifications, shared with `NotifyService` (remote mode) |
-| `nanomuse/runtime.py` | `device()`: the phone as the Python side sees it; the `device` MCP server |
-| `nanomuse/bridge/` | Tokens, the server side (`/api/bridge/*`), the three CLIs |
+| `peacock_mythos/runtime.py` | `device()`: the phone as the Python side sees it; the `device` MCP server |
+| `peacock_mythos/bridge/` | Tokens, the server side (`/api/bridge/*`), the three CLIs |
 | `scripts/rootfs/` | Dockerfile, `build.sh`, the two scripts inside the rootfs |
 | `android/native/build-proot.sh` | PRoot + talloc with the NDK |

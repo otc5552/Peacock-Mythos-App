@@ -1,7 +1,7 @@
 [project]
-name = "nanomuse-showcase-gateway"
+name = "peacock-mythos-showcase-gateway"
 version = "0.3.0"
-description = "Hands a visitor of the nanoMuse showcase a private, short-lived nanoMuse and meters what it spends"
+description = "Hands a visitor of the Peacock Mythos showcase a private, short-lived Peacock Mythos and meters what it spends"
 requires-python = ">=3.11"
 license = "GPL-3.0-or-later"
 dependencies = [

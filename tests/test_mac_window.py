@@ -16,14 +16,14 @@ from typing import Any
 
 import pytest
 
-from nanomuse.computer import mac_window as mw
-from nanomuse.computer import operator as op
-from nanomuse.computer.link import ComputerLink
-from nanomuse.config import GUISettings, HandsSettings, Settings
-from nanomuse.phone.link import DeviceError
-from nanomuse.sentinel import AuditLog, Sentinel
-from nanomuse.tools.computer import ComputerAct, ComputerScreen
-from nanomuse.ui import ApprovalDecision, ApprovalRequest
+from peacock_mythos.computer import mac_window as mw
+from peacock_mythos.computer import operator as op
+from peacock_mythos.computer.link import ComputerLink
+from peacock_mythos.config import GUISettings, HandsSettings, Settings
+from peacock_mythos.phone.link import DeviceError
+from peacock_mythos.sentinel import AuditLog, Sentinel
+from peacock_mythos.tools.computer import ComputerAct, ComputerScreen
+from peacock_mythos.ui import ApprovalDecision, ApprovalRequest
 from tests.test_computer import SCREEN_RAW, FakeHands
 from tests.test_computer_operator import TOKEN, FakeOperator
 from tests.test_phone import AutoApproveUI, png
@@ -38,10 +38,10 @@ def fake_screen(monkeypatch: pytest.MonkeyPatch) -> list[dict[str, Any]]:
     def capture(max_width: int = 1600) -> dict[str, Any]:
         return dict(screens[0] if len(screens) == 1 else screens.pop(0))
 
-    monkeypatch.setattr("nanomuse.computer.link.mac_frontmost_pid", lambda: 501)
-    monkeypatch.setattr("nanomuse.computer.link.capture", capture)
-    monkeypatch.setattr("nanomuse.computer.link.active_window", lambda: ("firefox", "Firefox"))
-    monkeypatch.setattr("nanomuse.computer.link.screen_size", lambda: (1920, 1080))
+    monkeypatch.setattr("peacock_mythos.computer.link.mac_frontmost_pid", lambda: 501)
+    monkeypatch.setattr("peacock_mythos.computer.link.capture", capture)
+    monkeypatch.setattr("peacock_mythos.computer.link.active_window", lambda: ("firefox", "Firefox"))
+    monkeypatch.setattr("peacock_mythos.computer.link.screen_size", lambda: (1920, 1080))
     return screens
 
 
@@ -452,7 +452,7 @@ HELPER_WINDOWS: list[dict[str, Any]] = [
      "bounds": [0, 0, 1440, 24], "layer": 24, "on_screen": True},
 ]  # fmt: skip
 HELPER_SCREEN_TEXT = (
-    "macOS: switch on nanoMuse Computer Use under System Settings → Privacy & Security → "
+    "macOS: switch on Peacock Mythos Computer Use under System Settings → Privacy & Security → "
     "Screen Recording. The helper restarts by itself; the app does not need to."
 )
 
@@ -470,7 +470,7 @@ def mac_operator(monkeypatch: pytest.MonkeyPatch) -> Iterator[FakeOperator]:
     monkeypatch.setenv(op.URL_ENV, fake.url)
     monkeypatch.setenv(op.TOKEN_ENV, TOKEN)
     monkeypatch.setattr(op, "_platform", lambda: "darwin")
-    monkeypatch.setattr("nanomuse.computer.link.active_window", lambda: ("", ""))
+    monkeypatch.setattr("peacock_mythos.computer.link.active_window", lambda: ("", ""))
     yield fake
     fake.close()
 
@@ -503,7 +503,7 @@ def test_the_operator_window_adapter_lists_and_captures_through_the_helper(
     # the helper's Screen Recording row is off: the operator's 403, in its words, retried
     # on the next look (WindowUnavailable, not a broken layer)
     mac_operator.refuse_window = (403, f"window 41 could not be captured: {HELPER_SCREEN_TEXT}")
-    with pytest.raises(mw.WindowUnavailable, match="nanoMuse Computer Use") as exc:
+    with pytest.raises(mw.WindowUnavailable, match="Peacock Mythos Computer Use") as exc:
         hands.look("Safari")
     assert not isinstance(exc.value, mw.WindowLayerBroken)
     mac_operator.refuse_window = None
@@ -515,7 +515,7 @@ def test_the_operator_window_adapter_lists_and_captures_through_the_helper(
     # the helper itself is gone (503): the layer failed — `auto` mode parks on the screen
     mac_operator.refuse_window = (
         503,
-        "window 41 could not be captured: nanoMuse Computer Use did not start (no port after 10 s)",
+        "window 41 could not be captured: Peacock Mythos Computer Use did not start (no port after 10 s)",
     )
     with pytest.raises(mw.WindowLayerBroken, match="did not start"):
         hands.look("Safari")
@@ -558,7 +558,7 @@ async def test_the_link_works_in_a_window_through_the_helper_under_the_app(
     # which the operator refuses with the same words — the tool's error names the helper
     mac_operator.refuse_window = (403, f"window 41 could not be captured: {HELPER_SCREEN_TEXT}")
     mac_operator.refuse_shot = (403, f"no screenshot: {HELPER_SCREEN_TEXT}")
-    with pytest.raises(DeviceError, match="nanoMuse Computer Use"):
+    with pytest.raises(DeviceError, match="Peacock Mythos Computer Use"):
         await link.screen()
     assert link.in_window_mode()  # not parked: a grant is retried, a broken layer is not
 

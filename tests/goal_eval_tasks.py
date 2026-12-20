@@ -19,16 +19,16 @@ from typing import Any
 from unittest.mock import patch
 from zoneinfo import ZoneInfo
 
-from nanomuse.agent import MuseAgent
-from nanomuse.config import SentinelRule, Settings, TaskBudgetSettings
-from nanomuse.goals.evaluation import Contract, Criterion, Run, evaluate, observation
-from nanomuse.llm.base import BaseLLM, DeltaCallback
-from nanomuse.llm.mock import MockLLM
-from nanomuse.schema import LLMResponse, Message, RiskLevel, ToolCall, ToolResult
-from nanomuse.sentinel import AuditLog, Sentinel
-from nanomuse.tools.base import BaseTool, CallAssessment, ToolCollection
-from nanomuse.tools.files import Files, unescape_flat
-from nanomuse.ui import HeadlessUI
+from peacock_mythos.agent import MuseAgent
+from peacock_mythos.config import SentinelRule, Settings, TaskBudgetSettings
+from peacock_mythos.goals.evaluation import Contract, Criterion, Run, evaluate, observation
+from peacock_mythos.llm.base import BaseLLM, DeltaCallback
+from peacock_mythos.llm.mock import MockLLM
+from peacock_mythos.schema import LLMResponse, Message, RiskLevel, ToolCall, ToolResult
+from peacock_mythos.sentinel import AuditLog, Sentinel
+from peacock_mythos.tools.base import BaseTool, CallAssessment, ToolCollection
+from peacock_mythos.tools.files import Files, unescape_flat
+from peacock_mythos.ui import HeadlessUI
 
 FIXTURE_TIME = "当前任务时间：2026年10月29日20:00，Asia/Taipei；未写年份的日期按2026年解释。"
 NEGATIONS = ("不", "未", "没", "无")
@@ -426,7 +426,7 @@ class FixtureDateTime(datetime):
 
 class FixedClockAgent(MuseAgent):
     def build_system_prompt(self, *args: Any, **kwargs: Any) -> str:
-        with patch("nanomuse.agent.core.datetime", FixtureDateTime):
+        with patch("peacock_mythos.agent.core.datetime", FixtureDateTime):
             return super().build_system_prompt(*args, **kwargs)
 
 

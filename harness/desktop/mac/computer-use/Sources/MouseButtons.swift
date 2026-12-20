@@ -12,7 +12,7 @@ final class MouseButtons {
         case markerInUse, eventUnavailable, pendingRelease, stopping
     }
 
-    let queue = DispatchQueue(label: "io.github.nanomuse.desktop.computer-use.http")
+    let queue = DispatchQueue(label: "io.github.peacockmythos.desktop.computer-use.http")
     private var stopping = false
     private let marker: URL
     private let owner: Int32

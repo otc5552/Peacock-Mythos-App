@@ -11,20 +11,20 @@ import pytest
 from fastapi.testclient import TestClient
 from typer.testing import CliRunner
 
-from nanomuse.cli import app as cli_app
-from nanomuse.config import (
+from peacock_mythos.cli import app as cli_app
+from peacock_mythos.config import (
     ContactSourceSettings,
     ContactsSettings,
     EmailSettings,
     Settings,
     load_app_settings,
 )
-from nanomuse.contacts import OWN, ContactBook, parse_vcards, render_vcard
-from nanomuse.llm import MockLLM
-from nanomuse.schema import RiskLevel
-from nanomuse.server import create_app
-from nanomuse.server.service import MuseService
-from nanomuse.tools import Contacts, SendEmail
+from peacock_mythos.contacts import OWN, ContactBook, parse_vcards, render_vcard
+from peacock_mythos.llm import MockLLM
+from peacock_mythos.schema import RiskLevel
+from peacock_mythos.server import create_app
+from peacock_mythos.server.service import MuseService
+from peacock_mythos.tools import Contacts, SendEmail
 
 
 def private(path: Path) -> bool:

@@ -7,12 +7,12 @@ from datetime import datetime, timedelta
 import httpx
 import pytest
 
-from nanomuse.llm import MockLLM
-from nanomuse.schema import LLMResponse
-from nanomuse.server import context_review, context_sources
-from nanomuse.server.api import create_app
-from nanomuse.server.context_sources import ContextSample
-from nanomuse.server.service import MuseService
+from peacock_mythos.llm import MockLLM
+from peacock_mythos.schema import LLMResponse
+from peacock_mythos.server import context_review, context_sources
+from peacock_mythos.server.api import create_app
+from peacock_mythos.server.context_sources import ContextSample
+from peacock_mythos.server.service import MuseService
 
 QUOTE = "The print dialog now loses the selected page range."
 URL = "https://github.com/sample/project/issues/3"

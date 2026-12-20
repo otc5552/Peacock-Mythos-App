@@ -14,12 +14,12 @@ import pytest
 from fastapi.testclient import TestClient
 from starlette.websockets import WebSocketDisconnect
 
-from nanomuse_cloud.api import create_app
-from nanomuse_cloud.config import Settings
-from nanomuse_cloud.db import Database
-from nanomuse_cloud.hub import SEND_QUEUE_FRAMES, Connection
-from nanomuse_cloud.senders import LogSender
-from nanomuse_cloud.service import Cloud
+from peacock_mythos_cloud.api import create_app
+from peacock_mythos_cloud.config import Settings
+from peacock_mythos_cloud.db import Database
+from peacock_mythos_cloud.hub import SEND_QUEUE_FRAMES, Connection
+from peacock_mythos_cloud.senders import LogSender
+from peacock_mythos_cloud.service import Cloud
 
 
 @pytest.fixture
@@ -163,7 +163,7 @@ def test_target_leaving_fails_the_pending_call(client):
 def test_a_lone_pending_call_times_out_on_the_callers_ping(client):
     """The sweep ran only when another `call` arrived, so a caller with one call outstanding
     and nothing more to ask never heard `timeout`; every client pings, so it sweeps too."""
-    from nanomuse_cloud import hub as hub_mod
+    from peacock_mythos_cloud import hub as hub_mod
 
     key = sign_up(client, "someone@example.com")
     pc_key = sign_up(client, "someone@example.com")
@@ -640,8 +640,8 @@ def test_reconnect_keeps_replacement_online_when_old_socket_detaches_during_clos
     """Closing the previous socket yields to the event loop. If its serve() task runs
     _detach(old) before _attach(new) resumes, the replacement must stay registered in
     hub.online so presence, call replies and later sign-out/account drops still reach it."""
-    from nanomuse_cloud.hub import Hub
-    from nanomuse_cloud.identifiers import parse
+    from peacock_mythos_cloud.hub import Hub
+    from peacock_mythos_cloud.identifiers import parse
 
     class _FakeWS:
         def __init__(self) -> None:
@@ -698,8 +698,8 @@ def test_reconnect_keeps_replacement_online_when_old_socket_detaches_during_clos
 def test_concurrent_reconnects_leave_only_the_newest_socket_online():
     """Two reconnects arriving while the previous socket is still closing must serialize
     cleanly so only the newest connection stays live in hub.online."""
-    from nanomuse_cloud.hub import Hub
-    from nanomuse_cloud.identifiers import parse
+    from peacock_mythos_cloud.hub import Hub
+    from peacock_mythos_cloud.identifiers import parse
 
     class _SlowCloseWS:
         def __init__(self, gate: asyncio.Event | None = None) -> None:
@@ -754,8 +754,8 @@ def test_concurrent_reconnects_leave_only_the_newest_socket_online():
 @pytest.mark.parametrize("replace_again", [False, True])
 def test_cancelled_reconnect_cleans_up_without_removing_a_newer_connection(replace_again: bool) -> None:
     """Cancellation during the old socket's close still ends the new socket's lifetime."""
-    from nanomuse_cloud.hub import Hub
-    from nanomuse_cloud.identifiers import parse
+    from peacock_mythos_cloud.hub import Hub
+    from peacock_mythos_cloud.identifiers import parse
 
     class _Socket:
         def __init__(self, close_gate: asyncio.Event | None = None) -> None:
@@ -826,8 +826,8 @@ def test_cancelled_reconnect_cleans_up_without_removing_a_newer_connection(repla
 @pytest.mark.parametrize("frame_type", ["call", "result"])
 def test_replaced_connection_cannot_route_late_frames(frame_type: str) -> None:
     """Queued input from the stopped socket cannot act as its replacement."""
-    from nanomuse_cloud.hub import Hub
-    from nanomuse_cloud.identifiers import parse
+    from peacock_mythos_cloud.hub import Hub
+    from peacock_mythos_cloud.identifiers import parse
 
     class _Socket:
         def __init__(self, close_gate: asyncio.Event | None = None) -> None:
@@ -1067,8 +1067,8 @@ def test_a_flooding_socket_is_slowed_then_closed(client, monkeypatch):
     """One socket may send so many frames and bytes a second (hub.FRAMES_PER_S, BYTES_PER_S,
     twice that in a burst); over it frames are dropped with one error a second, and a socket
     that keeps flooding is closed. The bucket itself, with a clock of our own."""
-    from nanomuse_cloud import hub as hub_module
-    from nanomuse_cloud.hub import FLOOD_CLOSE_AFTER, Bucket
+    from peacock_mythos_cloud import hub as hub_module
+    from peacock_mythos_cloud.hub import FLOOD_CLOSE_AFTER, Bucket
 
     clock = [0.0]
     bucket = Bucket(10.0, 20.0, clock=lambda: clock[0])
@@ -1259,8 +1259,8 @@ def test_too_many_sockets_are_refused_before_the_hello_is_read(client, monkeypat
     """0.30: an address opening sockets faster than HELLOS_PER_MINUTE, or an account past
     MAX_ONLINE_PER_ACCOUNT devices, is closed with 4008 `too_many_connections`; a device
     taking its own place again is not a new one."""
-    from nanomuse_cloud import hub as hub_mod
-    from nanomuse_cloud.service import Pace
+    from peacock_mythos_cloud import hub as hub_mod
+    from peacock_mythos_cloud.service import Pace
 
     # three sign-ins of one account: a key is one installation's credential
     pc_key, phone_key, laptop_key = (sign_up(client, "13800138000") for _ in range(3))
@@ -1298,7 +1298,7 @@ def test_too_many_sockets_are_refused_before_the_hello_is_read(client, monkeypat
 
 
 def test_session_keys_are_paced(client):
-    from nanomuse_cloud.service import Cloud
+    from peacock_mythos_cloud.service import Cloud
 
     key = sign_up(client, "13800138001")
     for _ in range(Cloud.SESSION_KEYS_PER_HOUR):
@@ -1319,8 +1319,8 @@ def test_a_pushed_event_reaches_the_devices_that_can_answer_it(client, monkeypat
     """0.31: an `event` with no id is a push: only `approval` and `approval_result` pass, only
     to devices of the account announcing `approve.any`, never back to the sender; each device
     may push so many a minute, each body so big."""
-    from nanomuse_cloud import hub as hub_module
-    from nanomuse_cloud.service import Pace
+    from peacock_mythos_cloud import hub as hub_module
+    from peacock_mythos_cloud.service import Pace
 
     a = sign_up(client, "13800138000")
     b = sign_up(client, "13900139000")

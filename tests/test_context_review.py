@@ -6,10 +6,10 @@ from typing import Any
 
 import pytest
 
-from nanomuse.llm.mock import MockLLM
-from nanomuse.schema import LLMResponse
-from nanomuse.server.context_review import fact_hashes, review
-from nanomuse.server.preparations import Source
+from peacock_mythos.llm.mock import MockLLM
+from peacock_mythos.schema import LLMResponse
+from peacock_mythos.server.context_review import fact_hashes, review
+from peacock_mythos.server.preparations import Source
 
 NOW = datetime(2026, 3, 5, 10, 30, tzinfo=UTC)
 MAIL = Source("mail", "arrivals", "The depot collections have moved to Friday morning.", True)

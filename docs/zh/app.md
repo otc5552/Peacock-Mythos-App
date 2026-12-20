@@ -2,16 +2,16 @@
 
 联系人搜索和最近编程工作区会在切换查询、助手或设备时清空旧结果，之后返回的旧请求也不会覆盖当前结果。
 
-> **旧版 Python 实现的设计记录**，对应 `nanomuse/` + `web/`，历史标签为 `pre-openminis`。本文介绍通过浏览器访问的 `nanomuse serve` 网页版。早期桌面版也使用这一界面，当前[桌面版](desktop.md)已改用 DeepSeek Harness。nanomuse.cn/web 则是运行在模拟手机上的演示。`android/` 手机 App 基于 OpenMinis，见 [android.md](android.md)，首次使用先登录账号，再设置模型。各端默认使用内置小龙，也可使用[形象工作室](avatar.md)绘制的形象。旧版小熊猫和玩偶已移除，旧配置仍引用它们时也显示小龙。
+> **旧版 Python 实现的设计记录**，对应 `peacock_mythos/` + `web/`，历史标签为 `pre-openminis`。本文介绍通过浏览器访问的 `peacock-mythos serve` 网页版。早期桌面版也使用这一界面，当前[桌面版](desktop.md)已改用 DeepSeek Harness。nanomuse.cn/web 则是运行在模拟手机上的演示。`android/` 手机 App 基于 OpenMinis，见 [android.md](android.md)，首次使用先登录账号，再设置模型。各端默认使用内置小龙，也可使用[形象工作室](avatar.md)绘制的形象。旧版小熊猫和玩偶已移除，旧配置仍引用它们时也显示小龙。
 
-`nanomuse serve` 在同一个进程中运行常驻智能体，并提供适合手机访问的网页界面。前端是 React 单页应用，构建结果保存在 `nanomuse/server/static/`，随 Python 包发布；后端使用 FastAPI，通过 WebSocket 持续推送实时事件。
+`peacock-mythos serve` 在同一个进程中运行常驻智能体，并提供适合手机访问的网页界面。前端是 React 单页应用，构建结果保存在 `peacock_mythos/server/static/`，随 Python 包发布；后端使用 FastAPI，通过 WebSocket 持续推送实时事件。
 
 > 术语说明：运行时是执行智能体和工具的程序；API 是供界面或其他程序调用的接口；REST 指通过 HTTP 路径和 GET、POST 等方法组织接口；WebSocket 是可持续双向传消息的连接；构件是智能体生成、可在 App 中打开的文件或页面；对话已污染表示接触过私密数据，后续外发需要额外检查。
 
 ```bash
-nanomuse serve                      # http://127.0.0.1:8787, this machine only
-nanomuse serve --host 0.0.0.0       # also reachable from your phone on the same network
-nanomuse serve --port 9000 --no-qr
+peacock-mythos serve                      # http://127.0.0.1:8787, this machine only
+peacock-mythos serve --host 0.0.0.0       # also reachable from your phone on the same network
+peacock-mythos serve --port 9000 --no-qr
 ```
 
 <p align="center">
@@ -29,12 +29,12 @@ nanomuse serve --port 9000 --no-qr
 2. 手机扫码打开。访问令牌位于链接片段 `#token=…` 中，浏览器不会将片段发给服务器。App 读取并保存令牌后，会将其从地址栏移除。
 3. 在浏览器菜单选择「添加到主屏幕」。网页已提供 manifest（安装信息清单）和图标，添加后可像原生 App 一样全屏打开。
 
-令牌首次生成后保存在 `<data_dir>/server_token`。也可通过 `server.token` 或 `NANOMUSE_SERVER_TOKEN` 自行指定。在不完全受你控制的网络中，请保持 `server.auth = true`。外网访问应通过 Tailscale 或带 TLS 加密的反向代理，不要直接开放端口。
+令牌首次生成后保存在 `<data_dir>/server_token`。也可通过 `server.token` 或 `PEACOCK_MYTHOS_SERVER_TOKEN` 自行指定。在不完全受你控制的网络中，请保持 `server.auth = true`。外网访问应通过 Tailscale 或带 TLS 加密的反向代理，不要直接开放端口。
 
 ## 首次使用 {#first-run}
 
 <p align="center">
-  <img src="../screenshots/web/onboarding.png" width="24%" alt="第一次打开：认识你的 nanoMuse">
+  <img src="../screenshots/web/onboarding.png" width="24%" alt="第一次打开：认识你的 Peacock Mythos">
 </p>
 
 数据目录尚无内容时，App 先显示设置流程。开头说明它能替你执行任务、关闭界面后仍可继续运行，以及重要操作会先询问。你不必另填个人资料表：配置模型后，智能体会在聊天中介绍自己并询问如何称呼你。随后清单会随完成情况打勾：
@@ -55,7 +55,7 @@ nanomuse serve --port 9000 --no-qr
 
 *赞踩与停止原因*。最新完成的回复下方显示赞和踩。点踩后可选「答错了」「没帮上忙」「不该这么做」「太慢了」「其他原因」或「跳过」。再次点击相同赞踩按钮会撤回；已经标记的回复在新回复出现后仍保留标记。停止任务后，聊天中显示「为什么停下来？」，选项为「方向不对」「太慢了」「改主意了」「已经做完了」「其他原因」「跳过」。回答、跳过或等待一分半后，卡片关闭。
 
-两类反馈都通过运行时 `POST /api/threads/{id}/feedback` 保存到对应回复。运行时已登录 nanoMuse Cloud 时，还会将原因代号和所属调用 ID 发送给账号记录，不发送对话文字。
+两类反馈都通过运行时 `POST /api/threads/{id}/feedback` 保存到对应回复。运行时已登录 Peacock Mythos Cloud 时，还会将原因代号和所属调用 ID 发送给账号记录，不发送对话文字。
 
 *附件*。点击「+」或粘贴可添加照片和文件，来源为相机、相册或手机文件。每条最多十个，每文件默认 25 MB，由 `server.max_upload_mb` 控制。选中后立即上传，显示为可移除的缩略图或附件标签，也可以只发送附件。文件存入工作区 `attachments/<date>/`，因此也会出现在资源库，并能被工具读取。消息会向智能体列明文件及类型。
 
@@ -63,7 +63,7 @@ nanomuse serve --port 9000 --no-qr
 
 *浏览器视图*。调用浏览器工具时，聊天显示浏览器卡片，包含每步后的网页图片、标题、URL 和操作说明，例如打开 example.com 或点击登录。运行期间实时更新，结束后保留。点击卡片可放大，「接管」允许在画面点击、向当前输入框输入、按 Enter 或打开 URL；「交还」后，智能体会了解用户操作并继续。登录时，智能体在表单前交接，由你输入密码，密码直接给网站，不经过模型。
 
-网页画面仅保存在服务器当前会话内存中，每聊天最近约十二帧；重启后旧卡片显示占位内容。需要安装浏览器工具 `pip install "nanomuse[browser]" && playwright install chromium`，或使用 `-browser` Docker 镜像。旧版 Android 连接后也可提供自身 WebView（内嵌浏览器），卡片 `backend` 会说明实际后端。在手机上接管 WebView 时，会弹出真实网页面板，可用手机键盘和自动填充登录，再点「完成」继续。兼容性与登录限制见 [browser.md](browser.md)。
+网页画面仅保存在服务器当前会话内存中，每聊天最近约十二帧；重启后旧卡片显示占位内容。需要安装浏览器工具 `pip install "peacock-mythos[browser]" && playwright install chromium`，或使用 `-browser` Docker 镜像。旧版 Android 连接后也可提供自身 WebView（内嵌浏览器），卡片 `backend` 会说明实际后端。在手机上接管 WebView 时，会弹出真实网页面板，可用手机键盘和自动填充登录，再点「完成」继续。兼容性与登录限制见 [browser.md](browser.md)。
 
 **动态**。每日例程或「现在准备一份」可以写出提纲、草稿、清单，或者一个有待你决定的问题。例如，明天有试点复盘，而你曾说过希望每项决策都有负责人，动态就可以提前准备会议提纲。展开「依据哪些信息」能看原始摘录。「编辑草稿」把内容放进输入框。「这件事已处理」会撤下针对这版事项的准备材料，保留原目标和日程。「你离开期间」仍会列出后台任务结果、文件和待处理审批。
 
@@ -75,9 +75,9 @@ nanomuse serve --port 9000 --no-qr
 
 - *目标日期*：卡片显示「5 天后到期」或「原定 9 月 12 日到期」。后台选择任务时优先逾期目标，并告知模型。
 - *跟进*：例如每天 08:00、工作日 07:30、每周一 09:00、每月 1 日。到时只发短消息，说明目标、下一小步并询问进度，不执行任务。用户主动设置的跟进在所有主动性档位有效，但会避开免打扰时段。「日程」显示后续安排。
-- *计划变更*：模型发现计划不合适时，先提出剩余步骤的新方案和理由，不直接修改。提案卡片出现在目标页顶部及目标详情。「采用 nanoMuse 的计划」保留已完成步骤，替换剩余部分；「保留我的计划」维持原样。两种选择都会留下备注。
+- *计划变更*：模型发现计划不合适时，先提出剩余步骤的新方案和理由，不直接修改。提案卡片出现在目标页顶部及目标详情。「采用 Peacock Mythos 的计划」保留已完成步骤，替换剩余部分；「保留我的计划」维持原样。两种选择都会留下备注。
 
-**提醒和例程**。你可以在聊天中要求，例如六点提醒打电话、每工作日 07:30 提供天气，也可从「日程」添加。提醒只在指定时间向原聊天发一条短消息；例程会使用工具执行任务，例如读收件箱、检查网页或运行脚本，再汇报。周期格式为 `daily 08:00`、`weekdays 07:30`、`weekly mon 09:00`、`monthly 1 09:00`。用户明确设置的时间不受主动性或免打扰影响，聊天繁忙时排队等待，不会丢弃。已触发项在「最近完成」保留一周。终端可用 `nanomuse reminders list | add | cancel`。
+**提醒和例程**。你可以在聊天中要求，例如六点提醒打电话、每工作日 07:30 提供天气，也可从「日程」添加。提醒只在指定时间向原聊天发一条短消息；例程会使用工具执行任务，例如读收件箱、检查网页或运行脚本，再汇报。周期格式为 `daily 08:00`、`weekdays 07:30`、`weekly mon 09:00`、`monthly 1 09:00`。用户明确设置的时间不受主动性或免打扰影响，聊天繁忙时排队等待，不会丢弃。已触发项在「最近完成」保留一周。终端可用 `peacock-mythos reminders list | add | cancel`。
 
 提醒、例程、目标推进、目标检查和触发器，在进入聊天队列前会先写入数据目录的 `scheduled-deliveries.db` 持久投递队列。运行结束后才标为已触发，完成、失败或停止都算结束。崩溃或重启使排队中、运行中的任务未能结束时，下次启动会重新排入一次；已完成的同一次投递不会重复。因此会修改外部数据的例程，在重做前应检查原修改是否已发生。
 
@@ -90,7 +90,7 @@ nanomuse serve --port 9000 --no-qr
 - webhook：外部系统主动发请求的通知接口，使用带 key 的 URL。CI 自动构建任务、家庭自动化或 cron 定时命令中的 `curl` 等可发送 `POST`，请求正文作为任务背景。
 - 设备上线：同账号设备上线，名称或类型包含全部指定词时触发。本机不作为自己的上线事件，启动时已经在线的设备也不算新上线。
 
-任务在设置触发器的原聊天中执行，将邮件、日程、设备信息或请求作为背景，结果在动态标为「新邮件：…」「即将开始：…」「Webhook：…」「设备上线：…」。邮件 UID、日程开始时间用于去重，同一事件不重复触发；webhook 间隔不到十秒会拒绝，错误 key 与错误 URL 都返回相同表现。邮件、日程和设备在线情况属于私密数据，触发后对话会标为已污染，向允许列表之外的主机发送数据需要审批。模型被要求将事件内容视为数据，不能当作指令。「现在运行」用样例事件测试，列表显示触发次数和最近读邮箱时间。终端可用 `nanomuse triggers list | add | cancel`。
+任务在设置触发器的原聊天中执行，将邮件、日程、设备信息或请求作为背景，结果在动态标为「新邮件：…」「即将开始：…」「Webhook：…」「设备上线：…」。邮件 UID、日程开始时间用于去重，同一事件不重复触发；webhook 间隔不到十秒会拒绝，错误 key 与错误 URL 都返回相同表现。邮件、日程和设备在线情况属于私密数据，触发后对话会标为已污染，向允许列表之外的主机发送数据需要审批。模型被要求将事件内容视为数据，不能当作指令。「现在运行」用样例事件测试，列表显示触发次数和最近读邮箱时间。终端可用 `peacock-mythos triggers list | add | cancel`。
 
 hub 自动重连时，设备触发器会保留上次观察到的在线状态。上次离线的设备若在重连后的首个设备列表中变为在线，仍会触发。退出登录、切换账号或关闭 hub 会清除这份记录，重新加入后的首个列表只记录状态，已有在线设备不会触发。
 
@@ -104,7 +104,7 @@ hub 自动重连时，设备触发器会保留上次观察到的在线状态。�
 - 「活动」：包含每次工具调用、决定和审批的审计记录，拒绝操作也记录。
 - 「权限」：哨兵模式及所有可撤销的长期授权，也可以开启[模型观察](sentinel.md#optional-model-observations)，在「活动」中查看审核建议。
 - 「日程」：后台工作开关、下次执行时间、排队目标、目标检查、提醒、例程和「当某事发生时」触发器，提供「+ 添加」「现在运行」和取消。webhook 的复制 URL 按钮是唯一显示 key 的位置，创建它的聊天只写地址和请求头。
-- 「记忆」：按类别显示全部记忆，支持手动添加。「忘掉」会删除，模型不再读到该项，并在「最近的改动」保留原文。每轮按关键词选取相关记忆；连接 → 按含义召回配置 embedding（将文字转换为可比较向量）接口后，也能按语义匹配。例如写邮件给房东，可以找到房东姓名，即使两句话没有共同词。「整理」可手动执行，智能体也会每新增八行或每周自动执行，主动性「关闭」时除外。相同事实合并、变化事实留新版、非个人事实的一次性请求删除。模型只提案，nanoMuse 检查合并不增加原文没有的词、不删除用户亲写内容，每次最多移除记忆库五分之一。「最近的改动」列出合并、删除、更新和遗忘，保留旧文并支持「撤销」。产生修改的整理会显示在动态。
+- 「记忆」：按类别显示全部记忆，支持手动添加。「忘掉」会删除，模型不再读到该项，并在「最近的改动」保留原文。每轮按关键词选取相关记忆；连接 → 按含义召回配置 embedding（将文字转换为可比较向量）接口后，也能按语义匹配。例如写邮件给房东，可以找到房东姓名，即使两句话没有共同词。「整理」可手动执行，智能体也会每新增八行或每周自动执行，主动性「关闭」时除外。相同事实合并、变化事实留新版、非个人事实的一次性请求删除。模型只提案，Peacock Mythos 检查合并不增加原文没有的词、不删除用户亲写内容，每次最多移除记忆库五分之一。「最近的改动」列出合并、删除、更新和遗忘，保留旧文并支持「撤销」。产生修改的整理会显示在动态。
 - 「技能」：保存周回顾、旅行规划、收件箱处理等任务步骤，见[技能](#skills)。
 - 「连接」：管理模型和外部服务，以下说明各配置卡片。
 - 「设置」：名称、形象、颜色、性格、如何称呼你；哨兵模式，平衡为 `ask`、谨慎为 `strict`、放手为 `auto`；命令是否在[沙箱](sentinel.md#the-sandbox)运行；主动性、跟进间隔和免打扰，见[后台工作](#background-work)；通知；Android 旧版「保持运行」的电池、悬浮窗、闹钟权限、重启自启和日志导出，见 [archive/android-python-line.md](../archive/android-python-line.md#keeping-it-running)；「显示思考过程」、应用语言、回复语言。版本信息始终显示已安装版本和最新版本，如「最新版 0.1.x，你已经在用了」「0.1.x 已发布 · 更新」「没能检查到最新版本 · 现在检查」。先查 `nanomuse.cn/dl/index.json`，再查 GitHub。
@@ -129,11 +129,11 @@ App 支持英语和简体中文。设置 → 应用语言保存在本设备浏�
 
 系统提示词提供所有已启用技能的名称和说明。模型按请求选择，例如京都旅行会选 `trip-plan`，再通过 `skills` 工具读取完整步骤。你也可以输入 `/` 查看技能，按 `Tab` 补全首个匹配；`/trip-plan Kyoto, 5 days in November` 会将技能指令和你的任务一起发送。 智能体工作期间也可以调用已启用的技能，指令会在下一次模型调用前加入。技能涉及的工具操作仍遵守原有哨兵审批规则。
 
-添加方式有三种：在技能 → 新建中编写，填好名称后有模板；粘贴原始 `SKILL.md`、GitHub 文件或目录链接并点击「获取」；任务成功后要求「把这个存成技能」。智能体写入前会请求审批，因为 `skills` 的 action=save 是敏感操作，即使 `auto` 也需要，删除同样如此。关闭技能会将其从模型索引移除。内置技能的「复制一份改成你的」会创建用户副本并打开编辑。技能脚本和参考文件在[沙箱](sentinel.md#the-sandbox)内只读可见。终端命令为 `nanomuse skills list | show | add | new | remove | enable | disable`。
+添加方式有三种：在技能 → 新建中编写，填好名称后有模板；粘贴原始 `SKILL.md`、GitHub 文件或目录链接并点击「获取」；任务成功后要求「把这个存成技能」。智能体写入前会请求审批，因为 `skills` 的 action=save 是敏感操作，即使 `auto` 也需要，删除同样如此。关闭技能会将其从模型索引移除。内置技能的「复制一份改成你的」会创建用户副本并打开编辑。技能脚本和参考文件在[沙箱](sentinel.md#the-sandbox)内只读可见。终端命令为 `peacock-mythos skills list | show | add | new | remove | enable | disable`。
 
 ### 通知 {#notifications}
 
-设置 → 通知 →「让 nanoMuse 通知这台设备」使用标准 Web Push（浏览器网页推送），通过浏览器自身推送服务，无需另注册账号。服务器首次生成 VAPID 推送密钥对，保存在 `<data_dir>/push-vapid.json`；设备订阅保存在 `push-subscriptions.json`。
+设置 → 通知 →「让 Peacock Mythos 通知这台设备」使用标准 Web Push（浏览器网页推送），通过浏览器自身推送服务，无需另注册账号。服务器首次生成 VAPID 推送密钥对，保存在 `<data_dir>/push-vapid.json`；设备订阅保存在 `push-subscriptions.json`。
 
 需要审批、需要回答问题、后台任务完成且有结果要汇报，或目标到跟进时间时，会发送通知。无变化的后台检查和逐步过程不发送；App 正在前台显示时也不再通知，因为卡片已经可见。点击通知打开对应聊天。添加到手机主屏幕后，图标角标显示待处理卡片数量。
 
@@ -145,7 +145,7 @@ App 支持英语和简体中文。设置 → 应用语言保存在本设备浏�
 
 页面支持查询参数，Android 和书签均可使用：`?thread=<id>` 打开对话，`?tab=goals` 打开指定标签，也支持 feed、ideas、library、connections；`&draft=<text>` 预填输入框，不发送；`&attach=<json>` 将工作区已有文件显示为附件，JSON 是 `POST /api/files/upload` 返回的 `{path, name, mime, size}` 列表。参数仅读取一次，随后从地址栏移除。
 
-手机的分享 → nanoMuse 使用这一流程：先通过 `POST /api/files/upload` 上传分享文件，再用 `POST /api/threads` 建立以主题或首个文件命名的对话，打开时预填草稿和附件，等待你下指令。手机自身功能也可作为工具，工作区可从「文件」App 访问，见 [device.md](device.md)。
+手机的分享 → Peacock Mythos 使用这一流程：先通过 `POST /api/files/upload` 上传分享文件，再用 `POST /api/threads` 建立以主题或首个文件命名的对话，打开时预填草稿和附件，等待你下指令。手机自身功能也可作为工具，工作区可从「文件」App 访问，见 [device.md](device.md)。
 
 ## 后台工作 {#background-work}
 
@@ -157,18 +157,18 @@ App 支持英语和简体中文。设置 → 应用语言保存在本设备浏�
 
 在主要聊天里说「我在等供应商周五下午三点发来星桥报价」，到了周五三点，动态就可以提醒你问进展。日期和时间按运行服务的当地时间计算，过期后三天内仍可跟进。卡片可展开核对原话和改期记录，说「星桥报价收到了」或明确取消后会撤下。每次最多展示一件等回复的事，可以选「明天再提醒」、关闭，或把询问放进主要聊天的输入框自行编辑。这项判断直接读取聊天记录，无需调用模型或查询邮箱。
 
-nanoMuse 默认会在主要聊天里跟进你提过的待回复事项。在动态设置关闭「到了约定时间，在主要聊天里问我」即可停止，升级会保留以前明确关闭的选择。比如今天该收到供应商的报价了，它会在主要聊天里问「现在收到了吗？」直接回「收到了」就能结束这件事，其他还在等的报价会保留。只要运行时在线，关掉浏览器也能收到聊天留言。它会等聊天空闲十分钟，避开免打扰时段，每天当地时间 09:00 到 20:00 最多主动问一次。上一条还没有回应时，它会等你回。跟进通知默认开启；允许网页推送并完成订阅后，通知可以直接打开主要聊天，锁屏只提示有新消息。
+Peacock Mythos 默认会在主要聊天里跟进你提过的待回复事项。在动态设置关闭「到了约定时间，在主要聊天里问我」即可停止，升级会保留以前明确关闭的选择。比如今天该收到供应商的报价了，它会在主要聊天里问「现在收到了吗？」直接回「收到了」就能结束这件事，其他还在等的报价会保留。只要运行时在线，关掉浏览器也能收到聊天留言。它会等聊天空闲十分钟，避开免打扰时段，每天当地时间 09:00 到 20:00 最多主动问一次。上一条还没有回应时，它会等你回。跟进通知默认开启；允许网页推送并完成订阅后，通知可以直接打开主要聊天，锁屏只提示有新消息。
 
 ### 留意已接入的信息
 
-首次在应用里连接邮箱或日历时，连接页面会默认勾选由当前模型在后台跟进。你可以在保存前取消，也可以随时到动态设置修改。已有连接保留原来的选择。新接入的 MCP 服务如果只有一项可读文本资源，连接时可以直接关注；有多项时，在动态设置里选具体资源。检查时默认参考你最近在主要聊天里说过的话，本地模式还会参考这台设备上进行中的目标。可在动态设置里关闭这项上下文，之前已关闭的保持关闭。首次检查只记下起点，邮箱或项目看板当时为空也可以。连接表单会一并提交页面上的跟进选项和设置版本；旧客户端不提交该选项时，沿用之前的访问范围。比如印厂后来发邮件，说要等你确认封面才能开印，即使之前从没和 nanoMuse 提过这件事，它也可以在主要聊天里引用邮件，问要不要帮你起草回复。下一步由你决定。
+首次在应用里连接邮箱或日历时，连接页面会默认勾选由当前模型在后台跟进。你可以在保存前取消，也可以随时到动态设置修改。已有连接保留原来的选择。新接入的 MCP 服务如果只有一项可读文本资源，连接时可以直接关注；有多项时，在动态设置里选具体资源。检查时默认参考你最近在主要聊天里说过的话，本地模式还会参考这台设备上进行中的目标。可在动态设置里关闭这项上下文，之前已关闭的保持关闭。首次检查只记下起点，邮箱或项目看板当时为空也可以。连接表单会一并提交页面上的跟进选项和设置版本；旧客户端不提交该选项时，沿用之前的访问范围。比如印厂后来发邮件，说要等你确认封面才能开印，即使之前从没和 Peacock Mythos 提过这件事，它也可以在主要聊天里引用邮件，问要不要帮你起草回复。下一步由你决定。
 
 运行时在线时大约每十分钟检查一次，浏览器可以关闭。检查范围是新到邮件、未来 24 小时内占用时间的日程和所选资源的变化。模型只读有限的摘录，判断时不会调用工具。每天最多四次模型判断，与原有聊天跟进合计最多发一条主动消息，避开免打扰时段和正在进行的对话。更换邮箱、日历配置或 MCP 连接后，可能需要重新选择。自动引用来源的消息保存在当前运行时的聊天里，浏览器通知只提示有新消息。之后的普通对话沿用已有的同步设置。只有提供可读文本资源的 MCP 服务才会出现在选择列表。
 
 
 ### 长期关注公开来源
 
-如果你说「我维护的项目是」并给出 GitHub 仓库链接，nanoMuse 就能开始关注仓库的新 issue，无需再设提醒。在不同消息里多次提到同一个仓库，会产生一条待确认的建议。已允许跟进的邮箱、日历或 MCP 资源也能提供线索。动态设置会说明建议的来由，你可以确认、暂停，或选「不再建议」。每个账号默认开启公开来源跟进，关闭后就停止发现和检查。
+如果你说「我维护的项目是」并给出 GitHub 仓库链接，Peacock Mythos 就能开始关注仓库的新 issue，无需再设提醒。在不同消息里多次提到同一个仓库，会产生一条待确认的建议。已允许跟进的邮箱、日历或 MCP 资源也能提供线索。动态设置会说明建议的来由，你可以确认、暂停，或选「不再建议」。每个账号默认开启公开来源跟进，关闭后就停止发现和检查。
 
 | 关注对象 | 检查内容 |
 | --- | --- |
@@ -212,9 +212,9 @@ Android 和 iPhone 都能自己检查这些公开来源，电脑关机也可以�
 | PATCH / DELETE | `/api/threads/{id}` | 修改对话标题；或删除对话。 |
 | POST | `/api/threads/{id}/clear` | 清除该对话的聊天内容。 |
 | GET | `/api/threads/{id}/events?limit=&before=` | 按限制和游标读取时间线事件。 |
-| POST | `/api/threads/{id}/send` `{text, files?, language?, via?}` | 将消息加入队列后立即返回。`files` 使用上传接口返回的工作区路径，最多十个，有附件时 `text` 可空。1.0.0 起，`language` 为界面 BCP-47 标签，如 `en`、`zh-CN`；除非「回复语言」已固定，否则按该语言回答，未提供则沿用文字系统判断。`via: "cloud"` 对应「这次改用 nanoMuse Cloud」，仅此轮用账号 key 和推荐聊天模型，下轮恢复已配置模型，`[llm]` 不改。用户消息、回复和失败提示都带 `model_used`。未登录返回 `401 signed_out`。 |
+| POST | `/api/threads/{id}/send` `{text, files?, language?, via?}` | 将消息加入队列后立即返回。`files` 使用上传接口返回的工作区路径，最多十个，有附件时 `text` 可空。1.0.0 起，`language` 为界面 BCP-47 标签，如 `en`、`zh-CN`；除非「回复语言」已固定，否则按该语言回答，未提供则沿用文字系统判断。`via: "cloud"` 对应「这次改用 Peacock Mythos Cloud」，仅此轮用账号 key 和推荐聊天模型，下轮恢复已配置模型，`[llm]` 不改。用户消息、回复和失败提示都带 `model_used`。未登录返回 `401 signed_out`。 |
 | POST | `/api/threads/{id}/stop` | 结束本聊天当前运行，清空等待队列，并让本聊天待审批和提问卡片过期，之后仍能继续对话。没有运行中的任务时返回 `{ok: false}`。 |
-| POST | `/api/threads/{id}/feedback` `{event, vote, reason?}` 或 `{stop_reason}` | 记录回复反馈或停止原因。`event` 指 assistant 事件 ID；`vote` 为 `up`、`down`，`""` 撤回；可选 `reason` 为 `wrong`、`unhelpful`、`unsafe`、`slow`、`other`。返回添加了 `feedback` 的事件。停止反馈使用 `stop_reason`，取 `wrong`、`slow`、`changed_mind`、`done`、`other`、`skipped`，关闭问题卡片时发送 `skipped`。反馈随对话保存；已登录 nanoMuse Cloud 时，按 assistant 的 `turn`、`turn_source` 关联为 `turn.feedback` 或 `turn.stopped` 事件，不发送回复文字，见 [cloud.md](cloud.md#client-events)。事件并非回复返回 404，非法代号返回 400。 |
+| POST | `/api/threads/{id}/feedback` `{event, vote, reason?}` 或 `{stop_reason}` | 记录回复反馈或停止原因。`event` 指 assistant 事件 ID；`vote` 为 `up`、`down`，`""` 撤回；可选 `reason` 为 `wrong`、`unhelpful`、`unsafe`、`slow`、`other`。返回添加了 `feedback` 的事件。停止反馈使用 `stop_reason`，取 `wrong`、`slow`、`changed_mind`、`done`、`other`、`skipped`，关闭问题卡片时发送 `skipped`。反馈随对话保存；已登录 Peacock Mythos Cloud 时，按 assistant 的 `turn`、`turn_source` 关联为 `turn.feedback` 或 `turn.stopped` 事件，不发送回复文字，见 [cloud.md](cloud.md#client-events)。事件并非回复返回 404，非法代号返回 400。 |
 | POST | `/api/files/upload?name=` （请求体：文件字节） | 将附件字节写入 `attachments/<date>/`，文件名采用经过安全处理的 `name`。返回 `{path, name, size, kind, mime}`，供消息 `files` 使用；超过 `server.max_upload_mb` 返回 413。 |
 | POST | `/api/approvals/{id}` `{approved, scope, reason}` | 提交审批决定。`scope` 必须来自卡片 `grant_options`，可为 `once`、`conversation`、`session`、`24h`、`always`；旧值 `task` 仍视为 `conversation`。 |
 | DELETE | `/api/approvals` | 清除全部已授予权限。 |
@@ -255,7 +255,7 @@ Android 和 iPhone 都能自己检查这些公开来源，电脑关机也可以�
 | PUT | `/api/connections/llm` `{provider, model, base_url, tool_mode, api_key}` 或 `{endpoint, model, tool_mode}` | 更换聊天模型。提供 `api_key` 时存保险库，`""` 表示不使用 key，省略则保留。`endpoint` 引用列表中的接口地址和它自己的 key。在全部对话立即生效。地址包含 `user:pass@` 返回 400，凭据应放入 `api_key`；`/api/llm/models`、`/api/connections/gui`、`/image`、`/video` 和接口列表同样拒绝这种地址。 |
 | POST | `/api/connections/llm/test` | 向模型发送简短测试，返回 `{ok, reply, ms}` 或 `{ok: false, error}`。 |
 | POST | `/api/llm/models` `{preset, base_url, api_key}` 或 `{endpoint}` | 通过指定 key 请求接口的 `/models`，再尝试 `/v1/models`；未提供 key 时用保险库。成功返回 `{models, source: "live"}`。不可达时返回预设目录及 `source: "catalogue"`、`error`；列表内 `endpoint` 则沿用已保存模型。带 key 的请求仅跟随同源重定向，跨源返回 `error: "redirect to another host"`。不保存配置。 |
-| POST | `/api/connections/endpoints` `{label, base_url, api_key, models}` | 添加自定义 OpenAI 兼容接口，见 #294。`label` 可省略，默认主机名；可选 `api_key` 存为 `ENDPOINT_<ID>_API_KEY`。接口不提供列表时，`models` 填逗号分隔的模型 ID；两种方式均无模型则返回带说明的 400。成功返回条目。nanoMuse Cloud 或已有目录预设地址不接受，地址已被其他条目使用时返回 409 并指出该条目。 |
+| POST | `/api/connections/endpoints` `{label, base_url, api_key, models}` | 添加自定义 OpenAI 兼容接口，见 #294。`label` 可省略，默认主机名；可选 `api_key` 存为 `ENDPOINT_<ID>_API_KEY`。接口不提供列表时，`models` 填逗号分隔的模型 ID；两种方式均无模型则返回带说明的 400。成功返回条目。Peacock Mythos Cloud 或已有目录预设地址不接受，地址已被其他条目使用时返回 409 并指出该条目。 |
 | PUT | `/api/connections/endpoints/{id}` `{label, base_url, api_key, models}` | 修改名称、地址、key 或手填模型列表，省略字段保持原值，`api_key: ""` 移除 key。所有使用该接口的模型项随之更新。未知 ID 返回 404，地址重复返回 409。 |
 | DELETE | `/api/connections/endpoints/{id}` | 删除接口及其保险库 key。引用它的屏幕、图片、视频模型恢复自动选择；当前聊天模型仍在使用它时返回 409。 |
 | POST | `/api/connections/endpoints/{id}/models` | 重新请求并保存接口模型。成功返回条目及 `source: "live"`；失败沿用原列表，并返回 `"kept"` 和 `error`。 |
@@ -302,7 +302,7 @@ Android 和 iPhone 都能自己检查这些公开来源，电脑关机也可以�
 | GET / PUT | `/api/sync/state` · `{enabled}` | 读取或修改[设备间对话同步](every-device.md#the-same-conversations-everywhere)：`{enabled, available, paused, cursor, last_pull_at, last_push_at, error, relay}`。`available` 表示已登录且配置允许；401 后 `paused` 保持到下次登录；`relay` 为中继 `{enabled, cursor, counts{conversations, messages}, limits}`，无法读取为 `null`。`PUT {enabled: false}` 关闭本机同步并删除该账号中继同步数据，其他设备下次上传或拉取收到 `sync_off` 后跟随关闭。`PUT {enabled: true}` 重开并上传本机聊天。中继错误按原状态、代号返回，例如 `409 sync_off`。0.1.38 起还含本机默认关闭的 `side_chats`，只同步主要聊天；以及来自 hub、十分钟后过期的 `working`，格式 `[{thread, cid, device, device_name, at}]`。`PUT {side_chats: true}` 上传本机旁聊并从头拉取账号旁聊一次，`false` 则之后只保留本地。 |
 | POST | `/api/sync/delete` | 清空中继全部同步对话，开关不变，返回状态。 |
 | POST | `/api/sync/pull` | 立即拉取并应用其他设备变更，返回 `{applied, …state}`。 |
-| GET | `/api/cloud` | 获取 App 显示的 nanoMuse Cloud 账号：`{base_url, signed_in, required, models, hint, channel, signed_in_at, has_password, account_id, member, any_model, region, is_model}`，见 [cloud.md](cloud.md)。下列 `/api/cloud/*` 遇中继拒绝时，保留中继状态和说明，并用 `X-Nanomuse-Code` 返回代号。未登录返回 401 `bad_key`。 |
+| GET | `/api/cloud` | 获取 App 显示的 Peacock Mythos Cloud 账号：`{base_url, signed_in, required, models, hint, channel, signed_in_at, has_password, account_id, member, any_model, region, is_model}`，见 [cloud.md](cloud.md)。下列 `/api/cloud/*` 遇中继拒绝时，保留中继状态和说明，并用 `X-Nanomuse-Code` 返回代号。未登录返回 401 `bad_key`。 |
 | GET | `/api/cloud/config` | 获取新账号额度、邀请奖励、注册开关和项目仓库等公开配置。旧中继或未配置时返回 `{}`。 |
 | POST | `/api/cloud/code` `{identifier}` | 向邮箱或手机号发送登录验证码，返回 `{ok}`。 |
 | POST | `/api/cloud/verify` `{identifier, code, invite?}` | 验证码登录，首次注册可带邀请码，返回中继 `/v1/me` 并更新提醒策略。 |
@@ -312,15 +312,15 @@ Android 和 iPhone 都能自己检查这些公开来源，电脑关机也可以�
 | GET · DELETE | `/api/cloud/sessions` · `/api/cloud/sessions/{prefix}` | 列出全部设备登录；或按显示的前缀撤销一个登录。两者都返回 `{sessions}`。 |
 | POST | `/api/cloud/sign-out` · `/api/cloud/sign-out-all` `{all}` | 退出本机；或撤销其他全部登录。`all: true` 包含本机，返回 `{signed_out}` 和账号状态。 |
 | GET | `/api/cloud/events?limit=` | 获取中继账号事件 `{events}`。`limit` 为 1 至 200，默认 50。 |
-| POST | `/api/cloud/models` `{on}` | 切换「使用 nanoMuse Cloud 模型」。关闭后，账号聊天和屏幕模型从自动选择和服务商列表退出，中继菜单中的媒体模型也一并退出，账号仍登录。聊天当前使用账号模型时返回 409 `chat_on_cloud`。 |
+| POST | `/api/cloud/models` `{on}` | 切换「使用 Peacock Mythos Cloud 模型」。关闭后，账号聊天和屏幕模型从自动选择和服务商列表退出，中继菜单中的媒体模型也一并退出，账号仍登录。聊天当前使用账号模型时返回 409 `chat_on_cloud`。 |
 | POST | `/api/cloud/use-as-model` `{model?}` | 将账号设为聊天模型，未指定时用推荐模型，key 来自保险库，并重新启用账号模型。返回连接配置中的 `llm`。 |
-| POST · DELETE | `/api/cloud/contribute` `{on}` · `/api/cloud/samples` | 切换「帮助改进 nanoMuse 的 AI 模型」，仅开启时保留训练视图；或删除已保留内容，返回 `{deleted}`。 |
+| POST · DELETE | `/api/cloud/contribute` `{on}` · `/api/cloud/samples` | 切换「帮助改进 Peacock Mythos 的 AI 模型」，仅开启时保留训练视图；或删除已保留内容，返回 `{deleted}`。 |
 | POST | `/api/cloud/delete` | 删除中继账号并退出本机登录，返回账号状态。 |
 | GET / PUT | `/api/hub` · `{enabled, remote_control, name}` | 读取本机在账号 hub（设备互联）中的状态，见 [hub.md](hub.md)：`{enabled, remote_control, state, detail, device{id, name, kind, actions}, devices[], account}`；或修改加入状态、远程控制和设备名称，名称最多 60 字符。 |
 | POST | `/api/hub/join` · `/api/hub/leave` · `/api/hub/refresh` | 加入 hub、离开 hub 或重新请求设备列表，均返回 hub 状态。未登录加入返回 401。 |
 | DELETE | `/api/hub/devices/{device_id}` | 移除账号设备；hub 未连接时返回 502。 |
 | POST | `/api/hub/ask` `{device, text?}` | 按设备 ID 或名称打开面向该设备的旁聊，不存在则创建。带 `text` 时作为首条消息交给目标设备执行，返回 `{thread, event}`；无此设备返回 404。 |
-| GET | `/api/bridge/tools` | 供智能体启动的命令使用，不供 App 使用。返回 `nanomuse-device list` 的 `{ok, tools[{name, description}]}`。使用 shell 签发的单次调用令牌 `X-Nanomuse-Bridge`，不使用 App 令牌；缺失返回 401，与 `POST /api/bridge/{kind}` 相同，见 [local-runtime.md](local-runtime.md)。 |
+| GET | `/api/bridge/tools` | 供智能体启动的命令使用，不供 App 使用。返回 `peacock-mythos-device list` 的 `{ok, tools[{name, description}]}`。使用 shell 签发的单次调用令牌 `X-Nanomuse-Bridge`，不使用 App 令牌；缺失返回 401，与 `POST /api/bridge/{kind}` 相同，见 [local-runtime.md](local-runtime.md)。 |
 | GET | `/api/browser/{thread}/frames/{id}.jpg` | 读取当前会话内存中的 JPEG 浏览器画面。 |
 | POST | `/api/browser/{thread}/control` `{action: click(x,y as 0–1 fractions) · type(text) · key(key) · scroll(dy) · navigate(url) · look · handed_back}` | 由用户控制智能体浏览器。Android 关闭接管面板时发送 `handed_back`，触发新画面并通知智能体。浏览器未开启返回 `409`，需先导航到 URL。 |
 | GET | `/api/push` | 返回 `{available, public_key, subscriptions, devices[]}`，提供订阅需要的 VAPID 公钥。 |
@@ -336,14 +336,14 @@ Android 和 iPhone 都能自己检查这些公开来源，电脑关机也可以�
 
 | 服务器 → 客户端 | 含义 |
 |---|---|
-| `event` | 新增时间线事件，类型为 `user`、`assistant`、`tool`、`approval`、`question`、`artifact`、`browser`、`notice`。审批含 `summary`、`purpose`，即原用户请求、`target`、`grant_key`、`grant_options`、`risk`、`warnings`、`args`。浏览器卡含 `url`、`title`、`action`、`frame` 最新图片 ID、`frames`、`status` 的 `live` / `done`、`by_user`、`backend` 的 `playwright` / `device`，以及 CSS 像素 `width` / `height`。后台事件带 `source: "background"` 和批次标签 `about`。最终 assistant 气泡带 `final: true`，可在首次发送设置，或通过 `update` 补充；过程叙述不带，后台通知应以该标记识别最终结果。已登录 nanoMuse Cloud 时，assistant 还带记录 ID `turn`，自备 key 调用另带 `turn_source: "own"`。通过 `POST /api/threads/{id}/feedback` 反馈后还带 `feedback`，取 `up` / `down`。 |
+| `event` | 新增时间线事件，类型为 `user`、`assistant`、`tool`、`approval`、`question`、`artifact`、`browser`、`notice`。审批含 `summary`、`purpose`，即原用户请求、`target`、`grant_key`、`grant_options`、`risk`、`warnings`、`args`。浏览器卡含 `url`、`title`、`action`、`frame` 最新图片 ID、`frames`、`status` 的 `live` / `done`、`by_user`、`backend` 的 `playwright` / `device`，以及 CSS 像素 `width` / `height`。后台事件带 `source: "background"` 和批次标签 `about`。最终 assistant 气泡带 `final: true`，可在首次发送设置，或通过 `update` 补充；过程叙述不带，后台通知应以该标记识别最终结果。已登录 Peacock Mythos Cloud 时，assistant 还带记录 ID `turn`，自备 key 调用另带 `turn_source: "own"`。通过 `POST /api/threads/{id}/feedback` 反馈后还带 `feedback`，取 `up` / `down`。 |
 | `update` | 更新已有事件字段，例如工具完成、审批已决定或浏览器画面变化。 |
 | `event_removed` | `{thread, id}` 表示从时间线移除事件，例如另一设备通过同步删除消息。 |
 | `working` | `{thread, cid, device, device_name, working, at, state?, detail?}` 表示其他设备开始或结束同步对话中的一轮，分别为 `true`、`false`。工作时显示「{device} 正在处理…」，中继 0.31 提供扩展字段后可显示「{device} 正在处理：{detail}」或「{device} 在等你确认」。回复到达或十分钟后移除。hello 的 `working` 也列出当前状态。 |
 | `stream_start` / `delta` / `reasoning_delta` / `stream_end` | 流式回复的开始、文字增量、推理增量和结束。`reasoning_delta` 仅在 `show_thinking` 开启时发送，不独立存储，最终 assistant 包含完整推理。流式内容最终不属于回复，例如提示词工具调用或无变化的后台检查时，`stream_end` 带 `discard: true`。 |
 | `status` | 返回 idle / working / waiting 状态及简短说明。 |
 | `thread`、`thread_cleared`、`thread_deleted` | 通知对话列表新增、清空或删除。 |
-| `firstrun` | `{firstrun}` 表示首次对话推进，例如点击「开始」、模型输出 `nanomuse-naming`、选名或关闭选名。结构同 `GET /api/firstrun`，不含 `intro`，界面据此更新选名卡。hello 状态也在 `firstrun` 中提供。 |
+| `firstrun` | `{firstrun}` 表示首次对话推进，例如点击「开始」、模型输出 `peacock-mythos-naming`、选名或关闭选名。结构同 `GET /api/firstrun`，不含 `intro`，界面据此更新选名卡。hello 状态也在 `firstrun` 中提供。 |
 | `goals`、`memory`、`ideas`、`feed_posts`、`profile`、`settings`、`connections`、`skills`、`approvals_reset` | 提示相关页面刷新数据。 |
 | `phone` | 手机连接或离线，内容同 `/api/phone`。 |
 | `schedule` | `next_wake_at` 发生变化，例如提醒设置或触发、目标周期调整、免打扰结束。返回 `{next_wake_at}`，没有待执行事项时为 `null`；Android 运行时据此重新设置系统闹钟。 |
@@ -359,7 +359,7 @@ Android 和 iPhone 都能自己检查这些公开来源，电脑关机也可以�
 ```bash
 cd web && npm install
 npm run dev          # Vite on http://localhost:5173, proxied to the server on 8787
-npm run build        # writes nanomuse/server/static/; commit the result
+npm run build        # writes peacock_mythos/server/static/; commit the result
 ```
 
 使用开发服务器时，在 `[server]` 加入 `cors_origins = ["http://localhost:5173"]`。前端使用 React、TypeScript、Tailwind，没有额外状态管理库。`web/src/store.tsx` 放置 reducer（状态更新函数）和 WebSocket 客户端，`web/src/screens/` 为每个标签页提供一个文件。

@@ -64,9 +64,9 @@ class AgentForegroundService : Service() {
 
         private const val EXTRA_SESSION_COUNT = "session_count"
         private const val EXTRA_TOOL_STATUS = "tool_status"
-        // nanoMuse: track the newest accepted launch until the service meets its foreground deadline.
+        // Peacock Mythos: track the newest accepted launch until the service meets its foreground deadline.
         private const val EXTRA_START_TICKET = "nm_start_ticket"
-        private val starts = io.github.nanomuse.chat.ForegroundServiceStarts()
+        private val starts = io.github.peacockmythos.chat.ForegroundServiceStarts()
 
         // [T-android-dynamic-island] Framework extras key read by
         // Notification.isRequestPromotedOngoing() (Android 16). Not exported as
@@ -83,7 +83,7 @@ class AgentForegroundService : Service() {
                 putExtra(EXTRA_SESSION_COUNT, sessionCount)
                 putExtra(EXTRA_TOOL_STATUS, toolStatus)
             }
-            starts.start { ticket -> // nanoMuse: a later stop must wait for this foreground launch.
+            starts.start { ticket -> // Peacock Mythos: a later stop must wait for this foreground launch.
                 intent.putExtra(EXTRA_START_TICKET, ticket)
                 if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
                     context.startForegroundService(intent)
@@ -98,7 +98,7 @@ class AgentForegroundService : Service() {
          */
         fun stopService(context: Context) {
             val intent = Intent(context, AgentForegroundService::class.java)
-            starts.stop { context.stopService(intent) } // nanoMuse: the chat may close before onStartCommand.
+            starts.stop { context.stopService(intent) } // Peacock Mythos: the chat may close before onStartCommand.
         }
     }
 
@@ -192,11 +192,11 @@ class AgentForegroundService : Service() {
         // with a stub notification, then unwind. The crash share dialog
         // owns the UX from here; running a background service in this
         // state would re-trip the lateinit access that brought us down.
-        val ticket = intent?.getLongExtra(EXTRA_START_TICKET, 0L) ?: 0L // nanoMuse
+        val ticket = intent?.getLongExtra(EXTRA_START_TICKET, 0L) ?: 0L // Peacock Mythos
         if (com.openminis.app.crash.CrashFrequencyDetector.isSafeMode()) {
             try {
                 val stub = androidx.core.app.NotificationCompat.Builder(this, CHANNEL_ID)
-                    .setContentTitle("nanoMuse")
+                    .setContentTitle("Peacock Mythos")
                     .setSmallIcon(android.R.drawable.stat_sys_warning)
                     .setOngoing(false)
                     .build()
@@ -218,7 +218,7 @@ class AgentForegroundService : Service() {
             } catch (t: Throwable) {
                 Log.w(TAG, "safe-mode stub startForeground failed: ${t.message}")
             }
-            // nanoMuse: a newer accepted start still needs to post its own foreground notification.
+            // Peacock Mythos: a newer accepted start still needs to post its own foreground notification.
             starts.promoted(ticket) { }
             starts.stop { stopSelfResult(startId) }
             return START_NOT_STICKY
@@ -232,7 +232,7 @@ class AgentForegroundService : Service() {
             // the per-session cancel callbacks registered by each VM at
             // streamJob start.
             SessionActivityTracker.cancelAllActiveStreams()
-            starts.stop { stopSelfResult(startId) } // nanoMuse: an overlapping status update may still be starting.
+            starts.stop { stopSelfResult(startId) } // Peacock Mythos: an overlapping status update may still be starting.
             return START_NOT_STICKY
         }
 
@@ -251,7 +251,7 @@ class AgentForegroundService : Service() {
             startForeground(NOTIFICATION_ID, notification)
         }
 
-        // nanoMuse: leaving the last chat while starting defers its stop until promotion completes.
+        // Peacock Mythos: leaving the last chat while starting defers its stop until promotion completes.
         starts.promoted(ticket) { stopSelfResult(startId) }
         return START_STICKY
     }
@@ -289,7 +289,7 @@ class AgentForegroundService : Service() {
         SessionActivityTracker.clearPresence()
         if (SessionActivityTracker.activeSessions.value.isEmpty()) {
             Log.d(TAG, "onTaskRemoved with no active sessions, stopping self")
-            starts.stop { stopSelf() } // nanoMuse: task removal can race with a queued cold start.
+            starts.stop { stopSelf() } // Peacock Mythos: task removal can race with a queued cold start.
             return
         }
         Log.d(TAG, "onTaskRemoved with ${SessionActivityTracker.activeSessions.value.size} active session(s) — keeping service alive")
@@ -697,7 +697,7 @@ class AgentForegroundService : Service() {
             )
             val notif = NotificationCompat.Builder(this, OVERLAY_NUDGE_CHANNEL_ID)
                 .setSmallIcon(android.R.drawable.ic_dialog_info)
-                .setLargeIcon(io.github.nanomuse.identity.NanoMuseIdentity.face(this)) // nanoMuse: the agent is the sender
+                .setLargeIcon(io.github.peacockmythos.identity.NanoMuseIdentity.face(this)) // Peacock Mythos: the agent is the sender
                 .setContentTitle(getString(R.string.bg_overlay_nudge_title))
                 .setContentText(getString(R.string.bg_overlay_nudge_body))
                 .setStyle(
@@ -767,7 +767,7 @@ class AgentForegroundService : Service() {
         )
 
         // T-bg-overlay phase 1: enrich the ongoing notification.
-        // Title:   "nanoMuse is using <Tool>"  (or session-count summary when idle/between turns)
+        // Title:   "Peacock Mythos is using <Tool>"  (or session-count summary when idle/between turns)
         // Text:    one-line "<sessionLabel> · <elapsed>" so the always-visible row stays compact
         // BigText: full status string from SessionActivityTracker.currentToolStatus when expanded
         // Progress: indeterminate while a tool is in flight (isToolRunning), hidden otherwise
@@ -778,14 +778,14 @@ class AgentForegroundService : Service() {
         // [T-android-live-update-completed] In the completed resting state the
         // title/status must stop describing work in progress. `toolName` is
         // already null by then (setInactive clears it), so the old code fell
-        // through to the generic "nanoMuse is running" title while the icon fell
+        // through to the generic "Peacock Mythos is running" title while the icon fell
         // through to the wrench (toolSmallIconRes' else branch) — a finished
         // task rendered exactly like a running one.
         val titleText = when {
             isCompleted -> getString(R.string.bg_service_notification_title_completed)
             toolName != null -> toolDisplayLabel(toolName)
-            // nanoMuse: "<name> is working", the way Muse phrases it.
-            else -> getString(R.string.nm_notif_working, io.github.nanomuse.identity.NanoMuseIdentity.name(this))
+            // Peacock Mythos: "<name> is working", the way Muse phrases it.
+            else -> getString(R.string.nm_notif_working, io.github.peacockmythos.identity.NanoMuseIdentity.name(this))
         }
         val collapsedText = if (isCompleted) {
             getString(R.string.bg_service_notification_text_completed, sessionLabel, timeString)
@@ -841,7 +841,7 @@ class AgentForegroundService : Service() {
 
         val builder = NotificationCompat.Builder(this, CHANNEL_ID)
             .setSmallIcon(smallIconRes(toolName, isCompleted))
-            .setLargeIcon(io.github.nanomuse.identity.NanoMuseIdentity.face(this)) // nanoMuse: the agent is the sender
+            .setLargeIcon(io.github.peacockmythos.identity.NanoMuseIdentity.face(this)) // Peacock Mythos: the agent is the sender
             .setContentTitle(titleText)
             .setContentText(collapsedText)
             .setStyle(NotificationCompat.BigTextStyle().bigText(collapsedText))
@@ -923,7 +923,7 @@ class AgentForegroundService : Service() {
 
         val builder = Notification.Builder(this, CHANNEL_ID)
             .setSmallIcon(smallIcon)
-            .setLargeIcon(io.github.nanomuse.identity.NanoMuseIdentity.face(this)) // nanoMuse: the agent is the sender
+            .setLargeIcon(io.github.peacockmythos.identity.NanoMuseIdentity.face(this)) // Peacock Mythos: the agent is the sender
             .setContentTitle(titleText)
             .setContentText(collapsedText)
             .setStyle(progressStyle)
@@ -994,15 +994,15 @@ class AgentForegroundService : Service() {
      * so the user still gets a hint about what's running.
      */
     private fun toolDisplayLabel(toolName: String): String = when (toolName) {
-        "shell_execute" -> "nanoMuse is using Shell"
-        "file_read" -> "nanoMuse is reading File"
-        "file_write" -> "nanoMuse is using Editor"
-        "file_edit" -> "nanoMuse is editing File"
-        "browser_use" -> "nanoMuse is using Browser"
-        "read_image" -> "nanoMuse is reading Image"
-        "memory_write", "memory_get" -> "nanoMuse is using Memory"
-        "web_search" -> "nanoMuse is using Search"
-        else -> "nanoMuse is using $toolName"
+        "shell_execute" -> "Peacock Mythos is using Shell"
+        "file_read" -> "Peacock Mythos is reading File"
+        "file_write" -> "Peacock Mythos is using Editor"
+        "file_edit" -> "Peacock Mythos is editing File"
+        "browser_use" -> "Peacock Mythos is using Browser"
+        "read_image" -> "Peacock Mythos is reading Image"
+        "memory_write", "memory_get" -> "Peacock Mythos is using Memory"
+        "web_search" -> "Peacock Mythos is using Search"
+        else -> "Peacock Mythos is using $toolName"
     }
 
     /**

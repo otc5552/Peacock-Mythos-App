@@ -10,8 +10,8 @@ from functools import partial
 import httpx
 import pytest
 
-from nanomuse.tools import web
-from nanomuse.tools.web import WebFetch, fetch_public
+from peacock_mythos.tools import web
+from peacock_mythos.tools.web import WebFetch, fetch_public
 
 
 class _WireStream(httpx.AsyncByteStream):

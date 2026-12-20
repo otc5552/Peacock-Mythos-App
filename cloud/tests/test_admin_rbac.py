@@ -6,7 +6,7 @@ from __future__ import annotations
 
 from test_accounts import make
 
-from nanomuse_cloud.admin_auth import ALL_PERMISSIONS
+from peacock_mythos_cloud.admin_auth import ALL_PERMISSIONS
 
 MASTER = {"X-Admin-Token": "admin"}
 

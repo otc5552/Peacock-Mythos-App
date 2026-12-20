@@ -79,7 +79,7 @@ class ScheduledTaskOffloadHandler(private val context: Context) : NativeOffloadH
 
     private fun handleCreate(args: OffloadArgs): NativeOffloadResult {
         val label = args.get("label", "l") ?: ""
-        // nanoMuse: [GH#557] --time may repeat: the first value is the
+        // Peacock Mythos: [GH#557] --time may repeat: the first value is the
         // task's primary time, the rest become its additional times.
         val times = args.getAll("time", "t").map { parseTime(it) }
         if (times.isEmpty()) throw IllegalArgumentException("--time HH:MM required")
@@ -97,7 +97,7 @@ class ScheduledTaskOffloadHandler(private val context: Context) : NativeOffloadH
             label = label,
             timeOfDayHour = hour,
             timeOfDayMinute = minute,
-            // nanoMuse: [GH#557]
+            // Peacock Mythos: [GH#557]
             additionalTimes = times.drop(1),
             repeatMode = repeat,
             customDays = customDays,
@@ -203,7 +203,7 @@ class ScheduledTaskOffloadHandler(private val context: Context) : NativeOffloadH
     private fun taskJson(t: ScheduledTask): JSONObject = JSONObject().apply {
         put("id", t.id)
         put("label", t.label)
-        // nanoMuse: [GH#557] one time prints as "time", several as "times".
+        // Peacock Mythos: [GH#557] one time prints as "time", several as "times".
         val taskTimes = t.timesOfDay
         if (taskTimes.size > 1) {
             put("times", JSONArray().apply {

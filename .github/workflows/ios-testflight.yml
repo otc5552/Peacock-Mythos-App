@@ -44,7 +44,7 @@ jobs:
 
       - name: Announcement parsing and dismissal checks
         run: |
-          swiftc android/src/ios/NanoMuse/NanoMuseAnnouncementPolicy.swift android/src/ios/MinisTests/Standalone/AnnouncementChecks.swift -o "$RUNNER_TEMP/announcement-checks"
+          swiftc android/src/ios/PeacockMythos/NanoMuseAnnouncementPolicy.swift android/src/ios/MinisTests/Standalone/AnnouncementChecks.swift -o "$RUNNER_TEMP/announcement-checks"
           "$RUNNER_TEMP/announcement-checks"
 
       - name: Homebrew packages (iSH kernel and rootfs tooling)
@@ -99,7 +99,7 @@ jobs:
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: always()
         with:
-          name: nanoMuse-ios-${{ github.run_number }}
+          name: Peacock Mythos-ios-${{ github.run_number }}
           path: |
             android/src/ios/build/*.ipa
             android/src/ios/build/*.dSYM.zip

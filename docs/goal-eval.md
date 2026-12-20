@@ -17,7 +17,7 @@ Configure your provider, model and key as described in [configuration](configura
 then run:
 
 ```sh
-NANOMUSE_LIVE=1 NANOMUSE_GOAL_EVAL_OUTPUT=./goal-eval-output \
+PEACOCK_MYTHOS_LIVE=1 PEACOCK_MYTHOS_GOAL_EVAL_OUTPUT=./goal-eval-output \
   python -m pytest -q -m live tests/test_goal_eval_tasks.py
 ```
 
@@ -68,9 +68,9 @@ as 因无权限被拒 goes to review.
 
 ## Shadow run ledger
 
-`nanomuse/goals/shadow.py` provides a default-off `ShadowGoalObserver` and SQLite ledger at
+`peacock_mythos/goals/shadow.py` provides a default-off `ShadowGoalObserver` and SQLite ledger at
 `data_dir/goal-shadow.db` (`Settings.goal_shadow_db`), controlled by `agent.goal_shadow_eval`
-(`False` by default). The service goal worker, `nanomuse goals run` and `nanomuse daemon`
+(`False` by default). The service goal worker, `peacock-mythos goals run` and `peacock-mythos daemon`
 assign each `run_id` and `attempt` across `begin_run` and `finish_run`, while service startup
 runs `recover_stale_runs` to close dead service attempts before outbox replay. CLI goal runs
 also recover dead owners before recording a new attempt, while preserving active CLI and
@@ -83,7 +83,7 @@ contract but no evidence collector record `unknown` and `collect_evidence`. On t
 consecutive `unknown` run, the ledger records an `escalate` decision with reason
 `verification_budget_exhausted`; it does not initiate an approval or change goal state.
 
-`nanomuse goals shadow` reads the ledger without creating or changing it. It reports run and
+`peacock-mythos goals shadow` reads the ledger without creating or changing it. It reports run and
 verdict counts, done runs whose decision was `replan` (excluding `unknown` verdicts) as false
 completions, unknown verdicts, `file.sha256.v1` and `file.bytes.v1` evidence counts, conflicts,
 ledger-wide `observation_loss`, corrupted snapshot rows and recent done runs that were not
@@ -93,7 +93,7 @@ machine-readable output. A missing `goal-shadow.db` reports zero counts and does
 file or its directory.
 
 `NanoMuseApp` loads host-confirmed contracts from `GoalStore` (`goals.db` table
-`goal_contracts`, managed through `nanomuse goals contract show | set | clear`) and
+`goal_contracts`, managed through `peacock-mythos goals contract show | set | clear`) and
 collects read-only workspace artifact evidence via the built-in host collectors
 (`file.sha256.v1` for fixed expected `sha256`/`digest` checks and `file.bytes.v1` for
 `size_bytes`/`bytes` checks, with `workspace://` and `file://` subjects resolved

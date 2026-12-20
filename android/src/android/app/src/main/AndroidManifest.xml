@@ -20,9 +20,9 @@
          policy, not an OS runtime check, and Minis ships as a sideload.
     -->
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MEDIA_PLAYBACK" />
-    <!-- nanoMuse: the hub connection (this phone reachable from the user's other devices) -->
+    <!-- Peacock Mythos: the hub connection (this phone reachable from the user's other devices) -->
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_REMOTE_MESSAGING" />
-    <!-- nanoMuse: the screen-lock confirmation on the approval card's "always" for a payment
+    <!-- Peacock Mythos: the screen-lock confirmation on the approval card's "always" for a payment
          (guard/DeviceCredential.kt, the framework BiometricPrompt); a normal permission, granted
          at install, and the prompt refuses the call without it -->
     <uses-permission android:name="android.permission.USE_BIOMETRIC" />
@@ -43,7 +43,7 @@
          can be issued without falling through to the broader settings list. -->
     <uses-permission android:name="android.permission.REQUEST_IGNORE_BATTERY_OPTIMIZATIONS" />
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
-    <!-- nanoMuse: the alarm receiver must stay exported for BOOT_COMPLETED, but only the
+    <!-- Peacock Mythos: the alarm receiver must stay exported for BOOT_COMPLETED, but only the
          system and this app (its own AlarmManager PendingIntents) may broadcast to it;
          a signature permission keeps other apps from posting alarm notifications. -->
     <permission
@@ -120,13 +120,13 @@
         <intent>
             <action android:name="android.speech.RecognitionService" />
         </intent>
-        <!-- nanoMuse: the hands (0.1.12) list the apps with a launcher icon, so the
+        <!-- Peacock Mythos: the hands (0.1.12) list the apps with a launcher icon, so the
              screen model can open one by name. Android 11+ package visibility. -->
         <intent>
             <action android:name="android.intent.action.MAIN" />
             <category android:name="android.intent.category.LAUNCHER" />
         </intent>
-        <!-- nanoMuse: resolve system settings and developer options for wireless pairing setup. -->
+        <!-- Peacock Mythos: resolve system settings and developer options for wireless pairing setup. -->
         <intent>
             <action android:name="android.settings.SETTINGS" />
         </intent>
@@ -182,7 +182,7 @@
          uses for its list<->detail back transition. Required on Android 13-15;
          16+ enables it by default, so this is the compatibility switch rather
          than a new behaviour. -->
-    <!-- nanoMuse: allowBackup="false" — chats, memory and the account's data stay on this phone and
+    <!-- Peacock Mythos: allowBackup="false" — chats, memory and the account's data stay on this phone and
          never go to Google's device backup; a reinstall starts empty and the account's chats come
          back through sync at sign-in (docs/sync.md). The two rule files below are kept for the day
          the switch is turned on again. -->
@@ -233,15 +233,15 @@
                  calls keep working because MainActivity is always enabled.
                  The minis:// deep-link filter stays on MainActivity since
                  deep-links never go through the LAUNCHER category. -->
-            <!-- nanoMuse: the scheme the system knows us by is `nanomuse`, not upstream's `minis`,
+            <!-- Peacock Mythos: the scheme the system knows us by is `peacock-mythos`, not upstream's `minis`,
                  so a phone with OpenMinis installed too never gets a chooser for either app's links
-                 (io.github.nanomuse.deeplink.OwnScheme reads both; the app's own links go to this
+                 (io.github.peacockmythos.deeplink.OwnScheme reads both; the app's own links go to this
                  activity by name). -->
             <intent-filter>
                 <action android:name="android.intent.action.VIEW" />
                 <category android:name="android.intent.category.DEFAULT" />
                 <category android:name="android.intent.category.BROWSABLE" />
-                <data android:scheme="nanomuse" />
+                <data android:scheme="peacock-mythos" />
             </intent-filter>
         </activity>
 
@@ -400,7 +400,7 @@
              home-screen icons pinned before the rename are not preserved
              and will return "intent not found" on tap; the user has to
              re-add them from inside the app. -->
-        <!-- nanoMuse: not exported — a pinned shortcut is started by the system with this app's
+        <!-- Peacock Mythos: not exported — a pinned shortcut is started by the system with this app's
              own identity, so nothing else needs to reach the activity; other apps could otherwise
              open any saved web app here by guessing its id. -->
         <activity
@@ -503,7 +503,7 @@
         <receiver
             android:name=".offload.AlarmReceiver"
             android:exported="true"
-            android:permission="${applicationId}.permission.ALARM"><!-- nanoMuse: only this app's own alarms reach the receiver -->
+            android:permission="${applicationId}.permission.ALARM"><!-- Peacock Mythos: only this app's own alarms reach the receiver -->
             <intent-filter>
                 <action android:name="android.intent.action.BOOT_COMPLETED" />
             </intent-filter>
@@ -515,8 +515,8 @@
             android:name=".offload.ScheduledNotificationReceiver"
             android:exported="false" />
 
-        <!-- nanoMuse: reschedule the optional local deadline notice after clock changes or a restart. -->
-        <receiver android:name="io.github.nanomuse.goals.GoalFollowUps$GoalDeadlineReceiver" android:exported="false">
+        <!-- Peacock Mythos: reschedule the optional local deadline notice after clock changes or a restart. -->
+        <receiver android:name="io.github.peacockmythos.goals.GoalFollowUps$GoalDeadlineReceiver" android:exported="false">
             <intent-filter>
                 <action android:name="android.intent.action.BOOT_COMPLETED" />
                 <action android:name="android.intent.action.TIME_SET" />
@@ -525,11 +525,11 @@
             </intent-filter>
         </receiver>
 
-        <!-- nanoMuse: independently poll public sources when Android grants network time. -->
-        <service android:name="io.github.nanomuse.feed.PublicWatchJob" android:permission="android.permission.BIND_JOB_SERVICE" android:exported="false" />
+        <!-- Peacock Mythos: independently poll public sources when Android grants network time. -->
+        <service android:name="io.github.peacockmythos.feed.PublicWatchJob" android:permission="android.permission.BIND_JOB_SERVICE" android:exported="false" />
 
-        <!-- nanoMuse: a local check-in can wake the app while the conversation is closed. -->
-        <receiver android:name="io.github.nanomuse.feed.ChatCheckIns$Receiver" android:exported="false">
+        <!-- Peacock Mythos: a local check-in can wake the app while the conversation is closed. -->
+        <receiver android:name="io.github.peacockmythos.feed.ChatCheckIns$Receiver" android:exported="false">
             <intent-filter>
                 <action android:name="android.intent.action.BOOT_COMPLETED" />
                 <action android:name="android.intent.action.TIME_SET" />
@@ -546,12 +546,12 @@
             android:name=".scheduled.ScheduledTaskAlarmReceiver"
             android:exported="false" />
 
-        <!-- nanoMuse: reply only to a pairing prompt opened in screen settings. -->
-        <receiver android:name="io.github.nanomuse.ui.hands.HandsPairingReplyReceiver" android:exported="false" />
+        <!-- Peacock Mythos: reply only to a pairing prompt opened in screen settings. -->
+        <receiver android:name="io.github.peacockmythos.ui.hands.HandsPairingReplyReceiver" android:exported="false" />
 
-        <!-- nanoMuse: Allow / Deny buttons on the approval notification -->
+        <!-- Peacock Mythos: Allow / Deny buttons on the approval notification -->
         <receiver
-            android:name="io.github.nanomuse.guard.RiskApprovalReceiver"
+            android:name="io.github.peacockmythos.guard.RiskApprovalReceiver"
             android:exported="false" />
 
         <!-- Notification listener — lets android-notification read active notifications.
@@ -567,9 +567,9 @@
             </intent-filter>
         </service>
 
-        <!-- nanoMuse: the device owner's active wireless pairing can offer its dedicated display binder. -->
+        <!-- Peacock Mythos: the device owner's active wireless pairing can offer its dedicated display binder. -->
         <provider
-            android:name="io.github.nanomuse.hands.HandsDisplayBridgeProvider"
+            android:name="io.github.peacockmythos.hands.HandsDisplayBridgeProvider"
             android:authorities="${applicationId}.hands-bridge"
             android:exported="true"
             android:permission="android.permission.DUMP" />
@@ -623,9 +623,9 @@
                 android:resource="@xml/minis_accessibility_service" />
         </service>
 
-        <!-- nanoMuse: keeps the phone on the hub in the background -->
+        <!-- Peacock Mythos: keeps the phone on the hub in the background -->
         <service
-            android:name="io.github.nanomuse.hub.HubService"
+            android:name="io.github.peacockmythos.hub.HubService"
             android:exported="false"
             android:foregroundServiceType="remoteMessaging" />
 

@@ -1,11 +1,11 @@
-# Run nanoMuse yourself
+# Run Peacock Mythos yourself
 
-nanoMuse is one agent on your own devices, and nothing in it has to go through a server of ours. There are three ways to run it yourself, from the least work to the most. Most people want the first; a family or a small group that wants its own sign-in wants the second; the third is for the web app on a machine of your own.
+Peacock Mythos is one agent on your own devices, and nothing in it has to go through a server of ours. There are three ways to run it yourself, from the least work to the most. Most people want the first; a family or a small group that wants its own sign-in wants the second; the third is for the web app on a machine of your own.
 
 | | What you run | What it gives you |
 |---|---|---|
 | [1. No server, your own key](#_1-no-server-your-own-key) | nothing | the apps talk to a model provider directly; the community relay is still used for sign-in and for the devices to find each other |
-| [2. Your own relay](#_2-your-own-relay) | nanoMuse Cloud on a small VPS or a home server | your own accounts, sign-in codes, hub and conversation sync; nothing about your account touches nanomuse.cn |
+| [2. Your own relay](#_2-your-own-relay) | Peacock Mythos Cloud on a small VPS or a home server | your own accounts, sign-in codes, hub and conversation sync; nothing about your account touches nanomuse.cn |
 | [3. A runtime of your own](#_3-a-runtime-of-your-own-for-the-web-app) | the Python runtime in Docker | the web app and the hands on a computer that is always on |
 
 ## 1. No server, your own key
@@ -14,7 +14,7 @@ The free allowance on the community relay runs out. When it does, or before, put
 
 ## 2. Your own relay
 
-nanoMuse Cloud is the relay behind nanomuse.cn: sign-in by e-mail or phone, the account's models through one OpenAI-compatible endpoint, the hub the devices meet on, conversation sync, a web console at `/app` and an admin page at `/app/admin/`. It is one Python service and one SQLite file, in this repository under [`cloud/`](../cloud/README.md), and it runs the same on a server of yours.
+Peacock Mythos Cloud is the relay behind nanomuse.cn: sign-in by e-mail or phone, the account's models through one OpenAI-compatible endpoint, the hub the devices meet on, conversation sync, a web console at `/app` and an admin page at `/app/admin/`. It is one Python service and one SQLite file, in this repository under [`cloud/`](../cloud/README.md), and it runs the same on a server of yours.
 
 ### What you need
 
@@ -26,7 +26,7 @@ nanoMuse Cloud is the relay behind nanomuse.cn: sign-in by e-mail or phone, the 
 ### In one command
 
 ```bash
-git clone https://github.com/nano-muse/nanoMuse.git && cd nanoMuse
+git clone https://github.com/nano-muse/nanoMuse.git && cd Peacock Mythos
 bash scripts/self-host.sh
 ```
 
@@ -68,19 +68,19 @@ Every app signs in against `https://cloud.nanomuse.cn` unless you tell it otherw
 
 - **Android** (0.1.38). *Use a different server* under the sign-in form takes the relay's address; *Check* asks its `/healthz` and shows the version, *Use this server* keeps the address across launches. `https://` is required outside your own network; plain `http://` is accepted for a private address (`10.x`, `172.16-31.x`, `192.168.x`, `localhost`, a `.local` or `.ts.net` name). Settings → Account shows the server with *Change*, which signs the phone out first ([android.md](android.md)).
 - **iPhone / iPad.** The same link on the sign-in sheet, with the same rules.
-- **nanoMuse Desktop.** The relay is the `baseURL` of the plugin's cloud row. Add this to `cordis.patch.yml` in the desktop's profile, `~/.nanomuse/desktop/profiles/nanomuse/` (`%USERPROFILE%\.nanomuse\desktop\profiles\nanomuse\` on Windows; `NANOMUSE_DESKTOP_HOME` moves it), and restart the app:
+- **Peacock Mythos Desktop.** The relay is the `baseURL` of the plugin's cloud row. Add this to `cordis.patch.yml` in the desktop's profile, `~/.nanomuse/desktop/profiles/nanomuse/` (`%USERPROFILE%\.nanomuse\desktop\profiles\peacock-mythos\` on Windows; `PEACOCK_MYTHOS_DESKTOP_HOME` moves it), and restart the app:
 
   ```yaml
-  - id: nanomuse-cloud
-    name: dsh-nanomuse/cloud
+  - id: peacock-mythos-cloud
+    name: dsh-peacock-mythos/cloud
     config:
       baseURL: https://cloud.example.com
       deviceName: ''
       statePath: ''
   ```
 
-  Setting `NANOMUSE_CLOUD_URL=https://cloud.example.com` in the environment the app starts in does the same without editing the file ([desktop.md](desktop.md)).
-- **The terminal runtime and the hosted web app** (`nanomuse …`, the root `docker-compose.yml`): `NANOMUSE_CLOUD_BASE_URL=https://cloud.example.com` in the environment or `.env`, or `[cloud] base_url` in `config/config.toml` ([configuration.md](configuration.md)).
+  Setting `PEACOCK_MYTHOS_CLOUD_URL=https://cloud.example.com` in the environment the app starts in does the same without editing the file ([desktop.md](desktop.md)).
+- **The terminal runtime and the hosted web app** (`peacock-mythos …`, the root `docker-compose.yml`): `PEACOCK_MYTHOS_CLOUD_BASE_URL=https://cloud.example.com` in the environment or `.env`, or `[cloud] base_url` in `config/config.toml` ([configuration.md](configuration.md)).
 - **The web console** is the relay's own `/app` (`https://<your domain>/app/`) and needs no pointing.
 
 Invitations from your relay link to its console (`INVITE_URL`, set by the script), so a friend you invite lands on your relay, not on nanomuse.cn.
@@ -88,7 +88,7 @@ Invitations from your relay link to its console (`INVITE_URL`, set by the script
 ### Updating
 
 ```bash
-cd nanoMuse && git pull
+cd Peacock Mythos && git pull
 bash scripts/self-host.sh        # Enter through the questions; secrets and accounts are kept
 # or: cd cloud && docker compose up -d --build
 ```
@@ -118,7 +118,7 @@ The command above backs up the database. Keep copies of `CLOUD_SECRET` and the f
 
 Caddy's certificates live in the `caddy_data` volume and are fetched again if lost.
 
-The scheduled backup in `cloud/deploy/nanomuse-hk/backup.sh` requires Python 3 and
+The scheduled backup in `cloud/deploy/peacock-mythos-hk/backup.sh` requires Python 3 and
 `flock` on the host. Before copying, it checks the space available to an ordinary
 user on both the database and backup filesystems. Each needs at least twice the
 combined database and WAL size, plus 5 GiB for the running service. Concurrent
@@ -137,14 +137,14 @@ The relay keeps hashed and encrypted identifiers, per-request counts and prices,
 The phone and the desktop carry their own agent. The web app does not; it talks to the Python runtime, which on nanomuse.cn runs in a container per visitor. You can run that runtime on a machine of your own, in Docker, and open the web app on it from any browser:
 
 ```bash
-cp .env.example .env && $EDITOR .env      # a model key, NANOMUSE_SERVER_TOKEN; NANOMUSE_CLOUD_BASE_URL for your own relay
-nanomuse config init                      # or copy config/config.example.toml to config/config.toml
+cp .env.example .env && $EDITOR .env      # a model key, PEACOCK_MYTHOS_SERVER_TOKEN; PEACOCK_MYTHOS_CLOUD_BASE_URL for your own relay
+peacock-mythos config init                      # or copy config/config.example.toml to config/config.toml
 docker compose up -d app                  # the web app on http://<host>:8787, the URL with its token in the logs
 ```
 
-If your local relay already uses port 8787, put `NANOMUSE_RUNTIME_PORT=8788` in the root `.env` before starting the app, then open it on port 8788. This changes the app's host port only; the container still listens on 8787. See [deployment.md](deployment.md#docker).
+If your local relay already uses port 8787, put `PEACOCK_MYTHOS_RUNTIME_PORT=8788` in the root `.env` before starting the app, then open it on port 8788. This changes the app's host port only; the container still listens on 8787. See [deployment.md](deployment.md#docker).
 
-The container sees only its data volume and `./workspace`; capabilities are dropped. Keeping it running, a published image for arm64, and reaching it from outside your network are in [deployment.md](deployment.md). The runtime signs in to a relay like any other device (yours, from section 2, if you set `NANOMUSE_CLOUD_BASE_URL`), and then the phone can hand it tasks over the hub like a computer that is always on ([every-device.md](every-device.md)).
+The container sees only its data volume and `./workspace`; capabilities are dropped. Keeping it running, a published image for arm64, and reaching it from outside your network are in [deployment.md](deployment.md). The runtime signs in to a relay like any other device (yours, from section 2, if you set `PEACOCK_MYTHOS_CLOUD_BASE_URL`), and then the phone can hand it tasks over the hub like a computer that is always on ([every-device.md](every-device.md)).
 
 ### The relay and the runtime in one command
 
@@ -155,10 +155,10 @@ bash scripts/self-host.sh --local --with-runtime                # relay on 8787,
 bash scripts/self-host.sh --local --with-runtime --runtime-port 9000   # another port for the web app
 ```
 
-It writes `config/config.toml` from the example when that file is missing, because the container cannot start without it: a missing host file is mounted as a directory and the start fails with *not a directory*. If that has already happened, check that directory first, then use `sudo rmdir -- config/config.toml` if it is empty and run the script again. It also puts two lines in the root `.env` when they are not there yet: `NANOMUSE_SERVER_TOKEN`, so the web app's link stays the same across restarts, and `NANOMUSE_CLOUD_BASE_URL=http://relay:8787`. It never overwrites a value you set yourself. The relay's own settings stay in `cloud/.env`; back the two files up together.
+It writes `config/config.toml` from the example when that file is missing, because the container cannot start without it: a missing host file is mounted as a directory and the start fails with *not a directory*. If that has already happened, check that directory first, then use `sudo rmdir -- config/config.toml` if it is empty and run the script again. It also puts two lines in the root `.env` when they are not there yet: `PEACOCK_MYTHOS_SERVER_TOKEN`, so the web app's link stays the same across restarts, and `PEACOCK_MYTHOS_CLOUD_BASE_URL=http://relay:8787`. It never overwrites a value you set yourself. The relay's own settings stay in `cloud/.env`; back the two files up together.
 
 `http://relay:8787` is the relay's name on the docker network the two containers share. That is why the runtime reaches the relay even under `--local` (where the relay publishes nothing but loopback) and on a server with a domain (where a round trip through the public name would need hairpin NAT on the router). Signing in on the runtime's page is also what gives it a model key: the relay is one more OpenAI-compatible provider to it, within the account's allowance, so the runtime's `.env` needs no key of its own.
 
-To update, `git pull` and run the same command: both images are rebuilt and everything they keep stays put: `cloud/data` for the relay, the `nanomuse-data` volume for the runtime. The script never removes either; a `docker compose down -v` typed by hand at the repository root still deletes the runtime's volume.
+To update, `git pull` and run the same command: both images are rebuilt and everything they keep stays put: `cloud/data` for the relay, the `peacock-mythos-data` volume for the runtime. The script never removes either; a `docker compose down -v` typed by hand at the repository root still deletes the runtime's volume.
 
 The runtime listens on loopback by default, including when the relay has a domain. Its HTTP port is not covered by the relay’s Caddy TLS setup. Use an SSH tunnel or a TLS reverse proxy for remote access; `--local --bind 0.0.0.0` explicitly publishes both ports on the LAN. If the runtime cannot be created, joined to the relay network or started, the script fails and leaves the relay running.

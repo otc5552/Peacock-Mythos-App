@@ -11,7 +11,7 @@ from test_cloud import make_stack, sign_up
 
 @pytest.mark.parametrize("stream", [False, True])
 async def test_request_preparation_failure_does_not_leave_live_reservations(stream, monkeypatch):
-    from nanomuse_cloud import api
+    from peacock_mythos_cloud import api
 
     app, client, sender, upstream, cloud = make_stack(max_in_flight=1)
     async with client:

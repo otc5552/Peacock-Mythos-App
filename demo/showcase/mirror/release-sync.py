@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Mirrors the newest nanoMuse releases so a download in China does not have to reach GitHub.
+"""Mirrors the newest Peacock Mythos releases so a download in China does not have to reach GitHub.
 
 Asks the GitHub API for the repository's releases, takes the newest KEEP that are neither
 drafts nor pre-releases, and fetches every asset of each into WWW_ROOT/dl/<tag>/<name> —
@@ -52,7 +52,7 @@ from typing import IO
 REPO = os.environ.get("MIRROR_RELEASES_REPO", "nano-muse/nanoMuse")
 KEEP = max(1, int(os.environ.get("MIRROR_RELEASES_KEEP", "2")))
 API = f"https://api.github.com/repos/{REPO}/releases?per_page=10"
-UA = "nanomuse-release-mirror (+https://nanomuse.cn)"
+UA = "peacock-mythos-release-mirror (+https://nanomuse.cn)"
 CHUNK = 1 << 20
 MANIFEST = ".mirror-assets.json"
 
@@ -260,7 +260,7 @@ def verify_checksums(folder: Path, names: set[str]) -> None:
         if not targets or (name.endswith(".sha256") and targets != {name.removesuffix(".sha256")}):
             raise OSError(f"{name}: incomplete checksum file")
         if name == "SHA256SUMS-desktop.txt" and targets != {
-            n for n in names if n.startswith("nanoMuse-Desktop-") or n == "latest.yml"
+            n for n in names if n.startswith("Peacock Mythos-Desktop-") or n == "latest.yml"
         }:
             raise OSError(f"{name}: does not cover the complete desktop set")
 
@@ -371,7 +371,7 @@ def sync_release(rel: dict, root: Path) -> list[dict]:
         if not changed:
             return before
         verify_checksums(stage, set(by_name))
-        if any(name.startswith("nanoMuse-Desktop-") for name in by_name):
+        if any(name.startswith("Peacock Mythos-Desktop-") for name in by_name):
             version = tag.removeprefix("v")
             suffixes = [
                 "win-x64.exe",
@@ -387,7 +387,7 @@ def sync_release(rel: dict, root: Path) -> list[dict]:
             ver_parts = tuple(int(p) for p in re.findall(r"\d+", version)[:3])
             if ver_parts >= (1, 0, 11) or any("-linux-arm64." in name for name in by_name):
                 suffixes.append("linux-arm64.deb")
-            required = {f"nanoMuse-Desktop-{version}-{suffix}" for suffix in suffixes} | {
+            required = {f"Peacock Mythos-Desktop-{version}-{suffix}" for suffix in suffixes} | {
                 "latest.yml",
                 "SHA256SUMS-desktop.txt",
             }
@@ -400,7 +400,7 @@ def sync_release(rel: dict, root: Path) -> list[dict]:
             if (
                 not size_row
                 or int(size_row.group(1))
-                != (stage / f"nanoMuse-Desktop-{version}-win-x64.exe").stat().st_size
+                != (stage / f"Peacock Mythos-Desktop-{version}-win-x64.exe").stat().st_size
             ):
                 raise OSError("Windows metadata size does not match the installer")
         elif "latest.yml" in by_name and not windows_feed_complete(stage):

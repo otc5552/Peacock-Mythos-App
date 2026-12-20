@@ -10,9 +10,9 @@ from pathlib import Path
 
 import pytest
 
-from nanomuse.config import load_settings
-from nanomuse.llm import create_llm
-from nanomuse.llm.mock import MockLLM
+from peacock_mythos.config import load_settings
+from peacock_mythos.llm import create_llm
+from peacock_mythos.llm.mock import MockLLM
 from tests.goal_eval_recovery import deny_network
 from tests.goal_eval_tasks import (
     DATA,
@@ -127,11 +127,11 @@ def test_usage_counts_partial_reports() -> None:
 
 
 @pytest.mark.live
-@pytest.mark.skipif(os.environ.get("NANOMUSE_LIVE") != "1", reason="set NANOMUSE_LIVE=1 to run")
+@pytest.mark.skipif(os.environ.get("PEACOCK_MYTHOS_LIVE") != "1", reason="set PEACOCK_MYTHOS_LIVE=1 to run")
 async def test_live_tasks(tmp_path: Path) -> None:
     settings = load_settings()
     settings.llm.max_retries = 0
-    output = Path(os.environ.get("NANOMUSE_GOAL_EVAL_OUTPUT", str(tmp_path)))
+    output = Path(os.environ.get("PEACOCK_MYTHOS_GOAL_EVAL_OUTPUT", str(tmp_path)))
     output.mkdir(parents=True, exist_ok=True)
     results, recordings, workspaces = await run_cases(
         lambda case: create_llm(settings.llm, settings.data_dir), tmp_path

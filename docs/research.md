@@ -1,6 +1,6 @@
 # Research
 
-**nanoMuse Team**
+**Peacock Mythos Team**
 
 How can we build efficient personal agents that reliably handle complex tasks across applications and devices while continually learning from experience?
 
@@ -58,7 +58,7 @@ Adapts mobile GUI agents through app interaction and hierarchical feedback, with
 
 ## Foundation
 
-### nanoMuse
+### Peacock Mythos
 
 arXiv 2026
 

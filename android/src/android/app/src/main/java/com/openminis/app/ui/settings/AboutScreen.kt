@@ -78,8 +78,8 @@ fun AboutScreen(onBack: () -> Unit) {
                 style = MaterialTheme.typography.titleLarge,
                 fontWeight = FontWeight.Bold,
             )
-            // nanoMuse: the installed build and the latest release (tap: check again / get it).
-            io.github.nanomuse.ui.settings.VersionLines()
+            // Peacock Mythos: the installed build and the latest release (tap: check again / get it).
+            io.github.peacockmythos.ui.settings.VersionLines()
             Text(
                 stringResource(R.string.about_minis_tagline),
                 style = MaterialTheme.typography.bodyMedium,
@@ -105,7 +105,7 @@ fun AboutScreen(onBack: () -> Unit) {
             )
         }
 
-        // nanoMuse: licence, upstream and trademark lines (GPL-3.0 attribution
+        // Peacock Mythos: licence, upstream and trademark lines (GPL-3.0 attribution
         // to OpenMinis; see NOTICE in the repository).
         SettingsSection(header = stringResource(R.string.nm_about_build)) {
             SettingsRow(

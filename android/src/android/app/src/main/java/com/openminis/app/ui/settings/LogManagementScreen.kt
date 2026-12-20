@@ -445,7 +445,7 @@ fun LogDetailScreen(
 
     Scaffold(
         topBar = {
-            io.github.nanomuse.ui.muse.MuseTopAppBar( // nanoMuse: Muse's bar (drop-in for TopAppBar)
+            io.github.peacockmythos.ui.muse.MuseTopAppBar( // Peacock Mythos: Muse's bar (drop-in for TopAppBar)
                 title = { Text(fileName) },
                 navigationIcon = {
                     IconButton(onClick = onBack) {

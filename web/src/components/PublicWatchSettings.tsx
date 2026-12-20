@@ -84,7 +84,7 @@ export function PublicWatchSettings() {
     } catch (e) {
       // A concurrent edit or a lost response can make the previous revision stale.
       // Read the current settings before allowing another edit. Never replay a write.
-      setError(e instanceof Error ? e.message : "Your nanoMuse could not do that.");
+      setError(e instanceof Error ? e.message : "Your Peacock Mythos could not do that.");
       setStale(true);
       setReload(n => n + 1);
     } finally {
@@ -103,7 +103,7 @@ export function PublicWatchSettings() {
       {!view && !error && <p role="status" className="text-sm text-muted">{t("Loading sources…")}</p>}
       {view && <>
         <Toggle label={t("Follow public sources")} checked={view.enabled} disabled={disabled}
-          hint={t("nanoMuse looks for sources in your context. It checks the sources you follow for changes and can message you in your main chat.")}
+          hint={t("Peacock Mythos looks for sources in your context. It checks the sources you follow for changes and can message you in your main chat.")}
           onChange={enabled => void save(revision => api.setPublicWatches(revision, enabled))} />
         {view.can_share !== undefined && <Toggle label={t("Sync public updates to my devices")}
           checked={view.share_public_updates === true} disabled={disabled || !view.can_share}

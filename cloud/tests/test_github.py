@@ -8,8 +8,8 @@ import json
 import httpx
 from test_accounts import make
 
-from nanomuse_cloud.db import Database, utc_day
-from nanomuse_cloud.github_stats import GitHubCollector, platform_of_asset
+from peacock_mythos_cloud.db import Database, utc_day
+from peacock_mythos_cloud.github_stats import GitHubCollector, platform_of_asset
 
 ADMIN = {"X-Admin-Token": "admin"}
 DAY = 86400
@@ -24,12 +24,12 @@ class FakeGitHub:
             {
                 "tag_name": "v0.21.0",
                 "assets": [
-                    {"name": "nanoMuse-0.21.0.apk", "download_count": 400},
-                    {"name": "nanoMuse-0.21.0-arm64.dmg", "download_count": 50},
-                    {"name": "nanoMuse-Setup-0.21.0.exe", "download_count": 30},
+                    {"name": "Peacock Mythos-0.21.0.apk", "download_count": 400},
+                    {"name": "Peacock Mythos-0.21.0-arm64.dmg", "download_count": 50},
+                    {"name": "Peacock Mythos-Setup-0.21.0.exe", "download_count": 30},
                 ],
             },
-            {"tag_name": "v0.20.0", "assets": [{"name": "nanoMuse-0.20.0.apk", "download_count": 1000}]},
+            {"tag_name": "v0.20.0", "assets": [{"name": "Peacock Mythos-0.20.0.apk", "download_count": 1000}]},
         ]
         self.down = False
         self.rate_limited = False
@@ -64,11 +64,11 @@ class FakeGitHub:
 
 
 def test_platform_of_asset():
-    assert platform_of_asset("nanoMuse-0.21.0.apk") == "android"
-    assert platform_of_asset("nanoMuse.ipa") == "ios"
-    assert platform_of_asset("nanoMuse-0.21.0-arm64.dmg") == "mac"
-    assert platform_of_asset("nanoMuse-Setup-0.21.0.exe") == "windows"
-    assert platform_of_asset("nanoMuse-0.21.0.AppImage") == "linux"
+    assert platform_of_asset("Peacock Mythos-0.21.0.apk") == "android"
+    assert platform_of_asset("Peacock Mythos.ipa") == "ios"
+    assert platform_of_asset("Peacock Mythos-0.21.0-arm64.dmg") == "mac"
+    assert platform_of_asset("Peacock Mythos-Setup-0.21.0.exe") == "windows"
+    assert platform_of_asset("Peacock Mythos-0.21.0.AppImage") == "linux"
     assert platform_of_asset("SHA256SUMS.txt") == "other"
 
 
@@ -92,7 +92,7 @@ async def test_snapshots_deltas_and_a_failure_that_keeps_the_last_one():
     }
     assert rows[("gh.stars", "")] == 120 and rows[("gh.forks", "")] == 7 and rows[("gh.watchers", "")] == 9 and rows[("gh.issues", "")] == 3
     assert rows[("gh.downloads", "total")] == 1480 and rows[("gh.downloads", "android")] == 1400 and rows[("gh.downloads", "mac")] == 50
-    assert rows[("gh.downloads", "asset:nanoMuse-0.21.0.apk")] == 400 and rows[("gh.downloads", "release:v0.20.0")] == 1000
+    assert rows[("gh.downloads", "asset:Peacock Mythos-0.21.0.apk")] == 400 and rows[("gh.downloads", "release:v0.20.0")] == 1000
 
     # a second run the same day overwrites the day's figure (the last run of a day stands)
     gh.stars = 125
@@ -111,7 +111,7 @@ async def test_snapshots_deltas_and_a_failure_that_keeps_the_last_one():
     assert days[day0 + 2 * DAY]["stars"] == 140 and days[day0 + 2 * DAY]["new_stars"] == 15
     assert days[day0 + 2 * DAY]["downloads"] == 1600 and days[day0 + 2 * DAY]["new_downloads"] == 120
     assert s["latest"]["stars"] == 140 and s["latest"]["downloads"] == 1600 and s["latest"]["platforms"]["android"] == 1520
-    assert s["latest"]["assets"][0] == {"name": "nanoMuse-0.20.0.apk", "downloads": 1000, "platform": "android"}
+    assert s["latest"]["assets"][0] == {"name": "Peacock Mythos-0.20.0.apk", "downloads": 1000, "platform": "android"}
     assert [r["tag"] for r in s["latest"]["releases"]] == ["v0.20.0", "v0.21.0"]
     # the first shown day compares to the snapshot before the window
     s = c.series(1)
@@ -189,6 +189,6 @@ async def test_series_and_refresh_through_the_admin_api():
     r = await client.get("/v1/admin/stats/github_assets.csv", headers=ADMIN)
     assert r.status_code == 200 and r.headers["content-type"].startswith("text/csv")
     lines = r.text.splitlines()
-    assert lines[0] == "asset,platform,downloads" and lines[1] == "nanoMuse-0.20.0.apk,android,1000"
+    assert lines[0] == "asset,platform,downloads" and lines[1] == "Peacock Mythos-0.20.0.apk,android,1000"
     assert (await client.get("/v1/admin/github")).status_code == 401
     assert json.loads(json.dumps(s))  # plain JSON throughout

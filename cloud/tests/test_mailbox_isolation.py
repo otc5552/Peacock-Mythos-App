@@ -6,7 +6,7 @@ import pytest
 from test_accounts import auth, make
 from test_cloud import sign_up
 
-from nanomuse_cloud.identifiers import parse
+from peacock_mythos_cloud.identifiers import parse
 
 
 @pytest.mark.parametrize("tag_first", [False, True])

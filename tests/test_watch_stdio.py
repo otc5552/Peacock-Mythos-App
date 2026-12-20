@@ -10,7 +10,7 @@ from typing import Any
 
 import pytest
 
-from nanomuse.server import public_sources, watch_stdio
+from peacock_mythos.server import public_sources, watch_stdio
 
 
 def sample(text: str, *, personal: bool, turn: str = "", days: int = 0) -> dict[str, Any]:
@@ -97,7 +97,7 @@ async def test_worker_does_not_elevate_connected_or_stale_context() -> None:
 def test_hidden_cli_reads_one_request_and_prints_only_its_reply() -> None:
     def invoke(payload: object) -> dict[str, Any]:
         proc = subprocess.run(
-            [sys.executable, "-m", "nanomuse", "watch-stdio"],
+            [sys.executable, "-m", "peacock-mythos", "watch-stdio"],
             input=json.dumps(payload),
             capture_output=True,
             text=True,

@@ -123,7 +123,7 @@ struct DeviceConversationsChecks {
         let device: HubDevice
         let root: URL
         init() {
-            root = FileManager.default.temporaryDirectory.appendingPathComponent("nanomuse-device-check-\(UUID())")
+            root = FileManager.default.temporaryDirectory.appendingPathComponent("peacock-mythos-device-check-\(UUID())")
             NanoMuseDirs.root = root
             NanoMuseCloud.account = .init(id: "account-a")
             NanoMuseCloud.isSignedIn = true

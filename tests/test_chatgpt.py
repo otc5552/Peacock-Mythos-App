@@ -19,8 +19,8 @@ import httpx
 import pytest
 from typer.testing import CliRunner
 
-from nanomuse.config import LLMSettings
-from nanomuse.llm.chatgpt import (
+from peacock_mythos.config import LLMSettings
+from peacock_mythos.llm.chatgpt import (
     REGION_CODE,
     Auth,
     ChatGPTError,
@@ -33,8 +33,8 @@ from nanomuse.llm.chatgpt import (
     failure_line,
     plan_label,
 )
-from nanomuse.llm.codex import CodexClient, CodexLLM, StreamState, sse_events, to_codex
-from nanomuse.schema import Message
+from peacock_mythos.llm.codex import CodexClient, CodexLLM, StreamState, sse_events, to_codex
+from peacock_mythos.schema import Message
 
 TOKEN_URL = "https://auth.test/oauth/token"
 RESPONSES_URL = "https://codex.test/responses"
@@ -463,13 +463,13 @@ async def test_responses_stream_maps_function_call_arguments_by_item_id_and_done
             "type": "response.function_call_arguments.delta",
             "item_id": "fc_001",
             "output_index": 0,
-            "delta": '"nanomuse-desktop"}',
+            "delta": '"peacock-mythos-desktop"}',
         },
         {
             "type": "response.function_call_arguments.done",
             "item_id": "fc_001",
             "output_index": 0,
-            "arguments": '{"name":"nanomuse-desktop"}',
+            "arguments": '{"name":"peacock-mythos-desktop"}',
         },
         {
             "type": "response.output_item.added",
@@ -515,12 +515,12 @@ async def test_responses_stream_maps_function_call_arguments_by_item_id_and_done
             streamed_args[idx] = streamed_args.get(idx, "") + tc["function"].get("arguments", "")
 
     assert streamed_args == {
-        0: '{"name":"nanomuse-desktop"}',
+        0: '{"name":"peacock-mythos-desktop"}',
         1: '{"name":"skill-creator"}',
     }
     done = state.completion()
     assert [c["function"]["arguments"] for c in done["choices"][0]["message"]["tool_calls"]] == [
-        '{"name":"nanomuse-desktop"}',
+        '{"name":"peacock-mythos-desktop"}',
         '{"name":"skill-creator"}',
     ]
 
@@ -556,7 +556,7 @@ async def test_a_401_refreshes_the_token_once_and_retries(tmp_path: Path):
         if bearer == jwt(nonce="old"):
             return httpx.Response(401, json={"error": {"message": "expired"}})
         assert request.headers["chatgpt-account-id"] == "acct-1"
-        assert request.headers["originator"] == "nanomuse"
+        assert request.headers["originator"] == "peacock-mythos"
         assert request.headers["openai-beta"] == "responses=experimental"
         body = json.loads(request.content)
         assert body["store"] is False and body["instructions"].startswith("You are")
@@ -742,7 +742,7 @@ def test_the_request_carries_the_codex_shape_and_the_proxy_setting():
 async def test_the_proxy_app_reports_the_usage_and_the_failure_codes(tmp_path: Path):
     from httpx import ASGITransport
 
-    from nanomuse.llm.chatgpt_proxy import make_app
+    from peacock_mythos.llm.chatgpt_proxy import make_app
 
     store = TokenStore.in_dir(tmp_path)
     store.save(token())
@@ -801,7 +801,7 @@ async def test_the_proxy_app_reports_the_usage_and_the_failure_codes(tmp_path: P
 
 
 def test_the_cli_usage_refuses_when_signed_out(cli_home: Path):
-    from nanomuse.cli import app
+    from peacock_mythos.cli import app
 
     out = CliRunner().invoke(app, ["chatgpt", "usage", "--json"])
     assert out.exit_code == 1
@@ -811,9 +811,9 @@ def test_the_cli_usage_refuses_when_signed_out(cli_home: Path):
 def test_the_cli_proxy_emits_ready_with_models(cli_home: Path, monkeypatch: pytest.MonkeyPatch):
     import uvicorn
 
-    from nanomuse import chatgpt_cli
-    from nanomuse.cli import app
-    from nanomuse.llm.chatgpt_proxy import ModelList
+    from peacock_mythos import chatgpt_cli
+    from peacock_mythos.cli import app
+    from peacock_mythos.llm.chatgpt_proxy import ModelList
 
     TokenStore.in_dir(cli_home).save(token())
 
@@ -853,19 +853,19 @@ def test_the_cli_proxy_emits_ready_with_models(cli_home: Path, monkeypatch: pyte
 @pytest.fixture()
 def cli_home(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Path:
     """A home of its own: no ./config/config.toml, no ~/.nanomuse, a temporary data dir."""
-    from nanomuse import config as config_module
+    from peacock_mythos import config as config_module
 
-    for var in ("NANOMUSE_CONFIG", "DEEPSEEK_API_KEY", "OPENAI_API_KEY"):
+    for var in ("PEACOCK_MYTHOS_CONFIG", "DEEPSEEK_API_KEY", "OPENAI_API_KEY"):
         monkeypatch.delenv(var, raising=False)
     monkeypatch.chdir(tmp_path)
     monkeypatch.setattr(config_module, "DEFAULT_DATA_DIR", tmp_path / "home")
     data = tmp_path / "data"
-    monkeypatch.setenv("NANOMUSE_DATA_DIR", str(data))
+    monkeypatch.setenv("PEACOCK_MYTHOS_DATA_DIR", str(data))
     return data
 
 
 def test_the_cli_status_and_logout_as_json(cli_home: Path):
-    from nanomuse.cli import app
+    from peacock_mythos.cli import app
 
     runner = CliRunner()
     out = runner.invoke(app, ["chatgpt", "status", "--json"])
@@ -898,7 +898,7 @@ def test_the_cli_status_and_logout_as_json(cli_home: Path):
 
 
 def test_the_cli_status_in_words(cli_home: Path):
-    from nanomuse.cli import app
+    from peacock_mythos.cli import app
 
     runner = CliRunner()
     out = runner.invoke(app, ["chatgpt", "status"])
@@ -909,7 +909,7 @@ def test_the_cli_status_in_words(cli_home: Path):
 
 
 def test_the_cli_proxy_refuses_when_signed_out(cli_home: Path):
-    from nanomuse.cli import app
+    from peacock_mythos.cli import app
 
     out = CliRunner().invoke(app, ["chatgpt", "proxy", "--json"])
     assert out.exit_code == 1
@@ -921,7 +921,7 @@ async def test_the_login_flow_against_a_local_fake(tmp_path: Path):
     """The whole PKCE flow with a fake token endpoint: the port, the callback, the exchange."""
     from urllib.parse import parse_qs, urlparse
 
-    from nanomuse.llm.chatgpt import LoginFlow
+    from peacock_mythos.llm.chatgpt import LoginFlow
 
     store = TokenStore.in_dir(tmp_path)
     exchanged: list[dict[str, str]] = []
@@ -938,7 +938,7 @@ async def test_the_login_flow_against_a_local_fake(tmp_path: Path):
         assert await flow.listen() is True
         query = parse_qs(urlparse(flow.url).query)
         assert query["code_challenge_method"] == ["S256"] and query["state"] == [flow.state]
-        assert query["originator"] == ["nanomuse"] and query["redirect_uri"] == [flow.redirect_uri]
+        assert query["originator"] == ["peacock-mythos"] and query["redirect_uri"] == [flow.redirect_uri]
         port = flow._server.sockets[0].getsockname()[1]  # type: ignore[union-attr]
 
         async def browser() -> None:

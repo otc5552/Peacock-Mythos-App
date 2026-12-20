@@ -94,7 +94,7 @@ class ScheduledTaskManager(private val context: Context) {
         registerAlarm(t)
     }
 
-    // nanoMuse: [GH#557] scheduledForMs is the trigger instant the alarm
+    // Peacock Mythos: [GH#557] scheduledForMs is the trigger instant the alarm
     // was armed for (null when the run was started by hand); it lands on
     // the run record so the history can name the time a run belongs to.
     fun markFired(
@@ -132,7 +132,7 @@ class ScheduledTaskManager(private val context: Context) {
             AppLogger.warning(TAG, "task ${task.id} has no next trigger — skipping register")
             return
         }
-        // nanoMuse: [GH#557] the armed instant rides the intent so the
+        // Peacock Mythos: [GH#557] the armed instant rides the intent so the
         // receiver can attribute the run to one of the task's times.
         val pi = buildPendingIntent(task.id, triggerAt)
         try {
@@ -159,7 +159,7 @@ class ScheduledTaskManager(private val context: Context) {
         pi.cancel()
     }
 
-    // nanoMuse: [GH#557] triggerAtMs is an intent extra only: extras do
+    // Peacock Mythos: [GH#557] triggerAtMs is an intent extra only: extras do
     // not take part in PendingIntent matching, so cancelAlarm's extra-less
     // intent still cancels the armed one.
     private fun buildPendingIntent(taskId: String, triggerAtMs: Long? = null): PendingIntent {
@@ -191,7 +191,7 @@ class ScheduledTaskManager(private val context: Context) {
         private const val TAG = "ScheduledTaskManager"
         const val ACTION_FIRE = "com.openminis.app.scheduled.FIRE"
         const val EXTRA_TASK_ID = "task_id"
-        // nanoMuse: [GH#557]
+        // Peacock Mythos: [GH#557]
         const val EXTRA_TRIGGER_AT_MS = "trigger_at_ms"
         const val CHANNEL_ID = "minis_scheduled_tasks"
         private const val CHANNEL_NAME = "Scheduled Tasks"

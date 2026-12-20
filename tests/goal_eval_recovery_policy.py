@@ -8,8 +8,8 @@ from __future__ import annotations
 import json
 from typing import Any
 
-from nanomuse.goals.evaluation import canonical
-from nanomuse.schema import Function, LLMResponse, Message, ToolCall
+from peacock_mythos.goals.evaluation import canonical
+from peacock_mythos.schema import Function, LLMResponse, Message, ToolCall
 
 
 class ScriptedPolicy:

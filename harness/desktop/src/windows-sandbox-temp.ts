@@ -32,7 +32,7 @@ export async function probeWindowsSandboxTemp(
   let result: TempProbe = { ok: true };
   try {
     if (createRoot) await mkdir(root, { recursive: true });
-    directory = await mkdtemp(join(root, "nanomuse-acl-probe-"));
+    directory = await mkdtemp(join(root, "peacock-mythos-acl-probe-"));
     stage = "label";
     await label(directory);
   } catch (error) {
@@ -89,6 +89,6 @@ export async function windowsSandboxTempEnvironment(options: TempOptions): Promi
     log(`sandbox TEMP: using ${JSON.stringify(root)} for the host; Windows settings and sandbox policy are unchanged`);
     return selected;
   }
-  log("sandbox TEMP: no usable directory; sandbox commands may remain blocked. Choose a writable Windows TEMP directory that accepts Low integrity labels, then fully quit and restart nanoMuse. Sandbox restrictions remain enabled.");
+  log("sandbox TEMP: no usable directory; sandbox commands may remain blocked. Choose a writable Windows TEMP directory that accepts Low integrity labels, then fully quit and restart Peacock Mythos. Sandbox restrictions remain enabled.");
   return env;
 }

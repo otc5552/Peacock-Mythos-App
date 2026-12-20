@@ -16,7 +16,7 @@ from dataclasses import asdict, replace
 from pathlib import Path
 from typing import Any
 
-from nanomuse.goals.evaluation import (
+from peacock_mythos.goals.evaluation import (
     Contract,
     Criterion,
     Evidence,
@@ -1048,7 +1048,7 @@ class UpstreamCharacterizationTests(unittest.TestCase):
     """Load the actual stdlib-only upstream store, with no application initialization."""
 
     def setUp(self) -> None:
-        path = Path(__file__).resolve().parents[1] / "nanomuse/goals/store.py"
+        path = Path(__file__).resolve().parents[1] / "peacock_mythos/goals/store.py"
         spec = importlib.util.spec_from_file_location("goal_eval_upstream_store", path)
         assert spec and spec.loader
         self.module = importlib.util.module_from_spec(spec)

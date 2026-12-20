@@ -6,9 +6,9 @@ from typing import Any
 import typer
 from typer.testing import CliRunner
 
-from nanomuse import __version__
-from nanomuse import config as config_module
-from nanomuse.cli import app
+from peacock_mythos import __version__
+from peacock_mythos import config as config_module
+from peacock_mythos.cli import app
 
 runner = CliRunner()
 _ANSI = re.compile(r"\x1b\[[0-9;]*[A-Za-z]")
@@ -23,7 +23,7 @@ def test_version_flag_and_command_agree():
     for args in (["--version"], ["-V"], ["version"]):
         result = runner.invoke(app, args)
         assert result.exit_code == 0, result.output
-        assert plain(result.output).strip() == f"nanomuse {__version__}"
+        assert plain(result.output).strip() == f"peacock-mythos {__version__}"
 
 
 def test_help_lists_the_version_flag():
@@ -39,7 +39,7 @@ def test_a_config_that_cannot_be_decoded_is_named_without_a_traceback(tmp_path, 
     wrong."""
     cfg = tmp_path / "config.toml"
     cfg.write_bytes(b"data_dir = \x81\x40\n")  # not UTF-8: 0x81 is never a lead byte here
-    monkeypatch.setenv("NANOMUSE_DATA_DIR", str(tmp_path / "data"))
+    monkeypatch.setenv("PEACOCK_MYTHOS_DATA_DIR", str(tmp_path / "data"))
     result = runner.invoke(app, ["doctor", "--no-model", "--config", str(cfg)])
     assert result.exit_code == 1
     out = plain(result.output)
@@ -48,14 +48,14 @@ def test_a_config_that_cannot_be_decoded_is_named_without_a_traceback(tmp_path, 
 
 
 def test_doctor_reports_the_setup_without_calling_the_model(tmp_path, monkeypatch):
-    for var in ("DEEPSEEK_API_KEY", "OPENAI_API_KEY", "NANOMUSE_CONFIG"):
+    for var in ("DEEPSEEK_API_KEY", "OPENAI_API_KEY", "PEACOCK_MYTHOS_CONFIG"):
         monkeypatch.delenv(var, raising=False)
     monkeypatch.chdir(tmp_path)  # no ./config/config.toml here…
     monkeypatch.setattr(config_module, "DEFAULT_DATA_DIR", tmp_path / "home")  # …nor ~/.nanomuse/
-    monkeypatch.setenv("NANOMUSE_DATA_DIR", str(tmp_path / "data"))
-    monkeypatch.setenv("NANOMUSE_WORKSPACE", str(tmp_path / "ws"))
-    monkeypatch.setenv("NANOMUSE_LLM_BASE_URL", "http://localhost:11434/v1")
-    monkeypatch.setenv("NANOMUSE_LLM_MODEL", "qwen3:8b")
+    monkeypatch.setenv("PEACOCK_MYTHOS_DATA_DIR", str(tmp_path / "data"))
+    monkeypatch.setenv("PEACOCK_MYTHOS_WORKSPACE", str(tmp_path / "ws"))
+    monkeypatch.setenv("PEACOCK_MYTHOS_LLM_BASE_URL", "http://localhost:11434/v1")
+    monkeypatch.setenv("PEACOCK_MYTHOS_LLM_MODEL", "qwen3:8b")
     (tmp_path / "ws").mkdir()
 
     # a local model needs no key: everything checks out
@@ -68,14 +68,14 @@ def test_doctor_reports_the_setup_without_calling_the_model(tmp_path, monkeypatc
     assert "web search: DuckDuckGo (no key needed)" in out
 
     # a search provider without what it needs is a problem, said plainly
-    monkeypatch.setenv("NANOMUSE_SEARCH_PROVIDER", "brave")
+    monkeypatch.setenv("PEACOCK_MYTHOS_SEARCH_PROVIDER", "brave")
     out = plain(runner.invoke(app, ["doctor", "--no-model"]).output)
     assert "web search: Brave Search (no key) · searches fall back to DuckDuckGo" in out
     assert "connectors.search.provider = brave, but it is not configured" in out
-    monkeypatch.delenv("NANOMUSE_SEARCH_PROVIDER")
+    monkeypatch.delenv("PEACOCK_MYTHOS_SEARCH_PROVIDER")
 
     # a hosted endpoint without a key is a problem worth exit code 1
-    monkeypatch.setenv("NANOMUSE_LLM_BASE_URL", "https://api.deepseek.com")
+    monkeypatch.setenv("PEACOCK_MYTHOS_LLM_BASE_URL", "https://api.deepseek.com")
     result = runner.invoke(app, ["doctor", "--no-model"])
     out = plain(result.output)
     assert result.exit_code == 1, out
@@ -87,7 +87,7 @@ def test_doctor_reports_the_setup_without_calling_the_model(tmp_path, monkeypatc
 
 def test_the_report_prints_on_a_console_whose_code_page_is_not_utf8(tmp_path: Path) -> None:
     """A Chinese Windows console is code page 936, and the ✓ a report is made of is not in
-    GBK: `nanomuse doctor > report.txt` died with a UnicodeEncodeError before printing
+    GBK: `peacock-mythos doctor > report.txt` died with a UnicodeEncodeError before printing
     anything. ``PYTHONIOENCODING=gbk`` is that console on any machine, so this runs on CI."""
     import os
     import subprocess
@@ -103,7 +103,7 @@ def test_the_report_prints_on_a_console_whose_code_page_is_not_utf8(tmp_path: Pa
     (tmp_path / "ws").mkdir()
     env = {**os.environ, "PYTHONIOENCODING": "gbk", "PYTHONUTF8": "0", "NO_COLOR": "1"}
     result = subprocess.run(
-        [sys.executable, "-m", "nanomuse", "doctor", "--no-model", "--config", str(config)],
+        [sys.executable, "-m", "peacock-mythos", "doctor", "--no-model", "--config", str(config)],
         capture_output=True,
         text=True,
         encoding="utf-8",
@@ -118,7 +118,7 @@ def test_the_report_prints_on_a_console_whose_code_page_is_not_utf8(tmp_path: Pa
 def test_config_path_follows_the_data_dir_variable(tmp_path, monkeypatch):
     monkeypatch.chdir(tmp_path)
     monkeypatch.setattr(config_module, "DEFAULT_DATA_DIR", tmp_path / "home")
-    monkeypatch.setenv("NANOMUSE_DATA_DIR", str(tmp_path / "elsewhere"))
+    monkeypatch.setenv("PEACOCK_MYTHOS_DATA_DIR", str(tmp_path / "elsewhere"))
     out = plain(runner.invoke(app, ["config", "path"]).output)
     # rich wraps a long path (the macOS runner's temp dir) at 80 columns; compare without
     unwrapped = re.sub(r"\s", "", out)
@@ -150,8 +150,8 @@ def test_every_option_has_a_help_text():
 
 def test_doctor_names_config_keys_nothing_reads(tmp_path, monkeypatch):
     monkeypatch.chdir(tmp_path)
-    monkeypatch.setenv("NANOMUSE_DATA_DIR", str(tmp_path / "data"))
-    monkeypatch.setenv("NANOMUSE_WORKSPACE", str(tmp_path / "ws"))
+    monkeypatch.setenv("PEACOCK_MYTHOS_DATA_DIR", str(tmp_path / "data"))
+    monkeypatch.setenv("PEACOCK_MYTHOS_WORKSPACE", str(tmp_path / "ws"))
     (tmp_path / "ws").mkdir()
     cfg = tmp_path / "config.toml"
     cfg.write_text(
@@ -165,12 +165,12 @@ def test_doctor_names_config_keys_nothing_reads(tmp_path, monkeypatch):
 
 
 def test_triggers_commands(tmp_path, monkeypatch):
-    for var in ("DEEPSEEK_API_KEY", "OPENAI_API_KEY", "NANOMUSE_CONFIG"):
+    for var in ("DEEPSEEK_API_KEY", "OPENAI_API_KEY", "PEACOCK_MYTHOS_CONFIG"):
         monkeypatch.delenv(var, raising=False)
     monkeypatch.chdir(tmp_path)
     monkeypatch.setattr(config_module, "DEFAULT_DATA_DIR", tmp_path / "home")
-    monkeypatch.setenv("NANOMUSE_DATA_DIR", str(tmp_path / "data"))
-    monkeypatch.setenv("NANOMUSE_WORKSPACE", str(tmp_path / "ws"))
+    monkeypatch.setenv("PEACOCK_MYTHOS_DATA_DIR", str(tmp_path / "data"))
+    monkeypatch.setenv("PEACOCK_MYTHOS_WORKSPACE", str(tmp_path / "ws"))
     (tmp_path / "ws").mkdir()
 
     assert "no triggers" in plain(runner.invoke(app, ["triggers", "list"]).output)
@@ -211,8 +211,8 @@ def test_triggers_commands(tmp_path, monkeypatch):
     assert result.exit_code == 1 and "join the hub first" in plain(result.output)
     assert "no triggers" in plain(runner.invoke(app, ["triggers", "list"]).output)
 
-    from nanomuse.cloud import CLOUD_KEY
-    from nanomuse.vault import CredentialVault
+    from peacock_mythos.cloud import CLOUD_KEY
+    from peacock_mythos.vault import CredentialVault
 
     CredentialVault(tmp_path / "data" / "vault.enc", tmp_path / "data" / "vault.key").set(
         CLOUD_KEY, "cloud-key-for-the-test"
@@ -223,12 +223,12 @@ def test_triggers_commands(tmp_path, monkeypatch):
 
 
 def test_phone_trace_commands(tmp_path, monkeypatch):
-    for var in ("DEEPSEEK_API_KEY", "OPENAI_API_KEY", "NANOMUSE_CONFIG"):
+    for var in ("DEEPSEEK_API_KEY", "OPENAI_API_KEY", "PEACOCK_MYTHOS_CONFIG"):
         monkeypatch.delenv(var, raising=False)
     monkeypatch.chdir(tmp_path)
     monkeypatch.setattr(config_module, "DEFAULT_DATA_DIR", tmp_path / "home")
-    monkeypatch.setenv("NANOMUSE_DATA_DIR", str(tmp_path / "data"))
-    monkeypatch.setenv("NANOMUSE_WORKSPACE", str(tmp_path / "ws"))
+    monkeypatch.setenv("PEACOCK_MYTHOS_DATA_DIR", str(tmp_path / "data"))
+    monkeypatch.setenv("PEACOCK_MYTHOS_WORKSPACE", str(tmp_path / "ws"))
     (tmp_path / "ws").mkdir()
 
     assert "No phone traces yet" in plain(runner.invoke(app, ["phone", "traces"]).output)
@@ -284,9 +284,9 @@ def test_phone_trace_commands(tmp_path, monkeypatch):
 
 
 def test_config_show_masks_every_credential(tmp_path, monkeypatch):
-    from nanomuse.cli import mask_secrets
+    from peacock_mythos.cli import mask_secrets
 
-    monkeypatch.setenv("NANOMUSE_DATA_DIR", str(tmp_path / "data"))
+    monkeypatch.setenv("PEACOCK_MYTHOS_DATA_DIR", str(tmp_path / "data"))
     cfg = tmp_path / "config.toml"
     cfg.write_text(
         '[llm]\napi_key = "sk-chat-0123456789"\n'

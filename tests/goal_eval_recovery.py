@@ -25,10 +25,10 @@ from typing import Any
 from goal_eval_recovery_oracle import assess
 from goal_eval_recovery_policy import ScriptedPolicy
 
-from nanomuse.agent import MuseAgent
-from nanomuse.config import Settings
-from nanomuse.goals import evaluation as evaluation_core
-from nanomuse.goals.evaluation import (
+from peacock_mythos.agent import MuseAgent
+from peacock_mythos.config import Settings
+from peacock_mythos.goals import evaluation as evaluation_core
+from peacock_mythos.goals.evaluation import (
     EVALUATOR_VERSION,
     Contract,
     Criterion,
@@ -39,11 +39,11 @@ from nanomuse.goals.evaluation import (
     evaluate,
     observation,
 )
-from nanomuse.llm import MockLLM
-from nanomuse.schema import RiskLevel, ToolResult
-from nanomuse.sentinel import AuditLog, Sentinel
-from nanomuse.tools.base import BaseTool, CallAssessment, ToolCollection
-from nanomuse.ui import HeadlessUI
+from peacock_mythos.llm import MockLLM
+from peacock_mythos.schema import RiskLevel, ToolResult
+from peacock_mythos.sentinel import AuditLog, Sentinel
+from peacock_mythos.tools.base import BaseTool, CallAssessment, ToolCollection
+from peacock_mythos.ui import HeadlessUI
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parent
@@ -57,7 +57,7 @@ _LOOPBACK = {"127.0.0.1", "::1", "localhost"}
 
 def _is_loopback(address: object) -> bool:
     """Loopback is not the network: asyncio's proactor loop on Windows makes its self-pipe
-    from a loopback socket pair (``nanomuse.loopback``) before the suite runs a thing."""
+    from a loopback socket pair (``peacock_mythos.loopback``) before the suite runs a thing."""
     host = address[0] if isinstance(address, tuple) and address else address
     return host in _LOOPBACK
 

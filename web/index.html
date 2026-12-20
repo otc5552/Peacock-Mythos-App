@@ -11,7 +11,7 @@
       // light unless dark was chosen under Settings → Appearance (or "system"): applied
       // before the first paint so a dark choice does not flash white
       try {
-        var t = localStorage.getItem("nanomuse_theme") || "light";
+        var t = localStorage.getItem("peacock-mythos_theme") || "light";
         if (t === "system") t = matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
         document.documentElement.dataset.theme = t;
         if (t === "dark") document.querySelector('meta[name="theme-color"]').setAttribute("content", "#181819");

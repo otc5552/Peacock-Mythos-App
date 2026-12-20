@@ -456,7 +456,7 @@ internal fun BoundsTrackedBlock(
 @Composable
 internal fun InlineErrorBanner(error: String, onRetry: (() -> Unit)? = null) {
     val clipboard = LocalClipboardManager.current
-    // nanoMuse: keep a compact preview, and make the full error visible and copyable.
+    // Peacock Mythos: keep a compact preview, and make the full error visible and copyable.
     var showDetails by remember(error) { mutableStateOf(false) }
     val details = stringResource(R.string.nm_reach_details)
     if (showDetails) {
@@ -488,7 +488,7 @@ internal fun InlineErrorBanner(error: String, onRetry: (() -> Unit)? = null) {
         )
         Spacer(modifier = Modifier.width(8.dp))
         Text(
-            text = error.take(1024), // nanoMuse: only the full viewer lays out a large diagnostic
+            text = error.take(1024), // Peacock Mythos: only the full viewer lays out a large diagnostic
             color = Color(0xFFFF3B30),
             fontSize = 12.sp,
             lineHeight = 16.sp,
@@ -1079,7 +1079,7 @@ internal fun ThinkingBlock(block: AssistantBlock, isStreaming: Boolean, isLast: 
         // native TextView (selectable, scrollable) renders arbitrarily large
         // thinking text without the Compose `Text` measure freeze.
         if (overHardCap && showFullContent) {
-            ContentDetailsDialog( // nanoMuse: reuse the selectable full-text viewer
+            ContentDetailsDialog( // Peacock Mythos: reuse the selectable full-text viewer
                 title = "Deep Thinking",
                 content = block.content,
                 onDismiss = { showFullContent = false },
@@ -1095,7 +1095,7 @@ internal fun ThinkingBlock(block: AssistantBlock, isStreaming: Boolean, isLast: 
  * Compose `Text`, and stays selectable.
  */
 @Composable
-private fun ContentDetailsDialog(content: String, title: String, onCopy: (() -> Unit)? = null, onDismiss: () -> Unit) { // nanoMuse: also used by provider errors
+private fun ContentDetailsDialog(content: String, title: String, onCopy: (() -> Unit)? = null, onDismiss: () -> Unit) { // Peacock Mythos: also used by provider errors
     val textColor = MaterialTheme.colorScheme.onSurface
     androidx.compose.ui.window.Dialog(
         onDismissRequest = onDismiss,

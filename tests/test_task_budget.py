@@ -7,16 +7,16 @@ from typing import Any
 import pytest
 from pydantic import ValidationError
 
-from nanomuse.agent import MuseAgent
-from nanomuse.agent.context import fit_context
-from nanomuse.config import Settings, TaskBudgetSettings
-from nanomuse.llm import MockLLM
-from nanomuse.llm import budget as budgets
-from nanomuse.logger import logger
-from nanomuse.schema import AgentState, Function, LLMResponse, Message, Role, ToolCall, ToolResult
-from nanomuse.sentinel import AuditLog, Sentinel
-from nanomuse.tools.base import BaseTool, ToolCollection
-from nanomuse.ui import HeadlessUI
+from peacock_mythos.agent import MuseAgent
+from peacock_mythos.agent.context import fit_context
+from peacock_mythos.config import Settings, TaskBudgetSettings
+from peacock_mythos.llm import MockLLM
+from peacock_mythos.llm import budget as budgets
+from peacock_mythos.logger import logger
+from peacock_mythos.schema import AgentState, Function, LLMResponse, Message, Role, ToolCall, ToolResult
+from peacock_mythos.sentinel import AuditLog, Sentinel
+from peacock_mythos.tools.base import BaseTool, ToolCollection
+from peacock_mythos.ui import HeadlessUI
 
 
 class Counter(BaseTool):

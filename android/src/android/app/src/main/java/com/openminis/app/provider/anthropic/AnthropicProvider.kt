@@ -1,6 +1,6 @@
 package com.openminis.app.provider.anthropic
 
-import io.github.nanomuse.net.await // nanoMuse
+import io.github.peacockmythos.net.await // Peacock Mythos
 import android.util.Base64
 import com.openminis.app.data.model.AgentContentPart
 import com.openminis.app.data.model.AgentToolDefinition
@@ -82,7 +82,7 @@ class AnthropicProvider(
         // [T-android-stale-conn-retry-hang] Shared pool — see NetworkMonitor.
         // Network-transition eviction must reach provider connections.
         .connectionPool(com.openminis.app.network.NetworkMonitor.sharedLLMConnectionPool)
-        .proxyAuthenticator(io.github.nanomuse.net.OwnProviderProxy.authenticator) // nanoMuse: Settings → Network, a proxy with a password
+        .proxyAuthenticator(io.github.peacockmythos.net.OwnProviderProxy.authenticator) // Peacock Mythos: Settings → Network, a proxy with a password
         .build()
 
     override suspend fun sendMessageClamped(
@@ -96,7 +96,7 @@ class AnthropicProvider(
     ): LLMResponse = withContext(Dispatchers.IO) {
         val body = buildRequestBody(messages, systemPrompt, maxTokens, stream = false, temperature = temperature, imageParts = imageParts, tools = tools, thinkingLevel = thinkingLevel)
         val request = buildRequest(body.toString(), body)
-        // nanoMuse: cancelling a vision decision closes this call even while its body is being read.
+        // Peacock Mythos: cancelling a vision decision closes this call even while its body is being read.
         val responseBody = client.newCall(request).await { response ->
             val text = response.body?.string().orEmpty()
             if (!response.isSuccessful) throw mapHttpError(response.code, text)
@@ -299,11 +299,11 @@ class AnthropicProvider(
      */
     internal fun resolveSystemPrompt(userPrompt: String?): JSONArray? {
         if (isOAuth) {
-            // nanoMuse: read the Claude Code identifier only on the OAuth path; the public build leaves
+            // Peacock Mythos: read the Claude Code identifier only on the OAuth path; the public build leaves
             // it empty, and an API key never needs it (#333). An empty one refuses the send with a
             // provider error the chat shows as one sentence, instead of throwing out of the getter (#373)
-            val claudeCodePrefix = io.github.nanomuse.cloud.ClaudeSignIn.identifier
-            if (claudeCodePrefix.isEmpty()) throw LLMError.ProviderError(io.github.nanomuse.cloud.ClaudeSignIn.MISSING)
+            val claudeCodePrefix = io.github.peacockmythos.cloud.ClaudeSignIn.identifier
+            if (claudeCodePrefix.isEmpty()) throw LLMError.ProviderError(io.github.peacockmythos.cloud.ClaudeSignIn.MISSING)
             // Strip the prefix if the caller already prepended it; the tail is the real user prompt.
             val tail = when {
                 userPrompt == null -> ""
@@ -1048,10 +1048,10 @@ class AnthropicProvider(
     private fun mapHttpError(statusCode: Int, body: String, retryAfterHeader: String? = null): LLMError {
         if (statusCode == 401 || statusCode == 403) return LLMError.InvalidApiKey()
 
-        val errorObj = io.github.nanomuse.cloud.RelayRefusal.errorObject(body)
+        val errorObj = io.github.peacockmythos.cloud.RelayRefusal.errorObject(body)
         val errType = errorObj?.optString("type", "")?.trim()?.lowercase().orEmpty()
         val errCode = errorObj?.optString("code", "")?.trim()?.lowercase().orEmpty()
-        val retryAfterS = io.github.nanomuse.cloud.RelayRefusal.parseRetryAfterSeconds(errorObj, retryAfterHeader)
+        val retryAfterS = io.github.peacockmythos.cloud.RelayRefusal.parseRetryAfterSeconds(errorObj, retryAfterHeader)
 
         val message = try {
             val json = JSONObject(body)
@@ -1063,14 +1063,14 @@ class AnthropicProvider(
             "HTTP $statusCode: ${body.take(500)}"
         }
 
-        val isPermanentQuota = io.github.nanomuse.cloud.RelayRefusal.isPermanentQuotaText(body) ||
-            errCode in io.github.nanomuse.cloud.RelayRefusal.PERMANENT_QUOTA_CODES
+        val isPermanentQuota = io.github.peacockmythos.cloud.RelayRefusal.isPermanentQuotaText(body) ||
+            errCode in io.github.peacockmythos.cloud.RelayRefusal.PERMANENT_QUOTA_CODES
         if (statusCode == 429) {
             return LLMError.RateLimited(retryAfterS = retryAfterS, isPermanentQuota = isPermanentQuota)
         }
 
         val transientTypes = setOf("overloaded_error", "rate_limit_error", "api_error")
-        if (!isPermanentQuota && (errType in transientTypes || errCode in io.github.nanomuse.cloud.RelayRefusal.TRANSIENT_CODES)) {
+        if (!isPermanentQuota && (errType in transientTypes || errCode in io.github.peacockmythos.cloud.RelayRefusal.TRANSIENT_CODES)) {
             return LLMError.TransientError(message, retryAfterS = retryAfterS)
         }
 

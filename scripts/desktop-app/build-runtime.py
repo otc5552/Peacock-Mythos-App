@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
-"""Build the runtime nanoMuse Desktop carries for the hands: a one-folder PyInstaller build of
-`nanomuse` (serve, chat, the hub, this computer's screen and hands — `nanomuse mcp` is what the
+"""Build the runtime Peacock Mythos Desktop carries for the hands: a one-folder PyInstaller build of
+`peacock-mythos` (serve, chat, the hub, this computer's screen and hands — `peacock-mythos mcp` is what the
 desktop's preset points at) at harness/desktop/runtime/, where electron-builder picks it up as
 an extra resource.
 
@@ -9,7 +9,7 @@ an extra resource.
     python scripts/desktop-app/build-runtime.py --target build/runtime   # somewhere else
 
 Needs: the repository's Python environment with `pip install -e ".[hands]" pyinstaller`.
-The web app must already be built into nanomuse/server/static (it is committed).
+The web app must already be built into peacock_mythos/server/static (it is committed).
 """
 
 from __future__ import annotations
@@ -26,7 +26,7 @@ import time
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
-SPEC = ROOT / "scripts" / "desktop-app" / "nanomuse_runtime.spec"
+SPEC = ROOT / "scripts" / "desktop-app" / "peacock-mythos_runtime.spec"
 
 
 def _clear_dir(path: Path) -> None:
@@ -64,8 +64,8 @@ def build(target: Path) -> Path:
         str(SPEC),
         cwd=str(ROOT),
     )
-    built = DIST / "nanomuse"
-    exe = built / ("nanomuse.exe" if sys.platform == "win32" else "nanomuse")
+    built = DIST / "peacock-mythos"
+    exe = built / ("peacock_mythos.exe" if sys.platform == "win32" else "peacock-mythos")
     if not exe.exists():
         raise SystemExit(f"PyInstaller produced nothing at {exe}")
     shutil.rmtree(target, ignore_errors=True)
@@ -92,20 +92,20 @@ def check(exe: Path) -> None:
     for d in (home, cwd):
         _clear_dir(d)
     cwd.mkdir(parents=True)
-    env = dict(os.environ, NANOMUSE_DATA_DIR=str(home), PYTHONUTF8="1")
+    env = dict(os.environ, PEACOCK_MYTHOS_DATA_DIR=str(home), PYTHONUTF8="1")
     for key in (
         "OPENAI_API_KEY",
         "DASHSCOPE_API_KEY",
         "ANTHROPIC_API_KEY",
         "OPENAI_BASE_URL",
-        "NANOMUSE_WORKSPACE",
+        "PEACOCK_MYTHOS_WORKSPACE",
     ):
         env.pop(key, None)
     # A startup log can exceed a pipe's capacity before the server listens.
     # A regular file also lets the timeout read diagnostics without waiting for EOF.
     # the health check is a call to this machine: the environment's proxy has no part in it
     # (a machine behind one polled the proxy instead and never saw the runtime come up)
-    from nanomuse.local_http import local_open
+    from peacock_mythos.local_http import local_open
 
     with tempfile.TemporaryFile() as log:
         proc = subprocess.Popen(
@@ -169,7 +169,7 @@ def main() -> None:
     if not target.is_absolute():
         target = ROOT / target
     if args.check_only:
-        exe = target / ("nanomuse.exe" if sys.platform == "win32" else "nanomuse")
+        exe = target / ("peacock_mythos.exe" if sys.platform == "win32" else "peacock-mythos")
     else:
         exe = build(target)
     if args.check or args.check_only:

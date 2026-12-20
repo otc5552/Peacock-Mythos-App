@@ -132,8 +132,8 @@ class BackupImporter(
         onProgress: ((String) -> Unit)?,
         onCount: ((Progress) -> Unit)?,
     ): Report {
-        // nanoMuse: recover before touching another category.
-        val recovered = io.github.nanomuse.backup.AndroidRestoreRecovery.recover(context)
+        // Peacock Mythos: recover before touching another category.
+        val recovered = io.github.peacockmythos.backup.AndroidRestoreRecovery.recover(context)
         app?.providerRepositoryOrNull?.awaitConfigLoaded()
         if ("providers" in recovered) app?.providerRepositoryOrNull?.reloadAfterRestoreRecovery()
         if ("environment_variables" in recovered) app?.envVarRepository?.reloadAfterRestoreRecovery()
@@ -208,8 +208,8 @@ class BackupImporter(
                 val report0: (Int) -> Unit = { done ->
                     onCount?.invoke(Progress(category.key, done, total))
                 }
-                // nanoMuse: snapshot before the category writes.
-                val protected = io.github.nanomuse.backup.AndroidRestoreRecovery.begin(context, category.key)
+                // Peacock Mythos: snapshot before the category writes.
+                val protected = io.github.peacockmythos.backup.AndroidRestoreRecovery.begin(context, category.key)
                 val categoryReport = try {
                     when (category) {
                         BackupCategory.CHATS -> importChats(work, fileIndex, report0)
@@ -225,13 +225,13 @@ class BackupImporter(
                     AppLogger.error(TAG, "[Restore] category ${category.key} failed: ${e.message}")
                     CategoryReport(category.key, failed = e.message ?: e.toString())
                 }
-                // nanoMuse: preserve successful categories, recover a failed category.
+                // Peacock Mythos: preserve successful categories, recover a failed category.
                 if (protected) {
                     if (categoryReport?.failed != null) {
-                        io.github.nanomuse.backup.AndroidRestoreRecovery.recover(context)
+                        io.github.peacockmythos.backup.AndroidRestoreRecovery.recover(context)
                         if (category == BackupCategory.PROVIDERS) app?.providerRepositoryOrNull?.reloadAfterRestoreRecovery()
                         if (category == BackupCategory.ENVIRONMENT_VARIABLES) app?.envVarRepository?.reloadAfterRestoreRecovery()
-                    } else io.github.nanomuse.backup.AndroidRestoreRecovery.complete(context, category.key)
+                    } else io.github.peacockmythos.backup.AndroidRestoreRecovery.complete(context, category.key)
                 }
                 categoryReport?.let {
                     report.categories.add(it)

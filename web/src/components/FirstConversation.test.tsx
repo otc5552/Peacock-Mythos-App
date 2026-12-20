@@ -6,7 +6,7 @@ import { NamingCard } from "./FirstConversation";
 
 (globalThis as Record<string, unknown>).IS_REACT_ACT_ENVIRONMENT = true;
 
-// The chooser must not depend on the model repeating a typed name in a `nanomuse-naming`
+// The chooser must not depend on the model repeating a typed name in a `peacock-mythos-naming`
 // block: "Something else" opens an input on the card and confirming goes straight to
 // onPick, the same path a chip takes.
 

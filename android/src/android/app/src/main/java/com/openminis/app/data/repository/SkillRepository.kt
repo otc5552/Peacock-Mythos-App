@@ -44,7 +44,7 @@ class SkillRepository(private val context: Context) {
         private const val TAG = "SkillRepository"
         private const val DB_NAME = "skills.db"
         private const val DB_VERSION = 3
-        // nanoMuse: model discovery limits and YAML parsing live in SkillDocuments.
+        // Peacock Mythos: model discovery limits and YAML parsing live in SkillDocuments.
         private const val NORMALIZE_THRESHOLD = 1000.0
 
         /** [T-android-skill-export] How long an exported zip stays on disk
@@ -95,8 +95,8 @@ class SkillRepository(private val context: Context) {
         /** Cumulative read count of this skill's SKILL.md; normalized to 0–100 after exceeding 1000. */
         val useCount: Double = 0.0,
     ) {
-        // nanoMuse: app-managed skills can be disabled or exported, not edited in place.
-        val isReadOnly: Boolean get() = !io.github.nanomuse.skills.BundledSkills.canEdit(importSource.value)
+        // Peacock Mythos: app-managed skills can be disabled or exported, not edited in place.
+        val isReadOnly: Boolean get() = !io.github.peacockmythos.skills.BundledSkills.canEdit(importSource.value)
     }
 
     enum class UsageFrequency { NEVER, LOW, REGULAR, HIGH }
@@ -140,7 +140,7 @@ class SkillRepository(private val context: Context) {
 
     // -- CRUD --
 
-    // nanoMuse: imports retain their original SKILL.md instead of dropping unrecognized metadata.
+    // Peacock Mythos: imports retain their original SKILL.md instead of dropping unrecognized metadata.
     fun add(name: String, description: String, body: String, version: String = "1.0.0", source: ImportSource = ImportSource.FILE, sourceURL: String? = null, sourceContent: String? = null): Skill? {
         val id = slugify(name)
         if (id.isBlank()) return null
@@ -157,43 +157,43 @@ class SkillRepository(private val context: Context) {
         )
 
         insertDb(skill)
-        writeSkillMd(skill, sourceContent) // nanoMuse: retain full imported source.
+        writeSkillMd(skill, sourceContent) // Peacock Mythos: retain full imported source.
         _skills.value = _skills.value + skill
         Log.i(TAG, "Added skill: ${skill.id}")
         return skill
     }
 
-    // nanoMuse: full-content updates keep unknown YAML fields and update the stored version.
+    // Peacock Mythos: full-content updates keep unknown YAML fields and update the stored version.
     fun update(id: String, name: String? = null, description: String? = null, body: String? = null, version: String? = null, sourceContent: String? = null): Boolean {
         val current = _skills.value.find { it.id == id } ?: return false
-        if (current.isReadOnly) return false // nanoMuse: protect bundled metadata and content.
+        if (current.isReadOnly) return false // Peacock Mythos: protect bundled metadata and content.
         val updated = current.copy(
             name = name ?: current.name,
             description = description ?: current.description,
-            version = version ?: current.version, // nanoMuse: file and URL updates carry their version.
+            version = version ?: current.version, // Peacock Mythos: file and URL updates carry their version.
             body = body ?: current.body,
             updatedAt = System.currentTimeMillis(),
         )
 
-        // nanoMuse: malformed legacy frontmatter must fail before changing saved metadata.
+        // Peacock Mythos: malformed legacy frontmatter must fail before changing saved metadata.
         val prepared = prepareSkillMd(updated, sourceContent, preserveBody = body == null) ?: return false
         db.execSQL(
             "UPDATE skills SET name=?, description=?, version=?, updated_at=? WHERE id=?",
             arrayOf<Any>(updated.name, updated.description, updated.version, updated.updatedAt, id)
         )
-        writeSkillMd(updated, sourceContent, prepared) // nanoMuse: render errors were checked before the DB update.
+        writeSkillMd(updated, sourceContent, prepared) // Peacock Mythos: render errors were checked before the DB update.
         _skills.value = _skills.value.map { if (it.id == id) updated else it }
         return true
     }
 
-    // nanoMuse: replacing source keeps the existing ID, enablement and session overrides.
+    // Peacock Mythos: replacing source keeps the existing ID, enablement and session overrides.
     fun updateFromContent(id: String, content: String): Boolean {
         val parsed = parseSkillMd(content) ?: return false
         return update(id, parsed.name, parsed.description, parsed.body, parsed.version, content)
     }
 
     fun delete(id: String) {
-        if (_skills.value.find { it.id == id }?.isReadOnly == true) return // nanoMuse: keep app-managed skills.
+        if (_skills.value.find { it.id == id }?.isReadOnly == true) return // Peacock Mythos: keep app-managed skills.
         db.execSQL("DELETE FROM skills WHERE id=?", arrayOf(id))
         db.execSQL("DELETE FROM session_skill_overrides WHERE skill_id=?", arrayOf(id))
         val dir = File(skillsDir, id)
@@ -255,12 +255,12 @@ class SkillRepository(private val context: Context) {
 
     /**
      * Build the system-prompt fragment that makes skills discoverable.
-     * nanoMuse: disclose all enabled descriptions, with a Unicode-safe 1024-character limit.
+     * Peacock Mythos: disclose all enabled descriptions, with a Unicode-safe 1024-character limit.
      * Full instructions stay on disk until the model chooses a skill.
      * Returns null when the session has no enabled skills.
      */
-    // nanoMuse: use the same discovery renderer as the import regression tests.
-    fun skillPromptFragment(sessionId: String): String? = io.github.nanomuse.skills.SkillDocuments.prompt(
+    // Peacock Mythos: use the same discovery renderer as the import regression tests.
+    fun skillPromptFragment(sessionId: String): String? = io.github.peacockmythos.skills.SkillDocuments.prompt(
         _skills.value.filter { isEnabledForSession(it.id, sessionId) },
     )
 
@@ -344,7 +344,7 @@ class SkillRepository(private val context: Context) {
         if (id.isNotBlank() && _skills.value.any { it.id == id }) {
             // Replace existing: update in place so URL updates refresh contents.
             val current = _skills.value.first { it.id == id }
-            if (current.isReadOnly) return null // nanoMuse: imports must not replace an app-managed skill.
+            if (current.isReadOnly) return null // Peacock Mythos: imports must not replace an app-managed skill.
             val replaced = current.copy(
                 name = parsed.name,
                 description = parsed.description,
@@ -362,7 +362,7 @@ class SkillRepository(private val context: Context) {
                     replaced.updatedAt, id
                 )
             )
-            writeSkillMd(replaced, content) // nanoMuse: preserve unknown frontmatter and original formatting.
+            writeSkillMd(replaced, content) // Peacock Mythos: preserve unknown frontmatter and original formatting.
             _skills.value = _skills.value.map { if (it.id == id) replaced else it }
             return replaced
         }
@@ -373,7 +373,7 @@ class SkillRepository(private val context: Context) {
             version = parsed.version,
             source = source,
             sourceURL = sourceURL,
-            sourceContent = content, // nanoMuse: a new import preserves the same source as a replacement.
+            sourceContent = content, // Peacock Mythos: a new import preserves the same source as a replacement.
         )
     }
 
@@ -544,7 +544,7 @@ class SkillRepository(private val context: Context) {
             // Older imports (pre-fix) never persisted the source URL. Users need
             // to re-import the skill from Minis Skills so the URL gets saved.
             return@withContext UpdateResult.Failure(
-                "No source URL on file. Re-import this skill from nanoMuse Skills to enable updates."
+                "No source URL on file. Re-import this skill from Peacock Mythos Skills to enable updates."
             )
         }
 
@@ -559,7 +559,7 @@ class SkillRepository(private val context: Context) {
         val parsed = parseSkillMd(content)
             ?: return@withContext UpdateResult.Failure("Downloaded SKILL.md is not valid (missing YAML frontmatter or 'name:' field)")
 
-        // nanoMuse: replace full source so license, tools and metadata survive URL updates.
+        // Peacock Mythos: replace full source so license, tools and metadata survive URL updates.
         val ok = updateFromContent(skillId, content)
         if (!ok) return@withContext UpdateResult.Failure("Failed to write updated skill")
 
@@ -721,7 +721,7 @@ class SkillRepository(private val context: Context) {
      */
     fun rescanFromDisk(skillId: String): Skill? {
         val current = _skills.value.find { it.id == skillId } ?: return null
-        if (current.isReadOnly) return current // nanoMuse: only the bundled updater refreshes app-managed content.
+        if (current.isReadOnly) return current // Peacock Mythos: only the bundled updater refreshes app-managed content.
         val file = File(File(skillsDir, skillId), "SKILL.md")
         if (!file.exists()) {
             // [T-android-skill-orphan-db-row] A rescan that finds nothing on
@@ -759,10 +759,10 @@ class SkillRepository(private val context: Context) {
      */
     fun renameSkill(skillId: String, newName: String): Boolean {
         val current = _skills.value.find { it.id == skillId } ?: return false
-        if (current.isReadOnly) return false // nanoMuse: all rename entry points keep bundled names intact.
+        if (current.isReadOnly) return false // Peacock Mythos: all rename entry points keep bundled names intact.
         val trimmed = newName.trim()
         if (trimmed.isBlank()) return false
-        // nanoMuse: quote a renamed value and retain the rest of the imported frontmatter.
+        // Peacock Mythos: quote a renamed value and retain the rest of the imported frontmatter.
         if (!writeSkillMd(current.copy(name = trimmed), preserveBody = true)) return false
         val refreshed = current.copy(name = trimmed, updatedAt = System.currentTimeMillis())
         db.execSQL(
@@ -783,7 +783,7 @@ class SkillRepository(private val context: Context) {
 
     /** Write an arbitrary file inside a skill's directory. Creates parents. */
     fun writeSkillFile(skillId: String, relativePath: String, content: String): Boolean {
-        if (_skills.value.find { it.id == skillId }?.isReadOnly == true) return false // nanoMuse: protect bundled resources.
+        if (_skills.value.find { it.id == skillId }?.isReadOnly == true) return false // Peacock Mythos: protect bundled resources.
         if (relativePath.contains("..")) return false
         val file = File(File(skillsDir, skillId), relativePath)
         file.parentFile?.mkdirs()
@@ -1083,19 +1083,19 @@ class SkillRepository(private val context: Context) {
 
     private fun installBundledSkills() {
         val bundledId = "skill-creator"
-        val bundledVersion = io.github.nanomuse.skills.BundledSkills.CREATOR_VERSION // nanoMuse: content revision.
+        val bundledVersion = io.github.peacockmythos.skills.BundledSkills.CREATOR_VERSION // Peacock Mythos: content revision.
         val existing = _skills.value.find { it.id == bundledId }
 
         // Skip if local version is same or newer
         if (existing != null && existing.version >= bundledVersion) return
-        if (existing != null && !existing.isReadOnly) return // nanoMuse: preserve a user's same-name skill.
+        if (existing != null && !existing.isReadOnly) return // Peacock Mythos: preserve a user's same-name skill.
 
-        // nanoMuse: the packaged guide is generated from the runtime's shared skill.
-        val parsed = parseSkillMd(io.github.nanomuse.skills.BundledSkills.creator(context)) ?: return
+        // Peacock Mythos: the packaged guide is generated from the runtime's shared skill.
+        val parsed = parseSkillMd(io.github.peacockmythos.skills.BundledSkills.creator(context)) ?: return
         if (existing != null) {
             // Upgrade existing
-            // nanoMuse: update only app-owned text while preserving enablement and usage state.
-            val updated = io.github.nanomuse.skills.BundledSkills.creatorUpdate(
+            // Peacock Mythos: update only app-owned text while preserving enablement and usage state.
+            val updated = io.github.peacockmythos.skills.BundledSkills.creatorUpdate(
                 existing, parsed.description, parsed.body, System.currentTimeMillis(),
             ) ?: return
             db.execSQL(
@@ -1112,7 +1112,7 @@ class SkillRepository(private val context: Context) {
                 description = parsed.description,
                 body = parsed.body,
                 source = ImportSource.BUNDLED,
-                version = bundledVersion, // nanoMuse: persist the installed content revision on first install.
+                version = bundledVersion, // Peacock Mythos: persist the installed content revision on first install.
             )
             Log.i(TAG, "Installed bundled skill: $bundledId (v$bundledVersion)")
         }
@@ -1229,10 +1229,10 @@ class SkillRepository(private val context: Context) {
             // BLANK here, never at that literal. The check below is written
             // against blankness for that reason; adding the iOS literal would
             // be matching a value this platform cannot produce.
-            val nameStale = name.isBlank() || io.github.nanomuse.skills.SkillDocuments.isQuoted(name) // nanoMuse: heal legacy quoted scalars.
+            val nameStale = name.isBlank() || io.github.peacockmythos.skills.SkillDocuments.isQuoted(name) // Peacock Mythos: heal legacy quoted scalars.
             val descStale = description == ">" || description == "|" || description.isBlank() ||
-                io.github.nanomuse.skills.SkillDocuments.isQuoted(description) // nanoMuse: heal legacy quoted scalars.
-            val versionStale = version.isBlank() || io.github.nanomuse.skills.SkillDocuments.isQuoted(version) // nanoMuse
+                io.github.peacockmythos.skills.SkillDocuments.isQuoted(description) // Peacock Mythos: heal legacy quoted scalars.
+            val versionStale = version.isBlank() || io.github.peacockmythos.skills.SkillDocuments.isQuoted(version) // Peacock Mythos
             if (descStale || nameStale || versionStale) {
                 val skillMd = File(skillsDir, "$id/SKILL.md")
                 if (skillMd.exists()) {
@@ -1260,7 +1260,7 @@ class SkillRepository(private val context: Context) {
                             name = reparsed.name
                             changed = true
                         }
-                        if (versionStale && reparsed.version != version) { // nanoMuse
+                        if (versionStale && reparsed.version != version) { // Peacock Mythos
                             version = reparsed.version
                             changed = true
                         }
@@ -1330,10 +1330,10 @@ class SkillRepository(private val context: Context) {
         )
     }
 
-    // nanoMuse: edits retain existing unknown fields; imports are saved verbatim.
+    // Peacock Mythos: edits retain existing unknown fields; imports are saved verbatim.
     private fun prepareSkillMd(skill: Skill, sourceContent: String? = null, preserveBody: Boolean = false): String? = try {
         val file = File(File(skillsDir, skill.id), "SKILL.md")
-        io.github.nanomuse.skills.SkillDocuments.render(
+        io.github.peacockmythos.skills.SkillDocuments.render(
             skill,
             previousContent = if (sourceContent == null) file.takeIf { it.isFile }?.readText() else null,
             importedContent = sourceContent,
@@ -1341,7 +1341,7 @@ class SkillRepository(private val context: Context) {
         )
     } catch (_: Exception) { null }
 
-    // nanoMuse: reject invalid legacy YAML without destroying the source or changing the DB.
+    // Peacock Mythos: reject invalid legacy YAML without destroying the source or changing the DB.
     private fun writeSkillMd(skill: Skill, sourceContent: String? = null, preparedContent: String? = null, preserveBody: Boolean = false): Boolean {
         val content = preparedContent ?: prepareSkillMd(skill, sourceContent, preserveBody) ?: return false
         val dir = File(skillsDir, skill.id)
@@ -1364,7 +1364,7 @@ class SkillRepository(private val context: Context) {
         val body: String,
     )
 
-    // nanoMuse: safe, bounded YAML supports quoted scalars and nested metadata without
+    // Peacock Mythos: safe, bounded YAML supports quoted scalars and nested metadata without
     // letting child keys replace top-level name, description or version.
     /**
      * Public re-exposure for the "Update from File" UI. Same parser, same
@@ -1374,11 +1374,11 @@ class SkillRepository(private val context: Context) {
      */
     fun parseSkillMdPublic(content: String): ParsedSkill? = parseSkillMd(content)
 
-    // nanoMuse: one frontmatter parser for imports, updates and rescans.
-    private fun parseSkillMd(content: String): ParsedSkill? = io.github.nanomuse.skills.SkillDocuments.parse(content)
+    // Peacock Mythos: one frontmatter parser for imports, updates and rescans.
+    private fun parseSkillMd(content: String): ParsedSkill? = io.github.peacockmythos.skills.SkillDocuments.parse(content)
 
-    // nanoMuse: keep skill directory identifiers consistent across import paths.
-    private fun slugify(name: String): String = io.github.nanomuse.skills.SkillDocuments.id(name)
+    // Peacock Mythos: keep skill directory identifiers consistent across import paths.
+    private fun slugify(name: String): String = io.github.peacockmythos.skills.SkillDocuments.id(name)
 
     private fun escapeXml(text: String): String =
         text.replace("&", "&amp;")
@@ -1428,4 +1428,4 @@ class SkillRepository(private val context: Context) {
     }
 }
 
-// nanoMuse: skill-creator content lives in assets/nanomuse/skill-creator.md.
+// Peacock Mythos: skill-creator content lives in assets/nanomuse/skill-creator.md.

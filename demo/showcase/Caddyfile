@@ -1,7 +1,7 @@
 # The showcase's front door. Two names:
 #
-#   SITE_HOST         the page around the phone (/, with MobileGym + the nanoMuse app at
-#                     /phone.html), plus /api/demo/*, /api/trial* and /llm/trial/*; nanoMuse
+#   SITE_HOST         the page around the phone (/, with MobileGym + the Peacock Mythos app at
+#                     /phone.html), plus /api/demo/*, /api/trial* and /llm/trial/*; Peacock Mythos
 #                     Web's /web/ and /api/web/* are the project site's (mirror/nanomuse.cn.caddy)
 #   *.SESSION_DOMAIN  one hostname per visitor session, everything relayed to the gateway
 #

@@ -101,7 +101,7 @@ fun ScheduledTaskEditScreen(
     var prompt by remember { mutableStateOf("") }
     var repeatMode by remember { mutableStateOf(ScheduledRepeatMode.DAILY) }
     var customDays by remember { mutableStateOf<Set<Int>>(emptySet()) }
-    // nanoMuse: [GH#557] every time of day the task fires at, earliest
+    // Peacock Mythos: [GH#557] every time of day the task fires at, earliest
     // first; the first is the primary time, the rest are additional times.
     var times by remember { mutableStateOf<List<Pair<Int, Int>>>(listOf(9 to 0)) }
     var enabled by remember { mutableStateOf(true) }
@@ -133,7 +133,7 @@ fun ScheduledTaskEditScreen(
         prompt = existing.prompt
         repeatMode = existing.repeatMode
         customDays = existing.customDays
-        // nanoMuse: [GH#557]
+        // Peacock Mythos: [GH#557]
         times = existing.timesOfDay
         enabled = existing.enabled
         createdAt = existing.createdAt
@@ -206,7 +206,7 @@ fun ScheduledTaskEditScreen(
 
     Scaffold(
         topBar = {
-            io.github.nanomuse.ui.muse.MuseTopAppBar( // nanoMuse: Muse's bar (drop-in for TopAppBar)
+            io.github.peacockmythos.ui.muse.MuseTopAppBar( // Peacock Mythos: Muse's bar (drop-in for TopAppBar)
                 title = {
                     Text(
                         stringResource(
@@ -367,7 +367,7 @@ private fun EditFormBody(
 ) {
     // [T-android-scheduled-tasks-full] Compact time entry (TimeInput keyboard,
     // not the full clock dial — the user asked for the compact mode).
-    // nanoMuse: [GH#557] the inline input still edits the FIRST time, as
+    // Peacock Mythos: [GH#557] the inline input still edits the FIRST time, as
     // before; the rows in the Time section below edit the rest, and this
     // effect carries them through untouched.
     val firstTime = times.firstOrNull() ?: (9 to 0)
@@ -378,7 +378,7 @@ private fun EditFormBody(
         onTimesChange(listOf(timeState.hour to timeState.minute) + times.drop(1))
     }
 
-    // nanoMuse: [GH#557] index into times of the row the time dialog edits;
+    // Peacock Mythos: [GH#557] index into times of the row the time dialog edits;
     // -1 is the row the "+" adds, null is no dialog.
     var timeDialogIndex by remember { mutableStateOf<Int?>(null) }
     var showSessionPicker by remember { mutableStateOf(false) }
@@ -446,7 +446,7 @@ private fun EditFormBody(
             SectionLabel(stringResource(R.string.scheduled_task_field_time))
             Spacer(Modifier.height(8.dp))
             TimeInput(state = timeState)
-            // nanoMuse: [GH#557] one row per further time; every row shares
+            // Peacock Mythos: [GH#557] one row per further time; every row shares
             // the repeat and days below. Tapping a row re-picks it in the
             // time dialog; the ✕ removes it in one tap, and removing the
             // last one leaves just the single time above, as before.
@@ -471,7 +471,7 @@ private fun EditFormBody(
                     }
                 }
             }
-            // nanoMuse: [GH#557] the "+" of the request: one more time row.
+            // Peacock Mythos: [GH#557] the "+" of the request: one more time row.
             Row(
                 verticalAlignment = Alignment.CenterVertically,
                 modifier = Modifier
@@ -706,7 +706,7 @@ private fun EditFormBody(
             onEndDateChange(it); showEndPicker = false
         }
     }
-    // nanoMuse: [GH#557] the time dialog for an additional-times row (an
+    // Peacock Mythos: [GH#557] the time dialog for an additional-times row (an
     // index into times) or for the row the "+" adds (index -1, starting
     // from the last time so the new row is a nudge away).
     timeDialogIndex?.let { index ->
@@ -838,7 +838,7 @@ private fun MessagePickerDialog(
     )
 }
 
-// nanoMuse: [GH#557] pick one time of day for an additional-times row.
+// Peacock Mythos: [GH#557] pick one time of day for an additional-times row.
 // Same compact TimeInput as the main field, in the dialog shape DateDialog
 // uses below.
 @OptIn(ExperimentalMaterial3Api::class)
@@ -905,7 +905,7 @@ private fun buildTask(
     id: String?,
     label: String,
     prompt: String,
-    times: List<Pair<Int, Int>>, // nanoMuse: [GH#557] was hour/minute
+    times: List<Pair<Int, Int>>, // Peacock Mythos: [GH#557] was hour/minute
     repeatMode: ScheduledRepeatMode,
     customDays: Set<Int>,
     enabled: Boolean,
@@ -942,7 +942,7 @@ private fun buildTask(
             } else null
         }.getOrNull()
     }
-    // nanoMuse: [GH#557] the first time is the primary one; a row the user
+    // Peacock Mythos: [GH#557] the first time is the primary one; a row the user
     // set twice collapses, and an emptied list falls back to 09:00.
     val cleanTimes = times.distinct().ifEmpty { listOf(9 to 0) }
     return ScheduledTask(

@@ -1,4 +1,4 @@
-/* nanoMuse phone public source readers. Native code performs each bounded GET. */
+/* Peacock Mythos phone public source readers. Native code performs each bounded GET. */
 (function (global) {
   "use strict";
 

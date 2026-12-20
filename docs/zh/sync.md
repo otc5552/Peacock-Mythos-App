@@ -1,6 +1,6 @@
 # 手机数据保存在哪里，归哪个账号 {#手机上留着什么-又是谁的}
 
-手机和平板可能由家人共用，也可能转交他人，测试时还会切换账号。本页逐项列出 nanoMuse 手机 App 保存的数据、保存位置和归属，并说明退出登录、切换账号、删除账号、重新安装时如何处理。数据可能属于账号、属于设备，或不属于任何账号。这套规则是 0.1.40 引入的约定 C12。0.1.39 的 C10 只规定了对话的归属，见 [every-device.md](every-device.md#whose-conversations-a-device-shows)。
+手机和平板可能由家人共用，也可能转交他人，测试时还会切换账号。本页逐项列出 Peacock Mythos 手机 App 保存的数据、保存位置和归属，并说明退出登录、切换账号、删除账号、重新安装时如何处理。数据可能属于账号、属于设备，或不属于任何账号。这套规则是 0.1.40 引入的约定 C12。0.1.39 的 C10 只规定了对话的归属，见 [every-device.md](every-device.md#whose-conversations-a-device-shows)。
 
 ## 规则 {#the-rule}
 
@@ -15,13 +15,13 @@
 ## Android {#android}
 
 
-以下路径均位于 App 私有的 `files/` 目录内。未特别注明的偏好设置保存在 `nanomuse` SharedPreferences 文件中，SharedPreferences 是 Android 保存少量设置的机制。表中的「删除」表示移除本地数据；「单独保存」表示移到 `minis-global/nanomuse/accounts/<key>/`，同一账号重新登录时恢复；「保留」表示不改动。「key 被拒」一列中，斜线前对应 `bad_key` 或其他 `401`，斜线后对应 `account_deleted`。
+以下路径均位于 App 私有的 `files/` 目录内。未特别注明的偏好设置保存在 `peacock-mythos` SharedPreferences 文件中，SharedPreferences 是 Android 保存少量设置的机制。表中的「删除」表示移除本地数据；「单独保存」表示移到 `minis-global/nanomuse/accounts/<key>/`，同一账号重新登录时恢复；「保留」表示不改动。「key 被拒」一列中，斜线前对应 `bad_key` 或其他 `401`，斜线后对应 `account_deleted`。
 
 | 状态 | 位置 | 属于谁 | 退出登录（保留关 / 开） | 切换 | key 被拒（`bad_key` / `account_deleted`） | 删除账号 | 重装 |
 |---|---|---|---|---|---|---|---|
-| 聊天、消息、附件、屏幕操作轨迹 | 上游的 `minis.db`、`minis-sessions/<id>/` | 账号（`nanomuse_sync.db` → `session_owners` 里的归属记录） | 删除 / 保留并隐藏 | 同退出登录，然后显示新账号的 | 保留并隐藏 / 删除 | 删除 | 删除（不参与设备备份） |
+| 聊天、消息、附件、屏幕操作轨迹 | 上游的 `minis.db`、`minis-sessions/<id>/` | 账号（`peacock-mythos_sync.db` → `session_owners` 里的归属记录） | 删除 / 保留并隐藏 | 同退出登录，然后显示新账号的 | 保留并隐藏 / 删除 | 删除 | 删除（不参与设备备份） |
 | 未登录时创建的聊天 | 同上 | 无（`""`） | 登录期间单独保存，退出登录后恢复 | 单独保存 | 恢复 / 恢复 | 保留 | 删除 |
-| 同步映射（cid、游标、已知 mid） | `nanomuse_sync.db` | 账号 | 随聊天删除 / 保留 | 为原账号保留 | 保留 / 删除 | 删除 | 删除 |
+| 同步映射（cid、游标、已知 mid） | `peacock-mythos_sync.db` | 账号 | 随聊天删除 / 保留 | 为原账号保留 | 保留 / 删除 | 删除 | 删除 |
 | 智能体记忆（SOUL.md、USER.md、GLOBAL.md、日记） | `minis-global/memory/` | 账号 | 删除 / 单独保存 | 单独保存；恢复新账号的数据，无数据则为空 | 单独保存 / 删除 | 删除 | 删除 |
 | 动态内容和偏好 | `minis-global/nanomuse/feed/`、`feed-preferences.md` | 账号 | 删除 / 单独保存 | 单独保存 | 单独保存 / 删除 | 删除 | 删除 |
 | 目标 | `minis-global/nanomuse/goals.json` | 账号 | 删除 / 单独保存 | 单独保存 | 单独保存 / 删除 | 删除 | 删除 |
@@ -29,13 +29,13 @@
 | 形象 | `minis-global/nanomuse/avatar/` | 账号（中继的资料里也有） | 删除 / 单独保存 | 单独保存 | 单独保存 / 删除 | 删除 | 删除 |
 | 共享工作区 | `minis-global/shared/` | 账号 | 删除 / 单独保存 | 单独保存 | 单独保存 / 删除 | 删除 | 删除 |
 | 主要聊天、第一场对话、动态开关 | 偏好项 `main_chat.*`、`first_conversation.*`、`feed.*` | 账号 | 删除 / 单独保存（`prefs.json`） | 单独保存 | 单独保存 / 删除 | 删除 | 删除 |
-| 中继 key、账号 id、额度、模型 | 服务商存储（key 加密）、偏好项 `cloud.*` 和 `nanomuse` 里的账号行 | 账号 | 删除 | 替换 | 删除 / 删除 | 删除 | 删除 |
+| 中继 key、账号 id、额度、模型 | 服务商存储（key 加密）、偏好项 `cloud.*` 和 `peacock-mythos` 里的账号行 | 账号 | 删除 | 替换 | 删除 / 删除 | 删除 | 删除 |
 | 设备名和在 hub 的连接状态 | `minis_device_identity`、偏好项 `hub.*` | 设备 | 保留 | 保留 | 保留 / 保留 | 保留 | 新身份 |
 | 记住的授权 | `minis-global/nanomuse/grants.json` | 设备 | 保留（按聊天的：随聊天删除） | 保留 | 保留 / 保留（按聊天的：随聊天删除） | 保留 | 删除 |
 | 自己的服务商和 key、外观、手、语言 | 上游的存储 | 设备 | 保留 | 保留 | 保留 / 保留 | 保留 | 删除 |
 | 点子 | App 资源 | 无 | — | — | — | — | — |
 
-代码位置：`io.github.nanomuse.account.AccountScope` 定义规则并有单元测试；`AccountData` 通过 `reconcile`、`leave`、`enter` 应用规则；`SyncEntities.kt` 中的 `session_owners` 表保存归属；`ConversationSync.hidden` 决定各列表要隐藏哪些聊天。创建和启动时的接入点位于 `ChatRepository.createSession` 与 `MinisApp`，退出确认面板位于 `CloudAccountScreen`。
+代码位置：`io.github.peacockmythos.account.AccountScope` 定义规则并有单元测试；`AccountData` 通过 `reconcile`、`leave`、`enter` 应用规则；`SyncEntities.kt` 中的 `session_owners` 表保存归属；`ConversationSync.hidden` 决定各列表要隐藏哪些聊天。创建和启动时的接入点位于 `ChatRepository.createSession` 与 `MinisApp`，退出确认面板位于 `CloudAccountScreen`。
 
 ## iPhone 和 iPad {#iphone-and-ipad}
 
@@ -44,25 +44,25 @@
 
 | 状态 | 位置 | 属于谁 | 退出登录（保留关 / 开） | 切换 | key 被拒（`bad_key` / `account_deleted`） | 删除账号 | 重装 |
 |---|---|---|---|---|---|---|---|
-| 聊天、消息、媒体 | 上游的 SQLite 存储 | 账号（`nanomuse-owners.json` 里的归属记录） | 删除 / 保留并隐藏 | 同退出登录，然后显示新账号的 | 保留并隐藏 / 删除 | 删除 | 删除 |
+| 聊天、消息、媒体 | 上游的 SQLite 存储 | 账号（`peacock-mythos-owners.json` 里的归属记录） | 删除 / 保留并隐藏 | 同退出登录，然后显示新账号的 | 保留并隐藏 / 删除 | 删除 | 删除 |
 | 未登录时创建的聊天 | 同上 | 无 | 登录期间单独保存，退出登录后恢复 | 单独保存 | 恢复 / 恢复 | 保留 | 删除 |
-| 同步表（按账号：cid、游标、已知 mid） | `nanomuse-sync-accounts.json` | 账号 | 随聊天删除 / 保留 | 为原账号保留 | 保留 / 删除 | 删除 | 删除 |
+| 同步表（按账号：cid、游标、已知 mid） | `peacock-mythos-sync-accounts.json` | 账号 | 随聊天删除 / 保留 | 为原账号保留 | 保留 / 删除 | 删除 | 删除 |
 | 智能体记忆 | App 群组的 `memory/` | 账号 | 删除 / 单独保存 | 单独保存 | 单独保存 / 删除 | 删除 | 删除 |
 | 动态内容和偏好 | `MinisConfig/nanomuse/feed/`、`feed-preferences.md` | 账号 | 删除 / 单独保存 | 单独保存 | 单独保存 / 删除 | 删除 | 删除 |
 | 目标 | `MinisConfig/nanomuse/goals.json` | 账号 | 删除 / 单独保存 | 单独保存 | 单独保存 / 删除 | 删除 | 删除 |
 | 例程 | `MinisConfig/nanomuse/routines.json` | 账号 | 关闭通知，删除 / 单独保存 | 单独保存 | 关闭通知，单独保存 / 删除 | 删除 | 删除 |
-| 形象（静态图；短视频会重新生成） | Application Support 的 `nanomuse/avatar/` | 账号 | 删除 / 单独保存 | 单独保存 | 单独保存 / 删除 | 删除 | 删除 |
+| 形象（静态图；短视频会重新生成） | Application Support 的 `peacock_mythos/avatar/` | 账号 | 删除 / 单独保存 | 单独保存 | 单独保存 / 删除 | 删除 | 删除 |
 | 共享工作区 | App 群组的 `shared/` | 账号 | 删除 / 单独保存 | 单独保存 | 单独保存 / 删除 | 删除 | 删除 |
-| 主要聊天、第一场对话、动态开关 | UserDefaults `nanomuse.main_chat.*`、`nanomuse.first_conversation.*`、`nanomuse.feed.*` | 账号 | 删除 / 单独保存（`defaults.plist`） | 单独保存 | 单独保存 / 删除 | 删除 | 删除 |
+| 主要聊天、第一场对话、动态开关 | UserDefaults `peacock_mythos.main_chat.*`、`peacock_mythos.first_conversation.*`、`peacock_mythos.feed.*` | 账号 | 删除 / 单独保存（`defaults.plist`） | 单独保存 | 单独保存 / 删除 | 删除 | 删除 |
 | 中继 key | 钥匙串，仅限本机（`…ThisDeviceOnly`，不可同步） | 账号 | 删除 | 替换 | 删除 / 删除 | 删除 | 首次启动时删除 |
-| 账号 id、额度、模型、地区 | UserDefaults `nanomuse.cloud.*`、服务商存储 | 账号 | 删除 | 替换 | 删除 / 删除 | 删除 | 删除 |
-| hub 中的设备 id 和名字 | UserDefaults `nanomuse.hub.*`、钥匙串 `…app.device` | 设备 | 保留 | 保留 | 保留 / 保留 | 保留 | 新身份 |
+| 账号 id、额度、模型、地区 | UserDefaults `peacock_mythos.cloud.*`、服务商存储 | 账号 | 删除 | 替换 | 删除 / 删除 | 删除 | 删除 |
+| hub 中的设备 id 和名字 | UserDefaults `peacock_mythos.hub.*`、钥匙串 `…app.device` | 设备 | 保留 | 保留 | 保留 / 保留 | 保留 | 新身份 |
 | 自己的服务商和 key | 服务商存储；key 在钥匙串里，可同步（上游的选择） | 设备 | 保留 | 保留 | 保留 / 保留 | 保留 | 配置被删除；可同步的 key 留在本人的 iCloud 钥匙串里 |
 | 外观、星标、引导标志 | UserDefaults | 设备 | 保留 | 保留 | 保留 / 保留 | 保留 | 删除 |
 
-**iCloud**。 OpenMinis 上游提供的聊天、服务商 iCloud 同步，以及 iCloud 钥匙串，关联的是你的 Apple ID，与 nanoMuse 账号无关。设置 → iCloud 中的上游同步默认关闭。开启后，退出 nanoMuse 账号导致的聊天删除，也会像手动删除一样通过 iCloud 同步。单独保存的聊天可能同步到你的另一台 iPhone，但不附带归属记录；那台手机会把聊天归给当前登录的账号。归属记录文件、同步表和单独保存的文件夹，与 App 的其他数据一样，会进入 iPhone 设备备份。
+**iCloud**。 OpenMinis 上游提供的聊天、服务商 iCloud 同步，以及 iCloud 钥匙串，关联的是你的 Apple ID，与 Peacock Mythos 账号无关。设置 → iCloud 中的上游同步默认关闭。开启后，退出 Peacock Mythos 账号导致的聊天删除，也会像手动删除一样通过 iCloud 同步。单独保存的聊天可能同步到你的另一台 iPhone，但不附带归属记录；那台手机会把聊天归给当前登录的账号。归属记录文件、同步表和单独保存的文件夹，与 App 的其他数据一样，会进入 iPhone 设备备份。
 
-代码位置：`NanoMuse/NanoMuseAccountData.swift` 负责归属、`leave`、`enter` 和钥匙串；还有 `NanoMuseSync.shows`、`dropTable` 和 `NanoMuseSignOutSheet.swift`。创建和启动时的接入点位于 `ChatStore.createSession` 与 `NanoMuseShell`。
+代码位置：`PeacockMythos/NanoMuseAccountData.swift` 负责归属、`leave`、`enter` 和钥匙串；还有 `NanoMuseSync.shows`、`dropTable` 和 `NanoMuseSignOutSheet.swift`。创建和启动时的接入点位于 `ChatStore.createSession` 与 `NanoMuseShell`。
 
 ## 中继 {#the-relay}
 

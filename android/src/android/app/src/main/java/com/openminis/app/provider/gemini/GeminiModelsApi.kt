@@ -12,7 +12,7 @@ import okhttp3.Request
 import org.json.JSONObject
 
 object GeminiModelsApi {
-    private val client = OkHttpClient.Builder().proxyAuthenticator(io.github.nanomuse.net.OwnProviderProxy.authenticator).build() // nanoMuse: Settings → Network, a proxy with a password
+    private val client = OkHttpClient.Builder().proxyAuthenticator(io.github.peacockmythos.net.OwnProviderProxy.authenticator).build() // Peacock Mythos: Settings → Network, a proxy with a password
     private val cache = ProviderModelsCache("gemini")
 
     /**

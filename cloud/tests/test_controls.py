@@ -13,12 +13,12 @@ from starlette.websockets import WebSocketDisconnect
 from test_accounts import auth, make
 from test_cloud import sign_up
 
-from nanomuse_cloud.api import create_app
-from nanomuse_cloud.config import Settings
-from nanomuse_cloud.controls import ControlError, Controls
-from nanomuse_cloud.db import Database
-from nanomuse_cloud.senders import LogSender
-from nanomuse_cloud.service import Cloud
+from peacock_mythos_cloud.api import create_app
+from peacock_mythos_cloud.config import Settings
+from peacock_mythos_cloud.controls import ControlError, Controls
+from peacock_mythos_cloud.db import Database
+from peacock_mythos_cloud.senders import LogSender
+from peacock_mythos_cloud.service import Cloud
 
 ADMIN = {"X-Admin-Token": "admin", "X-Admin-Actor": "tester"}
 HELLO = {
@@ -119,7 +119,7 @@ async def test_free_allowance_off_refuses_limited_accounts_in_the_exhausted_shap
 
 async def test_apps_only_refuses_other_software_at_the_models_and_nothing_else():
     """0.28: with the switch on (the default) a pool worker, an SDK or the unbranded upstream
-    app on a nanoMuse key is refused the models with a 403 that names the client and says
+    app on a Peacock Mythos key is refused the models with a 403 that names the client and says
     where to go; the apps, the runtime, the browser console and members are answered; the
     sign-in, the account page and the allowance are untouched; the refusal is one `calls`
     row and one timeline event, never a budget refusal. Off, everything is answered."""
@@ -129,7 +129,7 @@ async def test_apps_only_refuses_other_software_at_the_models_and_nothing_else()
     key = auth(person["api_key"])
     for ua in (
         "Go-http-client/1.1",
-        "nanoMuse-Pool-Worker/1.0",
+        "Peacock Mythos-Pool-Worker/1.0",
         "OpenAI/Python 1.5",
         "python-requests/2.32",
         "",
@@ -138,19 +138,19 @@ async def test_apps_only_refuses_other_software_at_the_models_and_nothing_else()
         r = await client.post("/v1/chat/completions", json=CHAT, headers={**key, "User-Agent": ua})
         assert r.status_code == 403, (ua, r.text)
         err = r.json()["error"]
-        assert err["code"] == "client_not_supported" and "nanoMuse apps" in err["message"] and "key of your own" in err["message"]
+        assert err["code"] == "client_not_supported" and "Peacock Mythos apps" in err["message"] and "key of your own" in err["message"]
         assert err["client"] == (ua.split("/")[0] or "(empty)")
     # the refusals cost nothing and the account page still answers the refused client
     me = (await client.get("/v1/me", headers={**key, "User-Agent": "Go-http-client/1.1"})).json()
     assert me["spend"]["total"] == 0 and me["paused"] == []
     # the apps, the runtime and the web console in a browser are answered
     for ua in (
-        "nanoMuse/1.0.6 (Android 15; Pixel 9)",
-        "nanoMuse/1.0.6 (iOS 26.1; iPhone)",
-        "nanoMuse-Android/1.0.6",
+        "Peacock Mythos/1.0.6 (Android 15; Pixel 9)",
+        "Peacock Mythos/1.0.6 (iOS 26.1; iPhone)",
+        "Peacock Mythos-Android/1.0.6",
         "deepseek-harness/1.2.0",
-        "nanoMuse-Desktop/1.0.6",
-        "nanoMuse/1.0.6",
+        "Peacock Mythos-Desktop/1.0.6",
+        "Peacock Mythos/1.0.6",
         "AsyncOpenAI/Python 1.109.1",  # the runtime of 1.0.6 and earlier
         "Mozilla/5.0 (Macintosh) AppleWebKit/605 Safari/605",
     ):
@@ -172,7 +172,7 @@ async def test_apps_only_refuses_other_software_at_the_models_and_nothing_else()
     assert abuse["apps_only"] is True
     assert {(r["family"], r["requests"], r["accounts"]) for r in abuse["refused"]} == {
         ("Go-http-client", 1, 1),
-        ("nanoMuse-Pool-Worker", 1, 1),
+        ("Peacock Mythos-Pool-Worker", 1, 1),
         ("OpenAI", 1, 1),
         ("python-requests", 1, 1),
         ("(empty)", 1, 1),

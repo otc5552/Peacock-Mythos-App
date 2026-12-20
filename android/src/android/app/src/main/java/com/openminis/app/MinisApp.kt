@@ -238,10 +238,10 @@ class MinisApp : Application(), ImageLoaderFactory {
 
     override fun onCreate() {
         super.onCreate()
-        // nanoMuse: session protection is device-local and ready before navigation.
-        io.github.nanomuse.guard.SessionAccess.initialize(this)
-        // nanoMuse: initialize access policy before the first Activity or incoming share.
-        io.github.nanomuse.guard.AppAccess.initialize(this)
+        // Peacock Mythos: session protection is device-local and ready before navigation.
+        io.github.peacockmythos.guard.SessionAccess.initialize(this)
+        // Peacock Mythos: initialize access policy before the first Activity or incoming share.
+        io.github.peacockmythos.guard.AppAccess.initialize(this)
 
         // T287-followup: ACRA spawns a separate reporter process named
         // "<package>:acra" (declared by the library's manifest) to send
@@ -424,14 +424,14 @@ class MinisApp : Application(), ImageLoaderFactory {
                     "The database file is left completely untouched — upgrading restores everything."
             )
         }
-        // nanoMuse: recover before repositories expose partially restored data.
-        io.github.nanomuse.backup.AndroidRestoreRecovery.recover(this)
+        // Peacock Mythos: recover before repositories expose partially restored data.
+        io.github.peacockmythos.backup.AndroidRestoreRecovery.recover(this)
         database = AppDatabase.getInstance(this)
         chatRepository = ChatRepository(database.chatDao())
         providerRepository = ProviderRepository(this)
-        // nanoMuse: Settings → Network — the proxy for own providers and the ChatGPT plan is
+        // Peacock Mythos: Settings → Network — the proxy for own providers and the ChatGPT plan is
         // the process's proxy selector, so it must be in place before the first OkHttp client.
-        io.github.nanomuse.net.OwnProviderProxy.install(this, providerRepository.config)
+        io.github.peacockmythos.net.OwnProviderProxy.install(this, providerRepository.config)
         envVarRepository = EnvVarRepository(this)
         // [T-android-safemode-lateinit-crash-147] SkillRepository parses
         // third-party content (skills imported from external hubs), which
@@ -441,7 +441,7 @@ class MinisApp : Application(), ImageLoaderFactory {
         // breaks the Application and produces the GH#147 crash loop.
         skillRepository = SkillRepository(this)
         mcpRepository = MCPRepository(this)
-        io.github.nanomuse.connectors.Connectors.refreshStaleAsync(this) // nanoMuse: connectors' OAuth tokens near their end → refreshed, headers rewritten
+        io.github.peacockmythos.connectors.Connectors.refreshStaleAsync(this) // Peacock Mythos: connectors' OAuth tokens near their end → refreshed, headers rewritten
         memoryRepository = MemoryRepository(java.io.File(filesDir, "minis-global/memory"))
         webAppShortcutRepository = WebAppShortcutRepository(database.webAppShortcutDao())
 
@@ -555,16 +555,16 @@ class MinisApp : Application(), ImageLoaderFactory {
         // T323: UI-layer automation backed by MinisAccessibilityService.
         NativeOffloadServer.register("android-a11y-cli", AccessibilityOffloadHandler(this))
         NativeOffloadServer.register("minis-model-use", ModelUseOffloadHandler(this, providerRepository))
-        // nanoMuse: nanomuse-media — pictures and clips through the user's image / video models.
-        NativeOffloadServer.register("nanomuse-media", io.github.nanomuse.media.MediaOffloadHandler(this))
-        // nanoMuse: nanomuse-hands — the phone's screen as a hand (screenshot → screen model → gesture).
-        NativeOffloadServer.register("nanomuse-hands", io.github.nanomuse.hands.HandsOffloadHandler(this))
-        // nanoMuse: nanomuse-pc — the phone drives the user's other devices (shell, files, browser, screen, tasks).
-        NativeOffloadServer.register("nanomuse-pc", io.github.nanomuse.reach.ReachOffloadHandler(this))
-        // nanoMuse: nanomuse-backup — a backup with the page's saved choices, so a scheduled task can run one (#560).
-        NativeOffloadServer.register("nanomuse-backup", io.github.nanomuse.backup.BackupOffloadHandler(this))
-        // nanoMuse: join the hub, so the user's other devices can reach this phone and it can reach them.
-        io.github.nanomuse.hub.Hub.autoStart(this)
+        // Peacock Mythos: peacock-mythos-media — pictures and clips through the user's image / video models.
+        NativeOffloadServer.register("peacock-mythos-media", io.github.peacockmythos.media.MediaOffloadHandler(this))
+        // Peacock Mythos: peacock-mythos-hands — the phone's screen as a hand (screenshot → screen model → gesture).
+        NativeOffloadServer.register("peacock-mythos-hands", io.github.peacockmythos.hands.HandsOffloadHandler(this))
+        // Peacock Mythos: peacock-mythos-pc — the phone drives the user's other devices (shell, files, browser, screen, tasks).
+        NativeOffloadServer.register("peacock-mythos-pc", io.github.peacockmythos.reach.ReachOffloadHandler(this))
+        // Peacock Mythos: peacock-mythos-backup — a backup with the page's saved choices, so a scheduled task can run one (#560).
+        NativeOffloadServer.register("peacock-mythos-backup", io.github.peacockmythos.backup.BackupOffloadHandler(this))
+        // Peacock Mythos: join the hub, so the user's other devices can reach this phone and it can reach them.
+        io.github.peacockmythos.hub.Hub.autoStart(this)
         // T-config: minis-config — agent-facing settings management
         // (read/write registered ConfigFields with audit + revert).
         // Mirrors iOS `config_offload_register()` in ISHKernel.m.
@@ -664,24 +664,24 @@ class MinisApp : Application(), ImageLoaderFactory {
         com.openminis.app.config.confirm.ConfigConfirmationGate.cancelNotification = {
             configConfirmNotifier.cancel(it)
         }
-        // nanoMuse: remembered approvals + the approval gate's background notification.
-        io.github.nanomuse.guard.Grants.init(this)
-        io.github.nanomuse.guard.SafetyLevels.init(this) // nanoMuse: local approval level
-        io.github.nanomuse.guard.DeclineNotes.init(this) // nanoMuse: private reasons entered on approval cards
-        io.github.nanomuse.feed.FeedFlow.init(this) // nanoMuse
-        io.github.nanomuse.chat.RoutineWakes.init(this) // nanoMuse: which chat rows a routine sent
-        io.github.nanomuse.cloud.ClientEvents.init(this) // nanoMuse: what happened around a turn, as codes, to the account's record
-        io.github.nanomuse.avatar.AvatarStore.init(this) // nanoMuse: the user's own face, if any
-        io.github.nanomuse.cloud.ProfileSync.init(this) // nanoMuse: the name and face the account's devices share
-        io.github.nanomuse.cloud.GeminiSignIn.init(this) // nanoMuse: secret-free Gemini OAuth credential gate
-        io.github.nanomuse.sync.DocsSync.init(this) // nanoMuse: living Markdown docs (SOUL/USER/MEMORY) shared across devices
-        io.github.nanomuse.sync.ProviderSync.init(this) // nanoMuse: own-key API providers shared across devices
-        io.github.nanomuse.account.AccountData.init(this) // nanoMuse: whose chat is whose (contract C12)
-        io.github.nanomuse.sync.ConversationSync.init(this) // nanoMuse: the conversations, the same on every device
-        io.github.nanomuse.avatar.AvatarStudio.init(this) // nanoMuse: the feed's files and its built-in routine
-        val nmRiskNotifier = io.github.nanomuse.guard.RiskApprovalNotifier(this, ::isAppForeground)
-        io.github.nanomuse.guard.RiskGate.backgroundNotifier = { nmRiskNotifier.notifyIfBackgrounded(it) }
-        io.github.nanomuse.guard.RiskGate.cancelNotification = { nmRiskNotifier.cancel(it) }
+        // Peacock Mythos: remembered approvals + the approval gate's background notification.
+        io.github.peacockmythos.guard.Grants.init(this)
+        io.github.peacockmythos.guard.SafetyLevels.init(this) // Peacock Mythos: local approval level
+        io.github.peacockmythos.guard.DeclineNotes.init(this) // Peacock Mythos: private reasons entered on approval cards
+        io.github.peacockmythos.feed.FeedFlow.init(this) // Peacock Mythos
+        io.github.peacockmythos.chat.RoutineWakes.init(this) // Peacock Mythos: which chat rows a routine sent
+        io.github.peacockmythos.cloud.ClientEvents.init(this) // Peacock Mythos: what happened around a turn, as codes, to the account's record
+        io.github.peacockmythos.avatar.AvatarStore.init(this) // Peacock Mythos: the user's own face, if any
+        io.github.peacockmythos.cloud.ProfileSync.init(this) // Peacock Mythos: the name and face the account's devices share
+        io.github.peacockmythos.cloud.GeminiSignIn.init(this) // Peacock Mythos: secret-free Gemini OAuth credential gate
+        io.github.peacockmythos.sync.DocsSync.init(this) // Peacock Mythos: living Markdown docs (SOUL/USER/MEMORY) shared across devices
+        io.github.peacockmythos.sync.ProviderSync.init(this) // Peacock Mythos: own-key API providers shared across devices
+        io.github.peacockmythos.account.AccountData.init(this) // Peacock Mythos: whose chat is whose (contract C12)
+        io.github.peacockmythos.sync.ConversationSync.init(this) // Peacock Mythos: the conversations, the same on every device
+        io.github.peacockmythos.avatar.AvatarStudio.init(this) // Peacock Mythos: the feed's files and its built-in routine
+        val nmRiskNotifier = io.github.peacockmythos.guard.RiskApprovalNotifier(this, ::isAppForeground)
+        io.github.peacockmythos.guard.RiskGate.backgroundNotifier = { nmRiskNotifier.notifyIfBackgrounded(it) }
+        io.github.peacockmythos.guard.RiskGate.cancelNotification = { nmRiskNotifier.cancel(it) }
 
         // Track foreground state via ActivityLifecycleCallbacks. Counting
         // started/stopped balances out around configuration changes (the
@@ -727,8 +727,8 @@ class MinisApp : Application(), ImageLoaderFactory {
                 // Activity that resumes. One-shot — clears the pending
                 // list internally so config-change re-resumes don't
                 // re-prompt. Safe no-op when nothing is pending.
-                // nanoMuse: normal-start diagnostics wait for the same app access gate as safe mode.
-                io.github.nanomuse.guard.NativeAccess.afterUnlock(activity) {
+                // Peacock Mythos: normal-start diagnostics wait for the same app access gate as safe mode.
+                io.github.peacockmythos.guard.NativeAccess.afterUnlock(activity) {
                     com.openminis.app.crash.CrashFrequencyDetector.maybeShowOnActivity(activity)
                 }
                 // T219-1: re-probe mounted-folder writability on every
@@ -750,7 +750,7 @@ class MinisApp : Application(), ImageLoaderFactory {
                     // while a config-confirm dialog may still be showing — nudge
                     // them so they can come back before the 120s timeout.
                     com.openminis.app.config.confirm.ConfigConfirmationGate.notifyPending()
-                    io.github.nanomuse.guard.RiskGate.notifyPending() // nanoMuse
+                    io.github.peacockmythos.guard.RiskGate.notifyPending() // Peacock Mythos
                 }
             }
             override fun onActivitySaveInstanceState(activity: Activity, outState: Bundle) {}

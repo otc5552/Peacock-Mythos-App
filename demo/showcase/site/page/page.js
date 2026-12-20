@@ -1,7 +1,7 @@
 // The page around the phone: the language, the status line, the lines to try, and the two
 // buttons. The phone is MobileGym in a frame on this origin, booted and framed by MobileGym's own
 // scripts (state-builder.js powers it on into #demo-frame and runs the State Builder; boot-hero.js
-// runs the gesture keys and the power button). The nanoMuse app on the phone exposes
+// runs the gesture keys and the power button). The Peacock Mythos app on the phone exposes
 // window.__NANOMUSE__ on the frame's window (demo/mobilegym/apps/nanoMuse/host.ts), which is how
 // a tap here becomes text in the chat there. The whole stage fits one screen: the phone is scaled
 // to the room there is beside the panel.
@@ -15,7 +15,7 @@
   // ?embed=1 (the inline script in index.html sets data-embed): this page is the frame on the
   // project site, nanomuse.cn. The site has the header, so ours is hidden (page.css); links
   // out of the page open in the top window, not inside the frame; the site tells us its
-  // language and theme over postMessage ({type: "nanomuse:lang", lang} / {type: "nanomuse:theme",
+  // language and theme over postMessage ({type: "peacock-mythos:lang", lang} / {type: "peacock-mythos:theme",
   // theme}), the first paint taking them from ?lang= and ?theme=. Nothing on this page
   // scrolls, so a wheel turned over the frame reaches the site by itself (the browser hands a
   // scroll on to the parent when the frame has nowhere to go).
@@ -43,7 +43,7 @@
   function setLang(l) {
     root.setAttribute("data-lang", l);
     root.lang = l === "zh" ? "zh-CN" : "en";
-    document.title = l === "zh" ? "nanoMuse · 在线体验" : "nanoMuse · Try it in the browser";
+    document.title = l === "zh" ? "Peacock Mythos · 在线体验" : "Peacock Mythos · Try it in the browser";
     try {
       localStorage.setItem("nm-lang", l);
     } catch (e) {
@@ -53,7 +53,7 @@
     render();
   }
   // The phone has a language of its own (MobileGym's Settings; its default is Chinese) and
-  // nanoMuse's welcome page, the capsule and the notifications follow it. The switch up here is
+  // Peacock Mythos's welcome page, the capsule and the notifications follow it. The switch up here is
   // the one a visitor sees, so the phone follows it: on the first boot and on every change.
   // The phone follows the page's language: its own strings, and the Muse's replies (the
   // hosted runtime's reply language, so what it reads on a Chinese screen is told in the
@@ -77,8 +77,8 @@
       if (EMBEDDERS.indexOf(ev.origin) < 0 && ev.origin !== embedder) return;
       var d = ev.data;
       if (!d) return;
-      if (d.type === "nanomuse:lang" && (d.lang === "zh" || d.lang === "en") && d.lang !== lang()) setLang(d.lang);
-      if (d.type === "nanomuse:theme") {
+      if (d.type === "peacock-mythos:lang" && (d.lang === "zh" || d.lang === "en") && d.lang !== lang()) setLang(d.lang);
+      if (d.type === "peacock-mythos:theme") {
         if (d.theme === "dark") root.setAttribute("data-theme", "dark");
         else root.removeAttribute("data-theme");
       }
@@ -138,7 +138,7 @@
     if (btn) btn.click();
   }
 
-  // ---- the phone's nanoMuse app ---------------------------------------------------------
+  // ---- the phone's Peacock Mythos app ---------------------------------------------------------
   var hostWindow = null; // the frame's window the host below belongs to
   var host = null; // window.__NANOMUSE__ of the frame
   var state = null; // what it last told us
@@ -181,7 +181,7 @@
     render();
   }
 
-  // Bring nanoMuse to the front once the simulated phone has booted (a beat after
+  // Bring Peacock Mythos to the front once the simulated phone has booted (a beat after
   // __OS__ appears, so the launcher is there to animate from).
   function launch(w) {
     if (launched || !host || !w || !w.__OS__) return;
@@ -196,7 +196,7 @@
     }, 1200);
   }
 
-  // nanoMuse's icon at the top of the dock beside the phone (compose.mjs puts it there): a tap
+  // Peacock Mythos's icon at the top of the dock beside the phone (compose.mjs puts it there): a tap
   // brings the app to the front — or turns the phone on — and it is lit while the app is on
   // the screen.
   var dockApp = document.querySelector("[data-nanomuse-open]");
@@ -354,7 +354,7 @@
       cls += " warn";
     } else {
       var parts = [];
-      var who = state.name && state.name.toLowerCase() !== "nanomuse" ? state.name : null;
+      var who = state.name && state.name.toLowerCase() !== "peacock-mythos" ? state.name : null;
       parts.push(who ? tr("Your Muse, " + who, "你的 Muse「" + who + "」") : tr("Your Muse", "你的 Muse"));
       var left = minutesLeft();
       if (left !== null) parts.push(tr(left + " min left", "还剩 " + left + " 分钟"));
@@ -447,7 +447,7 @@
 
   // ---- the phone turns itself on, and the Muse starts once a person is looking --------------
   // The phone is on as soon as the page is, the frame on the project site included, and
-  // nanoMuse comes to the front (launch, above): the visitor sees the welcome page, and a
+  // Peacock Mythos comes to the front (launch, above): the visitor sees the welcome page, and a
   // sign-in the showcase asks for is theirs to do. Pressing Start (a container on the server,
   // a share of the day's model budget) is not done for every page load: it is pressed once
   // this page has been in view for a few seconds with the tab in front, or at the first sign

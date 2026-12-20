@@ -1,7 +1,7 @@
 package com.openminis.app.provider
 
 import com.openminis.app.data.model.LLMMessage
-import com.openminis.app.data.model.LLMError // nanoMuse: partial EOF now enters bounded retry.
+import com.openminis.app.data.model.LLMError // Peacock Mythos: partial EOF now enters bounded retry.
 import com.openminis.app.data.model.LLMModel
 import com.openminis.app.data.model.LLMStreamChunk
 import com.openminis.app.data.model.ThinkingLevel
@@ -58,7 +58,7 @@ class StreamDropNoFinishTest {
     }
 
     @Test
-    // nanoMuse: retain the received text but classify the missing terminal frame as retryable.
+    // Peacock Mythos: retain the received text but classify the missing terminal frame as retryable.
     fun `stream truncated before DONE yields content but no Finished chunk`() {
         // Content arrives, then the stream just ends — no finish_reason, no [DONE].
         val body = """

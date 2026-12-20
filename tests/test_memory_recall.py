@@ -21,19 +21,19 @@ import pytest
 from fastapi.testclient import TestClient
 from openai import AsyncOpenAI
 
-from nanomuse.agent import MuseAgent
-from nanomuse.config import LLMSettings, MemorySettings, Settings, apply_app_settings
-from nanomuse.llm import MockLLM
-from nanomuse.memory import Embedder, MemoryIndex, MemoryStore
-from nanomuse.memory import embeddings as emb_mod
-from nanomuse.memory.embeddings import cosine, default_model, fuse, standouts
-from nanomuse.memory.store import MemoryItem
-from nanomuse.schema import LLMResponse
-from nanomuse.sentinel import AuditLog, Sentinel
-from nanomuse.server.api import create_app
-from nanomuse.server.service import MuseService
-from nanomuse.tools import Recall, Terminate, ToolCollection
-from nanomuse.ui import HeadlessUI
+from peacock_mythos.agent import MuseAgent
+from peacock_mythos.config import LLMSettings, MemorySettings, Settings, apply_app_settings
+from peacock_mythos.llm import MockLLM
+from peacock_mythos.memory import Embedder, MemoryIndex, MemoryStore
+from peacock_mythos.memory import embeddings as emb_mod
+from peacock_mythos.memory.embeddings import cosine, default_model, fuse, standouts
+from peacock_mythos.memory.store import MemoryItem
+from peacock_mythos.schema import LLMResponse
+from peacock_mythos.sentinel import AuditLog, Sentinel
+from peacock_mythos.server.api import create_app
+from peacock_mythos.server.service import MuseService
+from peacock_mythos.tools import Recall, Terminate, ToolCollection
+from peacock_mythos.ui import HeadlessUI
 
 AXES = {
     0: ("flight", "fly", "seat", "window", "机票", "飞机", "tokyo", "trip"),
@@ -403,9 +403,9 @@ async def test_agent_survives_a_recall_error(settings: Settings, monkeypatch: py
 async def test_fact_stored_in_one_conversation_surfaces_unprompted_in_the_next(
     settings: Settings, fake: FakeEmbeddings
 ):
-    from nanomuse.prompts import MEMORY_OPENING_NOTE
-    from nanomuse.schema import Function, ToolCall
-    from nanomuse.tools.memory_tools import Remember
+    from peacock_mythos.prompts import MEMORY_OPENING_NOTE
+    from peacock_mythos.schema import Function, ToolCall
+    from peacock_mythos.tools.memory_tools import Remember
 
     settings.memory.embedding_base_url = "http://127.0.0.1:11434/v1"
     settings.memory.max_inject = 3
@@ -560,8 +560,8 @@ def test_connections_embeddings(settings: Settings, fake: FakeEmbeddings):
 def test_embeddings_key_from_the_vault(settings: Settings):
     from rich.console import Console
 
-    from nanomuse.app import NanoMuseApp
-    from nanomuse.console import ConsoleUI
+    from peacock_mythos.app import NanoMuseApp
+    from peacock_mythos.console import ConsoleUI
 
     settings.memory.embedding_base_url = "https://emb.example/v1"
     settings.memory.embedding_api_key = "{{vault:EMB}}"
@@ -579,7 +579,7 @@ def test_embeddings_key_from_the_vault(settings: Settings):
 def test_cli_memory_recall(settings: Settings, tmp_path: Path, fake: FakeEmbeddings):
     from typer.testing import CliRunner
 
-    from nanomuse.cli import app as cli_app
+    from peacock_mythos.cli import app as cli_app
 
     settings.memory.embedding_base_url = "http://127.0.0.1:11434/v1"
     seed(MemoryStore(settings.memory_db))

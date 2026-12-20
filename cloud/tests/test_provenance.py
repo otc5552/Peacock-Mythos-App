@@ -11,8 +11,8 @@ import pytest
 from test_cloud import sign_up
 from test_record import ADMIN, relay, settled
 
-from nanomuse_cloud import provenance
-from nanomuse_cloud.client import ClientInfo, from_headers, platform_from
+from peacock_mythos_cloud import provenance
+from peacock_mythos_cloud.client import ClientInfo, from_headers, platform_from
 
 # -- the vocabulary, without a relay ---------------------------------------------------------
 
@@ -112,11 +112,11 @@ def test_the_platform_claim_beats_the_user_agent_only_when_it_is_one_of_ours():
     info = from_headers({"user-agent": "node", "x-nanomuse-platform": "desktop"}, "127.0.0.1")
     assert info.platform == "desktop" and info.platform_hint == "desktop"
     assert from_headers({"user-agent": "node", "x-nanomuse-platform": "minis"}, "127.0.0.1").platform == "other"
-    assert from_headers({"user-agent": "nanoMuse-Android/1.0.7"}, "127.0.0.1").platform == "android"
-    assert ClientInfo(ua="nanoMuse-iOS/1.0.7", platform_hint="").platform == "ios"
+    assert from_headers({"user-agent": "Peacock Mythos-Android/1.0.7"}, "127.0.0.1").platform == "android"
+    assert ClientInfo(ua="Peacock Mythos-iOS/1.0.7", platform_hint="").platform == "ios"
     assert platform_from({"ua": "node", "platform": "desktop"}) == "desktop"
     assert platform_from({"ua": "node", "platform": "nonsense"}) == "other"
-    assert platform_from({"ua": "nanoMuse/1.0.7 (iOS 26.1; iPhone)"}) == "ios"
+    assert platform_from({"ua": "Peacock Mythos/1.0.7 (iOS 26.1; iPhone)"}) == "ios"
 
 
 # -- through the relay -----------------------------------------------------------------------
@@ -125,16 +125,16 @@ def test_the_platform_claim_beats_the_user_agent_only_when_it_is_one_of_ours():
 async def test_a_cloud_turn_carries_who_ran_it_into_the_record_the_training_view_and_the_calls(tmp_path):
     app, client, sender, up, cloud = relay(tmp_path)
     data = await sign_up(client, sender, identifier="prov-a@example.com")
-    headers = {"Authorization": f"Bearer {data['api_key']}", "User-Agent": "nanoMuse-Android/1.0.8"}
+    headers = {"Authorization": f"Bearer {data['api_key']}", "User-Agent": "Peacock Mythos-Android/1.0.8"}
     assert (await client.post("/v1/me/contribute", headers=headers, json={"on": True})).status_code == 200
     said = {
-        "X-NanoMuse-Device": "pixel-1",
-        "X-NanoMuse-Conversation": "conv-9",
-        "X-NanoMuse-Run": "schedule",
-        "X-NanoMuse-Turn": "4",
-        "X-NanoMuse-Step": "2",
-        "X-NanoMuse-Trajectory": "hands-01",
-        "X-NanoMuse-Trajectory-Step": "3",
+        "X-PeacockMythos-Device": "pixel-1",
+        "X-PeacockMythos-Conversation": "conv-9",
+        "X-PeacockMythos-Run": "schedule",
+        "X-PeacockMythos-Turn": "4",
+        "X-PeacockMythos-Step": "2",
+        "X-PeacockMythos-Trajectory": "hands-01",
+        "X-PeacockMythos-Trajectory-Step": "3",
     }
     r = await client.post(
         "/v1/chat/completions",
@@ -147,7 +147,7 @@ async def test_a_cloud_turn_carries_who_ran_it_into_the_record_the_training_view
     async with client.stream(
         "POST",
         "/v1/chat/completions",
-        headers={**headers, "X-NanoMuse-Run": "person", "X-NanoMuse-Turn": "1"},
+        headers={**headers, "X-PeacockMythos-Run": "person", "X-PeacockMythos-Turn": "1"},
         json={"model": "qwen3.8-27b", "stream": True, "messages": [{"role": "user", "content": "hello there"}]},
     ) as s:
         await s.aread()
@@ -194,7 +194,7 @@ async def test_an_own_key_turn_joins_the_training_view_when_the_switch_is_on(tmp
     app, client, sender, up, cloud = relay(tmp_path)
     data = await sign_up(client, sender, identifier="prov-own@example.com")
     # the desktop's uploads go out from Node, whose user agent says nothing; the header does
-    headers = {"Authorization": f"Bearer {data['api_key']}", "User-Agent": "node", "X-NanoMuse-Platform": "desktop"}
+    headers = {"Authorization": f"Bearer {data['api_key']}", "User-Agent": "node", "X-PeacockMythos-Platform": "desktop"}
     turn = {
         "id": "t-1",
         "ts": 1792800000,
@@ -265,7 +265,7 @@ async def test_an_own_key_turn_joins_the_training_view_when_the_switch_is_on(tmp
 async def test_the_apps_reports_are_kept_tied_to_their_turns_and_deleted_with_the_data(tmp_path):
     app, client, sender, up, cloud = relay(tmp_path)
     data = await sign_up(client, sender, identifier="prov-ev@example.com")
-    headers = {"Authorization": f"Bearer {data['api_key']}", "User-Agent": "nanoMuse-iOS/1.0.8", "X-NanoMuse-Device": "iphone-1"}
+    headers = {"Authorization": f"Bearer {data['api_key']}", "User-Agent": "Peacock Mythos-iOS/1.0.8", "X-PeacockMythos-Device": "iphone-1"}
     acct8 = data["account"]["id"][:8]
     reported_at = int(time.time()) - 2
     approved_at = reported_at + 1
@@ -334,7 +334,7 @@ async def test_the_apps_reports_are_kept_tied_to_their_turns_and_deleted_with_th
 async def test_deleting_the_account_leaves_only_the_ledger_line(tmp_path):
     app, client, sender, up, cloud = relay(tmp_path)
     data = await sign_up(client, sender, identifier="prov-del@example.com")
-    headers = {"Authorization": f"Bearer {data['api_key']}", "User-Agent": "nanoMuse-Android/1.0.8"}
+    headers = {"Authorization": f"Bearer {data['api_key']}", "User-Agent": "Peacock Mythos-Android/1.0.8"}
     subject = cloud.subject_of(data["account"]["id"])
     await client.post("/v1/events", headers=headers, json={"events": [{"kind": "app.opened", "data": {}}]})
     assert (await client.get("/v1/admin/client-events", headers=ADMIN)).json()["total"] == 1
@@ -350,7 +350,7 @@ async def test_deleting_the_account_leaves_only_the_ledger_line(tmp_path):
 async def test_events_are_paced_per_account(tmp_path):
     app, client, sender, up, cloud = relay(tmp_path)
     data = await sign_up(client, sender, identifier="prov-pace@example.com")
-    headers = {"Authorization": f"Bearer {data['api_key']}", "User-Agent": "nanoMuse-Android/1.0.8"}
+    headers = {"Authorization": f"Bearer {data['api_key']}", "User-Agent": "Peacock Mythos-Android/1.0.8"}
     cloud.event_pace = replace_limit(cloud.event_pace, 2)
     for _ in range(2):
         assert (await client.post("/v1/events", headers=headers, json={"events": [{"kind": "app.opened"}]})).status_code == 202

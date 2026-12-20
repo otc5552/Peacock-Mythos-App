@@ -91,7 +91,7 @@ object Routes {
     const val SETTINGS = "settings"
     const val PROVIDER_LIST = "providers"
     const val ADD_PROVIDER = "add_provider"
-    // nanoMuse: the same form, pre-filled for a known vendor (`bailian` = Alibaba Cloud Bailian)
+    // Peacock Mythos: the same form, pre-filled for a known vendor (`bailian` = Alibaba Cloud Bailian)
     const val ADD_PROVIDER_PATTERN = "add_provider?preset={preset}"
     fun addProvider(preset: String?): String = if (preset.isNullOrBlank()) ADD_PROVIDER else "add_provider?preset=$preset"
     const val PROVIDER_DETAIL = "provider/{instanceId}"
@@ -244,18 +244,18 @@ fun AppNavigation(
         (context.applicationContext as com.openminis.app.MinisApp).mountedFoldersStore
     }
 
-    // nanoMuse: whether SESSION_LIST renders the home shell (compact windows) — decided here,
+    // Peacock Mythos: whether SESSION_LIST renders the home shell (compact windows) — decided here,
     // ahead of the deep-link effects, and published for the non-composable entry points
     // (MainActivity's warm deep links). Written during composition on purpose so the effects
     // below already see it. Wide windows keep the upstream list/detail behaviour.
     val nmHomeActive = !shouldUseTwoPane()
-    io.github.nanomuse.ui.home.HomeShell.active = nmHomeActive
+    io.github.peacockmythos.ui.home.HomeShell.active = nmHomeActive
 
     // App-icon quick action (New chat / Voice / Camera): the draft's id, decided once per
     // launch, with the voice / camera action seeded so ChatScreen consumes it on its first
     // LaunchedEffect tick. Upstream mounted the NavHost straight into chat/<draft>; in compact
     // windows the home shell opens the draft itself (see the deep-link effect and the
-    // startDestination block below). nanoMuse: remembered, so a recomposition does not mint a
+    // startDestination block below). Peacock Mythos: remembered, so a recomposition does not mint a
     // new id and re-seed the action.
     val quickActionSession: String? = remember(initialDeepLink) {
         when (initialDeepLink) {
@@ -279,8 +279,8 @@ fun AppNavigation(
                 navController.safeNavigate(Routes.terminal(initialDeepLink.initCommand))
             }
             is DeepLinkAction.OpenSession -> {
-                // nanoMuse: in compact windows the home shell shows the chat itself.
-                if (io.github.nanomuse.ui.home.HomeShell.openSession(navController, initialDeepLink.sessionId)) {
+                // Peacock Mythos: in compact windows the home shell shows the chat itself.
+                if (io.github.peacockmythos.ui.home.HomeShell.openSession(navController, initialDeepLink.sessionId)) {
                     return@LaunchedEffect
                 }
                 // T-double-chat-fix: on process-death recreation NavController
@@ -318,10 +318,10 @@ fun AppNavigation(
             is DeepLinkAction.OpenPermissionSettings -> {
                 navController.safeNavigate(Routes.PERMISSIONS)
             }
-            // nanoMuse: a cold start from the feed's notification: the shell mounts on its own and
+            // Peacock Mythos: a cold start from the feed's notification: the shell mounts on its own and
             // picks the tab up from the bus
             is DeepLinkAction.OpenHomeTab -> {
-                io.github.nanomuse.ui.home.HomeShell.openTab(navController, initialDeepLink.tab)
+                io.github.peacockmythos.ui.home.HomeShell.openTab(navController, initialDeepLink.tab)
             }
             // OpenHtmlPreview is handled by setting startDestination
             // (see below) so the NavHost mounts directly into the right
@@ -337,9 +337,9 @@ fun AppNavigation(
                 // Navigation handled by startDestination = chat/<__new__…>
                 // when the launch intent carries one of these actions.
                 // Nothing to do here — see startDestination block below.
-                // nanoMuse: except in compact windows, where the home shell opens the draft.
+                // Peacock Mythos: except in compact windows, where the home shell opens the draft.
                 if (nmHomeActive && quickActionSession != null) {
-                    io.github.nanomuse.ui.home.HomeShell.openSession(navController, quickActionSession)
+                    io.github.peacockmythos.ui.home.HomeShell.openSession(navController, quickActionSession)
                 }
             }
             else -> {}
@@ -356,15 +356,15 @@ fun AppNavigation(
     // regardless of mode 1 / 2 / 0. Wait for the start destination to
     // settle into RESUMED before navigating; for mode 3 (Home) we don't
     // need to navigate at all so we can skip the wait entirely.
-    // nanoMuse: in compact windows SESSION_LIST renders the home shell
-    // (io.github.nanomuse.ui.home), which opens on the main chat by itself —
+    // Peacock Mythos: in compact windows SESSION_LIST renders the home shell
+    // (io.github.peacockmythos.ui.home), which opens on the main chat by itself —
     // the launch-session resolver and the warm-share fallback below step
     // aside for it (`nmHomeActive`, decided above). Wide windows keep the
     // upstream list/detail behaviour.
     LaunchedEffect(Unit) {
         val hasDeepLink = initialDeepLink != null && initialDeepLink !is DeepLinkAction.Unknown
         if (hasDeepLink) return@LaunchedEffect
-        if (nmHomeActive) return@LaunchedEffect // nanoMuse
+        if (nmHomeActive) return@LaunchedEffect // Peacock Mythos
         val hasPendingShare =
             com.openminis.app.share.ShareCoordinator.bufferVersion.value > 0
         val rawMode = getAppearancePrefs(context).getInt(KEY_LAUNCH_SESSION, 0)
@@ -489,7 +489,7 @@ fun AppNavigation(
     LaunchedEffect(shareBufferVersion) {
         if (shareBufferVersion == 0) return@LaunchedEffect
         val current = navController.currentDestination?.route ?: return@LaunchedEffect
-        // nanoMuse: the home shell has a ChatScreen mounted that drains the buffer itself.
+        // Peacock Mythos: the home shell has a ChatScreen mounted that drains the buffer itself.
         if (current == Routes.SESSION_LIST && !nmHomeActive) {
             navController.safeNavigate(Routes.chat("__new__${java.util.UUID.randomUUID()}")) {
                 popUpTo(Routes.SESSION_LIST) { inclusive = false }
@@ -508,7 +508,7 @@ fun AppNavigation(
     // draft chat, seeding the pending action so ChatScreen consumes it on
     // its first LaunchedEffect tick. Mirrors the htmlShortcut path —
     // avoids a sessions-list flash and a duplicate back-stack entry.
-    // nanoMuse: the draft id is minted (and the action seeded) in `quickActionSession` above;
+    // Peacock Mythos: the draft id is minted (and the action seeded) in `quickActionSession` above;
     // in compact windows the home shell opens it, so the NavHost starts on SESSION_LIST.
     val quickActionStart: String? = quickActionSession?.takeIf { !nmHomeActive }?.let { Routes.chat(it) }
     val startDestination = when {
@@ -591,10 +591,10 @@ fun AppNavigation(
         // them keeps working unchanged. On a phone the scaffold resolves to a
         // single pane, so those pushes look and behave exactly as before.
         composable(Routes.SESSION_LIST) {
-            // nanoMuse: compact windows open on the home shell (main chat +
+            // Peacock Mythos: compact windows open on the home shell (main chat +
             // bottom tabs); the upstream split keeps wide windows.
             if (!shouldUseTwoPane()) {
-                io.github.nanomuse.ui.home.NanoMuseHome(
+                io.github.peacockmythos.ui.home.NanoMuseHome(
                     navController = navController,
                     chatRepository = chatRepository,
                     providerRepository = providerRepository,
@@ -614,185 +614,185 @@ fun AppNavigation(
             )
         }
 
-        // nanoMuse: the agent's system files (SOUL / USER / MEMORY / feed
+        // Peacock Mythos: the agent's system files (SOUL / USER / MEMORY / feed
         // preferences / HEARTBEAT), one file page, and the memory import.
-        composable(io.github.nanomuse.ui.sysfiles.ROUTE_SYSTEM_FILES) {
-            io.github.nanomuse.ui.sysfiles.SystemFilesScreen(
+        composable(io.github.peacockmythos.ui.sysfiles.ROUTE_SYSTEM_FILES) {
+            io.github.peacockmythos.ui.sysfiles.SystemFilesScreen(
                 onBack = { navController.safePopBackStack() },
-                onOpen = { kind -> navController.safeNavigate(io.github.nanomuse.ui.sysfiles.systemFileRoute(kind)) },
-                onImport = { navController.safeNavigate(io.github.nanomuse.ui.sysfiles.ROUTE_MEMORY_IMPORT) },
+                onOpen = { kind -> navController.safeNavigate(io.github.peacockmythos.ui.sysfiles.systemFileRoute(kind)) },
+                onImport = { navController.safeNavigate(io.github.peacockmythos.ui.sysfiles.ROUTE_MEMORY_IMPORT) },
                 onOpenMemory = { navController.safeNavigate(Routes.MEMORY) },
             )
         }
         composable(
-            route = io.github.nanomuse.ui.sysfiles.ROUTE_SYSTEM_FILE,
+            route = io.github.peacockmythos.ui.sysfiles.ROUTE_SYSTEM_FILE,
             arguments = listOf(navArgument("key") { type = NavType.StringType }),
         ) { entry ->
             val kind = entry.arguments?.getString("key")
-                ?.let { k -> io.github.nanomuse.sysfiles.SystemFiles.entries.firstOrNull { it.name == k } }
+                ?.let { k -> io.github.peacockmythos.sysfiles.SystemFiles.entries.firstOrNull { it.name == k } }
                 ?: return@composable
-            io.github.nanomuse.ui.sysfiles.SystemFileScreen(
+            io.github.peacockmythos.ui.sysfiles.SystemFileScreen(
                 kind = kind,
                 onBack = { navController.safePopBackStack() },
                 onOpenMemory = { navController.safeNavigate(Routes.MEMORY) },
                 onOpenRoutines = { navController.safeNavigate(Routes.SCHEDULED_TASKS) },
             )
         }
-        composable(io.github.nanomuse.ui.sysfiles.ROUTE_MEMORY_IMPORT) {
-            io.github.nanomuse.ui.sysfiles.MemoryImportScreen(onBack = { navController.safePopBackStack() })
+        composable(io.github.peacockmythos.ui.sysfiles.ROUTE_MEMORY_IMPORT) {
+            io.github.peacockmythos.ui.sysfiles.MemoryImportScreen(onBack = { navController.safePopBackStack() })
         }
-        // nanoMuse: the face — generate, pick, pose.
-        composable(io.github.nanomuse.ui.avatar.ROUTE_AVATAR_STUDIO) {
-            io.github.nanomuse.ui.avatar.AvatarStudioScreen(
+        // Peacock Mythos: the face — generate, pick, pose.
+        composable(io.github.peacockmythos.ui.avatar.ROUTE_AVATAR_STUDIO) {
+            io.github.peacockmythos.ui.avatar.AvatarStudioScreen(
                 onBack = { navController.safePopBackStack() },
                 onOpenSoul = { navController.safeNavigate(Routes.SOUL) },
-                onOpenMediaModels = { navController.safeNavigate(io.github.nanomuse.ui.media.ROUTE_MEDIA_MODELS) },
+                onOpenMediaModels = { navController.safeNavigate(io.github.peacockmythos.ui.media.ROUTE_MEDIA_MODELS) },
             )
         }
-        // nanoMuse: Settings → Models — the four slots (chat, the screen, pictures, clips), each
+        // Peacock Mythos: Settings → Models — the four slots (chat, the screen, pictures, clips), each
         // row a picker; and the "Use it for" card after a provider of the person's own is saved.
-        composable(io.github.nanomuse.ui.models.ROUTE_MODELS) {
-            io.github.nanomuse.ui.models.ModelsScreen(
+        composable(io.github.peacockmythos.ui.models.ROUTE_MODELS) {
+            io.github.peacockmythos.ui.models.ModelsScreen(
                 onBack = { navController.safePopBackStack() },
-                onPick = { slot -> navController.safeNavigate(io.github.nanomuse.ui.models.modelPickRoute(slot)) },
+                onPick = { slot -> navController.safeNavigate(io.github.peacockmythos.ui.models.modelPickRoute(slot)) },
                 onAddProvider = { navController.safeNavigate(Routes.ADD_PROVIDER) },
-                onOpenMedia = { navController.safeNavigate(io.github.nanomuse.ui.media.ROUTE_MEDIA_MODELS) },
+                onOpenMedia = { navController.safeNavigate(io.github.peacockmythos.ui.media.ROUTE_MEDIA_MODELS) },
             )
         }
         composable(
-            route = io.github.nanomuse.ui.models.ROUTE_MODEL_PICK,
+            route = io.github.peacockmythos.ui.models.ROUTE_MODEL_PICK,
             arguments = listOf(navArgument("slot") { type = NavType.StringType }),
         ) { backStackEntry ->
-            val slot = io.github.nanomuse.models.ModelSlots.Slot.byKey(backStackEntry.arguments?.getString("slot")) ?: return@composable
-            io.github.nanomuse.ui.models.SlotPickerScreen(
+            val slot = io.github.peacockmythos.models.ModelSlots.Slot.byKey(backStackEntry.arguments?.getString("slot")) ?: return@composable
+            io.github.peacockmythos.ui.models.SlotPickerScreen(
                 slot = slot,
                 onBack = { navController.safePopBackStack() },
                 onAddProvider = { navController.safeNavigate(Routes.ADD_PROVIDER) },
             )
         }
         composable(
-            route = io.github.nanomuse.ui.models.ROUTE_USE_IT_FOR,
+            route = io.github.peacockmythos.ui.models.ROUTE_USE_IT_FOR,
             arguments = listOf(navArgument("instanceId") { type = NavType.StringType }),
         ) { backStackEntry ->
             val instanceId = backStackEntry.arguments?.getString("instanceId") ?: return@composable
-            io.github.nanomuse.ui.models.UseItForScreen(
+            io.github.peacockmythos.ui.models.UseItForScreen(
                 instanceId = instanceId,
                 onDone = { navController.safePopBackStack() },
             )
         }
-        // nanoMuse: the three models — chat, image, video — and what stops without each.
-        composable(io.github.nanomuse.ui.media.ROUTE_MEDIA_MODELS) {
-            io.github.nanomuse.ui.media.MediaModelsScreen(
+        // Peacock Mythos: the three models — chat, image, video — and what stops without each.
+        composable(io.github.peacockmythos.ui.media.ROUTE_MEDIA_MODELS) {
+            io.github.peacockmythos.ui.media.MediaModelsScreen(
                 onBack = { navController.safePopBackStack() },
                 onOpenModelGroups = { navController.safeNavigate(Routes.MODEL_GROUPS) },
                 onOpenProviders = { navController.safeNavigate(Routes.PROVIDER_LIST) },
             )
         }
-        // nanoMuse: nanoMuse Cloud — sign in with a phone/e-mail code for a starter allowance,
+        // Peacock Mythos: Peacock Mythos Cloud — sign in with a phone/e-mail code for a starter allowance,
         // and the account page (balance, sign out) behind Settings.
-        composable(io.github.nanomuse.ui.cloud.ROUTE_CLOUD_SIGN_IN) {
-            io.github.nanomuse.ui.cloud.CloudSignInScreen(
+        composable(io.github.peacockmythos.ui.cloud.ROUTE_CLOUD_SIGN_IN) {
+            io.github.peacockmythos.ui.cloud.CloudSignInScreen(
                 onBack = { navController.safePopBackStack() },
                 onSignedIn = { navController.safePopBackStack() },
             )
         }
-        composable(io.github.nanomuse.ui.cloud.ROUTE_CLOUD_ACCOUNT) {
-            io.github.nanomuse.ui.cloud.CloudAccountScreen(
+        composable(io.github.peacockmythos.ui.cloud.ROUTE_CLOUD_ACCOUNT) {
+            io.github.peacockmythos.ui.cloud.CloudAccountScreen(
                 onBack = { navController.safePopBackStack() },
-                onSignIn = { navController.safeNavigate(io.github.nanomuse.ui.cloud.ROUTE_CLOUD_SIGN_IN) },
+                onSignIn = { navController.safeNavigate(io.github.peacockmythos.ui.cloud.ROUTE_CLOUD_SIGN_IN) },
                 onOpenProvider = { id -> navController.safeNavigate(Routes.providerDetail(id)) },
                 onOpenModelGroups = { navController.safeNavigate(Routes.MODEL_GROUPS) },
-                onOpenDataControls = { navController.safeNavigate(io.github.nanomuse.ui.cloud.ROUTE_DATA_CONTROLS) },
-                // nanoMuse: "Ask this device" — back to the chat with "@<name> " in the composer
-                onAskDevice = { name -> io.github.nanomuse.ui.home.HomeShell.prefill(navController, "@$name ") },
+                onOpenDataControls = { navController.safeNavigate(io.github.peacockmythos.ui.cloud.ROUTE_DATA_CONTROLS) },
+                // Peacock Mythos: "Ask this device" — back to the chat with "@<name> " in the composer
+                onAskDevice = { name -> io.github.peacockmythos.ui.home.HomeShell.prefill(navController, "@$name ") },
             )
         }
-        // nanoMuse: Settings → Data controls — the switch over what nanoMuse Cloud keeps of the chats.
-        composable(io.github.nanomuse.ui.cloud.ROUTE_DATA_CONTROLS) {
-            io.github.nanomuse.ui.cloud.DataControlsScreen(
+        // Peacock Mythos: Settings → Data controls — the switch over what Peacock Mythos Cloud keeps of the chats.
+        composable(io.github.peacockmythos.ui.cloud.ROUTE_DATA_CONTROLS) {
+            io.github.peacockmythos.ui.cloud.DataControlsScreen(
                 onBack = { navController.safePopBackStack() },
-                onSignIn = { navController.safeNavigate(io.github.nanomuse.ui.cloud.ROUTE_CLOUD_SIGN_IN) },
+                onSignIn = { navController.safeNavigate(io.github.peacockmythos.ui.cloud.ROUTE_CLOUD_SIGN_IN) },
             )
         }
-        // nanoMuse: public notices are displayed inside the existing app-lock gate.
-        composable(io.github.nanomuse.ui.community.ROUTE_ANNOUNCEMENTS) {
-            io.github.nanomuse.ui.community.AnnouncementsScreen(onBack = { navController.safePopBackStack() })
+        // Peacock Mythos: public notices are displayed inside the existing app-lock gate.
+        composable(io.github.peacockmythos.ui.community.ROUTE_ANNOUNCEMENTS) {
+            io.github.peacockmythos.ui.community.AnnouncementsScreen(onBack = { navController.safePopBackStack() })
         }
-        // nanoMuse: Settings → App and chat locks.
-        composable(io.github.nanomuse.ui.guard.ROUTE_LOCK_SETTINGS) {
-            io.github.nanomuse.ui.guard.LockSettingsScreen(onBack = { navController.safePopBackStack() })
+        // Peacock Mythos: Settings → App and chat locks.
+        composable(io.github.peacockmythos.ui.guard.ROUTE_LOCK_SETTINGS) {
+            io.github.peacockmythos.ui.guard.LockSettingsScreen(onBack = { navController.safePopBackStack() })
         }
-        // nanoMuse: Settings → Network — the HTTP proxy for own providers and the ChatGPT plan.
-        composable(io.github.nanomuse.ui.net.ROUTE_NETWORK) {
-            io.github.nanomuse.ui.net.NetworkScreen(onBack = { navController.safePopBackStack() })
+        // Peacock Mythos: Settings → Network — the HTTP proxy for own providers and the ChatGPT plan.
+        composable(io.github.peacockmythos.ui.net.ROUTE_NETWORK) {
+            io.github.peacockmythos.ui.net.NetworkScreen(onBack = { navController.safePopBackStack() })
         }
-        // nanoMuse: the phone's screen as a hand — the switch, what it needs, the screen model.
-        composable(io.github.nanomuse.ui.hands.ROUTE_HANDS) {
-            io.github.nanomuse.ui.hands.HandsScreen(
+        // Peacock Mythos: the phone's screen as a hand — the switch, what it needs, the screen model.
+        composable(io.github.peacockmythos.ui.hands.ROUTE_HANDS) {
+            io.github.peacockmythos.ui.hands.HandsScreen(
                 onBack = { navController.safePopBackStack() },
                 onOpenProviders = { navController.safeNavigate(Routes.PROVIDER_LIST) },
-                onOpenShizuku = { navController.safeNavigate(Routes.SHIZUKU) }, // nanoMuse: background screen setup
-                onOpenHandsModel = { navController.safeNavigate(io.github.nanomuse.ui.models.modelPickRoute(io.github.nanomuse.models.ModelSlots.Slot.HANDS)) },
+                onOpenShizuku = { navController.safeNavigate(Routes.SHIZUKU) }, // Peacock Mythos: background screen setup
+                onOpenHandsModel = { navController.safeNavigate(io.github.peacockmythos.ui.models.modelPickRoute(io.github.peacockmythos.models.ModelSlots.Slot.HANDS)) },
             )
         }
-        // nanoMuse: the account's computers, and how one joins.
-        composable(io.github.nanomuse.ui.reach.ROUTE_COMPUTERS) {
-            io.github.nanomuse.ui.reach.ComputersScreen(
+        // Peacock Mythos: the account's computers, and how one joins.
+        composable(io.github.peacockmythos.ui.reach.ROUTE_COMPUTERS) {
+            io.github.peacockmythos.ui.reach.ComputersScreen(
                 onBack = { navController.safePopBackStack() },
-                onOpenAccount = { navController.safeNavigate(io.github.nanomuse.ui.cloud.ROUTE_CLOUD_ACCOUNT) },
+                onOpenAccount = { navController.safeNavigate(io.github.peacockmythos.ui.cloud.ROUTE_CLOUD_ACCOUNT) },
             )
         }
-        // nanoMuse: the services the agent can be let into — the connectors catalogue, each a remote MCP server.
-        composable(io.github.nanomuse.ui.connectors.ROUTE_CONNECTORS) {
-            io.github.nanomuse.ui.connectors.ConnectorsScreen(
+        // Peacock Mythos: the services the agent can be let into — the connectors catalogue, each a remote MCP server.
+        composable(io.github.peacockmythos.ui.connectors.ROUTE_CONNECTORS) {
+            io.github.peacockmythos.ui.connectors.ConnectorsScreen(
                 onBack = { navController.safePopBackStack() },
                 onOpenMcp = { navController.safeNavigate(Routes.MCP) },
             )
         }
-        // nanoMuse: the coding agents (Cursor, Codex, Claude Code) on the account's computers.
-        composable(io.github.nanomuse.ui.coding.ROUTE_CODING) {
-            io.github.nanomuse.ui.coding.CodingScreen(
+        // Peacock Mythos: the coding agents (Cursor, Codex, Claude Code) on the account's computers.
+        composable(io.github.peacockmythos.ui.coding.ROUTE_CODING) {
+            io.github.peacockmythos.ui.coding.CodingScreen(
                 onBack = { navController.safePopBackStack() },
-                onOpenDevices = { navController.safeNavigate(io.github.nanomuse.ui.cloud.ROUTE_CLOUD_ACCOUNT) },
+                onOpenDevices = { navController.safeNavigate(io.github.peacockmythos.ui.cloud.ROUTE_CLOUD_ACCOUNT) },
             )
         }
-        // nanoMuse: the agent's page behind the face — today's activity, approvals, daily,
+        // Peacock Mythos: the agent's page behind the face — today's activity, approvals, daily,
         // soul & memory; the pen offers "Change avatar" (back to the chat, pre-typed) and
         // "Edit name".
-        composable(io.github.nanomuse.ui.profile.ROUTE_AGENT_PROFILE) {
+        composable(io.github.peacockmythos.ui.profile.ROUTE_AGENT_PROFILE) {
             val ctx = LocalContext.current
-            io.github.nanomuse.ui.profile.AgentProfileScreen(
+            io.github.peacockmythos.ui.profile.AgentProfileScreen(
                 chatRepository = chatRepository,
                 onBack = { navController.safePopBackStack() },
                 onEditName = { navController.safeNavigate(Routes.SOUL) },
                 onChangeAvatar = {
-                    io.github.nanomuse.ui.home.HomeBus.prefillComposer(ctx.getString(com.openminis.app.R.string.nm_profile_change_avatar_prefill))
+                    io.github.peacockmythos.ui.home.HomeBus.prefillComposer(ctx.getString(com.openminis.app.R.string.nm_profile_change_avatar_prefill))
                     navController.safePopBackStack()
                 },
-                onOpenAvatarStudio = { navController.safeNavigate(io.github.nanomuse.ui.avatar.ROUTE_AVATAR_STUDIO) },
+                onOpenAvatarStudio = { navController.safeNavigate(io.github.peacockmythos.ui.avatar.ROUTE_AVATAR_STUDIO) },
                 onOpenSession = { id ->
-                    io.github.nanomuse.ui.home.HomeBus.showSession(id)
+                    io.github.peacockmythos.ui.home.HomeBus.showSession(id)
                     navController.safePopBackStack()
                 },
                 onOpenPermissions = { navController.safeNavigate(Routes.PERMISSIONS) },
                 onOpenRoutines = { navController.safeNavigate(Routes.SCHEDULED_TASKS) },
-                onOpenSystemFile = { kind -> navController.safeNavigate(io.github.nanomuse.ui.sysfiles.systemFileRoute(kind)) },
+                onOpenSystemFile = { kind -> navController.safeNavigate(io.github.peacockmythos.ui.sysfiles.systemFileRoute(kind)) },
             )
         }
 
-        // nanoMuse: the full OpenMinis session list (folders, search, bulk
+        // Peacock Mythos: the full OpenMinis session list (folders, search, bulk
         // actions), one tap behind the drawer's archive glyph. Picking a chat
         // hands it to the home shell underneath.
-        composable(io.github.nanomuse.ui.home.ROUTE_ALL_CHATS) {
+        composable(io.github.peacockmythos.ui.home.ROUTE_ALL_CHATS) {
             com.openminis.app.ui.sessions.SessionListScreen(
                 chatRepository = chatRepository,
                 providerRepository = providerRepository,
                 onSessionClick = { id ->
-                    io.github.nanomuse.ui.home.HomeBus.showSession(id)
+                    io.github.peacockmythos.ui.home.HomeBus.showSession(id)
                     navController.safePopBackStack()
                 },
                 onNewChat = { id ->
-                    io.github.nanomuse.ui.home.HomeBus.showSession(id)
+                    io.github.peacockmythos.ui.home.HomeBus.showSession(id)
                     navController.safePopBackStack()
                 },
                 onSettingsClick = { navController.safeNavigate(Routes.SETTINGS) },
@@ -833,24 +833,24 @@ fun AppNavigation(
                 onMemoryClick = { navController.safeNavigate(Routes.MEMORY) },
                 onMcpClick = { navController.safeNavigate(Routes.MCP) },
                 onSoulClick = { navController.safeNavigate(Routes.SOUL) },
-                onSystemFilesClick = { navController.safeNavigate(io.github.nanomuse.ui.sysfiles.ROUTE_SYSTEM_FILES) }, // nanoMuse
-                onAvatarClick = { navController.safeNavigate(io.github.nanomuse.ui.avatar.ROUTE_AVATAR_STUDIO) }, // nanoMuse
-                onModelsClick = { navController.safeNavigate(io.github.nanomuse.ui.models.ROUTE_MODELS) }, // nanoMuse
-                onCloudClick = { navController.safeNavigate(io.github.nanomuse.ui.cloud.ROUTE_CLOUD_ACCOUNT) }, // nanoMuse
-                onHandsClick = { navController.safeNavigate(io.github.nanomuse.ui.hands.ROUTE_HANDS) }, // nanoMuse
-                onDataControlsClick = { navController.safeNavigate(io.github.nanomuse.ui.cloud.ROUTE_DATA_CONTROLS) }, // nanoMuse
-                onLockSettingsClick = { navController.safeNavigate(io.github.nanomuse.ui.guard.ROUTE_LOCK_SETTINGS) }, // nanoMuse
-                onNetworkClick = { navController.safeNavigate(io.github.nanomuse.ui.net.ROUTE_NETWORK) }, // nanoMuse
-                onComputersClick = { navController.safeNavigate(io.github.nanomuse.ui.reach.ROUTE_COMPUTERS) }, // nanoMuse
-                onCodingClick = { navController.safeNavigate(io.github.nanomuse.ui.coding.ROUTE_CODING) }, // nanoMuse
-                onConnectorsClick = { navController.safeNavigate(io.github.nanomuse.ui.connectors.ROUTE_CONNECTORS) }, // nanoMuse
+                onSystemFilesClick = { navController.safeNavigate(io.github.peacockmythos.ui.sysfiles.ROUTE_SYSTEM_FILES) }, // Peacock Mythos
+                onAvatarClick = { navController.safeNavigate(io.github.peacockmythos.ui.avatar.ROUTE_AVATAR_STUDIO) }, // Peacock Mythos
+                onModelsClick = { navController.safeNavigate(io.github.peacockmythos.ui.models.ROUTE_MODELS) }, // Peacock Mythos
+                onCloudClick = { navController.safeNavigate(io.github.peacockmythos.ui.cloud.ROUTE_CLOUD_ACCOUNT) }, // Peacock Mythos
+                onHandsClick = { navController.safeNavigate(io.github.peacockmythos.ui.hands.ROUTE_HANDS) }, // Peacock Mythos
+                onDataControlsClick = { navController.safeNavigate(io.github.peacockmythos.ui.cloud.ROUTE_DATA_CONTROLS) }, // Peacock Mythos
+                onLockSettingsClick = { navController.safeNavigate(io.github.peacockmythos.ui.guard.ROUTE_LOCK_SETTINGS) }, // Peacock Mythos
+                onNetworkClick = { navController.safeNavigate(io.github.peacockmythos.ui.net.ROUTE_NETWORK) }, // Peacock Mythos
+                onComputersClick = { navController.safeNavigate(io.github.peacockmythos.ui.reach.ROUTE_COMPUTERS) }, // Peacock Mythos
+                onCodingClick = { navController.safeNavigate(io.github.peacockmythos.ui.coding.ROUTE_CODING) }, // Peacock Mythos
+                onConnectorsClick = { navController.safeNavigate(io.github.peacockmythos.ui.connectors.ROUTE_CONNECTORS) }, // Peacock Mythos
                 onPermissionsClick = { navController.safeNavigate(Routes.PERMISSIONS) },
                 onUsageClick = { navController.safeNavigate(Routes.USAGE_STATS) },
                 onAppearanceClick = { navController.safeNavigate(Routes.APPEARANCE) },
                 onBackgroundClick = { navController.safeNavigate(Routes.BACKGROUND) },
                 onLogsClick = { navController.safeNavigate(Routes.LOGS) },
                 onAboutClick = { navController.safeNavigate(Routes.ABOUT) },
-                onAnnouncementsClick = { navController.safeNavigate(io.github.nanomuse.ui.community.ROUTE_ANNOUNCEMENTS) }, // nanoMuse: official notices.
+                onAnnouncementsClick = { navController.safeNavigate(io.github.peacockmythos.ui.community.ROUTE_ANNOUNCEMENTS) }, // Peacock Mythos: official notices.
                 onMountedFoldersClick = { navController.safeNavigate(Routes.MOUNTED_FOLDERS) },
                 onSharedFoldersClick = { navController.safeNavigate(Routes.SHARED_FOLDERS) },
             )
@@ -1115,16 +1115,16 @@ fun AppNavigation(
         }
 
         composable(
-            route = Routes.ADD_PROVIDER_PATTERN, // nanoMuse: optional ?preset=…; plain ADD_PROVIDER still matches
+            route = Routes.ADD_PROVIDER_PATTERN, // Peacock Mythos: optional ?preset=…; plain ADD_PROVIDER still matches
             arguments = listOf(navArgument("preset") { type = NavType.StringType; nullable = true; defaultValue = null }),
         ) { backStackEntry ->
-            // nanoMuse: the instances before the form, so the save can open "Use it for" on the new one
+            // Peacock Mythos: the instances before the form, so the save can open "Use it for" on the new one
             val nmBefore = remember { providerRepository.config.value.instances.map { it.id }.toSet() }
             AddProviderScreen(
                 providerRepository = providerRepository,
                 onBack = { navController.safePopBackStack() },
-                onSaved = { io.github.nanomuse.ui.models.UseItFor.afterProviderSaved(navController, providerRepository, nmBefore) }, // nanoMuse
-                preset = backStackEntry.arguments?.getString("preset"), // nanoMuse
+                onSaved = { io.github.peacockmythos.ui.models.UseItFor.afterProviderSaved(navController, providerRepository, nmBefore) }, // Peacock Mythos
+                preset = backStackEntry.arguments?.getString("preset"), // Peacock Mythos
             )
         }
 
@@ -1146,7 +1146,7 @@ fun AppNavigation(
                 onVoiceServiceClick = { id ->
                     navController.safeNavigate(Routes.shadowVoiceDetail(id))
                 },
-                onKeyAdded = { id -> io.github.nanomuse.ui.models.UseItFor.open(navController, id) }, // nanoMuse: the "Use it for" card
+                onKeyAdded = { id -> io.github.peacockmythos.ui.models.UseItFor.open(navController, id) }, // Peacock Mythos: the "Use it for" card
             )
         }
 

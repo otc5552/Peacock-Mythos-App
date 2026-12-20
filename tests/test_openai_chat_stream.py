@@ -4,8 +4,8 @@ from __future__ import annotations
 
 from types import SimpleNamespace as NS
 
-from nanomuse.config import LLMSettings
-from nanomuse.llm.openai_chat import OpenAIChatLLM
+from peacock_mythos.config import LLMSettings
+from peacock_mythos.llm.openai_chat import OpenAIChatLLM
 
 
 def _chunk(content=None, tool_calls=None, finish=None, reasoning=None, usage=None):
@@ -107,8 +107,8 @@ async def test_tools_rejection_becomes_tools_unsupported():
     import openai
     import pytest
 
-    from nanomuse.llm.base import ToolsUnsupported
-    from nanomuse.schema import Message
+    from peacock_mythos.llm.base import ToolsUnsupported
+    from peacock_mythos.schema import Message
 
     def bad_request(message: str):
         req = httpx.Request("POST", "http://localhost/chat/completions")
@@ -147,8 +147,8 @@ async def test_a_completion_with_no_choices_is_a_provider_failure():
     retried like a 5xx and, when it stays, told as the provider having trouble."""
     import pytest
 
-    from nanomuse.llm.openai_chat import EmptyCompletion
-    from nanomuse.server.failures import describe_failure
+    from peacock_mythos.llm.openai_chat import EmptyCompletion
+    from peacock_mythos.server.failures import describe_failure
 
     llm = OpenAIChatLLM(LLMSettings(api_key="x", base_url="http://localhost"))
 
@@ -165,7 +165,7 @@ async def test_a_completion_with_no_choices_is_a_provider_failure():
 async def test_visible_partial_stream_is_not_retried():
     import pytest
 
-    from nanomuse.llm.openai_chat import PartialStreamError
+    from peacock_mythos.llm.openai_chat import PartialStreamError
 
     llm = OpenAIChatLLM(
         LLMSettings(api_key="x", base_url="http://localhost", stream=True, max_retries=2)
@@ -189,7 +189,7 @@ async def test_thinking_shown_live_is_not_retried_but_a_hidden_tool_fragment_is(
     is not retried either. A tool-call fragment nobody saw is: the retry is invisible."""
     import pytest
 
-    from nanomuse.llm.openai_chat import PartialStreamError
+    from peacock_mythos.llm.openai_chat import PartialStreamError
 
     llm = OpenAIChatLLM(
         LLMSettings(api_key="x", base_url="http://localhost", stream=True, max_retries=2)

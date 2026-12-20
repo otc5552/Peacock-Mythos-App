@@ -1,8 +1,8 @@
-# nanoMuse in a container. The agent sees two mounts: /data (memory, goals,
+# Peacock Mythos in a container. The agent sees two mounts: /data (memory, goals,
 # vault, audit log, threads) and /workspace (its files). config/config.toml is
-# mounted read-only — run `nanomuse config init` on the host first.
+# mounted read-only — run `peacock-mythos config init` on the host first.
 #
-#   cp .env.example .env && $EDITOR .env             # API key, NANOMUSE_SERVER_TOKEN
+#   cp .env.example .env && $EDITOR .env             # API key, PEACOCK_MYTHOS_SERVER_TOKEN
 #   docker compose up -d app                         # phone app on http://<host>:8787/#token=...
 #   docker compose run --rm muse                     # terminal chat
 #   docker compose run --rm muse run "plan my week"  # one task
@@ -11,7 +11,7 @@
 services:
   muse:
     build: .
-    image: nanomuse:latest
+    image: peacock-mythos:latest
     env_file:
       - path: .env
         required: false
@@ -22,7 +22,7 @@ services:
     healthcheck:
       disable: true
     volumes:
-      - nanomuse-data:/data
+      - peacock-mythos-data:/data
       - ./workspace:/workspace
       - ./config/config.toml:/app/config/config.toml:ro
     # Uncomment to make the container filesystem immutable apart from the mounts.
@@ -42,8 +42,8 @@ services:
       disable: false
     ports:
       # Publish elsewhere or on one address only, when 8787 is taken or a local relay holds it:
-      # NANOMUSE_RUNTIME_PORT=8788, NANOMUSE_RUNTIME_BIND=127.0.0.1
-      - "${NANOMUSE_RUNTIME_BIND:-0.0.0.0}:${NANOMUSE_RUNTIME_PORT:-8787}:8787"
+      # PEACOCK_MYTHOS_RUNTIME_PORT=8788, PEACOCK_MYTHOS_RUNTIME_BIND=127.0.0.1
+      - "${PEACOCK_MYTHOS_RUNTIME_BIND:-0.0.0.0}:${PEACOCK_MYTHOS_RUNTIME_PORT:-8787}:8787"
     restart: unless-stopped
 
   daemon:
@@ -54,4 +54,4 @@ services:
     restart: unless-stopped
 
 volumes:
-  nanomuse-data:
+  peacock-mythos-data:

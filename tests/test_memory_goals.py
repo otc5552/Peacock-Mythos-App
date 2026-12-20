@@ -4,9 +4,9 @@ from pathlib import Path
 
 import pytest
 
-from nanomuse.goals import GoalStore
-from nanomuse.memory import MemoryStore
-from nanomuse.memory.store import tokenize
+from peacock_mythos.goals import GoalStore
+from peacock_mythos.memory import MemoryStore
+from peacock_mythos.memory.store import tokenize
 
 
 def test_tokenize_mixed():
@@ -199,8 +199,8 @@ def test_goals_lifecycle(tmp_path: Path):
 def test_goals_tool_rates_creating_a_goal_as_a_change(tmp_path: Path):
     """A goal is work the model takes up again at every check-in, so creating one is
     ``moderate`` (strict mode asks); reading and bookkeeping stay ``safe``."""
-    from nanomuse.schema import RiskLevel
-    from nanomuse.tools import Goals
+    from peacock_mythos.schema import RiskLevel
+    from peacock_mythos.tools import Goals
 
     tool = Goals(store=GoalStore(tmp_path / "g.db"))
     assert tool.assess({"action": "create", "title": "Sell my old car"}).risk == RiskLevel.MODERATE
@@ -225,7 +225,7 @@ def test_goals_tool_rates_creating_a_goal_as_a_change(tmp_path: Path):
 def test_goal_categories_due_dates_and_check_ins(tmp_path: Path):
     from datetime import UTC, datetime, timedelta
 
-    from nanomuse.goals import next_check_in, parse_check_in
+    from peacock_mythos.goals import next_check_in, parse_check_in
 
     store = GoalStore(tmp_path / "g.db")
     g = store.create(
@@ -332,7 +332,7 @@ def test_goal_proposals_are_the_users_call(tmp_path: Path):
 def test_goal_categories_due_and_check_ins(tmp_path: Path):
     from datetime import UTC, datetime, timedelta
 
-    from nanomuse.goals import next_check_in, parse_check_in
+    from peacock_mythos.goals import next_check_in, parse_check_in
 
     store = GoalStore(tmp_path / "g.db")
     g = store.create(
@@ -453,7 +453,7 @@ def test_goal_categories_due_dates_and_proposals(tmp_path: Path):
 def test_goal_check_ins(tmp_path: Path):
     from datetime import UTC, datetime, timedelta
 
-    from nanomuse.goals import next_check_in, parse_check_in
+    from peacock_mythos.goals import next_check_in, parse_check_in
 
     assert parse_check_in("daily 08:00") == ("daily", None, 8, 0)
     assert parse_check_in("weekly mon 09:30") == ("weekly", 0, 9, 30)

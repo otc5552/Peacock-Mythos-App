@@ -13,20 +13,20 @@ import pytest
 from fastapi.testclient import TestClient
 from typer.testing import CliRunner
 
-from nanomuse.app import NanoMuseApp
-from nanomuse.cli import app as cli_app
-from nanomuse.config import Settings
-from nanomuse.goals.evaluation import Contract, Criterion, Evidence, observation
-from nanomuse.goals.shadow import (
+from peacock_mythos.app import NanoMuseApp
+from peacock_mythos.cli import app as cli_app
+from peacock_mythos.config import Settings
+from peacock_mythos.goals.evaluation import Contract, Criterion, Evidence, observation
+from peacock_mythos.goals.shadow import (
     GoalShadowLedger,
     register_live_host,
     unregister_live_host,
 )
-from nanomuse.llm import MockLLM
-from nanomuse.schema import Function, LLMResponse, ToolCall
-from nanomuse.server import create_app
-from nanomuse.server.service import MuseService
-from nanomuse.ui import HeadlessUI
+from peacock_mythos.llm import MockLLM
+from peacock_mythos.schema import Function, LLMResponse, ToolCall
+from peacock_mythos.server import create_app
+from peacock_mythos.server.service import MuseService
+from peacock_mythos.ui import HeadlessUI
 
 
 def _tc(name: str, **args: Any) -> ToolCall:
@@ -155,7 +155,7 @@ def test_service_advance_records_shadow_and_excludes_chat_and_check_in(settings:
     # GoalStore status remains unchanged by the observer.
     fresh_store = GoalShadowLedger(settings.goal_shadow_db)
     fresh_store.close()
-    from nanomuse.goals import GoalStore
+    from peacock_mythos.goals import GoalStore
 
     goals_reopened = GoalStore(settings.goals_db)
     reloaded = goals_reopened.get(goal.id)
@@ -199,7 +199,7 @@ def test_service_stop_thread_vs_shutdown_and_restart_replay(settings: Settings) 
     assert runs[0].stop_reason == "user_stop"
     ledger.close()
     # Observation preserves the existing outbox policy: an unstarted delivery is pending.
-    from nanomuse.server.outbox import DeliveryOutbox
+    from peacock_mythos.server.outbox import DeliveryOutbox
 
     outbox = DeliveryOutbox(settings.data_dir / "scheduled-deliveries.db")
     pending = outbox.pending()
@@ -359,7 +359,7 @@ goal_shadow_eval = true
         encoding="utf-8",
     )
 
-    from nanomuse.goals import GoalStore
+    from peacock_mythos.goals import GoalStore
 
     store = GoalStore(data_dir / "goals.db")
     goal = store.create("CLI Goal", steps=["Do step"])
@@ -367,7 +367,7 @@ goal_shadow_eval = true
 
     long_summary = "CLI done: " + ("x" * 240) + " FULL_SUMMARY_END"
     monkeypatch.setattr(
-        "nanomuse.app.NanoMuseApp.make_llm",
+        "peacock_mythos.app.NanoMuseApp.make_llm",
         lambda self: MockLLM(
             [
                 LLMResponse(tool_calls=[_tc("terminate", status="success", summary=long_summary)]),
@@ -522,7 +522,7 @@ async def test_cli_recovery_preserves_live_owners_and_closes_dead_processes(
 
     child_code = """
 import os, sys
-from nanomuse.goals.shadow import GoalShadowLedger
+from peacock_mythos.goals.shadow import GoalShadowLedger
 ledger = GoalShadowLedger(sys.argv[1])
 ledger.begin_run(sys.argv[3], goal_id=sys.argv[2], source='cli_run',
                  host_id=f'cli:{os.getpid()}:child')
@@ -584,7 +584,7 @@ os._exit(0)
 async def test_app_cancel_during_recall_and_mid_tool_keeps_reusable(
     settings: Settings, monkeypatch: pytest.MonkeyPatch, enabled: bool
 ) -> None:
-    from nanomuse.schema import AgentState
+    from peacock_mythos.schema import AgentState
 
     settings.agent.goal_shadow_eval = enabled
 
@@ -728,7 +728,7 @@ def test_default_provider_and_collector_record_verified_and_contradicted_over_se
         assert client.post(f"/api/goals/{goal.id}/advance").status_code == 200
         _wait_idle(service)
 
-    from nanomuse.goals import GoalStore
+    from peacock_mythos.goals import GoalStore
 
     ledger = GoalShadowLedger(settings.goal_shadow_db)
     runs = ledger.list_runs(goal.id)

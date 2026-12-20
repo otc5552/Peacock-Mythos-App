@@ -10,34 +10,34 @@
 
 旧版导入时已丢失的字段，需要用原文件或原网址更新才能恢复。更新会保留已有技能的启用状态和各对话的覆盖设置。
 
-`android/` 是 nanoMuse 的 Android 原生 App，基于 [OpenMinis](https://github.com/OpenMinis/OpenMinis) 1.13，使用 GPL-3.0 许可证。智能体直接在手机上运行，APK（Android 安装包）内包含 Linux shell（运行终端命令的环境）、浏览器、MCP 服务器（通过通用协议提供工具的服务）、技能和定时任务，再加入 nanoMuse 的身份、设计和功能。nanoMuse 自有代码位于 `io.github.nanomuse.*`，对 OpenMinis 文件的改动均标有 `// nanoMuse:`。
+`android/` 是 Peacock Mythos 的 Android 原生 App，基于 [OpenMinis](https://github.com/OpenMinis/OpenMinis) 1.13，使用 GPL-3.0 许可证。智能体直接在手机上运行，APK（Android 安装包）内包含 Linux shell（运行终端命令的环境）、浏览器、MCP 服务器（通过通用协议提供工具的服务）、技能和定时任务，再加入 Peacock Mythos 的身份、设计和功能。Peacock Mythos 自有代码位于 `io.github.peacockmythos.*`，对 OpenMinis 文件的改动均标有 `// Peacock Mythos:`。
 
-应用 id 为 `io.github.nanomuse.app`，系统用 `nanomuse://` 这一 URL scheme（唤起 App 的链接前缀）识别它，避免与同机安装的 OpenMinis 争用前缀。App 内仍使用上游的 `minis://…`，以兼容沙箱、系统提示词和模型。系统传入的 `nanomuse://` 会按 `minis://` 处理；App 打开自身链接时，直接指定 `MainActivity`，不交给系统选择处理程序，实现见 `io.github.nanomuse.deeplink.OwnScheme`。
+应用 id 为 `io.github.peacockmythos.app`，系统用 `peacock-mythos://` 这一 URL scheme（唤起 App 的链接前缀）识别它，避免与同机安装的 OpenMinis 争用前缀。App 内仍使用上游的 `minis://…`，以兼容沙箱、系统提示词和模型。系统传入的 `peacock-mythos://` 会按 `minis://` 处理；App 打开自身链接时，直接指定 `MainActivity`，不交给系统选择处理程序，实现见 `io.github.peacockmythos.deeplink.OwnScheme`。
 
-沙箱的 offload 抽象套接字用于 proot 与 App 通信，也采用专用名称 `io.github.nanomuse.app.native-offload`，而非上游的 `native-offload`。抽象套接字名称在整台设备共享，同名会让后启动的 App 失败。如果专用名称仍被 nanoMuse 的旧进程占用，服务端会改用带进程标识的名称，并通知 proot，见 `io.github.nanomuse.sandbox.OffloadSocketName`。相关选择见 [roadmap.md](roadmap.md)。早期 WebView 包装 Python 服务、提供两种 APK 的方案只作为历史记录保存在 [archive/android-python-line.md](../archive/android-python-line.md)，当前下载版本不再采用。
+沙箱的 offload 抽象套接字用于 proot 与 App 通信，也采用专用名称 `io.github.peacockmythos.app.native-offload`，而非上游的 `native-offload`。抽象套接字名称在整台设备共享，同名会让后启动的 App 失败。如果专用名称仍被 Peacock Mythos 的旧进程占用，服务端会改用带进程标识的名称，并通知 proot，见 `io.github.peacockmythos.sandbox.OffloadSocketName`。相关选择见 [roadmap.md](roadmap.md)。早期 WebView 包装 Python 服务、提供两种 APK 的方案只作为历史记录保存在 [archive/android-python-line.md](../archive/android-python-line.md)，当前下载版本不再采用。
 
-每个版本只提供 `nanoMuse-<version>-arm64.apk`，适用于 arm64-v8a、Android 8.0 / API 26 及以上，`targetSdk` 为 35。各版本使用同一签名密钥，新 APK 可覆盖安装并保留数据。App 未上架 Play 商店。设置 → 版本 会对照已安装版本和最新版，先查询 `nanomuse.cn/dl/index.json`，再查询仓库 GitHub Releases，显示「最新 0.1.x，你用的就是它」或「0.1.x 已发布，点此更新」，并提供下载。
+每个版本只提供 `Peacock Mythos-<version>-arm64.apk`，适用于 arm64-v8a、Android 8.0 / API 26 及以上，`targetSdk` 为 35。各版本使用同一签名密钥，新 APK 可覆盖安装并保留数据。App 未上架 Play 商店。设置 → 版本 会对照已安装版本和最新版，先查询 `nanomuse.cn/dl/index.json`，再查询仓库 GitHub Releases，显示「最新 0.1.x，你用的就是它」或「0.1.x 已发布，点此更新」，并提供下载。
 
 ## 安装 {#install}
 
-1. 从[最新版本](https://github.com/nano-muse/nanoMuse/releases/latest)下载 `nanoMuse-<version>-arm64.apk`。如需校验文件完整性，执行 `sha256sum -c nanoMuse-<version>-arm64.apk.sha256`。
+1. 从[最新版本](https://github.com/nano-muse/nanoMuse/releases/latest)下载 `Peacock Mythos-<version>-arm64.apk`。如需校验文件完整性，执行 `sha256sum -c Peacock Mythos-<version>-arm64.apk.sha256`。
 2. 打开 APK，按 Android 提示允许浏览器或文件管理器安装应用，只需授权一次。
 3. **登录并选择模型**。 首屏可用手机号或邮箱接收验证码，设置过密码后也可用密码。账号用于设备互联，见 [hub.md](hub.md)，并提供起始模型及免费额度。写本文时每账号为 ¥10，邀请朋友注册并完成首次请求后，双方还会获得额度；具体数字以 App 显示的中继数据为准。详见 [cloud.md](cloud.md)，之后也可[使用自己的 key](own-key.md)。key 是调用模型服务的密钥。回答模型可使用账号模型、自有 key 对应的 OpenAI 兼容端点，或 App 内置的 OAuth 登录。端点是接收请求的服务地址，OAuth 是不用向 App 提供密码的授权登录流程。
 
-   设置 → 模型 从设置顶部卡片进入，集中配置四种任务：「对话」「操作屏幕」「生成图片」「生成视频」。对话模型与你聊天，屏幕模型读取截图并决定动作。托管对话使用 `deepseek-v4.1-flash-1017`，屏幕操作使用 `qwen3.5-397b-a17b`。1.0.10 可在 [Cloud 网页](cloud.md)使用托管文生图和人物视频。每行显示「服务商 · 模型」，选择器只列出适合该任务的模型。已登录时，只有中继实际提供该能力的行才首先显示 nanoMuse Cloud，之后各自有服务商分别成组。
+   设置 → 模型 从设置顶部卡片进入，集中配置四种任务：「对话」「操作屏幕」「生成图片」「生成视频」。对话模型与你聊天，屏幕模型读取截图并决定动作。托管对话使用 `deepseek-v4.1-flash-1017`，屏幕操作使用 `qwen3.5-397b-a17b`。1.0.10 可在 [Cloud 网页](cloud.md)使用托管文生图和人物视频。每行显示「服务商 · 模型」，选择器只列出适合该任务的模型。已登录时，只有中继实际提供该能力的行才首先显示 Peacock Mythos Cloud，之后各自有服务商分别成组。
 
-   每组先显示 8 个模型，顺序为该任务的目录默认模型、当前模型、服务商列表中的其他模型，点「还有 N 个」展开。总数超过 8 个时，可在「搜索模型」按 id 或名称实时筛选所有组，没有结果会显示「没有匹配的模型」。旋转屏幕，或前往「添加服务商」再返回，搜索和展开状态都保留。在此页或聊天 `•••` 菜单更换对话模型，会更新主要聊天及新对话默认值，已有旁聊沿用原模型，提示为「对主要聊天和新对话生效；旁聊保留自己的模型。」其他三项首先提供「自动」，例如屏幕项显示「当前为 nanoMuse Cloud · qwen3.5-397b-a17b」，选中会清除该项显式选择，重新按后文顺序解析。
+   每组先显示 8 个模型，顺序为该任务的目录默认模型、当前模型、服务商列表中的其他模型，点「还有 N 个」展开。总数超过 8 个时，可在「搜索模型」按 id 或名称实时筛选所有组，没有结果会显示「没有匹配的模型」。旋转屏幕，或前往「添加服务商」再返回，搜索和展开状态都保留。在此页或聊天 `•••` 菜单更换对话模型，会更新主要聊天及新对话默认值，已有旁聊沿用原模型，提示为「对主要聊天和新对话生效；旁聊保留自己的模型。」其他三项首先提供「自动」，例如屏幕项显示「当前为 Peacock Mythos Cloud · qwen3.5-397b-a17b」，选中会清除该项显式选择，重新按后文顺序解析。
 
-   已登录时，模型页顶部提供「使用 nanoMuse Cloud 模型」。关闭后，Cloud 会从全部选择器与自动顺序移除，标题、记忆、屏幕操作等辅助请求也不再使用它。只有错误卡片上的「这次改用 nanoMuse Cloud」能对单轮使用它，账号仍保持登录，同步和设备互联照常工作。如果当前对话用的是账号模型，会改用第一个自有对话服务商的目录默认模型，并提示「对主要聊天和新对话生效」。没有任何自有对话模型时不能关闭，开关保持开启，下方说明「先添加一个自己的服务商；关掉 nanoMuse Cloud 后没有别的模型能回答。」
+   已登录时，模型页顶部提供「使用 Peacock Mythos Cloud 模型」。关闭后，Cloud 会从全部选择器与自动顺序移除，标题、记忆、屏幕操作等辅助请求也不再使用它。只有错误卡片上的「这次改用 Peacock Mythos Cloud」能对单轮使用它，账号仍保持登录，同步和设备互联照常工作。如果当前对话用的是账号模型，会改用第一个自有对话服务商的目录默认模型，并提示「对主要聊天和新对话生效」。没有任何自有对话模型时不能关闭，开关保持开启，下方说明「先添加一个自己的服务商；关掉 Peacock Mythos Cloud 后没有别的模型能回答。」
 
    设置 → 管理服务商 中 Cloud 页面采用相同规则。如果关闭当前负责对话的自有服务商，则转交下一个来源；没有来源时，发送会提示「现在没有能回答的模型。请在『设置 › 模型』里选一个。」有自己的 key 时，可在欢迎页选「改用自己的 API key」，不登录也能使用。完全自行运行、无需账号的配置为运行时的 `cloud.required = false`。
 4. **按需授权屏幕操作**。 智能体操作其他 App 需要两项权限，均可跳过，也可撤销。设置 →「手」仍提供屏幕模型行，打开同一个选择器。模型页底部「更多图片和视频选项」进入原「图像与视频模型」页，可手填模型名、查看缺少模型会影响什么、重新检查 key 可用的视频模型，也可通过 `minis://settings/media` 打开。
 
 **选择自有 key 的用途**。 新建自有服务商，或为原本没有 key 的服务商补上 key 后，会显示「用它来做什么」卡片。目录中的每种能力各有一个开关，包括对话、操作屏幕、生成图片、生成视频，默认全开。「就这样」将勾选项改为该服务商，使用 `providers.json` 中的 `defaults.chat` 等对应默认模型；默认模型不在列表时，选第一个符合该任务的模型。「暂不」以及关闭的开关都不修改配置，其他模型选择保留。以后可在模型页调整。
 
-**未明确选择时的顺序**。 对话在登录后使用中继推荐模型，未登录则使用第一个自有服务商。屏幕、图片、视频先使用自有对话服务商支持的对应能力及目录默认模型；否则使用登录后中继实际菜单提供的对应模型；再否则选第一个支持该能力的自有服务商。1.0.10 可在 [Cloud 网页](cloud.md)使用托管文生图和人物视频。显式选择始终优先，Cloud 不会覆盖。自有模型失败时不会自行切换，已登录用户的错误卡片会提供「这次改用 nanoMuse Cloud」，点击后只用中继对话模型重跑当前对话或屏幕请求，不修改设置。图片和视频失败没有 Cloud 重试，须修复或更换自己的媒体服务商。
+**未明确选择时的顺序**。 对话在登录后使用中继推荐模型，未登录则使用第一个自有服务商。屏幕、图片、视频先使用自有对话服务商支持的对应能力及目录默认模型；否则使用登录后中继实际菜单提供的对应模型；再否则选第一个支持该能力的自有服务商。1.0.10 可在 [Cloud 网页](cloud.md)使用托管文生图和人物视频。显式选择始终优先，Cloud 不会覆盖。自有模型失败时不会自行切换，已登录用户的错误卡片会提供「这次改用 Peacock Mythos Cloud」，点击后只用中继对话模型重跑当前对话或屏幕请求，不修改设置。图片和视频失败没有 Cloud 重试，须修复或更换自己的媒体服务商。
 
-**使用自己部署的中继**。 默认登录 nanoMuse Cloud，也可在登录表单下选「使用其他服务器」，填写自建中继地址，见 [cloud.md](cloud.md) 和 `cloud/docker-compose.yml`。「检查」会请求 `/healthz` 并显示版本，「使用这个服务器」保存地址，重启后仍有效。自有网络之外必须使用 `https://`；局域网可用明文 `http://`，判断规则与模型地址相同：先解析私有地址，或识别 `localhost`、无点主机名，以及 `.local`、`.lan`、`.home`、`.internal`、`.home.arpa`、`.localdomain`、`.ts.net` 后缀。设置 → 账号 会显示「服务器：`<host>`」和「更改」。更改前会退出登录，因为当前 key 只属于签发它的服务器。登录、hub、同步、用量、模型菜单等账号请求都会发往选定地址。
+**使用自己部署的中继**。 默认登录 Peacock Mythos Cloud，也可在登录表单下选「使用其他服务器」，填写自建中继地址，见 [cloud.md](cloud.md) 和 `cloud/docker-compose.yml`。「检查」会请求 `/healthz` 并显示版本，「使用这个服务器」保存地址，重启后仍有效。自有网络之外必须使用 `https://`；局域网可用明文 `http://`，判断规则与模型地址相同：先解析私有地址，或识别 `localhost`、无点主机名，以及 `.local`、`.lan`、`.home`、`.internal`、`.home.arpa`、`.localdomain`、`.ts.net` 后缀。设置 → 账号 会显示「服务器：`<host>`」和「更改」。更改前会退出登录，因为当前 key 只属于签发它的服务器。登录、hub、同步、用量、模型菜单等账号请求都会发往选定地址。
 
 ## 公告 {#announcements}
 
@@ -82,19 +82,19 @@ Shell 进度更新若把较长内容改为较短文字，会保留未被覆盖�
 
 默认思考规则下，Qwen3.8-Max 摘要请求会显式发送 `enable_thinking: false`。如果省略该字段，即使 App 已请求关闭思考，服务商仍会采用自身默认值。详见[阿里云思考模式文档](https://help.aliyun.com/zh/model-studio/deep-thinking)。单凭超时无法判断延迟发生在网络还是服务商。
 
-尚未收到首个 token（模型处理文字的计量单位）时，输入状态圆点下方由 `NmWaitLine` 显示等待信息。前十秒不显示，随后显示如「正在等待模型回复，已等待 15 秒」和「取消」。如果 Cloud 告知请求正在排队，则立即改为「前面还有 3 个」或「下一个就到你」。中继 0.31 每 5 秒发送不含 `choices`、带 `nanomuse: {phase, ahead}` 的数据块，协议见 [cloud.md](cloud.md#protocol)，由 `NmStreamStatus` 及 `OpenAIProvider` 的标记行处理。多工具步骤中，每一步独立计时。
+尚未收到首个 token（模型处理文字的计量单位）时，输入状态圆点下方由 `NmWaitLine` 显示等待信息。前十秒不显示，随后显示如「正在等待模型回复，已等待 15 秒」和「取消」。如果 Cloud 告知请求正在排队，则立即改为「前面还有 3 个」或「下一个就到你」。中继 0.31 每 5 秒发送不含 `choices`、带 `peacock-mythos: {phase, ahead}` 的数据块，协议见 [cloud.md](cloud.md#protocol)，由 `NmStreamStatus` 及 `OpenAIProvider` 的标记行处理。多工具步骤中，每一步独立计时。
 
 | | |
 | --- | --- |
 | **本机智能体** | 在隔离的 Alpine Linux 中使用 shell、文件、浏览器、MCP 服务器、Agent Skills 格式技能、记忆和定时任务。删除、发送、付款前先审批（请求你确认操作）。模型可用账号或自有来源。自有 key 的请求直接从手机发往服务商，不经过项目中继；1.0.7 起，完成后会将模型 id 和整轮内容补到账号记录，不上传 key，供其他设备读取，见 [cloud.md](cloud.md#the-record)。 |
-| **手（Hands）**（`hands/`） | 开启「手」及无障碍服务后，可根据手机截图在 App 中点击、输入、滑动。技能或 API、网页抓取、浏览器无法完成时，才使用这一步。在默认的前台模式中，覆盖在 App 上的「舞台」提示下一次点击的位置，「胶囊」是显示步骤和「停止」的浮动控制条。屏幕边缘光晕以 2.4 s 变亮、2.4 s 变暗，工作蓝色、等待琥珀色。第 9 轮起各客户端工作指示采用相同节奏，光不绕边缘移动或扫过屏幕，胶囊环与条也同步呼吸；系统减少动态效果时全部静止。发送、发布、删除时，胶囊直接显示「允许」「拒绝」，与聊天、通知是同一个请求，不用返回 App。付款须在聊天卡片验证锁屏，胶囊提供「打开」。胶囊只能回应自身请求，不能替其他聊天的 shell 或浏览器审批作答。等待卡片时点「停止」会拒绝并立即结束。密码和验证码由你输入。`HandsLoopWatch` 会在执行输入前检查截图变化和短导航循环，拦截重复提议，持续循环则以「做不到」结束，详见[屏幕进展检查](#hands-progress)。截图与轨迹保存在会话 `attachments/hands/<run>/`，最新十次保留全部截图，更早仅留轨迹和最后一张聊天展示图，超过 200 次删除最早运行，见 `HandsTraces`。设计见 [gui.md](gui.md)，实现位于 `io.github.nanomuse.hands`。 |
-| **Reach**（`reach/`） | 从手机调用电脑的 shell、文件、屏幕，或将完整任务交给电脑的 nanoMuse。电脑安装桌面版并登录同一账号后，数秒内出现在 账号 → 设备，跨网络也可连接。0.1.24 起仅通过 hub 连接，原局域网 host 脚本已移除。设置 → 电脑 显示账号下电脑及手机当前账号，找不到电脑时通常是两端账号不同。请求发出前先在手机完成审批，见 [every-device.md](every-device.md)。 |
+| **手（Hands）**（`hands/`） | 开启「手」及无障碍服务后，可根据手机截图在 App 中点击、输入、滑动。技能或 API、网页抓取、浏览器无法完成时，才使用这一步。在默认的前台模式中，覆盖在 App 上的「舞台」提示下一次点击的位置，「胶囊」是显示步骤和「停止」的浮动控制条。屏幕边缘光晕以 2.4 s 变亮、2.4 s 变暗，工作蓝色、等待琥珀色。第 9 轮起各客户端工作指示采用相同节奏，光不绕边缘移动或扫过屏幕，胶囊环与条也同步呼吸；系统减少动态效果时全部静止。发送、发布、删除时，胶囊直接显示「允许」「拒绝」，与聊天、通知是同一个请求，不用返回 App。付款须在聊天卡片验证锁屏，胶囊提供「打开」。胶囊只能回应自身请求，不能替其他聊天的 shell 或浏览器审批作答。等待卡片时点「停止」会拒绝并立即结束。密码和验证码由你输入。`HandsLoopWatch` 会在执行输入前检查截图变化和短导航循环，拦截重复提议，持续循环则以「做不到」结束，详见[屏幕进展检查](#hands-progress)。截图与轨迹保存在会话 `attachments/hands/<run>/`，最新十次保留全部截图，更早仅留轨迹和最后一张聊天展示图，超过 200 次删除最早运行，见 `HandsTraces`。设计见 [gui.md](gui.md)，实现位于 `io.github.peacockmythos.hands`。 |
+| **Reach**（`reach/`） | 从手机调用电脑的 shell、文件、屏幕，或将完整任务交给电脑的 Peacock Mythos。电脑安装桌面版并登录同一账号后，数秒内出现在 账号 → 设备，跨网络也可连接。0.1.24 起仅通过 hub 连接，原局域网 host 脚本已移除。设置 → 电脑 显示账号下电脑及手机当前账号，找不到电脑时通常是两端账号不同。请求发出前先在手机完成审批，见 [every-device.md](every-device.md)。 |
 | **hub（设备互联）**（`hub/`） | 同一账号所有已登录设备经中继连接。手机可查看电脑、发送任务、接收审批卡片，也可接受电脑请求。Android 前台服务使 App 进入后台后仍可连接，Android 13 及以上会为此请求通知权限，见 [hub.md](hub.md)。 |
 | **编程助手**（`ui/coding/`） | 在手机上查看、引导电脑中的 Cursor、Codex、Claude Code 会话，见 [coding-agents.md](coding-agents.md)。 |
 | **账号**（`ui/cloud/`） | 查看当前账号、密码、持有登录 key 的设备，以及按类型、模型分类的用量，并管理退出。额度耗尽或已用超过 80 % 时，账号页和失败轮次会列出自有 key、已付费套餐、邀请三类方式。服务商按地区排列：中国大陆优先百炼，依据简体中文界面、手机号登录或中继地区信息判断，其他地区优先 OpenRouter、OpenAI，各有能力说明。套餐包括 ChatGPT、Claude、Kimi、OpenRouter，详见[自己的 key](#your-own-key)。手机只显示和同步当前账号聊天。0.1.40 起，无论是否同步，每个聊天都有归属。退出时「在这台设备上保留这个账号的聊天」默认关，关闭会移除账号聊天、记忆、动态、目标、例程和形象，开启则单独保存，等待重新登录。删除账号会全部删除；`401 bad_key` 按保留处理，并在登录页持续提示；只有 `401 account_deleted` 直接删除。未登录时只显示未登录期间创建的聊天，见 [sync.md](sync.md)。 |
-| **接手浏览器**（`browser/`） | 登录、验证码、付款、人机验证等必须你亲自完成时，`browser_use` 的 `hand_over` 会在浏览器面板打开智能体原标签页，保留同一 WebView 和会话，智能体暂停。输入框上方「轮到你了」卡片说明所需操作，提供「打开页面」「完成，继续」，浏览器面板显示相同提示、按钮。工具等待「完成」，最长十五分钟，随后从页面现状继续。实现为 `io.github.nanomuse.browser.BrowserHandOver`。 |
+| **接手浏览器**（`browser/`） | 登录、验证码、付款、人机验证等必须你亲自完成时，`browser_use` 的 `hand_over` 会在浏览器面板打开智能体原标签页，保留同一 WebView 和会话，智能体暂停。输入框上方「轮到你了」卡片说明所需操作，提供「打开页面」「完成，继续」，浏览器面板显示相同提示、按钮。工具等待「完成」，最长十五分钟，随后从页面现状继续。实现为 `io.github.peacockmythos.browser.BrowserHandOver`。 |
 | **连接器**（`connectors/`、`ui/connectors/`） | 用于接入 Notion、Linear、GitHub、GitLab、Slack、Stripe、Miro 等服务。复用桌面版 78 个远程 MCP 服务器目录，打包为 `assets/nanomuse/connectors.json`。设置统一入口为「连接器」，页面末尾「你自己的服务器」进入上游 MCP 编辑器，可按地址、命令或导入 JSON 管理。公开服务点选即可加入，需要 key 则填写，OAuth 服务执行发现、动态客户端注册、Custom Tab 内 PKCE 验证。令牌写入条目 `Authorization` 头供沙箱 MCP 客户端使用，启动时刷新。GitHub、Slack、Discord、HubSpot、Render、Bitrise、PagerDuty、Box 等不支持动态注册的服务标记 `clientIdRequired`，需要你在厂商开发页创建 OAuth client ID，并按服务商要求填写 client secret，面板会显示并允许复制 App 回调地址。连接结果是相同 id 的 MCP 条目，也可在自有服务器编辑器管理。连接清单经中继 profile 共享给其他设备，只含 id、名称、地址、认证方式、来源设备、时间，不含令牌。页面「在你的其他设备上」显示如「已在 <device> 上连接，在这里登录即可在这台手机上使用」，点开同一配置面板。 |
-| **聊天中的进度** | 智能体工作时，形象下方说明当前步骤，例如「nanoMuse 正在用 Shell」「正在写回复」「在做了：订餐桌」，不写情绪。0.1.37 起，工具标签、电脑面板、浮动步骤条默认开启，可在 设置 → 外观 →「显示智能体的步骤」关闭。完成后标签显示如「nanoMuse 用过 Shell · 完成」，点 ×、滑动或返回均可关闭面板。 |
+| **聊天中的进度** | 智能体工作时，形象下方说明当前步骤，例如「Peacock Mythos 正在用 Shell」「正在写回复」「在做了：订餐桌」，不写情绪。0.1.37 起，工具标签、电脑面板、浮动步骤条默认开启，可在 设置 → 外观 →「显示智能体的步骤」关闭。完成后标签显示如「Peacock Mythos 用过 Shell · 完成」，点 ×、滑动或返回均可关闭面板。 |
 
 默认情况下，聊天、胶囊导航栏、菜单、抽屉使用统一底色，深色为纯黑，浅色为纯白。用户消息在深色模式为白底黑字，浅色模式为黑底白字。智能体消息使用稍有区分的底色 `#1C1C1E` / `#F2F2F7`。发送和「回到最新」按钮在深色模式为白底黑箭头，浅色反向。除链接外，聊天不使用蓝色。顶栏采用渐隐层，内容滚过时融入背景，翻看旧消息时顶部再加一层渐隐。配色由 `scripts/rebrand.py` 写入上游 `com/openminis/app/ui/theme/ChatColors.kt`。
 
@@ -116,31 +116,31 @@ Shell 进度更新若把较长内容改为较短文字，会保留未被覆盖�
 
 ## 自己的 key {#your-own-key}
 
-服务商信息保存在 `assets/nanomuse/providers.json`，它由 `node scripts/providers-json.mjs` 从运行时的 `nanomuse/llm/providers.json` 生成，各客户端共用同一目录，见 [own-key.md](own-key.md)。每项包括端点、key 创建页、登录方式、可注册地区 `cn` / `global`，以及模型能力 `chat`、`vision`（看屏幕）、`image`（图片）、`video`（短视频）。
+服务商信息保存在 `assets/nanomuse/providers.json`，它由 `node scripts/providers-json.mjs` 从运行时的 `peacock_mythos/llm/providers.json` 生成，各客户端共用同一目录，见 [own-key.md](own-key.md)。每项包括端点、key 创建页、登录方式、可注册地区 `cn` / `global`，以及模型能力 `chat`、`vision`（看屏幕）、`image`（图片）、`video`（短视频）。
 
 **额度提示卡片**。 额度接近用尽或已用尽时，「使用自己的模型 key」按地区排列目录：中国大陆先列阿里云百炼，它只接受大陆身份注册，一个 key 支持四种任务；其他地区先列 OpenRouter 和 OpenAI。其余服务商在「更多服务商」后每次展开三家。各行说明「聊天 · 屏幕 · 图片 · 短视频」等能力；「添加」打开预填名称、端点和 `/v1` 设置的表单，路径为 `minis://settings/providers/add?preset=<id>`；「获取 key」打开厂商页面。卡片不单独背书某一家。
 
 「你已经在付费的套餐」列出 ChatGPT、Claude、Kimi、OpenRouter。ChatGPT 使用 Codex OAuth，Kimi 使用设备码。「登录」通过 `?preset=<id>:oauth` 打开对应表单，调用 OpenMinis 的 `OpenAIOAuthManager`、`ClaudeOAuthManager`、`KimiOAuthManager`、`OpenRouterOAuthManager`。ChatGPT 行说明：OpenAI 条款只允许套餐用于自家 Codex，其他 App 曾被停止访问，例如 2026 年 1 月 OpenCode，失效后仍可改用 API key。Anthropic、Gemini 使用各自原生服务商类型，其余采用 OpenAI 兼容表单。
 
-Claude 登录要求每次请求开头包含 Anthropic 规定的标识，该值在构建时读取 `app/provider-customization.properties`。此文件不在仓库，发布 APK 也不包含该标识。缺少它的构建不会在额度卡片或「添加服务商」显示 Claude 登录，`?preset=anthropic:oauth` 会打开 key 表单。旧构建保存的 Claude 登录在发送时会提示「这个版本不能用 Claude 账号登录。请改用 API key 添加 Anthropic。」，不会使 App 退出，代码见 `io.github.nanomuse.cloud.ClaudeSignIn`。
+Claude 登录要求每次请求开头包含 Anthropic 规定的标识，该值在构建时读取 `app/provider-customization.properties`。此文件不在仓库，发布 APK 也不包含该标识。缺少它的构建不会在额度卡片或「添加服务商」显示 Claude 登录，`?preset=anthropic:oauth` 会打开 key 表单。旧构建保存的 Claude 登录在发送时会提示「这个版本不能用 Claude 账号登录。请改用 API key 添加 Anthropic。」，不会使 App 退出，代码见 `io.github.peacockmythos.cloud.ClaudeSignIn`。
 
 通过 ChatGPT 登录后，模型选择页会读取当前账号的 Codex 模型列表。刷新失败时，页面会提示正在显示已保存或内置的模型。内置列表包含 GPT-6.2 Sol 和 Astra。GPT Image 2、GPT Image 2.5 Sunburst 和 GPT Image 2.5 Flare 使用 Codex 单独的图片生成工具，因此也会出现在列表里，实际可用范围取决于账号。
 
 点聊天中红色错误提示里的「详情」，可以查看、选择或复制诊断信息。Gemini 的 HTTP 错误最多保留服务商返回的 32,768 个字符。若消息未能写入本地存储，聊天会显示错误并保留未发送的草稿。
 
-**选项列表的来源**。 中继 0.21 起，`/v1/me` 通过 `spend.guidance` 返回地区服务商顺序、各能力、可登录套餐及适用客户端、本地服务、文档链接和 ChatGPT 条款说明，见 [cloud.md](cloud.md)。`cloud/Guidance.kt` 解析，`Ways.resolve` 优先采用。卡片和 设置 → nanoMuse Cloud 只在旧中继没有返回时使用打包目录，因此中继新增服务商无需等待 App 更新，移除也会当天生效。`429 allowance_exhausted` 会在用量数据旁返回同一结构。
+**选项列表的来源**。 中继 0.21 起，`/v1/me` 通过 `spend.guidance` 返回地区服务商顺序、各能力、可登录套餐及适用客户端、本地服务、文档链接和 ChatGPT 条款说明，见 [cloud.md](cloud.md)。`cloud/Guidance.kt` 解析，`Ways.resolve` 优先采用。卡片和 设置 → Peacock Mythos Cloud 只在旧中继没有返回时使用打包目录，因此中继新增服务商无需等待 App 更新，移除也会当天生效。`429 allowance_exhausted` 会在用量数据旁返回同一结构。
 
-**按能力提供功能**。 `cloud/Capabilities.kt` 决定候选来源：设置 → 模型 → 生成图片、形象工作室及 `nanomuse-media image` 只选支持 `image` 的厂商；视频只选支持 `video` 且 App 已接入其 API 的厂商，目前为百炼；屏幕选择器只列支持 `vision` 的模型。Codex 登录的 ChatGPT 仅支持对话和视觉，不提供图片、视频接口，不列入绘图来源。目录未识别的网关、自建中继、nanoMuse Cloud 继续按模型自己声明的能力判断。没有配置对应能力时，页面说明「画图需要有图像模型的服务商：百炼、OpenAI、Gemini 或 OpenRouter。」，不直接报错。
+**按能力提供功能**。 `cloud/Capabilities.kt` 决定候选来源：设置 → 模型 → 生成图片、形象工作室及 `peacock-mythos-media image` 只选支持 `image` 的厂商；视频只选支持 `video` 且 App 已接入其 API 的厂商，目前为百炼；屏幕选择器只列支持 `vision` 的模型。Codex 登录的 ChatGPT 仅支持对话和视觉，不提供图片、视频接口，不列入绘图来源。目录未识别的网关、自建中继、Peacock Mythos Cloud 继续按模型自己声明的能力判断。没有配置对应能力时，页面说明「画图需要有图像模型的服务商：百炼、OpenAI、Gemini 或 OpenRouter。」，不直接报错。
 
 **检查 key 可用的视频模型**。 百炼 `/models` 不列视频模型，App 会用不计费的空任务逐个探测 `VideoGen.KNOWN_DASHSCOPE_MODELS` 中本版本已知模型，先探测万相 2.2 Flash，结果缓存一天。「视频」选择器除探测结果外，也保留你手动列入该服务商的模型：名称含 `t2v`、`i2v` 等视频标识，或详情输出模态包含 `video`，都按原样列出，不以探测成功为前提。手动新增模型或升级后已知模型列表变化，会立即重新探测，无需等满一天。「图像与视频模型」仍允许手填任意模型 ID，见 [#508](https://github.com/nano-muse/nanoMuse/issues/508)。
 
 形象工作室开始新一轮候选图生成时，会替换上一组。旧请求稍后完成或失败，都不会再改动新组的图片格和文件。「重新生成」立即发起新请求，不必等待旧图保存完成。
 
-**无法连接服务商**。 `net/ProviderReach.kt`、`ui/chat/ProviderReachCard.kt` 会把连接失败显示为说明卡片，而非红色错误横幅。可识别 OkHttp 的 `failed to connect to chatgpt.com/… (port 443)`、`Unable to resolve host`、TLS 或超时错误，以及 OpenAI 的地区不支持。卡片说明情况，建议使用本机 VPN、设置 → 网络 的代理或其他自有 key 服务商，并提供「重试」，原错误放在「详情」。上游 `mapHttpError` 会丢弃 401/403/429 响应体，`ReachSignal` 通过 `OpenAIProvider` 的一处 `// nanoMuse:` 改动短暂保留，再以 `nm_reach:` 标准行写入消息，因此登录过期能显示「重新登录」，套餐时间段额度用尽能显示「ChatGPT 套餐暂时没有剩余了」、OpenAI 原因及恢复时间。普通 key 的「Invalid API key」保持上游处理。中继 `daily_cap` 429 与 `allowance_exhausted` 一样进入额度卡片，说明今日份额已用完，次日恢复。卡片也列出本机模型方案，包括电脑上的 Ollama、LM Studio、vLLM；已登录时还列出你的电脑，聊天输入 `@` 加设备名即可交给它执行。
+**无法连接服务商**。 `net/ProviderReach.kt`、`ui/chat/ProviderReachCard.kt` 会把连接失败显示为说明卡片，而非红色错误横幅。可识别 OkHttp 的 `failed to connect to chatgpt.com/… (port 443)`、`Unable to resolve host`、TLS 或超时错误，以及 OpenAI 的地区不支持。卡片说明情况，建议使用本机 VPN、设置 → 网络 的代理或其他自有 key 服务商，并提供「重试」，原错误放在「详情」。上游 `mapHttpError` 会丢弃 401/403/429 响应体，`ReachSignal` 通过 `OpenAIProvider` 的一处 `// Peacock Mythos:` 改动短暂保留，再以 `nm_reach:` 标准行写入消息，因此登录过期能显示「重新登录」，套餐时间段额度用尽能显示「ChatGPT 套餐暂时没有剩余了」、OpenAI 原因及恢复时间。普通 key 的「Invalid API key」保持上游处理。中继 `daily_cap` 429 与 `allowance_exhausted` 一样进入额度卡片，说明今日份额已用完，次日恢复。卡片也列出本机模型方案，包括电脑上的 Ollama、LM Studio、vLLM；已登录时还列出你的电脑，聊天输入 `@` 加设备名即可交给它执行。
 
-**中继拒绝请求**。 `cloud/RelayRefusal.kt` 和 `ui/chat/RelayRefusalCard.kt` 用手机当前语言显示具体说明及适当按钮，不只展示状态码、JSON 或「Rate limited」。`AllowanceSignal.noteHttpError` 在响应体完整时经 `OpenAIProvider` 同一处 `// nanoMuse:` 接入读取，以 `nm_relay:` 标准行存入消息。`413 too_large`，包括中继代理的普通 413，会说明消息太大，可缩短、移除附件或新建聊天，并提供「新聊天」。`400 content_rejected`，包括自有 key 返回 `DataInspectionFailed`，会说明服务商内容审核拒绝请求，建议改写，反复出现时新建聊天，因为触发内容也可能在旧消息中；提供「新聊天」「重试」。`ChatViewModel.shouldSplitOnError` 不对这种错误拆分重试，因为缩小请求仍包含相同内容。`401 bad_key` / `account_deleted` 提供「登录」；`403 not_invited` / `account_disabled` / `signup_closed` 提供「打开设置」；`429 too_many_in_flight` / `locked` / `rate_limited` / `provider_busy` 提供「重试」，并使用 `retry_after` 等待时间；`404 model_not_offered` 提供「打开设置」；`503 service_paused`、`sync_paused`、`hub_paused`、其他 5xx 或空响应提供「重试」。`429 allowance_exhausted`、`daily_cap` 继续显示额度卡片，中继 0.22 返回 `paused: true` 时，说明额度暂停发放而非耗尽，剩余额度保留。提示由 `NanoMuseCloud.describe` 提供，与登录、账号页一致，覆盖 17 种语言的 `nm_cloud_err_*`。测试为 `RelayRefusalTest`、`GuidanceTest`。
+**中继拒绝请求**。 `cloud/RelayRefusal.kt` 和 `ui/chat/RelayRefusalCard.kt` 用手机当前语言显示具体说明及适当按钮，不只展示状态码、JSON 或「Rate limited」。`AllowanceSignal.noteHttpError` 在响应体完整时经 `OpenAIProvider` 同一处 `// Peacock Mythos:` 接入读取，以 `nm_relay:` 标准行存入消息。`413 too_large`，包括中继代理的普通 413，会说明消息太大，可缩短、移除附件或新建聊天，并提供「新聊天」。`400 content_rejected`，包括自有 key 返回 `DataInspectionFailed`，会说明服务商内容审核拒绝请求，建议改写，反复出现时新建聊天，因为触发内容也可能在旧消息中；提供「新聊天」「重试」。`ChatViewModel.shouldSplitOnError` 不对这种错误拆分重试，因为缩小请求仍包含相同内容。`401 bad_key` / `account_deleted` 提供「登录」；`403 not_invited` / `account_disabled` / `signup_closed` 提供「打开设置」；`429 too_many_in_flight` / `locked` / `rate_limited` / `provider_busy` 提供「重试」，并使用 `retry_after` 等待时间；`404 model_not_offered` 提供「打开设置」；`503 service_paused`、`sync_paused`、`hub_paused`、其他 5xx 或空响应提供「重试」。`429 allowance_exhausted`、`daily_cap` 继续显示额度卡片，中继 0.22 返回 `paused: true` 时，说明额度暂停发放而非耗尽，剩余额度保留。提示由 `NanoMuseCloud.describe` 提供，与登录、账号页一致，覆盖 17 种语言的 `nm_cloud_err_*`。测试为 `RelayRefusalTest`、`GuidanceTest`。
 
-**设置 → 网络**。 `net/OwnProviderProxy.kt`、`ui/net/NetworkScreen.kt`、`minis://settings/network` 提供自有服务商 HTTP 代理，可填主机、端口及可选用户名、密码，默认关闭，仅保存在此手机。普通设置存在 `SharedPreferences`，密码单独加密存入 `nanomuse_proxy_secrets` 的 `EncryptedSharedPreferences`，与服务商 key 的方式相同。1.0.3 保存在普通文件的密码会在首次读取时迁移。`MinisApp.onCreate` 将它设为进程默认 `ProxySelector`，每个 OkHttp 客户端每次请求都查询：目录主机、`chatgpt.com`、`auth.openai.com`、已配置服务商自定义 Base URL 使用代理；中继和局域网地址不使用，其他主机沿用系统设置。因此 hub、中继、沙箱镜像不受影响。服务商客户端使用 `OwnProviderProxy.authenticator` 处理代理密码。「测试」通过当前代理请求 `https://chatgpt.com/`，报告状态及毫秒耗时，测试为 `ProviderReachTest`、`OwnProviderProxyTest`。
+**设置 → 网络**。 `net/OwnProviderProxy.kt`、`ui/net/NetworkScreen.kt`、`minis://settings/network` 提供自有服务商 HTTP 代理，可填主机、端口及可选用户名、密码，默认关闭，仅保存在此手机。普通设置存在 `SharedPreferences`，密码单独加密存入 `peacock-mythos_proxy_secrets` 的 `EncryptedSharedPreferences`，与服务商 key 的方式相同。1.0.3 保存在普通文件的密码会在首次读取时迁移。`MinisApp.onCreate` 将它设为进程默认 `ProxySelector`，每个 OkHttp 客户端每次请求都查询：目录主机、`chatgpt.com`、`auth.openai.com`、已配置服务商自定义 Base URL 使用代理；中继和局域网地址不使用，其他主机沿用系统设置。因此 hub、中继、沙箱镜像不受影响。服务商客户端使用 `OwnProviderProxy.authenticator` 处理代理密码。「测试」通过当前代理请求 `https://chatgpt.com/`，报告状态及毫秒耗时，测试为 `ProviderReachTest`、`OwnProviderProxyTest`。
 
 退出登录页面或网络设置页面后，会取消该页未完成的请求，即使服务器已经开始返回、但响应尚未传输完毕。
 
@@ -184,9 +184,9 @@ API key、账号 key 和设置 → 网络 的代理密码都使用 `EncryptedSha
 
 「手」需要无障碍服务和悬浮窗权限，均可选，可在同一页面撤销。首次引导的手页面与登录页一样，在 App 标志下请求权限。发送步骤，例如点「发送」或在聊天框按回车，要逐次审批；「本次对话」授权也仅限原先指定 App 或地址。其他设备通过 hub 的 `shell`、`files`、`open`、`screen` 等操作手机前，须由持机者允许一次或对该设备总是允许，授权可在「权限」撤销。
 
-远端设备及智能体提供的文件路径，包括 hub `files`、`nanomuse-media`、`nanomuse-pc put`，均由 `io.github.nanomuse.sandbox.SandboxPaths` 限定在沙箱内解析。`..` 或指向 rootfs 外的符号链接无法越界访问 App 私有文件。只有自有网络地址可用明文 `http://`：私有网段 `10/8`、`172.16/12`、`192.168/16`、Tailscale 的 `100.64/10`、链路本地地址、IPv6 ULA、`localhost`、无点名称，以及 `.local`、`.lan`、`.home`、`.internal`、`.home.arpa`、`.localdomain`、`.ts.net` 后缀。其他地址在服务商 URL 字段会被 `io.github.nanomuse.net.LanOnly` 拒绝。先解析再判断，因此 `10.foo.example.com` 不会被误判为私网地址。自建中继也用同一规则；nanoMuse Cloud 和到它的 hub 连接只使用 TLS 加密。App 内 WebView 不向其他 App 导出。服务商语音输入只在录音时开启麦克风，停止或取消会立即关闭录音器，取消的音频直接丢弃，不发送给服务商。
+远端设备及智能体提供的文件路径，包括 hub `files`、`peacock-mythos-media`、`peacock-mythos-pc put`，均由 `io.github.peacockmythos.sandbox.SandboxPaths` 限定在沙箱内解析。`..` 或指向 rootfs 外的符号链接无法越界访问 App 私有文件。只有自有网络地址可用明文 `http://`：私有网段 `10/8`、`172.16/12`、`192.168/16`、Tailscale 的 `100.64/10`、链路本地地址、IPv6 ULA、`localhost`、无点名称，以及 `.local`、`.lan`、`.home`、`.internal`、`.home.arpa`、`.localdomain`、`.ts.net` 后缀。其他地址在服务商 URL 字段会被 `io.github.peacockmythos.net.LanOnly` 拒绝。先解析再判断，因此 `10.foo.example.com` 不会被误判为私网地址。自建中继也用同一规则；Peacock Mythos Cloud 和到它的 hub 连接只使用 TLS 加密。App 内 WebView 不向其他 App 导出。服务商语音输入只在录音时开启麦克风，停止或取消会立即关闭录音器，取消的音频直接丢弃，不发送给服务商。
 
-**请求记录还包括哪些来源信息**。 中继 0.31 起，Cloud 请求除设备和对话 id 外，还通过 `X-NanoMuse-Run` 标明发起者：用户、定时任务、动态例程、目标检查或其他设备的 hub 任务；注明对话轮次序号、轮内模型调用序号、屏幕任务运行与步骤，以及 `X-NanoMuse-Platform: android`。自有 key 轮次上传时也包含相同字段，见 [cloud.md](cloud.md#provenance)。`io.github.nanomuse.cloud.Provenance` 从聊天协程读取，保证输入、重试、例程、hub 任务、手操作采用统一来源格式。登录时还通过 `POST /v1/events` 和 `io.github.nanomuse.cloud.ClientEvents` 上报每轮附近的事件：shell、浏览器点击、屏幕步骤的风险判定和审批结果，手的各步骤及结束情况，手动停止或错误，以及最新回复下的赞踩。用户点停止后会问「为什么停下来？」，提供五个单词选项和「跳过」，例程与其他设备发起的轮次不问。报告仅含工具种类、风险级别、回答者、等待时间等代码与数字，不含命令、网页、屏幕或对话文字，见 [cloud.md](cloud.md#client-events)。「数据控制」删除轮次时会一并删除这些事件。
+**请求记录还包括哪些来源信息**。 中继 0.31 起，Cloud 请求除设备和对话 id 外，还通过 `X-PeacockMythos-Run` 标明发起者：用户、定时任务、动态例程、目标检查或其他设备的 hub 任务；注明对话轮次序号、轮内模型调用序号、屏幕任务运行与步骤，以及 `X-PeacockMythos-Platform: android`。自有 key 轮次上传时也包含相同字段，见 [cloud.md](cloud.md#provenance)。`io.github.peacockmythos.cloud.Provenance` 从聊天协程读取，保证输入、重试、例程、hub 任务、手操作采用统一来源格式。登录时还通过 `POST /v1/events` 和 `io.github.peacockmythos.cloud.ClientEvents` 上报每轮附近的事件：shell、浏览器点击、屏幕步骤的风险判定和审批结果，手的各步骤及结束情况，手动停止或错误，以及最新回复下的赞踩。用户点停止后会问「为什么停下来？」，提供五个单词选项和「跳过」，例程与其他设备发起的轮次不问。报告仅含工具种类、风险级别、回答者、等待时间等代码与数字，不含命令、网页、屏幕或对话文字，见 [cloud.md](cloud.md#client-events)。「数据控制」删除轮次时会一并删除这些事件。
 
 ## 自己构建 {#building-it-yourself}
 
@@ -197,18 +197,18 @@ bash scripts/android/build-natives.sh   # 只需一次：proot、Alpine rootfs �
 cd android/src/android
 ./gradlew :app:assembleDebug        # app/build/outputs/apk/debug/app-debug.apk
 ./gradlew :app:assembleRelease      # signed with android/keystore.properties when present
-./gradlew :app:testDebugUnitTest --tests 'io.github.nanomuse.*'   # 我们的单元测试
+./gradlew :app:testDebugUnitTest --tests 'io.github.peacockmythos.*'   # 我们的单元测试
 ./gradlew :app:lintDebug            # Android lint；报告在 app/build/reports/lint-results-debug.html
 ```
 
-Lint 静态检查使用比 AGP 8.7.3 自带版本更新的版本，由 `gradle.properties` 的 `android.experimental.lint.version` 指定，因为旧版无法加载 Compose、lifecycle 库附带的检查。上游代码也有自己的 lint 问题，查看报告时关注 `io.github.nanomuse` 部分。
+Lint 静态检查使用比 AGP 8.7.3 自带版本更新的版本，由 `gradle.properties` 的 `android.experimental.lint.version` 指定，因为旧版无法加载 Compose、lifecycle 库附带的检查。上游代码也有自己的 lint 问题，查看报告时关注 `io.github.peacockmythos` 部分。
 
 `rclone.aar` 通过 Go 构建，模块默认经 `https://proxy.golang.org,direct` 下载。中国大陆网络可先执行 `export GOPROXY=https://goproxy.cn,direct`，`env.sh` 会保留你已导出的设置。
 
-`scripts/rebrand.py` 定义 `VERSION_NAME`、`VERSION_CODE` 并将 nanoMuse 名称应用到 OpenMinis 代码树；原生组件构建见 `android/BUILDING.md`。未配置发布签名时，release 也会用 debug 密钥签名，可以安装，但无法更新正式签名的 App。要发布自己的签名版本，先创建密钥并保存在仓库外：
+`scripts/rebrand.py` 定义 `VERSION_NAME`、`VERSION_CODE` 并将 Peacock Mythos 名称应用到 OpenMinis 代码树；原生组件构建见 `android/BUILDING.md`。未配置发布签名时，release 也会用 debug 密钥签名，可以安装，但无法更新正式签名的 App。要发布自己的签名版本，先创建密钥并保存在仓库外：
 
 ```bash
-keytool -genkeypair -keystore ~/.nanomuse-release/nanomuse.jks -alias nanomuse \
+keytool -genkeypair -keystore ~/.nanomuse-release/peacock_mythos.jks -alias peacock-mythos \
         -keyalg RSA -keysize 4096 -validity 10950
 ```
 
@@ -218,7 +218,7 @@ arm64 构建会检查最终 APK 中的 PRoot 可执行文件、加载器和 Alpi
 
 构建还会检查 64 位原生库的 ELF LOAD 和 RELRO 段是否按 16 KiB 对齐，包括 `zipalign` 无法检查内部布局的压缩库。JNI、PRoot 和 Go/rclone 构建会明确设置链接对齐参数；缓存的 PRoot 或 rclone 产物不符合要求时，`build-natives.sh` 会重新构建。旧 ARM32 PRoot 加载器不在这项 64 位检查范围内。也可以在仓库根目录运行 `python3 scripts/android/native_alignment.py <path>`，检查 APK 或 AAR。对齐检查通过仍需在 16 KiB 设备上验证安装和实际运行。
 
-Android 只显示「应用未安装」时，无法据此确定原因。已有授权的 ADB 连接时，运行 `adb install -r nanoMuse-<version>-arm64.apk` 可取得包管理器的失败码，`adb shell getconf PAGE_SIZE` 可查询设备的内存页大小。反馈这两项结果，并说明是首次安装还是更新。排查更新失败时不要先卸载已有版本，以免丢失本地数据。
+Android 只显示「应用未安装」时，无法据此确定原因。已有授权的 ADB 连接时，运行 `adb install -r Peacock Mythos-<version>-arm64.apk` 可取得包管理器的失败码，`adb shell getconf PAGE_SIZE` 可查询设备的内存页大小。反馈这两项结果，并说明是首次安装还是更新。排查更新失败时不要先卸载已有版本，以免丢失本地数据。
 
 使用 `-Pnm.abi=x86_64` 构建模拟器聊天测试版本时，会排除缓存里的 arm64 proot 和 Alpine 根文件系统资源。切回默认 arm64 构建会自动重新包含它们，不需要删除缓存。
 
@@ -289,23 +289,23 @@ Gradle 会在 Ubuntu 的 `$HOME/.android/debug.keystore` 创建 debug 签名密�
 | --- | --- |
 | `cloud/NanoMuseCloud.kt` | 处理验证码、密码登录，加密存储 key，读取 `/v1/me`、用量、会话及本地化错误；读取中继模型菜单和 `for: chat` / `for: gui` 两类默认模型。 |
 | `cloud/Region.kt`、`cloud/ProviderCatalogue.kt`、`cloud/Capabilities.kt`、`cloud/OwnKeyPresets.kt`、`cloud/ProfileSync.kt` | 按地区排列服务商，大陆先百炼，其他地区先 OpenRouter、OpenAI。从 `assets/nanomuse/providers.json` 读取自有 key 目录，识别已配置服务商及其能力，生成不可用提示。用 `?preset=<id>[:oauth]` 预填表单，同步中继 profile 中的名字、形象、连接器。 |
-| `sync/` | 实现约定 C7–C10。`SyncEngine` 决定上传、下载，每个映射保存 `owner`，只同步当前账号；`ConversationSync` 决定时机，其 `hidden` 使 `ChatRepository.observeSessions()` 隐藏其他账号聊天。另有 `LocalChats` 和基于 Room 的 `nanomuse_sync.db`，其中 `session_owners` 属于 C12。 |
+| `sync/` | 实现约定 C7–C10。`SyncEngine` 决定上传、下载，每个映射保存 `owner`，只同步当前账号；`ConversationSync` 决定时机，其 `hidden` 使 `ChatRepository.observeSessions()` 隐藏其他账号聊天。另有 `LocalChats` 和基于 Room 的 `peacock-mythos_sync.db`，其中 `session_owners` 属于 C12。 |
 | `account/` | 实现 C12（0.1.40），见 [sync.md](sync.md)。`AccountScope` 定义聊天归属、账号标识、列表过滤、key 被拒后的保留规则：`keepOnRefusedKey` 保留全部，除非中继返回 `account_deleted`，均有单元测试。`AccountData` 为各聊天写归属记录；`leave` 删除或单独保存聊天、记忆、动态、目标、例程、形象、偏好，`enter` 恢复账号数据。「资源库」同样只列出聊天列表可见会话的工作区，避免共用手机时暴露其他账号文件，检查位于有单元测试的 `library/LibraryIndex.shows`。 |
 | `hub/` | `Hub` 维护连接状态、设备身份、设置。`HubClient` 保持 socket 并按退避策略重连：key 被拒每分钟一次，连接被替换等 30 秒，运营者暂停 hub 等两分钟，均显示原因。`HubService` 是前台服务。`HubActions` 执行允许的远程动作，`stop {call \| conversation}` 可结束发起设备在此启动的任务，`HubTasks` 记录归属并有单元测试。`HubErrors` 将失败转成文字。 |
 | `reach/` | `Computers` 读取 hub 的账号设备列表并调用设备。0.1.24 起不再单独配对、保存令牌。此处也包含向电脑转交任务的处理器。 |
 | `models/` | 实现 设置 → 模型。`ModelSlots` 保存四种用途的配置及存储位置、选择器分组，用 `followPick` 更新对话默认模型，用 `applyProvider` 应用「用它来做什么」卡片。`SlotOrder` 定义解析顺序和目录默认值，`PickerList` 处理每组八行、排序和搜索；后二者为纯 Kotlin，均有单元测试。 |
 | `ui/models/` | 提供模型页、各用途选择器和「用它来做什么」卡片，入口 `minis://settings/models`。 |
-| `chat/CloudRetry.kt` | 判断何时显示「这次改用 nanoMuse Cloud」，并决定 `ChatViewModel.retryLast` 在该轮使用哪个服务商。 |
+| `chat/CloudRetry.kt` | 判断何时显示「这次改用 Peacock Mythos Cloud」，并决定 `ChatViewModel.retryLast` 在该轮使用哪个服务商。 |
 | `chat/RoutineWakes.kt`、`ui/chat/NmRoutineWakeRow.kt` | 将定时任务轮次标为例程发起，而非用户发起。`ScheduledAgentRunner` 发出提示前登记唤醒，`ChatViewModel` 关联到持久消息，`NmRoutineWakeRow` 只显示「例程 · 〈名称〉 · 08:00」，不用用户消息气泡。仅该轮附加的 `SessionAddenda` 会让模型直接报告结果，而非感谢用户提问。1.0.4 及之前，提示显示得像用户亲自输入。 |
 | `feed/` | `FeedFlow` 维护每日定时任务及写作会话，后者仅供智能体工作，不进入抽屉、聊天列表、主要聊天候选；`FeedFlow.hidden` 由 `ChatRepository.observeSessions()`、`MainChat` 和移动面板使用。`FeedStore` 按最新日期、同日最新批次排序，批内保持模型顺序，以相同 `created` 标识同批次，`FeedStore.DAY_ORDER` 有测试。智能体在 `/var/minis/feed/YYYY-MM-DD/NN.md` 读取只读副本，已点赞内容含 `liked: true`。`FeedSandboxScope` 在 shell 命令前及点赞后刷新副本，避免 PRoot 不能只读挂载、智能体可能修改点赞的问题。没有 `liked` 表示未评价，提示词明确说明并非不喜欢。后台写出动态后，通知会列出标题并打开动态页 `minis://feed`，替代 1.0.4 及之前显示模型正文、打开工作会话的通用任务完成通知。 |
 | `chat/TurnReply` | 识别本轮有效回复：只接受最后用户消息之后、未附错误的最后一条助手消息。动态、目标、首次对话通过它读取，因此尚未产出回复就失败的轮次返回空，不会误取上一轮回答，见 #637。 |
 | `net/ModelBlip` | 为沙箱 `model_use` 加重试：网络错误、临时错误、5xx 分别等待一秒、两秒后再试，与聊天及 iOS 桥接一致；其他错误立即抛出。网关上游无响应的 `HTTP 0` 也视为临时错误，见 #640。 |
 | `hands/` | 包含无障碍执行服务、屏幕提示层、浮动胶囊和屏幕读取器。`Hands.screenModel` 按顺序选择：显式选择；具备视觉能力的自有对话服务商默认模型；Cloud 的 `gui` 推荐；自有 key 备用；能看图的聊天模型；Vision Group。 |
 | `ui/coding/` | 提供电脑编程助手的手机界面。 |
-| `backup/` | 在上游 设置 → 备份与恢复（`minis://settings/backup`）扩展备份。「对话里的文件」默认开启，关闭后只导出消息，文件以墓碑记录即仅有条目、无实际内容的方式列入，各其他类别不变，可将 1.5 GB 包缩成几 MB，适配限制上传大小的服务器，见 [#561](https://github.com/nano-muse/nanoMuse/issues/561)。`BackupHints` 将目标 `413` 解释为服务器上传上限。沙箱 `nanomuse-backup run` 使用页面保存的选项和全部启用目标执行一次备份，`BackupRun` 写入历史，`status`、`history`、`choices` 可读取，便于定时任务备份。加密开启时拒绝命令行备份，因为口令只在页面输入、不进入 shell；未启用目标时也拒绝，见 [#560](https://github.com/nano-muse/nanoMuse/issues/560)。 |
+| `backup/` | 在上游 设置 → 备份与恢复（`minis://settings/backup`）扩展备份。「对话里的文件」默认开启，关闭后只导出消息，文件以墓碑记录即仅有条目、无实际内容的方式列入，各其他类别不变，可将 1.5 GB 包缩成几 MB，适配限制上传大小的服务器，见 [#561](https://github.com/nano-muse/nanoMuse/issues/561)。`BackupHints` 将目标 `413` 解释为服务器上传上限。沙箱 `peacock-mythos-backup run` 使用页面保存的选项和全部启用目标执行一次备份，`BackupRun` 写入历史，`status`、`history`、`choices` 可读取，便于定时任务备份。加密开启时拒绝命令行备份，因为口令只在页面输入、不进入 shell；未启用目标时也拒绝，见 [#560](https://github.com/nano-muse/nanoMuse/issues/560)。 |
 | `connectors/`、`ui/connectors/` | `ConnectorsCatalogue` 读取连接器资源目录；`McpAuthDiscovery` 发现授权及注册；`Connectors` 连接、刷新令牌；`SharedConnectors` 发布本机连接清单到 profile 并读取其他设备清单。另提供 设置 → 连接器 页面。 |
 | `ui/cloud/` | 提供登录页、账号页和设备设置。 |
-| `res/values*/nm_strings.xml` | 保存 nanoMuse 全部界面文字，共十七种语言：英语、简体中文、繁體中文、德语、西班牙语、菲律宾语、法语、印尼语、日语、韩语、马来语、波兰语、巴西葡萄牙语、罗马尼亚语、俄语、泰语、土耳其语。各文件键保持一致，英语中标记 `translatable="false"` 的中继地址示例、`nanoMuse Cloud` 产品名除外。缺少翻译时使用英语。 |
+| `res/values*/nm_strings.xml` | 保存 Peacock Mythos 全部界面文字，共十七种语言：英语、简体中文、繁體中文、德语、西班牙语、菲律宾语、法语、印尼语、日语、韩语、马来语、波兰语、巴西葡萄牙语、罗马尼亚语、俄语、泰语、土耳其语。各文件键保持一致，英语中标记 `translatable="false"` 的中继地址示例、`Peacock Mythos Cloud` 产品名除外。缺少翻译时使用英语。 |
 
 ## 继续中断的备份 {#export-resume}
 
@@ -353,7 +353,7 @@ Android 等待设备任务的上限为十五分钟，与中继期限相同。发
 
 ## 应用锁 {#app-lock}
 
-在「设置 → 应用与对话锁」中打开「应用锁」，以后打开 nanoMuse 时需要验证设备锁屏。开启后，你可以选择 App 切到后台多久，再回来时需要重新解锁。更改设置时也需要验证设备锁屏。
+在「设置 → 应用与对话锁」中打开「应用锁」，以后打开 Peacock Mythos 时需要验证设备锁屏。开启后，你可以选择 App 切到后台多久，再回来时需要重新解锁。更改设置时也需要验证设备锁屏。
 
 解锁只在当前进程有效。两种布局、外部分享入口、安全模式诊断都受同一访问检查保护。重新锁定会关闭原生诊断窗口，从导出文件选择器返回后，也必须重新获得访问权限才写诊断数据。这是 App 内访问控制，不加密存储，后台任务仍继续。
 
@@ -377,17 +377,17 @@ Android 等待设备任务的上限为十五分钟，与中继期限相同。发
 
 ## 后台独立屏幕 {#hands-background-screen}
 
-打开**设置 → 动手操作屏幕**，开启**允许操作屏幕**，再选择**后台独立屏幕**。助手可以在独立屏幕上操作一个兼容的应用，你可以继续在手机上使用其他应用。此模式默认关闭，需要 Android 14 或更高版本，且手机支持在副屏上打开应用。请开启无障碍服务和悬浮窗权限，选好能看图的模型。操作期间请保持手机亮屏并解锁。启动目标应用前，nanoMuse 会检查副屏是否有独立的输入焦点、普通键盘输入是否留在主屏，以及副屏输入法是否已禁用。如果设备无法满足这些条件，任务会结束。
+打开**设置 → 动手操作屏幕**，开启**允许操作屏幕**，再选择**后台独立屏幕**。助手可以在独立屏幕上操作一个兼容的应用，你可以继续在手机上使用其他应用。此模式默认关闭，需要 Android 14 或更高版本，且手机支持在副屏上打开应用。请开启无障碍服务和悬浮窗权限，选好能看图的模型。操作期间请保持手机亮屏并解锁。启动目标应用前，Peacock Mythos 会检查副屏是否有独立的输入焦点、普通键盘输入是否留在主屏，以及副屏输入法是否已禁用。如果设备无法满足这些条件，任务会结束。
 
 助手已连接、后台应用能显示，不代表 Android 已允许输入。后台点按、滑动和返回键会绑定指定屏幕及应用 UID，并检查 Android 是否接受每个事件。输入被拒绝后，本次操作会停止并提示手动接手，不再报告点击成功或重复尝试。应用日志会记录 `REJECTED`、`PERMISSION`、`UNSUPPORTED` 或 `TARGET_CHANGED`，不含屏幕内容。部分手机另有调试输入权限，例如「USB 调试（安全设置）」；如果系统提供此选项，可以检查它，或改用前台屏幕操作。系统接受输入仍不代表页面已经变化。
 
-首次使用时，进入**设置 → 动手操作屏幕 → 后台屏幕设置**，按六步引导依次打开「开发者选项」「USB 调试」「无障碍服务」和 Wi-Fi 下的「无线调试」，无需安装 Shizuku。走到配对步骤后，nanoMuse 会在后台持续监听配对窗口十分钟：前往「无线调试」点「使用配对码配对设备」，如果无障碍服务已开启，nanoMuse 会自动读出系统弹窗里的六位配对码与端口并完成配对和连接，不用离开设置页，也不会将配对码写入日志；若无障碍未开启或在设置页被系统拦截，顶部会自动弹出带输入框的通知（并提前在通知栏静默备好），直接填入六位数字即可，引导页底部的手动填写区也会折叠保留作为兜底。配对完成后，nanoMuse 会依次通过上次缓存端口、`service.adb.tls.port`、本机 mDNS 和本机回环端口扫描自动连上后台屏幕助手，全部找不到时才需要手填连接端口。配对码只用一次，配对私钥保存在 Android 密钥库中。
+首次使用时，进入**设置 → 动手操作屏幕 → 后台屏幕设置**，按六步引导依次打开「开发者选项」「USB 调试」「无障碍服务」和 Wi-Fi 下的「无线调试」，无需安装 Shizuku。走到配对步骤后，Peacock Mythos 会在后台持续监听配对窗口十分钟：前往「无线调试」点「使用配对码配对设备」，如果无障碍服务已开启，Peacock Mythos 会自动读出系统弹窗里的六位配对码与端口并完成配对和连接，不用离开设置页，也不会将配对码写入日志；若无障碍未开启或在设置页被系统拦截，顶部会自动弹出带输入框的通知（并提前在通知栏静默备好），直接填入六位数字即可，引导页底部的手动填写区也会折叠保留作为兜底。配对完成后，Peacock Mythos 会依次通过上次缓存端口、`service.adb.tls.port`、本机 mDNS 和本机回环端口扫描自动连上后台屏幕助手，全部找不到时才需要手填连接端口。配对码只用一次，配对私钥保存在 Android 密钥库中。
 
-重启 nanoMuse 后，向指定应用发起新任务时，助手会用原来的配对按同样的本机端口查找顺序自动重连。若未找到端口，可重新打开系统无线调试，在「后台屏幕设置」里输入连接端口。若已从系统的已配对设备中移除 nanoMuse，需要重新配对。要撤销授权，可在系统「无线调试」中取消 nanoMuse 的配对，再回到「后台屏幕设置」忘记此配对。已停止的任务需要重新发起。[Android 无线调试说明](https://developer.android.com/tools/adb?hl=zh-cn#wireless)
+重启 Peacock Mythos 后，向指定应用发起新任务时，助手会用原来的配对按同样的本机端口查找顺序自动重连。若未找到端口，可重新打开系统无线调试，在「后台屏幕设置」里输入连接端口。若已从系统的已配对设备中移除 Peacock Mythos，需要重新配对。要撤销授权，可在系统「无线调试」中取消 Peacock Mythos 的配对，再回到「后台屏幕设置」忘记此配对。已停止的任务需要重新发起。[Android 无线调试说明](https://developer.android.com/tools/adb?hl=zh-cn#wireless)
 
-如果连续几条屏幕命令都在打开应用前失败，可以让 nanoMuse 执行 `nanomuse-hands status`，再点开聊天里的工具记录。返回 JSON 说明沙箱已连到屏幕工具，可以查看权限状态。已有的 Alpine 沙箱启动时会从 APK 补回内置 shell 缺少的文件，保留已经安装的软件包和工作区文件。
+如果连续几条屏幕命令都在打开应用前失败，可以让 Peacock Mythos 执行 `peacock-mythos-hands status`，再点开聊天里的工具记录。返回 JSON 说明沙箱已连到屏幕工具，可以查看权限状态。已有的 Alpine 沙箱启动时会从 APK 补回内置 shell 缺少的文件，保留已经安装的软件包和工作区文件。
 
-用 `nanomuse-hands apps` 查看已安装的应用，再用 `nanomuse-hands run --app "<应用>" --task "<任务>"` 指定完整包名或唯一的应用名称。如果目标应用已显示在主屏或其他屏幕上，助手会拒绝启动。要求复用已有任务，或无法在副屏打开的应用，也无法使用此模式。副屏上的应用沿用手机上原有的账号和数据，你批准的操作也会反映在平时使用的应用里。
+用 `peacock-mythos-hands apps` 查看已安装的应用，再用 `peacock-mythos-hands run --app "<应用>" --task "<任务>"` 指定完整包名或唯一的应用名称。如果目标应用已显示在主屏或其他屏幕上，助手会拒绝启动。要求复用已有任务，或无法在副屏打开的应用，也无法使用此模式。副屏上的应用沿用手机上原有的账号和数据，你批准的操作也会反映在平时使用的应用里。
 
 助手只操作指定的应用，无法返回主屏或切换应用。后台模式不再显示前台模式使用的顶部胶囊，也不显示点击动画。在**设置 → 动手操作屏幕 → 后台悬浮窗**中，你可以选择执行期间在其他应用上方的显示方式：**迷你悬浮胶囊**（默认，先收起为精简胶囊，保留随时可点的**展开**与**停止**）、**实时画面小窗**（启动即展开只读后台屏幕小窗），或**仅聊天页显示**（执行时不显示悬浮窗，进度与停止留在聊天页，仅在需要审批或人工接管时弹出）。拖动胶囊或预览画面即可移动并松手吸附到最近角落。展开后，小窗保留**停止**、**暂停**和**在手机上接手**，但不能直接在画面中点击后台应用。应用发出的通知、播放的声音，以及可能打开其他应用的链接，仍由应用和 Android 控制。遇到受保护的页面或密码框时，助手会停手。系统能识别原来的应用任务时，「在手机上接手」会保留一分钟。点它后，刚才操作到的页面会切到手机主屏，助手结束操作。点「停止」或等提示超时，都可以留在原来的前台应用。
 
@@ -411,4 +411,4 @@ Android「手」会告知模型：下一张采样截图看起来没有变化，�
 
 同一聊天再次明确要求「手」操作同一已识别应用时，Android 会附上上次执行的任务、结束状态、结果和最后八步，作为简短历史记录。记录只存内存，最多三十分钟，最多三十二组聊天与应用组合。它不代表允许重复操作或恢复已停止任务，当前要求和新截图优先。没有聊天或未识别应用的运行不复用记录；明确切换到别的应用的运行不保存共用记录。清空、编辑、删除聊天，替换同步历史，退出账号或重启，都会丢弃对应记录。
 
-屏幕模型可为 `scroll` 加上 `"distance":"large"`，执行约屏幕高度 65% 的纵向滑动。不传时维持约 45%，横向手势不变。主智能体会收到要求，保留 `nanomuse-hands run` 的完整 JSON，尤其是结束状态和最终回答，不以 `head`、`tail` 截掉内容。
+屏幕模型可为 `scroll` 加上 `"distance":"large"`，执行约屏幕高度 65% 的纵向滑动。不传时维持约 45%，横向手势不变。主智能体会收到要求，保留 `peacock-mythos-hands run` 的完整 JSON，尤其是结束状态和最终回答，不以 `head`、`tail` 截掉内容。

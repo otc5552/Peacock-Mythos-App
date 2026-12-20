@@ -14,14 +14,14 @@ import android.os.Looper
 import android.view.Display
 import android.view.accessibility.AccessibilityEvent
 import android.view.accessibility.AccessibilityNodeInfo
-import android.view.accessibility.AccessibilityWindowInfo // nanoMuse: default-display windows for wireless pairing code reader
+import android.view.accessibility.AccessibilityWindowInfo // Peacock Mythos: default-display windows for wireless pairing code reader
 import androidx.annotation.RequiresApi
 import com.openminis.app.logging.AppLogger
 import java.util.concurrent.ConcurrentLinkedQueue
 import java.util.concurrent.CopyOnWriteArrayList
 import java.util.concurrent.CountDownLatch
 import java.util.concurrent.TimeUnit
-import kotlinx.coroutines.flow.MutableStateFlow // nanoMuse: observe accessibility connection state
+import kotlinx.coroutines.flow.MutableStateFlow // Peacock Mythos: observe accessibility connection state
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 
@@ -34,13 +34,13 @@ class MinisAccessibilityService : AccessibilityService() {
 
     companion object {
         private const val TAG = "MinisA11y"
-        val SERVICE_ID = "${BuildConfig.APPLICATION_ID}/com.openminis.app.accessibility.MinisAccessibilityService" // nanoMuse: the applicationId is not the package
+        val SERVICE_ID = "${BuildConfig.APPLICATION_ID}/com.openminis.app.accessibility.MinisAccessibilityService" // Peacock Mythos: the applicationId is not the package
         private const val EVENT_RING_CAP = 1024
 
         @Volatile
         private var _instance: MinisAccessibilityService? = null
 
-        private val _instanceFlow = MutableStateFlow<MinisAccessibilityService?>(null) // nanoMuse: reactive service state for wireless pairing setup
+        private val _instanceFlow = MutableStateFlow<MinisAccessibilityService?>(null) // Peacock Mythos: reactive service state for wireless pairing setup
         val instanceFlow: StateFlow<MinisAccessibilityService?> = _instanceFlow.asStateFlow()
 
         fun getInstance(): MinisAccessibilityService? = _instance
@@ -62,14 +62,14 @@ class MinisAccessibilityService : AccessibilityService() {
     override fun onCreate() {
         super.onCreate()
         _instance = this
-        _instanceFlow.value = this // nanoMuse: publish connected instance
+        _instanceFlow.value = this // Peacock Mythos: publish connected instance
         AppLogger.info(TAG, "service created")
     }
 
     override fun onServiceConnected() {
         super.onServiceConnected()
         _instance = this
-        _instanceFlow.value = this // nanoMuse: publish connected instance
+        _instanceFlow.value = this // Peacock Mythos: publish connected instance
         // [T-android-a11y-miui-service-failure] Breadcrumb on (re)bind. On OEM
         // ROMs (MIUI etc.) the system kills + rebinds this service repeatedly,
         // surfacing "此服务出现故障"; a connect log lets us correlate a degraded
@@ -113,7 +113,7 @@ class MinisAccessibilityService : AccessibilityService() {
         super.onDestroy()
         if (_instance === this) {
             _instance = null
-            _instanceFlow.value = null // nanoMuse: clear instance state on disconnect
+            _instanceFlow.value = null // Peacock Mythos: clear instance state on disconnect
         }
         eventRing.clear()
         nodeRegistry.clear()
@@ -121,7 +121,7 @@ class MinisAccessibilityService : AccessibilityService() {
         AppLogger.info(TAG, "service destroyed")
     }
 
-    // nanoMuse: read only default-display windows so pairing auto-read never mixes secondary displays.
+    // Peacock Mythos: read only default-display windows so pairing auto-read never mixes secondary displays.
     fun defaultDisplayWindows(): List<AccessibilityWindowInfo> = runCatching {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
             windowsOnAllDisplays.get(Display.DEFAULT_DISPLAY)?.toList() ?: windows.orEmpty()

@@ -31,11 +31,11 @@ android {
     // Android 16 behavior changes; the Live Updates path is runtime-gated on
     // Build.VERSION.SDK_INT >= 36 (see DynamicIslandSupport / AgentForegroundService).
     compileSdk = 36
-    // nanoMuse: pin the NDK this repository is built and released with (r27c);
+    // Peacock Mythos: pin the NDK this repository is built and released with (r27c);
     // deps/build_proot.sh uses the same one through ANDROID_NDK_HOME.
     ndkVersion = "27.2.12479018"
 
-    // nanoMuse: release builds are signed with the project key when
+    // Peacock Mythos: release builds are signed with the project key when
     // android/keystore.properties exists (storeFile / storePassword / keyAlias /
     // keyPassword; git-ignored) and fall back to the debug key otherwise, so a
     // release APK can be built by anyone. One key for every version.
@@ -44,7 +44,7 @@ android {
         if (keystoreProperties.isFile) {
             val props = Properties()
             keystoreProperties.inputStream().use { props.load(it) }
-            create("nanomuse") {
+            create("peacock-mythos") {
                 storeFile = file(props.getProperty("storeFile"))
                 storePassword = props.getProperty("storePassword")
                 keyAlias = props.getProperty("keyAlias")
@@ -60,7 +60,7 @@ android {
         versionCode = 58
         versionName = "1.0.11"
 
-        testInstrumentationRunner = "io.github.nanomuse.testing.AccessibilityPreservingRunner"
+        testInstrumentationRunner = "io.github.peacockmythos.testing.AccessibilityPreservingRunner"
 
         // System prompt prefix required by Anthropic for Claude Code OAuth
         // credentials. Empty in the public mirror (see provider-customization.properties).
@@ -70,7 +70,7 @@ android {
             "\"${customizationValue("ANTHROPIC_OAUTH_IDENTIFIER_PROMPT")}\""
         )
 
-        // nanoMuse: optional build-time Google Cloud Desktop OAuth credentials for
+        // Peacock Mythos: optional build-time Google Cloud Desktop OAuth credentials for
         // Gemini Code Assist Enterprise sign-in. Empty in public builds (zero secrets in repo).
         buildConfigField(
             "String",
@@ -84,7 +84,7 @@ android {
         )
 
         ndk {
-            // nanoMuse: `-Pnm.abi=x86_64` builds a chat-only test APK for the x86_64 emulator
+            // Peacock Mythos: `-Pnm.abi=x86_64` builds a chat-only test APK for the x86_64 emulator
             // (the proot / rclone / VAD payloads are arm64-only, so the sandbox stays off there).
             abiFilters += listOf((project.findProperty("nm.abi") as String?) ?: "arm64-v8a")
         }
@@ -111,8 +111,8 @@ android {
                 getDefaultProguardFile("proguard-android-optimize.txt"),
                 "proguard-rules.pro"
             )
-            // nanoMuse: project key if present, debug key otherwise (see signingConfigs).
-            signingConfig = signingConfigs.findByName("nanomuse") ?: signingConfigs.getByName("debug")
+            // Peacock Mythos: project key if present, debug key otherwise (see signingConfigs).
+            signingConfig = signingConfigs.findByName("peacock-mythos") ?: signingConfigs.getByName("debug")
         }
     }
 
@@ -126,14 +126,14 @@ android {
     }
 
     buildFeatures {
-        aidl = true // nanoMuse: a display-only binder for the authorized Shizuku service.
+        aidl = true // Peacock Mythos: a display-only binder for the authorized Shizuku service.
         compose = true
         buildConfig = true
     }
 
     androidResources {
         noCompress += listOf("tar.gz", "proot-aarch64")
-        // nanoMuse: a warm arm64 build leaves sandbox payloads in the shared assets directory.
+        // Peacock Mythos: a warm arm64 build leaves sandbox payloads in the shared assets directory.
         if (project.findProperty("nm.abi") == "x86_64") {
             // An explicit list replaces AGP's defaults, so retain its normal hidden-file filters.
             ignoreAssetsPatterns += "!.svn:!.git:!.ds_store:!*.scc:.*:<dir>_*:!CVS:!thumbs.db:!picasa.ini:!*~".split(":")
@@ -170,7 +170,7 @@ android {
     }
 }
 
-// nanoMuse: verify the sandbox and 16 KiB ELF alignment even when Gradle reuses a cached APK.
+// Peacock Mythos: verify the sandbox and 16 KiB ELF alignment even when Gradle reuses a cached APK.
 androidComponents.onVariants { variant ->
     if (variant.buildType == "debug" && providers.gradleProperty("nm.abi").orNull == "x86_64") {
         return@onVariants
@@ -249,11 +249,11 @@ dependencies {
     implementation("androidx.compose.material3:material3")
     implementation("androidx.compose.material:material-icons-extended")
 
-    // nanoMuse: the frosted-glass pill bottom bar: Haze backdrop blur, in the Pixel taskbar's manner.
+    // Peacock Mythos: the frosted-glass pill bottom bar: Haze backdrop blur, in the Pixel taskbar's manner.
     // 1.6.10, not 2.x: Haze 1.7.x and 2.x need compileSdk 37, and this module is on 36.
     implementation("dev.chrisbanes.haze:haze-android:1.6.10")
 
-    // nanoMuse: the camera on a video call (a JPEG frame a second to the real-time model).
+    // Peacock Mythos: the camera on a video call (a JPEG frame a second to the real-time model).
     val cameraX = "1.4.2"
     implementation("androidx.camera:camera-core:$cameraX")
     implementation("androidx.camera:camera-camera2:$cameraX")
@@ -281,7 +281,7 @@ dependencies {
     implementation("androidx.compose.ui:ui-tooling-preview")
     debugImplementation("androidx.compose.ui:ui-tooling")
 
-    // nanoMuse: parse imported skill frontmatter with safe, bounded YAML construction.
+    // Peacock Mythos: parse imported skill frontmatter with safe, bounded YAML construction.
     implementation("org.yaml:snakeyaml:2.7")
 
     // Core
@@ -324,7 +324,7 @@ dependencies {
     implementation(group = "", name = "rclone", ext = "aar")
 
     implementation("com.squareup.okhttp3:okhttp:4.12.0")
-    // nanoMuse: interpret the packaged public-source rules without a WebView or Java access.
+    // Peacock Mythos: interpret the packaged public-source rules without a WebView or Java access.
     implementation("org.mozilla:rhino:1.7.15.1")
     implementation("com.squareup.okhttp3:okhttp-sse:4.12.0")
 
@@ -382,7 +382,7 @@ dependencies {
     testImplementation("org.jetbrains.kotlinx:kotlinx-coroutines-test:1.9.0")
     testImplementation("com.squareup.okhttp3:mockwebserver:4.12.0")
     testImplementation("org.json:json:20231013")
-    // nanoMuse: Exercise Android speech factories and dispatch in JVM regression tests.
+    // Peacock Mythos: Exercise Android speech factories and dispatch in JVM regression tests.
     testImplementation("org.mockito:mockito-core:5.24.0")
 
     // Testing — Instrumented (on-device) tests

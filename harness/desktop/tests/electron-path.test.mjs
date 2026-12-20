@@ -7,10 +7,10 @@ import { electronPath } from "../scripts/electron-path.mjs";
 
 function fixture(t, folder) {
   const parent = resolve(tmpdir());
-  const root = mkdtempSync(join(parent, "nanomuse-electron-path-"));
+  const root = mkdtempSync(join(parent, "peacock-mythos-electron-path-"));
   t.after(() => {
     assert.equal(dirname(resolve(root)), parent);
-    assert.ok(root.startsWith(join(parent, "nanomuse-electron-path-")));
+    assert.ok(root.startsWith(join(parent, "peacock-mythos-electron-path-")));
     rmSync(root, { recursive: true, force: true });
   });
   const dir = join(root, folder);

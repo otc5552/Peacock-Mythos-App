@@ -55,7 +55,7 @@ class BackupViewModel(app: Application) : AndroidViewModel(app) {
     private val _maxFileSizeMB = MutableStateFlow(prefs.getInt(KEY_MAX_FILE_MB, MAX_FILE_UNLIMITED))
     val maxFileSizeMB: StateFlow<Int> = _maxFileSizeMB.asStateFlow()
 
-    // nanoMuse: whether the Chats category carries each conversation's files, or the messages
+    // Peacock Mythos: whether the Chats category carries each conversation's files, or the messages
     // alone (#561). Persisted like the other export choices; read by the headless run too.
     private val _chatFiles = MutableStateFlow(prefs.getBoolean(KEY_CHAT_FILES, true))
     val chatFiles: StateFlow<Boolean> = _chatFiles.asStateFlow()
@@ -205,7 +205,7 @@ class BackupViewModel(app: Application) : AndroidViewModel(app) {
         prefs.edit().putInt(KEY_MAX_FILE_MB, value).apply()
     }
 
-    // nanoMuse: see chatFiles
+    // Peacock Mythos: see chatFiles
     fun setChatFiles(on: Boolean) {
         _chatFiles.value = on
         prefs.edit().putBoolean(KEY_CHAT_FILES, on).apply()
@@ -282,11 +282,11 @@ class BackupViewModel(app: Application) : AndroidViewModel(app) {
                 val summary = withContext(Dispatchers.IO) {
                     BackupExporter(getApplication(), db).export(
                         BackupExporter.Options(
-                            // nanoMuse: an interrupted run resumes only after an explicit request.
+                            // Peacock Mythos: an interrupted run resumes only after an explicit request.
                             resumeInterrupted = resumeInterrupted,
                             categories = cats,
                             maxFileBytes = maxFileBytesOption(),
-                            chatFiles = _chatFiles.value, // nanoMuse: messages only when off (#561)
+                            chatFiles = _chatFiles.value, // Peacock Mythos: messages only when off (#561)
                             // Unconditional — see the KDoc above. Only the
                             // passphrase tracks `encrypting`.
                             includeCredentials = true,
@@ -407,7 +407,7 @@ class BackupViewModel(app: Application) : AndroidViewModel(app) {
                 throw e
             } catch (e: Exception) {
                 AppLogger.error(TAG, "[Backup] export failed: ${e.message}")
-                // nanoMuse: an interrupted run requires a deliberate, localized recovery choice.
+                // Peacock Mythos: an interrupted run requires a deliberate, localized recovery choice.
                 _errorText.value = if (runCatching { BackupExporter.interrupted(getApplication()) }.getOrNull() != null)
                     getApplication<Application>().getString(com.openminis.app.R.string.nm_backup_resume_hint)
                 else e.message ?: "Backup failed."
@@ -535,8 +535,8 @@ class BackupViewModel(app: Application) : AndroidViewModel(app) {
                 outcomes.add(
                     BackupHistory.DestinationOutcome(
                         remote.name, succeeded = false,
-                        // nanoMuse: a 413 names the server's upload limit and the way around it (#561)
-                        detail = io.github.nanomuse.backup.BackupHints.delivery(getApplication(), e.message),
+                        // Peacock Mythos: a 413 names the server's upload limit and the way around it (#561)
+                        detail = io.github.peacockmythos.backup.BackupHints.delivery(getApplication(), e.message),
                         kind = remote.backend, path = remote.path,
                     ),
                 )
@@ -997,7 +997,7 @@ class BackupViewModel(app: Application) : AndroidViewModel(app) {
         const val STOPPED_MARKER = "stopped"
 
         private const val KEY_CATEGORIES = "selectedCategories"
-        private const val KEY_CHAT_FILES = "chatFiles" // nanoMuse
+        private const val KEY_CHAT_FILES = "chatFiles" // Peacock Mythos
         private const val KEY_ENCRYPT = "encrypt"
         private const val KEY_MAX_FILE_MB = "maxFileSizeMB"
     }

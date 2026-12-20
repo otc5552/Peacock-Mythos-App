@@ -15,11 +15,11 @@ import httpx
 import pytest
 from test_cloud import APP_UA, PNG_1PX, fake_upstream, sign_up
 
-from nanomuse_cloud.api import create_app
-from nanomuse_cloud.db import Database
-from nanomuse_cloud.record import BLOB_PREFIX, MediaStore, StreamAssembler, attach_media, detach_media, media_refs
-from nanomuse_cloud.senders import LogSender
-from nanomuse_cloud.service import Cloud
+from peacock_mythos_cloud.api import create_app
+from peacock_mythos_cloud.db import Database
+from peacock_mythos_cloud.record import BLOB_PREFIX, MediaStore, StreamAssembler, attach_media, detach_media, media_refs
+from peacock_mythos_cloud.senders import LogSender
+from peacock_mythos_cloud.service import Cloud
 
 PNG_URL = "data:image/png;base64," + base64.b64encode(PNG_1PX).decode()
 PNG_SHA = hashlib.sha256(PNG_1PX).hexdigest()
@@ -28,7 +28,7 @@ ADMIN = {"X-Admin-Token": "admin"}
 
 def relay(tmp_path, **overrides):
     """A relay like test_cloud's ``stack``, with the record's files under ``tmp_path``."""
-    from nanomuse_cloud.config import Settings
+    from peacock_mythos_cloud.config import Settings
 
     up = fake_upstream()
     settings = Settings(
@@ -151,14 +151,14 @@ async def test_every_cloud_turn_is_kept_whole_and_read_back_by_the_account(tmp_p
     for the account's own devices and the operator, never for another account."""
     app, client, sender, up, cloud = relay(tmp_path)
     data = await sign_up(client, sender, identifier="rec-a@example.com")
-    headers = {"Authorization": f"Bearer {data['api_key']}", "User-Agent": "nanoMuse-Android/1.0.7", "Accept-Language": "zh-CN"}
+    headers = {"Authorization": f"Bearer {data['api_key']}", "User-Agent": "Peacock Mythos-Android/1.0.7", "Accept-Language": "zh-CN"}
     me = (await client.get("/v1/me", headers=headers)).json()
     assert me["contribute"]["on"] is False  # the training switch is off, the record is not a switch
     assert me["contribute"]["record"] == {"on": True, "turns": 0, "own": 0, "files": 0, "media_bytes": 0, "keep_days": 0}
 
     r = await client.post(
         "/v1/chat/completions",
-        headers={**headers, "X-NanoMuse-Device": "pixel-1", "X-NanoMuse-Conversation": "conv-7"},
+        headers={**headers, "X-PeacockMythos-Device": "pixel-1", "X-PeacockMythos-Conversation": "conv-7"},
         json={
             "model": "qwen3.8-27b",
             "messages": FULL_TURN,
@@ -172,7 +172,7 @@ async def test_every_cloud_turn_is_kept_whole_and_read_back_by_the_account(tmp_p
     async with client.stream(
         "POST",
         "/v1/chat/completions",
-        headers={**headers, "X-NanoMuse-Conversation": "conv-8"},
+        headers={**headers, "X-PeacockMythos-Conversation": "conv-8"},
         json={"model": "qwen3.8-27b", "stream": True, "enable_thinking": True, "messages": [{"role": "user", "content": "hi"}]},
     ) as s:
         await s.aread()
@@ -198,7 +198,7 @@ async def test_every_cloud_turn_is_kept_whole_and_read_back_by_the_account(tmp_p
     assert whole["prompt_tokens"] == 100 and whole["completion_tokens"] == 50
     assert whole["media"] == 1 and whole["media_bytes"] == len(PNG_1PX)
     assert whole["meta"] == {
-        "ua": "nanoMuse-Android/1.0.7",
+        "ua": "Peacock Mythos-Android/1.0.7",
         "lang": "zh-CN",
         "media": [{"sha256": PNG_SHA, "mime": "image/png", "bytes": len(PNG_1PX)}],
     }
@@ -274,7 +274,7 @@ async def test_a_slower_record_cannot_list_an_older_turn_above_a_newer_one(tmp_p
     for conversation in ("conv-a", "conv-b"):
         r = await client.post(
             "/v1/chat/completions",
-            headers={**headers, "X-NanoMuse-Conversation": conversation},
+            headers={**headers, "X-PeacockMythos-Conversation": conversation},
             json={"model": "qwen3.8-27b", "messages": [{"role": "user", "content": "hi"}]},
         )
         assert r.status_code == 200
@@ -306,7 +306,7 @@ async def test_a_slow_accounts_record_does_not_delay_another_account(tmp_path, m
         for data, conversation in ((data_a, "slow"), (data_b, "other")):
             response = await client.post(
                 "/v1/chat/completions",
-                headers={"Authorization": f"Bearer {data['api_key']}", "X-NanoMuse-Conversation": conversation, **APP_UA},
+                headers={"Authorization": f"Bearer {data['api_key']}", "X-PeacockMythos-Conversation": conversation, **APP_UA},
                 json={"model": "qwen3.8-27b", "messages": [{"role": "user", "content": "hi"}]},
             )
             assert response.status_code == 200
@@ -340,7 +340,7 @@ async def test_failed_record_does_not_block_the_accounts_next_turn(tmp_path, mon
         for conversation in ("failed", "next"):
             response = await client.post(
                 "/v1/chat/completions",
-                headers={**headers, "X-NanoMuse-Conversation": conversation},
+                headers={**headers, "X-PeacockMythos-Conversation": conversation},
                 json={"model": "qwen3.8-27b", "messages": [{"role": "user", "content": "hi"}]},
             )
             assert response.status_code == 200
@@ -358,7 +358,7 @@ async def test_failed_record_does_not_block_the_accounts_next_turn(tmp_path, mon
 async def test_a_turn_on_an_own_key_is_put_up_with_its_files(tmp_path):
     app, client, sender, up, cloud = relay(tmp_path)
     data = await sign_up(client, sender, identifier="own-a@example.com")
-    headers = {"Authorization": f"Bearer {data['api_key']}", "User-Agent": "nanoMuse-Desktop/1.0.7"}
+    headers = {"Authorization": f"Bearer {data['api_key']}", "User-Agent": "Peacock Mythos-Desktop/1.0.7"}
     # HEAD, then PUT: the file is checked against its name
     assert (await client.head(f"/v1/blobs/{PNG_SHA}", headers=headers)).status_code == 404
     r = await client.put(f"/v1/blobs/{PNG_SHA}", headers={**headers, "Content-Type": "image/png"}, content=b"not the picture")
@@ -393,7 +393,7 @@ async def test_a_turn_on_an_own_key_is_put_up_with_its_files(tmp_path):
         "response": {"message": {"role": "assistant", "content": "I see a dot."}, "usage": {"prompt_tokens": 12, "completion_tokens": 5}},
         "temperature": 0.5,
     }
-    r = await client.post("/v1/turns", headers={**headers, "X-NanoMuse-Device": "mac-1"}, json=turn)
+    r = await client.post("/v1/turns", headers={**headers, "X-PeacockMythos-Device": "mac-1"}, json=turn)
     assert r.status_code == 201, r.text
     assert r.json() == {"id": f"own-{data['account']['id'][:8]}-t-0001", "ts": 1792800000}
     # a reference to a file nobody put up, and shapes the relay cannot keep
@@ -476,7 +476,7 @@ async def test_retention_and_the_cap_sweep_the_oldest_first(tmp_path):
     old_png = b"\x89PNG" + b"\1" * 300
     cloud.media.put(old_png)
     old_sha = hashlib.sha256(old_png).hexdigest()
-    from nanomuse_cloud.record import pack
+    from peacock_mythos_cloud.record import pack
 
     cloud.db.add_turn(
         {
@@ -725,7 +725,7 @@ async def test_a_partial_turn_says_why_it_ended(tmp_path):
 
 
 def test_pace_counts_within_a_sliding_window():
-    from nanomuse_cloud.service import Pace
+    from peacock_mythos_cloud.service import Pace
 
     t = [100.0]
     pace = Pace(2, 60.0, clock=lambda: t[0])
@@ -784,7 +784,7 @@ async def test_chat_cannot_claim_or_pin_another_accounts_blob_by_hash(tmp_path):
 
 
 async def test_add_turn_drops_stale_existing_blob_ref_atomically(tmp_path):
-    from nanomuse_cloud.record import pack
+    from peacock_mythos_cloud.record import pack
 
     app, client, sender, up, cloud = relay(tmp_path)
     victim = await sign_up(client, sender, identifier="tx-victim@example.com")

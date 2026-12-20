@@ -480,10 +480,10 @@ internal suspend fun performTest(
                         // speaks in THAT voice, not the vendor default.
                         val data = voice.synthesize(
                             com.openminis.app.provider.voice.VoiceOutputRequest(
-                                input = "Hi! This is nanoMuse testing text to speech.",
+                                input = "Hi! This is Peacock Mythos testing text to speech.",
                                 model = entry.model.id,
                                 voice = entry.model.id,
-                                // nanoMuse: use the native format for fixed-format speech APIs.
+                                // Peacock Mythos: use the native format for fixed-format speech APIs.
                                 responseFormat = voice.preferredOutputFormat(entry.model.id),
                             ),
                         )
@@ -499,7 +499,7 @@ internal suspend fun performTest(
                 if (!voice.supportsVoiceInput) {
                     failure(context.getString(R.string.quicktest_voice_unsupported))
                 } else {
-                    val spoken = "Hello from nanoMuse, testing speech to text."
+                    val spoken = "Hello from Peacock Mythos, testing speech to text."
                     val clip = synthesizeTestClip(context, spoken)
                         ?: return@withContext failure(context.getString(R.string.quicktest_clip_failed))
                     runCatching {
@@ -522,7 +522,7 @@ internal suspend fun performTest(
     }
 
     val provider = runCatching {
-        ProviderFactory.create(instance, apiKey, entry.model, context, record = false) // nanoMuse: a test is not a chat turn; the image test needs the concrete provider
+        ProviderFactory.create(instance, apiKey, entry.model, context, record = false) // Peacock Mythos: a test is not a chat turn; the image test needs the concrete provider
     }.getOrElse { return@withContext failure(it.message ?: "Couldn't create provider.") }
 
     when (kind) {
@@ -532,7 +532,7 @@ internal suspend fun performTest(
                     messages = listOf(
                         LLMMessage(
                             role = LLMMessage.Role.USER,
-                            content = "Hi! I'm setting you up in nanoMuse. Say hello back in one short, friendly sentence.",
+                            content = "Hi! I'm setting you up in Peacock Mythos. Say hello back in one short, friendly sentence.",
                         ),
                     ),
                     systemPrompt = null,
@@ -551,7 +551,7 @@ internal suspend fun performTest(
                 ?: return@withContext failure(context.getString(R.string.quicktest_image_unsupported))
             runCatching {
                 val resp = openAI.generateImage(
-                    prompt = "A friendly cute mascot logo for an app called nanoMuse, minimalist, centered, soft colors",
+                    prompt = "A friendly cute mascot logo for an app called Peacock Mythos, minimalist, centered, soft colors",
                     n = 1,
                     size = "1024x1024",
                     quality = null,

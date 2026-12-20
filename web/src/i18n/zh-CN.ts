@@ -25,7 +25,7 @@ const zhCN: Record<string, string> = {
   "When conversation sync is on, new messages based only on public sources can appear in your main chat on other devices.": "开启对话同步后，仅依据公开来源生成的新提醒也会出现在其他设备的主对话里。",
   "Sign in to share public updates across your devices.": "登录后可将公开动态同步到你的其他设备。",
   "Follow public sources": "留意公开来源的更新",
-  "nanoMuse looks for sources in your context. It checks the sources you follow for changes and can message you in your main chat.": "nanoMuse 会从上下文里发现可能值得关注的信息源，定期查看已关注来源的变化，有需要时在主要聊天里告诉你。",
+  "Peacock Mythos looks for sources in your context. It checks the sources you follow for changes and can message you in your main chat.": "Peacock Mythos 会从上下文里发现可能值得关注的信息源，定期查看已关注来源的变化，有需要时在主要聊天里告诉你。",
   "Add a public source": "添加公开来源",
   "Loading sources…": "正在加载信息源…",
   "Needs confirmation": "待确认",
@@ -78,7 +78,7 @@ const zhCN: Record<string, string> = {
   "Help me plan around the overlap between {first} and {second}.": "帮我看看「{first}」和「{second}」时间重叠了，该怎么安排。",
   "This follow-up has changed.": "这件事有了新进展。",
   "Ask me in the main chat when a reply is due": "到了约定时间，在主要聊天里问我",
-  "If you mentioned waiting for something, nanoMuse can check in once a day during daytime. You can reply in the chat.": "如果你说过在等谁的回复，nanoMuse 会在白天来问进展。每天最多一次，你可以直接在聊天里回答。",
+  "If you mentioned waiting for something, Peacock Mythos can check in once a day during daytime. You can reply in the chat.": "如果你说过在等谁的回复，Peacock Mythos 会在白天来问进展。每天最多一次，你可以直接在聊天里回答。",
   "You were waiting for a reply": "你在等的回复",
   "Expected from {sender} by {date}": "原定 {sender} 在 {date} 前回复",
   "Expected by {date}": "原定回复日期为 {date}",
@@ -117,13 +117,13 @@ const zhCN: Record<string, string> = {
   Library: "资源库",
   "Main chat": "主要聊天",
   "Side chat": "旁聊",
-  "Reconnecting to your nanoMuse…": "正在重新连接你的 nanoMuse…",
+  "Reconnecting to your Peacock Mythos…": "正在重新连接你的 Peacock Mythos…",
   "This demo has ended.": "这次体验已经结束。",
-  "This nanoMuse has stopped. Reload the page once it is running again.": "这个 nanoMuse 已停止。等它重新运行后，刷新页面即可。",
+  "This Peacock Mythos has stopped. Reload the page once it is running again.": "这个 Peacock Mythos 已停止。等它重新运行后，刷新页面即可。",
   "Reconnecting…": "重新连接中…",
-  "Connect to your nanoMuse": "连接到你的 nanoMuse",
-  "This app talks to the nanoMuse server you run yourself. Scan the QR code printed by":
-    "这个应用连接的是你自己运行的 nanoMuse 服务器。扫描下面命令打印的二维码",
+  "Connect to your Peacock Mythos": "连接到你的 Peacock Mythos",
+  "This app talks to the Peacock Mythos server you run yourself. Scan the QR code printed by":
+    "这个应用连接的是你自己运行的 Peacock Mythos 服务器。扫描下面命令打印的二维码",
   ", or paste the access token below.": "，或在下方粘贴访问令牌。",
   "Access token": "访问令牌",
   Connect: "连接",
@@ -148,26 +148,26 @@ const zhCN: Record<string, string> = {
     "每用一个工具就在对话里多一个小标签。关闭时对话只保留对话本身，名字下方的一行字说明它正在做什么。仅本设备。",
   "On it: {request}": "正在处理：{request}",
   "A star on GitHub helps": "GitHub 上的一颗 Star 帮得上忙",
-  "Welcome. nanoMuse is free, open source and non-profit, a personal agent for anyone who runs it. If that is worth something to you, a star on GitHub is how the next person finds it.":
-    "欢迎。nanoMuse 免费、开源、非营利，做的是一个属于每个人的个人智能体。如果你认同，GitHub 上的一颗 Star 能让下一个人也找到这里。",
-  "Three tasks done. If nanoMuse is useful, a star on GitHub helps the next person find it.":
-    "三个任务完成了。如果 nanoMuse 用得上，到 GitHub 点一颗 Star，下一个人也能找到它。",
-  "{n} tasks done. If nanoMuse is useful, a star on GitHub helps the next person find it.":
-    "已经完成 {n} 个任务了。如果 nanoMuse 用得上，到 GitHub 点一颗 Star，下一个人也能找到它。",
-  "A week with nanoMuse. If it has earned a place in your day, a star on GitHub helps the next person find it.":
-    "和 nanoMuse 一起一周了。如果它在你的日常里站住了脚，到 GitHub 点一颗 Star，下一个人也能找到它。",
-  "A month with nanoMuse. If it has become part of your routine, a star on GitHub tells others it is worth a try.":
-    "和 nanoMuse 一起一个月了。如果它成了你习惯的一部分，一颗 Star 会让更多人愿意试一试。",
-  "{n} days with nanoMuse. If it has earned a place in your day, a star on GitHub helps the next person find it.":
-    "和 nanoMuse 一起 {n} 天了。如果它在你的日常里站住了脚，到 GitHub 点一颗 Star，下一个人也能找到它。",
-  "Goal reached. If nanoMuse helped you get there, a star on GitHub tells the people building it that it did.":
-    "目标达成了。如果 nanoMuse 帮你走到了这里，到 GitHub 点一颗 Star，做它的人就知道了。",
-  "Ten tasks together. If nanoMuse has become part of your day, a star on GitHub tells others it is worth a try.":
-    "已经一起完成十个任务了。如果 nanoMuse 成了你日常的一部分，一颗 Star 会让更多人愿意试一试。",
-  "A new face, drawn for you. If you like where nanoMuse is going, a star on GitHub helps more people find it.":
-    "一张为你画的新面孔。如果你喜欢 nanoMuse 现在的样子，到 GitHub 点一颗 Star，更多人就能遇见它。",
-  "The free allowance is used up. Thank you for coming this far. If nanoMuse has earned it, a star on GitHub keeps the project in view for the next person.":
-    "免费额度用完了，谢谢你一路用到这里。如果 nanoMuse 值得，到 GitHub 点一颗 Star，下一个人也能找到它。",
+  "Welcome. Peacock Mythos is free, open source and non-profit, a personal agent for anyone who runs it. If that is worth something to you, a star on GitHub is how the next person finds it.":
+    "欢迎。Peacock Mythos 免费、开源、非营利，做的是一个属于每个人的个人智能体。如果你认同，GitHub 上的一颗 Star 能让下一个人也找到这里。",
+  "Three tasks done. If Peacock Mythos is useful, a star on GitHub helps the next person find it.":
+    "三个任务完成了。如果 Peacock Mythos 用得上，到 GitHub 点一颗 Star，下一个人也能找到它。",
+  "{n} tasks done. If Peacock Mythos is useful, a star on GitHub helps the next person find it.":
+    "已经完成 {n} 个任务了。如果 Peacock Mythos 用得上，到 GitHub 点一颗 Star，下一个人也能找到它。",
+  "A week with Peacock Mythos. If it has earned a place in your day, a star on GitHub helps the next person find it.":
+    "和 Peacock Mythos 一起一周了。如果它在你的日常里站住了脚，到 GitHub 点一颗 Star，下一个人也能找到它。",
+  "A month with Peacock Mythos. If it has become part of your routine, a star on GitHub tells others it is worth a try.":
+    "和 Peacock Mythos 一起一个月了。如果它成了你习惯的一部分，一颗 Star 会让更多人愿意试一试。",
+  "{n} days with Peacock Mythos. If it has earned a place in your day, a star on GitHub helps the next person find it.":
+    "和 Peacock Mythos 一起 {n} 天了。如果它在你的日常里站住了脚，到 GitHub 点一颗 Star，下一个人也能找到它。",
+  "Goal reached. If Peacock Mythos helped you get there, a star on GitHub tells the people building it that it did.":
+    "目标达成了。如果 Peacock Mythos 帮你走到了这里，到 GitHub 点一颗 Star，做它的人就知道了。",
+  "Ten tasks together. If Peacock Mythos has become part of your day, a star on GitHub tells others it is worth a try.":
+    "已经一起完成十个任务了。如果 Peacock Mythos 成了你日常的一部分，一颗 Star 会让更多人愿意试一试。",
+  "A new face, drawn for you. If you like where Peacock Mythos is going, a star on GitHub helps more people find it.":
+    "一张为你画的新面孔。如果你喜欢 Peacock Mythos 现在的样子，到 GitHub 点一颗 Star，更多人就能遇见它。",
+  "The free allowance is used up. Thank you for coming this far. If Peacock Mythos has earned it, a star on GitHub keeps the project in view for the next person.":
+    "免费额度用完了，谢谢你一路用到这里。如果 Peacock Mythos 值得，到 GitHub 点一颗 Star，下一个人也能找到它。",
   "Load earlier messages": "加载更早的消息",
   "New side chat": "新建旁聊",
   "New side chat, e.g. “Trip to Kyoto”": "新建旁聊，例如“京都之旅”",
@@ -228,8 +228,8 @@ const zhCN: Record<string, string> = {
   "24h": "24 小时",
   low: "低",
   "Stopped.": "已停止。",
-  "Use nanoMuse Cloud this time": "这次改用 nanoMuse Cloud",
-  "Answered by nanoMuse Cloud this time ({model})": "这次由 nanoMuse Cloud 回答（{model}）",
+  "Use Peacock Mythos Cloud this time": "这次改用 Peacock Mythos Cloud",
+  "Answered by Peacock Mythos Cloud this time ({model})": "这次由 Peacock Mythos Cloud 回答（{model}）",
   Deny: "拒绝",
   "Allow once": "允许一次",
   Allow: "允许",
@@ -582,7 +582,7 @@ const zhCN: Record<string, string> = {
   "Pick a card. It goes out through the system share sheet, or saves as a picture where there is none.": "选一张卡片，用系统分享发出去；没有系统分享的浏览器会保存为图片。",
   "Card {n}": "卡片 {n}",
   "{name}'s avatar": "{name} 的形象",
-  "Hi, I'm {name}, a personal AI agent. Meet nanoMuse: open source, runs on your phone.": "你好，我是你的个人 AI 智能体 {name}。认识一下 nanoMuse：开源，在手机上本地运行。",
+  "Hi, I'm {name}, a personal AI agent. Meet Peacock Mythos: open source, runs on your phone.": "你好，我是你的个人 AI 智能体 {name}。认识一下 Peacock Mythos：开源，在手机上本地运行。",
   "Your personal AI agent, open source · {repo}": "你的个人 AI 智能体，开源 · {repo}",
   "Later": "以后再说",
   "Share": "分享",
@@ -736,7 +736,7 @@ const zhCN: Record<string, string> = {
   "Let {name} notify this phone": "让 {name} 通知这台手机",
   "The app stays connected to your server in the background. Approvals, questions and finished background work arrive as notifications and open the right chat.":
     "应用在后台保持与服务器的连接。审批、提问和后台完成的工作会以通知送达，并打开对应的对话。",
-  "nanoMuse for Android {version}": "nanoMuse Android 版 {version}",
+  "Peacock Mythos for Android {version}": "Peacock Mythos Android 版 {version}",
   "Disconnect from this server": "断开此服务器",
   "This device only": "仅这台设备",
   "1 device subscribed": "1 台设备已订阅",
@@ -770,7 +770,7 @@ const zhCN: Record<string, string> = {
   "Follow the system": "跟随系统",
   About: "关于",
   "{version} is out": "{version} 已发布",
-  "nanoMuse {version}": "nanoMuse {version}",
+  "Peacock Mythos {version}": "Peacock Mythos {version}",
   "Tell {name} something to remember": "在对话里告诉 {name} 一件值得记住的事",
   "Write one": "写一个",
   "Latest {version}; you have it": "最新版 {version}，你已经在用了",
@@ -781,7 +781,7 @@ const zhCN: Record<string, string> = {
   "Checked {when}": "上次检查：{when}",
   "The phone app checks for updates on its own.": "手机 App 会自己检查更新。",
   "Update checks are off here.": "这里关闭了更新检查。",
-  "To update: pip install -U nanomuse, pull the new image, or use the desktop app's Update.": "更新方式：pip install -U nanomuse、拉取新镜像，或在桌面 App 里点“更新”。",
+  "To update: pip install -U peacock-mythos, pull the new image, or use the desktop app's Update.": "更新方式：pip install -U peacock-mythos、拉取新镜像，或在桌面 App 里点“更新”。",
   "Data:": "数据：",
   "Workspace:": "工作区：",
   "Forget this device's access token": "忘掉这台设备的访问令牌",
@@ -811,12 +811,12 @@ const zhCN: Record<string, string> = {
   "Settings → Calendar → Shared calendars → Publish a calendar → ICS link": "设置 → 日历 → 共享日历 → 发布日历 → ICS 链接",
   "Share Calendar → Public Calendar → copy the webcal:// link": "共享日历 → 公共日历 → 复制 webcal:// 链接",
   "Settings → Calendars → Export → Calendar URL": "设置 → 日历 → 导出 → 日历 URL",
-  "A path on the machine where nanoMuse runs, for example ~/calendar.ics": "nanoMuse 所在机器上的文件路径，例如 ~/calendar.ics",
+  "A path on the machine where Peacock Mythos runs, for example ~/calendar.ics": "Peacock Mythos 所在机器上的文件路径，例如 ~/calendar.ics",
   ".ics file": ".ics 文件",
   Work: "工作",
   "Private .ics link or file path": "私密 .ics 链接或文件路径",
   "Stored encrypted in the vault as CALENDAR_{name}.": "加密保存在保险库中，名为 CALENDAR_{name}。",
-  "nanoMuse fetches whatever address you put here, from this machine; only paste links you trust.": "nanoMuse 会从这台机器上去取你填的任何地址，只粘贴你信任的链接。",
+  "Peacock Mythos fetches whatever address you put here, from this machine; only paste links you trust.": "Peacock Mythos 会从这台机器上去取你填的任何地址，只粘贴你信任的链接。",
   "Add a calendar": "添加日历",
   "Added, but it could not be read: {error}": "已添加，但读取失败：{error}",
   // contacts
@@ -936,7 +936,7 @@ const zhCN: Record<string, string> = {
 
   // ── Onboarding ────────────────────────────────────────────────────────────────────
   "Skip setup": "跳过设置",
-  "Meet your nanoMuse": "认识你的 nanoMuse",
+  "Meet your Peacock Mythos": "认识你的 Peacock Mythos",
   "Your name": "你的名字",
   "The model behind it": "背后的模型",
   "A model is already set up on the server. Keep it, or switch here.": "服务器上已经配置了模型。可以保留，也可以在这里切换。",
@@ -1049,7 +1049,7 @@ const zhCN: Record<string, string> = {
   "Not yet": "还没开",
   "Not on this Android": "这个安卓版本不支持",
   "Operating the screen needs Android 11 or newer; this phone can still be used for everything else.": "操作屏幕需要 Android 11 或更新；其他功能这台手机都能用。",
-  "Turn on the nanoMuse accessibility service; that is how it sees the screen and taps for you, only while a task runs, with a Stop button on screen.": "打开 nanoMuse 的无障碍服务，它靠这个看屏幕、替你点击，只在任务进行时工作，屏幕上始终有停止按钮。",
+  "Turn on the Peacock Mythos accessibility service; that is how it sees the screen and taps for you, only while a task runs, with a Stop button on screen.": "打开 Peacock Mythos 的无障碍服务，它靠这个看屏幕、替你点击，只在任务进行时工作，屏幕上始终有停止按钮。",
   "Open Accessibility settings": "打开无障碍设置",
   "App settings": "应用设置",
   "Greyed out with “Restricted setting”? Android 13+ does that for apps installed from a download: in App settings tap ⋮ → Allow restricted settings, then come back.": "灰色且提示「受限设置」？Android 13+ 对下载安装的应用会这样：在应用设置里点 ⋮ → 允许受限设置，再回来。",
@@ -1152,12 +1152,12 @@ const zhCN: Record<string, string> = {
   "Crashes are written to a file on this phone and nowhere else. Export bundles them with the runtime's log for someone you choose.": "崩溃只写到这台手机上的文件里，不上报任何地方。导出会把它们和运行时日志打成一个包，发给你选的人。",
   "Export logs": "导出日志",
   "clipboard, notifications, calendar, contacts, location, alarms, photos": "剪贴板、通知、日历、通讯录、位置、闹钟、照片",
-  // ---- devices, the hub, nanoMuse Cloud (docs/every-device.md)
+  // ---- devices, the hub, Peacock Mythos Cloud (docs/every-device.md)
   "Devices": "设备",
   "Only this one": "只有这一台",
   Idle: "空闲",
   "A chat addressed to a device runs there; you see every step here and answer its approvals.": "对着某台设备的对话在那台设备上执行；每一步都在这里看得到，审批也在这里答。",
-  "nanoMuse Cloud": "nanoMuse Cloud",
+  "Peacock Mythos Cloud": "Peacock Mythos Cloud",
   "Free. One account for all your devices, and a model to start with.": "免费。一个账号连起你所有设备，还附带一个可以先用起来的模型。",
   "Signed in": "已登录",
   "Not signed in": "未登录",
@@ -1169,19 +1169,19 @@ const zhCN: Record<string, string> = {
   "Use the Cloud model": "使用 Cloud 模型",
   "The Cloud model is in use.": "已切换到 Cloud 模型。",
   "Sign out": "退出登录",
-  "Sign out of nanoMuse Cloud on this device? The hub and the Cloud model stop working here until you sign in again.": "在这台设备上退出 nanoMuse Cloud？重新登录之前，这里的中继和 Cloud 模型都会停用。",
+  "Sign out of Peacock Mythos Cloud on this device? The hub and the Cloud model stop working here until you sign in again.": "在这台设备上退出 Peacock Mythos Cloud？重新登录之前，这里的中继和 Cloud 模型都会停用。",
   "Mainland China phone number or e-mail": "中国大陆手机号或邮箱",
   "138 0000 0000 or you@example.com": "138 0000 0000 或 you@example.com",
   // -- the community notice and the gate (0.1.22) --
-  "One free account. It is what lets your phone and computers work as one and brings a model to start with.": "一个免费账号。有了它，手机和电脑就是同一个 nanoMuse，还自带一个可以先用起来的模型。",
+  "One free account. It is what lets your phone and computers work as one and brings a model to start with.": "一个免费账号。有了它，手机和电脑就是同一个 Peacock Mythos，还自带一个可以先用起来的模型。",
   "It uses your phone and computers for you": "替你操作手机和电脑",
   "The relay keeps an account id, a masked identifier, usage counts and your agent's name and look; what else, and what is yours to switch off, is in the": "中继保存账号 id、打码后的手机号或邮箱、用量计数和你的智能体的名字与形象；其余保存什么、哪些由你决定，见",
   "privacy policy": "隐私政策",
   "Free, open source, non-profit": "免费、开源、非营利",
-  "nanoMuse is a non-profit open-source community project, free forever.": "nanoMuse 是非营利的开源社区项目，永久免费。",
+  "Peacock Mythos is a non-profit open-source community project, free forever.": "Peacock Mythos 是非营利的开源社区项目，永久免费。",
   "Chat apps": "聊天入口",
-  "nanoMuse is a non-profit open-source community project, free forever. Sign in with a phone number or an e-mail and the model comes with a free allowance, paid by the developer; when it is gone, use your own key (Alibaba Cloud Bailian in mainland China, OpenRouter elsewhere). Nothing is sold; what the relay keeps is in the privacy policy, and Settings → Data controls is yours. Delete the account whenever you like.":
-    "nanoMuse 是非营利的开源社区项目，永久免费。用手机号或邮箱登录，模型自带一份免费额度，费用由开发者承担；用完可以换自己的 key（中国大陆用阿里云百炼，海外用 OpenRouter）。数据不会出售；服务器保存什么写在隐私政策里，「设置 → 数据控制」由你决定。账号随时可以删除。",
+  "Peacock Mythos is a non-profit open-source community project, free forever. Sign in with a phone number or an e-mail and the model comes with a free allowance, paid by the developer; when it is gone, use your own key (Alibaba Cloud Bailian in mainland China, OpenRouter elsewhere). Nothing is sold; what the relay keeps is in the privacy policy, and Settings → Data controls is yours. Delete the account whenever you like.":
+    "Peacock Mythos 是非营利的开源社区项目，永久免费。用手机号或邮箱登录，模型自带一份免费额度，费用由开发者承担；用完可以换自己的 key（中国大陆用阿里云百炼，海外用 OpenRouter）。数据不会出售；服务器保存什么写在隐私政策里，「设置 → 数据控制」由你决定。账号随时可以删除。",
   "The people building it use it every day. Report a bug, ask for a feature, send a pull request: that is what moves the project. A star on GitHub helps others find it.": "做它的人每天都在用。欢迎反馈问题、提需求、贡献代码，项目就是这样往前走的。在 GitHub 点个 Star，能让更多人找到它。",
   "Star on GitHub": "去 GitHub 点个 Star",
   "Report a bug or ask for a feature": "反馈问题 / 提需求",
@@ -1190,12 +1190,12 @@ const zhCN: Record<string, string> = {
   "Download your agent data": "下载你的智能体数据",
   "A zip of what this runtime keeps about you: the memory, the goals, the reminders, the triggers, the address book and the chats. It never contains the keys themselves.":
     "这个运行时为你保存的内容打成一个 zip：记忆、目标、提醒、触发器、通讯录和聊天记录。里面绝不会有密钥本身。",
-  "Help improve nanoMuse's AI models": "帮助改进 nanoMuse 的 AI 模型",
-  "While this is on, the text of your chats with the nanoMuse Cloud models (what you wrote, what it answered and the tools it chose to call) is kept on the relay to train the community's own open model. Not your memory or SOUL (the system prompt), not what tools returned, not pictures, and never next to who you are. Your own API key never passes through the relay.":
-    "开启后，你与 nanoMuse Cloud 模型对话的文字（你写的、它回答的，以及它选择调用的工具）会保存在中继上，用来训练社区自己的开源模型。不保存你的记忆和 SOUL（系统提示）、工具返回的内容和图片，也不和你的身份放在一起。用自己的 API key 时，对话不经过中继。",
+  "Help improve Peacock Mythos's AI models": "帮助改进 Peacock Mythos 的 AI 模型",
+  "While this is on, the text of your chats with the Peacock Mythos Cloud models (what you wrote, what it answered and the tools it chose to call) is kept on the relay to train the community's own open model. Not your memory or SOUL (the system prompt), not what tools returned, not pictures, and never next to who you are. Your own API key never passes through the relay.":
+    "开启后，你与 Peacock Mythos Cloud 模型对话的文字（你写的、它回答的，以及它选择调用的工具）会保存在中继上，用来训练社区自己的开源模型。不保存你的记忆和 SOUL（系统提示）、工具返回的内容和图片，也不和你的身份放在一起。用自己的 API key 时，对话不经过中继。",
   "New accounts start with it on.": "新账号默认开启。",
   "New accounts start with it off.": "新账号默认关闭。",
-  "Sign in to nanoMuse Cloud to use it.": "登录 nanoMuse Cloud 后可用。",
+  "Sign in to Peacock Mythos Cloud to use it.": "登录 Peacock Mythos Cloud 后可用。",
   "{n} turns kept so far.": "目前已保存 {n} 轮对话。",
   "{n} turns kept so far": "已保存 {n} 轮对话",
   "{n} turns": "{n} 轮",
@@ -1247,7 +1247,7 @@ const zhCN: Record<string, string> = {
     "覆盖对话和动手。画图和生成视频不在其中，那两项需要一个有图像或视频模型的服务商。",
   "OpenAI's terms cover using a ChatGPT plan inside OpenAI's own Codex; other apps have had this access cut off before (OpenCode, January 2026). If it stops working, an API key does.":
     "OpenAI 的条款只允许在它自家的 Codex 里使用 ChatGPT 套餐；其他应用曾被切断过这条路（OpenCode，2026 年 1 月）。哪天它不能用了，API key 仍然可以。",
-  "This nanoMuse has no sign-in route yet. In a terminal on this computer, run": "这个 nanoMuse 还没有登录接口。在这台电脑的终端里运行",
+  "This Peacock Mythos has no sign-in route yet. In a terminal on this computer, run": "这个 Peacock Mythos 还没有登录接口。在这台电脑的终端里运行",
   "and reload this page.": "然后刷新本页。",
   "Signed in with {label}.": "已用 {label} 登录。",
   "Use it for the chat": "让它来回答对话",
@@ -1258,7 +1258,7 @@ const zhCN: Record<string, string> = {
   "A page from OpenAI opened in a new tab. Sign in there; when the browser ends on an address that will not load, paste that address below.": "已在新标签页打开 OpenAI 的页面。在那里登录；浏览器最后停在一个打不开的地址时，把那个地址粘贴到下面。",
   "The address the browser ended on": "浏览器最后停在的地址",
   "Use this address": "用这个地址",
-  "This nanoMuse runs where the browser cannot reach port 1455, so it cannot pick the sign-in up by itself.": "这个 nanoMuse 运行的机器上，浏览器连不到 1455 端口，所以它没法自己接住登录结果。",
+  "This Peacock Mythos runs where the browser cannot reach port 1455, so it cannot pick the sign-in up by itself.": "这个 Peacock Mythos 运行的机器上，浏览器连不到 1455 端口，所以它没法自己接住登录结果。",
   "That address belongs to another sign-in attempt. Open the page again and paste the address it ends on.": "这个地址属于另一次登录尝试。再次打开页面，粘贴它最后停在的地址。",
   "ChatGPT answers the chat now.": "现在由 ChatGPT 回答对话。",
   // the one sentence for a feature no configured provider covers (contract C11)
@@ -1273,7 +1273,7 @@ const zhCN: Record<string, string> = {
   "Step-by-step guide": "图文教程",
   "Invite a friend: +¥{bonus} for you and +¥{bonus} for them, once a new person who signed up with your link makes their first request.": "邀请朋友：每有一位新用户通过你的链接注册并发出第一次请求，你 +¥{bonus}，对方也 +¥{bonus}。",
   "Your invite link is under Account": "邀请链接在「账号」页",
-  "Try nanoMuse with me, a fully open-source personal agent, free to use. Sign up with my link: {link}": "来和我一起用 nanoMuse，完全开源的个人智能体，免费使用。用我的链接注册：{link}",
+  "Try Peacock Mythos with me, a fully open-source personal agent, free to use. Sign up with my link: {link}": "来和我一起用 Peacock Mythos，完全开源的个人智能体，免费使用。用我的链接注册：{link}",
   // -- invitations (relay 0.4/0.5) --
   "Invite code (optional)": "邀请码（选填）",
   "A friend's code counts for a new account: you both get ¥{invite} after your first request.": "朋友的邀请码只对新账号有效：你发出第一次请求后，你和对方的额度各 +¥{invite}。",
@@ -1284,7 +1284,7 @@ const zhCN: Record<string, string> = {
   "Copied": "已复制",
   "Share the link": "分享链接",
   "Copy the link": "复制链接",
-  "Try nanoMuse with me, a fully open-source personal agent, free to use. Sign up with my code {code}: {link}": "来和我一起用 nanoMuse，完全开源的个人智能体，免费使用。用我的邀请码 {code} 注册：{link}",
+  "Try Peacock Mythos with me, a fully open-source personal agent, free to use. Sign up with my code {code}: {link}": "来和我一起用 Peacock Mythos，完全开源的个人智能体，免费使用。用我的邀请码 {code} 注册：{link}",
   "{n} friends joined": "已邀请 {n} 位",
   "¥{amount} added by invitations": "邀请带来 ¥{amount}",
   "The code you received": "收到的验证码",
@@ -1292,7 +1292,7 @@ const zhCN: Record<string, string> = {
   "Send me a code": "发送验证码",
   "Sign in": "登录",
   "Sign in and use its model": "登录并使用它的模型",
-  "Signed in to nanoMuse Cloud.": "已登录 nanoMuse Cloud。",
+  "Signed in to Peacock Mythos Cloud.": "已登录 Peacock Mythos Cloud。",
   "Or bring your own key": "或者用你自己的密钥",
   "This device": "这台设备",
   "A name your other devices will see": "其他设备看到的名字",
@@ -1329,8 +1329,8 @@ const zhCN: Record<string, string> = {
   "Type @{name} in the chat to hand it work.": "在聊天里输入 @{name}，就能把活交给它。",
   "Add a device": "添加一台设备",
   "No other device yet": "还没有其他设备",
-  "Install nanoMuse on your phone, Mac or PC and sign in as {hint}; it appears here on its own.": "在手机、Mac 或 PC 上安装 nanoMuse，用 {hint} 登录，它就会自己出现在这里。",
-  "Install nanoMuse on your phone, Mac or PC and sign in with the same account; it appears here on its own.": "在手机、Mac 或 PC 上安装 nanoMuse，用同一个账号登录，它就会自己出现在这里。",
+  "Install Peacock Mythos on your phone, Mac or PC and sign in as {hint}; it appears here on its own.": "在手机、Mac 或 PC 上安装 Peacock Mythos，用 {hint} 登录，它就会自己出现在这里。",
+  "Install Peacock Mythos on your phone, Mac or PC and sign in with the same account; it appears here on its own.": "在手机、Mac 或 PC 上安装 Peacock Mythos，用同一个账号登录，它就会自己出现在这里。",
   "Get the apps": "下载应用",
   "Forget {name}? It can join again by signing in.": "忘掉 {name}？它重新登录后还可以加入。",
   "on {device}": "在 {device} 上",
@@ -1341,8 +1341,8 @@ const zhCN: Record<string, string> = {
   "Hands on this computer": "操作这台电脑",
   "On the screen now": "正在操作屏幕",
   "Nothing can drive this screen yet.": "目前没有能驱动这块屏幕的组件。",
-  "On a Mac, allow nanoMuse under System Settings → Privacy & Security → Accessibility and Screen Recording when macOS asks; without them clicks do nothing and the screenshot is black. The first action in each app asks you once (\"Let {name} use Safari?\") and the answer is kept under Permissions.":
-    "Mac 上，macOS 弹窗询问时请在「系统设置 → 隐私与安全性」的「辅助功能」和「屏幕录制」里允许 nanoMuse；不允许的话点击没有反应，截图也是黑的。每个应用的第一步会先问你一次（「让 {name} 使用 Safari 吗？」），答复记在「权限」里。",
+  "On a Mac, allow Peacock Mythos under System Settings → Privacy & Security → Accessibility and Screen Recording when macOS asks; without them clicks do nothing and the screenshot is black. The first action in each app asks you once (\"Let {name} use Safari?\") and the answer is kept under Permissions.":
+    "Mac 上，macOS 弹窗询问时请在「系统设置 → 隐私与安全性」的「辅助功能」和「屏幕录制」里允许 Peacock Mythos；不允许的话点击没有反应，截图也是黑的。每个应用的第一步会先问你一次（「让 {name} 使用 Safari 吗？」），答复记在「权限」里。",
   "Where": "范围",
   "One window": "单个窗口",
   "Whole screen": "整个屏幕",
@@ -1469,10 +1469,10 @@ const zhCN: Record<string, string> = {
   Account: "账号",
   "Account deleted.": "账号已删除。",
   "Account id": "账号 ID",
-  "Sign in to nanoMuse Cloud": "登录 nanoMuse Cloud",
+  "Sign in to Peacock Mythos Cloud": "登录 Peacock Mythos Cloud",
   "Sign in to {name}": "登录 {name}",
-  "nanoMuse Cloud · one account for all your devices": "nanoMuse Cloud · 一个账号，所有设备",
-  "Every device of yours, one nanoMuse": "你的每台设备，同一个 nanoMuse",
+  "Peacock Mythos Cloud · one account for all your devices": "Peacock Mythos Cloud · 一个账号，所有设备",
+  "Every device of yours, one Peacock Mythos": "你的每台设备，同一个 Peacock Mythos",
   "A model with a free allowance, or your own key": "自带免费额度的模型，或用你自己的 key",
   "Keys in your vault; nothing you say is kept on the relay": "key 留在你的保险库里；你说的内容不会留在中继上",
   "Free. One account for all your devices, with a model and ¥{allowance} of use to start; a code the first time, a password afterwards if you like.": "免费。一个账号连起你所有设备，自带模型和 ¥{allowance} 的起始额度；第一次用验证码登录，之后可以设密码。",
@@ -1552,7 +1552,7 @@ const zhCN: Record<string, string> = {
   "{n} min ago": "{n} 分钟前",
   "{n} h ago": "{n} 小时前",
   "{n} d ago": "{n} 天前",
-  "Use the nanoMuse Cloud model": "使用 nanoMuse Cloud 模型",
+  "Use the Peacock Mythos Cloud model": "使用 Peacock Mythos Cloud 模型",
   "Signed in as {hint}. A free allowance, nothing to paste. Recommended to start.": "已登录 {hint}。自带免费额度，无需粘贴任何 key，推荐先用它。",
   "Your account brings a model with a free allowance, nothing to set up. Or paste a key of your own; it is stored encrypted in the vault on the server, never shown to the model, and nothing you say passes through the relay.":
     "你的账号自带一个有免费额度的模型，不用再设置什么。也可以粘贴自己的 key：它加密存在服务端的保险库里，不会给模型看到，你说的内容也不经过中继。",
@@ -1580,13 +1580,13 @@ const zhCN: Record<string, string> = {
   "No chats yet.": "还没有对话。",
   "Untitled chat": "未命名对话",
   "{n} messages": "{n} 条消息",
-  "Sent through nanoMuse": "经 nanoMuse 发送的",
+  "Sent through Peacock Mythos": "经 Peacock Mythos 发送的",
   stopped: "已停止",
   "Sent to {agent}.": "已发给 {agent}。",
   "{agent} is working…": "{agent} 正在处理…",
   "Tell {agent}…": "对 {agent} 说…",
   "Nothing readable in this chat yet.": "这个对话里还没有可读的内容。",
-  "via nanoMuse": "经 nanoMuse",
+  "via Peacock Mythos": "经 Peacock Mythos",
   "Continued as a new chat: the agent could not reopen the old one.": "原来的对话打不开了，已经另起一个新对话接着聊。",
   "Made in the IDE: your message starts a new chat in the same workspace, with the last exchange quoted.": "这是 IDE 里的对话：你的消息会在同一工作区开一个新对话，并带上上一轮的内容。",
   "Continue in a new chat…": "在新对话里接着说…",
@@ -1595,7 +1595,7 @@ const zhCN: Record<string, string> = {
   "Project folder": "项目目录",
   "What to do": "要做什么",
   "Add tests for the parser and run them": "给解析器补上测试并跑一遍",
-  "The agent runs on that computer with its own permissions; nanoMuse only carries the message and brings the answer back.": "助手在那台电脑上以它自己的权限运行；nanoMuse 只负责传话和带回结果。",
+  "The agent runs on that computer with its own permissions; Peacock Mythos only carries the message and brings the answer back.": "助手在那台电脑上以它自己的权限运行；Peacock Mythos 只负责传话和带回结果。",
 
   // -- what the server answers a request with, when it shows as a toast or a test line --
   "The file is larger than {n} MB.": "文件超过了 {n} MB。",
@@ -1619,10 +1619,10 @@ const zhCN: Record<string, string> = {
   "fill in the servers, the address and the password first": "先填好服务器、地址和密码",
   "add a calendar link first": "先添加一个日历链接",
   "signed out": "未登录",
-  "Sign in to nanoMuse Cloud first.": "请先登录 nanoMuse Cloud。",
+  "Sign in to Peacock Mythos Cloud first.": "请先登录 Peacock Mythos Cloud。",
   "Enter the password.": "请输入密码。",
   "The relay returned no key.": "中继没有返回 key。",
-  // -- what a failed run says (nanomuse/server/failures.py) --
+  // -- what a failed run says (peacock_mythos/server/failures.py) --
   "Details": "详情",
   "Hide details": "收起详情",
   "Today's share of the free allowance is used up; it comes back tomorrow. Your own model key under Connections keeps you going now.": "今天的免费额度用完了，明天恢复。在「连接」里填上你自己的模型 key，现在就能继续。",
@@ -1634,22 +1634,22 @@ const zhCN: Record<string, string> = {
   "The model provider's content check declined this request; try different words.": "模型服务商的内容审核没有放行这次请求，换个说法再试。",
   "The relay's model provider refused its key; the operator has been told. Your own key under Connections works meanwhile.": "中继的模型服务商拒绝了它的 key，运营者已收到通知。这期间可以在「连接」里用你自己的 key。",
   "The model provider does not know this model right now; pick another under Connections.": "模型服务商暂时不认识这个模型，在「连接」里换一个。",
-  "nanoMuse Cloud has no model key configured; the operator has been told.": "nanoMuse Cloud 还没有配置模型 key，运营者已收到通知。",
-  "This nanoMuse Cloud account is disabled.": "这个 nanoMuse Cloud 账号已被停用。",
-  "The nanoMuse Cloud sign-in is no longer valid; sign in again under Account.": "nanoMuse Cloud 的登录已失效，请在「账号」里重新登录。",
-  "That model is not offered by nanoMuse Cloud; pick another under Connections.": "nanoMuse Cloud 不提供这个模型，在「连接」里换一个。",
+  "Peacock Mythos Cloud has no model key configured; the operator has been told.": "Peacock Mythos Cloud 还没有配置模型 key，运营者已收到通知。",
+  "This Peacock Mythos Cloud account is disabled.": "这个 Peacock Mythos Cloud 账号已被停用。",
+  "The Peacock Mythos Cloud sign-in is no longer valid; sign in again under Account.": "Peacock Mythos Cloud 的登录已失效，请在「账号」里重新登录。",
+  "That model is not offered by Peacock Mythos Cloud; pick another under Connections.": "Peacock Mythos Cloud 不提供这个模型，在「连接」里换一个。",
   "That message is too large for the model's window. Shorten it, leave out some attachments, or start a new chat.": "这条消息超出了模型的上下文窗口。精简一下、去掉部分附件，或者开一个新对话。",
   "This relay takes new accounts by invitation only; sign in with an invite code under Account.": "这个中继只接受邀请注册；在「账号」里用邀请码登录。",
   "Too many turns are running on this account at once; wait for one to finish and try again.": "这个账号同时进行的对话太多了，等一轮结束后再试。",
   "New sign-ups are paused on this relay for now; existing accounts keep working. Try again later.": "这个中继暂时停止了新注册，已有账号照常使用。稍后再试。",
-  "nanoMuse Cloud is paused by its operator for now; your sign-in and your data are kept. Try again later.": "nanoMuse Cloud 被运营者暂时停用了，你的登录和数据都保留着。稍后再试。",
+  "Peacock Mythos Cloud is paused by its operator for now; your sign-in and your data are kept. Try again later.": "Peacock Mythos Cloud 被运营者暂时停用了，你的登录和数据都保留着。稍后再试。",
   "Conversation sync is paused on this relay for now; what is stored is kept and your devices keep working on their own.": "这个中继暂时停止了对话同步，已存的内容保留着，各设备各自继续使用。",
   "The device hub is paused on this relay for now; each device keeps working on its own.": "这个中继暂时停止了设备互联，各设备各自继续使用。",
   "The free allowance is paused on this relay for now, not used up. Your own model key under Connections keeps you going; your sign-in, your devices and what is left stay as they are.": "这个中继暂时停发了免费额度，不是用完了。在「连接」里填上你自己的模型 key 就能继续；你的登录、设备和剩余额度都保持原样。",
-  "This demo Muse has used its share of the model for this visit. Start over for a new one, or install nanoMuse and use your own key.":
-    "这个演示 Muse 这一次的模型额度用完了。点「重新开始」再来一个，或者安装 nanoMuse，用你自己的 key。",
-  "The showcase has used today's share of the model; it comes back tomorrow. Install nanoMuse and use your own key to keep going.":
-    "在线体验今天的模型额度用完了，明天会恢复。安装 nanoMuse，用你自己的 key 可以继续。",
+  "This demo Muse has used its share of the model for this visit. Start over for a new one, or install Peacock Mythos and use your own key.":
+    "这个演示 Muse 这一次的模型额度用完了。点「重新开始」再来一个，或者安装 Peacock Mythos，用你自己的 key。",
+  "The showcase has used today's share of the model; it comes back tomorrow. Install Peacock Mythos and use your own key to keep going.":
+    "在线体验今天的模型额度用完了，明天会恢复。安装 Peacock Mythos，用你自己的 key 可以继续。",
   "The model provider is having trouble; try again in a moment.": "模型服务商出了点问题，稍后再试。",
   "The model provider refused the API key. Check it under Connections.": "模型服务商拒绝了这个 API key，去「连接」里检查一下。",
   "The endpoint does not know this model. Pick another under Connections.": "这个接口不认识这个模型，在「连接」里换一个。",
@@ -1658,7 +1658,7 @@ const zhCN: Record<string, string> = {
   "Could not reach the model provider. Check the connection and try again.": "连不上模型服务商，检查一下网络再试。",
   "This conversation is too long for the model. Start a new one, or pick a model with a larger context.": "这段对话对模型来说太长了。开一个新对话，或者换一个上下文更大的模型。",
 
-  // -- the relay's answers to signing in (nanomuse/cloud.py MESSAGES) --
+  // -- the relay's answers to signing in (peacock_mythos/cloud.py MESSAGES) --
   "Enter a phone number or an e-mail address.": "请输入手机号或邮箱。",
   "Enter a mainland phone number or an e-mail address": "请输入中国大陆手机号或邮箱",
   "Enter a mainland phone number or an e-mail address.": "请输入中国大陆手机号或邮箱。",
@@ -1674,15 +1674,15 @@ const zhCN: Record<string, string> = {
   "This account has used its tokens.": "这个账号的额度已经用完。",
   "This account is disabled.": "这个账号已被停用。",
   "That model is not offered here.": "这里不提供这个模型。",
-  "nanoMuse Cloud no longer generates pictures or clips. Add your own image or video provider and API key under Models.":
-    "nanoMuse Cloud 不再生成图片和视频。请在「模型」里添加自己的图片或视频服务商和 API key。",
+  "Peacock Mythos Cloud no longer generates pictures or clips. Add your own image or video provider and API key under Models.":
+    "Peacock Mythos Cloud 不再生成图片和视频。请在「模型」里添加自己的图片或视频服务商和 API key。",
   "Too many requests; slow down a little.": "请求太频繁了，稍微慢一点。",
   "The free allowance is used up. Invite a friend (the relay adds to both your allowances) or add your own model key; your sign-in and your devices keep working either way.":
     "免费额度已用完。邀请一位新用户（你和对方的额度都会增加），或者换成自己的 key；无论选哪个，登录和多设备功能都不受影响。",
   "Today's token quota is used up; it comes back tomorrow.": "今天的 token 配额用完了，明天恢复。",
   "The model provider did not answer.": "模型服务商没有响应。",
-  "nanoMuse Cloud has no model key configured.": "nanoMuse Cloud 还没有配置模型 key。",
-  "nanoMuse Cloud cannot be reached.": "连不上 nanoMuse Cloud。",
+  "Peacock Mythos Cloud has no model key configured.": "Peacock Mythos Cloud 还没有配置模型 key。",
+  "Peacock Mythos Cloud cannot be reached.": "连不上 Peacock Mythos Cloud。",
   "That address and password do not match.": "邮箱与密码不匹配。",
   "This account has no password yet; sign in with a code and set one under Account.": "这个账号还没有设置密码：先用验证码登录，再在「账号」里设置。",
   "Too many wrong passwords; wait a while or sign in with a code.": "密码错误次数太多，等一会儿再试，或者改用验证码登录。",
@@ -1693,11 +1693,11 @@ const zhCN: Record<string, string> = {
   "That sign-in is already gone.": "那个登录已经不存在了。",
 
   // -- reaching the runtime --
-  "Cannot reach your nanoMuse right now.": "现在连不上你的 nanoMuse。",
-  "Your nanoMuse hit a problem; try again in a moment.": "你的 nanoMuse 出了点问题，稍后再试。",
-  "Your nanoMuse could not do that.": "你的 nanoMuse 没能完成这个操作。",
-  "Could not reach your nanoMuse.": "连不上你的 nanoMuse。",
-  "Connecting to your nanoMuse…": "正在连接你的 nanoMuse…",
+  "Cannot reach your Peacock Mythos right now.": "现在连不上你的 Peacock Mythos。",
+  "Your Peacock Mythos hit a problem; try again in a moment.": "你的 Peacock Mythos 出了点问题，稍后再试。",
+  "Your Peacock Mythos could not do that.": "你的 Peacock Mythos 没能完成这个操作。",
+  "Could not reach your Peacock Mythos.": "连不上你的 Peacock Mythos。",
+  "Connecting to your Peacock Mythos…": "正在连接你的 Peacock Mythos…",
   "Try again": "再试一次",
   "Could not load.": "没能加载出来。",
   "Use /{name}": "使用 /{name}",
@@ -1705,7 +1705,7 @@ const zhCN: Record<string, string> = {
   "Could not load the conversation. Open the chat again to retry.": "对话没能加载出来，重新打开这个对话再试。",
   "Could not load the connections.": "连接信息没能加载出来。",
 
-  // -- nanoMuse Cloud as the provider --
+  // -- Peacock Mythos Cloud as the provider --
   "Your account": "你的账号",
   "your account's model, with a free allowance": "账号自带的模型，带免费额度",
   "on this machine, no key": "跑在本机，不用 key",
@@ -1782,7 +1782,7 @@ const zhCN: Record<string, string> = {
   "Runtime:": "运行时：",
   "the token is in the server_token file in the data folder": "令牌在数据目录的 server_token 文件里",
   "The command line and the API": "命令行与 API",
-  "nanoMuse on DeepSeek Harness": "nanoMuse 的 DeepSeek Harness 版",
+  "Peacock Mythos on DeepSeek Harness": "Peacock Mythos 的 DeepSeek Harness 版",
   "Desktop app": "桌面应用",
   "Start with the computer": "开机自动启动",
   "Opens in the tray at sign-in; the agent's goals and check-ins run from then on.": "登录系统后在托盘里启动；从那时起，它的目标和定时检查就开始跑了。",
@@ -1841,7 +1841,7 @@ const zhCN: Record<string, string> = {
   "Mark as done": "标记为已完成",
   "Mark as not done": "标记为未完成",
 
-  // the runtime's starter ideas (nanomuse/server/service.py STARTER_IDEAS)
+  // the runtime's starter ideas (peacock_mythos/server/service.py STARTER_IDEAS)
   "Plan my week": "规划我的一周",
   "Tell me what's on your plate and I'll turn it into a realistic plan with the important things first.": "告诉我你手头有什么，我把它排成一份切实可行的计划，重要的事放前面。",
   "Help me plan my week. Ask me what I need to get done, then propose a schedule.": "帮我规划这一周。先问我有哪些事要做，然后给出一份日程安排。",
@@ -1871,7 +1871,7 @@ const zhCN: Record<string, string> = {
   "Add a provider and pick its models": "添加一个服务商并选择模型",
   "Image & video models": "图像与视频模型",
   "Name & personality": "名字与人格",
-  "About nanoMuse": "关于 nanoMuse",
+  "About Peacock Mythos": "关于 Peacock Mythos",
   "Privacy policy": "隐私政策",
   Feedback: "反馈问题",
   none: "无",
@@ -1886,18 +1886,18 @@ const zhCN: Record<string, string> = {
 
   // Conversations synced between the account's devices (contract C7)
   "Sync conversations between my devices": "在我的设备之间同步对话",
-  "The text of your chats is kept on nanoMuse Cloud so every device shows the same conversations. Files and images stay on the device they were made on.":
-    "对话文字会保存在 nanoMuse Cloud，让每台设备看到同样的对话。文件和图片只留在产生它们的设备上。",
+  "The text of your chats is kept on Peacock Mythos Cloud so every device shows the same conversations. Files and images stay on the device they were made on.":
+    "对话文字会保存在 Peacock Mythos Cloud，让每台设备看到同样的对话。文件和图片只留在产生它们的设备上。",
   "Paused: sign in again to continue.": "已暂停：重新登录后继续。",
   "{c} chats, {m} messages kept so far.": "目前保存了 {c} 个对话、{m} 条消息。",
   "Delete synced conversations": "删除已同步的对话",
   "{n} chats": "{n} 个对话",
-  "Removes what nanoMuse Cloud stores for this account; the chats on each device stay, and the switch stays on. Deleting a chat on one device deletes it on all of them.":
-    "删除 nanoMuse Cloud 为这个账号保存的内容；每台设备上的对话保留，开关也保持打开。在一台设备上删除某个对话，会在所有设备上一起删除。",
-  "Off deletes the synced conversations from nanoMuse Cloud. The chats on each device stay.": "关闭后会从 nanoMuse Cloud 删除已同步的对话。每台设备上的对话保留。",
+  "Removes what Peacock Mythos Cloud stores for this account; the chats on each device stay, and the switch stays on. Deleting a chat on one device deletes it on all of them.":
+    "删除 Peacock Mythos Cloud 为这个账号保存的内容；每台设备上的对话保留，开关也保持打开。在一台设备上删除某个对话，会在所有设备上一起删除。",
+  "Off deletes the synced conversations from Peacock Mythos Cloud. The chats on each device stay.": "关闭后会从 Peacock Mythos Cloud 删除已同步的对话。每台设备上的对话保留。",
   "On. Your devices show the same conversations from now on.": "已打开。从现在起，你的设备会看到同样的对话。",
-  "Off. Nothing is kept on nanoMuse Cloud any more.": "已关闭。nanoMuse Cloud 不再保存任何对话。",
-  "The synced conversations are removed from nanoMuse Cloud. The chats on each device stay. This cannot be undone.": "已同步的对话将从 nanoMuse Cloud 删除。每台设备上的对话保留。此操作无法撤销。",
+  "Off. Nothing is kept on Peacock Mythos Cloud any more.": "已关闭。Peacock Mythos Cloud 不再保存任何对话。",
+  "The synced conversations are removed from Peacock Mythos Cloud. The chats on each device stay. This cannot be undone.": "已同步的对话将从 Peacock Mythos Cloud 删除。每台设备上的对话保留。此操作无法撤销。",
   "Synced conversations deleted.": "已删除已同步的对话。",
   // Main first (contract C9): side chats per device, the working line
   "Also sync side chats": "同时同步旁聊",
@@ -1925,7 +1925,7 @@ const zhCN: Record<string, string> = {
 
   // the own-key model form: the proxy for this provider
   "Proxy (optional)": "代理（可选）",
-  "Only this provider's requests go through it. nanoMuse Cloud never does.": "只有这个服务商的请求走代理；nanoMuse Cloud 的请求从不经过它。",
+  "Only this provider's requests go through it. Peacock Mythos Cloud never does.": "只有这个服务商的请求走代理；Peacock Mythos Cloud 的请求从不经过它。",
   // Chat apps (ChannelsScreen.tsx)
   "Talk to your Muse from the chat apps you already use. Nothing needs a public address: each app keeps a long connection open.": "在你已经在用的聊天软件里和 Muse 对话。不需要公网地址：每个应用各自保持一条长连接。",
   "Waiting for a yes": "等待通过",
@@ -1937,7 +1937,7 @@ const zhCN: Record<string, string> = {
   "Error": "出错",
   "Missing": "缺少",
   "Switched on": "已开启",
-  "Install on the computer running nanoMuse, then switch it on again:": "在运行 nanoMuse 的电脑上安装，再重新开启：",
+  "Install on the computer running Peacock Mythos, then switch it on again:": "在运行 Peacock Mythos 的电脑上安装，再重新开启：",
   "Saved.": "已保存。",
   "Saving": "保存中",
   "Set; leave blank to keep": "已设置，留空则保持不变",
@@ -1981,11 +1981,11 @@ const zhCN: Record<string, string> = {
   "Direct messages work at once. For a group, add the bot to it; with Group Privacy on it only hears @-mentions and replies.": "私聊立即可用。群聊需要先把机器人拉进群；开着 Group Privacy 时它只听 @ 和回复。",
   "If api.telegram.org is out of reach from this computer, set a proxy below.": "如果这台电脑连不上 api.telegram.org，在下面填一个代理。",
 
-  // ── nanoMuse Cloud as a model source ────────────────────────────────────────────
-  "Use nanoMuse Cloud models": "使用 nanoMuse Cloud 模型",
-  "nanoMuse Cloud is one of the sources for the chat, the hands, pictures and clips; what runs on it comes off your allowance.": "nanoMuse Cloud 是聊天、双手、图片和短片的来源之一；在它上面运行的内容会消耗你的额度。",
-  "Off: nothing runs on nanoMuse Cloud unless you choose it yourself. You stay signed in for sync and your devices.": "关闭后，除非你自己选择，否则不会有任何内容在 nanoMuse Cloud 上运行。账号保持登录，用于同步和你的设备。",
-  "Add a provider of your own first; with nanoMuse Cloud off, nothing else could answer.": "先添加一个自己的服务商；关掉 nanoMuse Cloud 后没有别的模型能回答。",
+  // ── Peacock Mythos Cloud as a model source ────────────────────────────────────────────
+  "Use Peacock Mythos Cloud models": "使用 Peacock Mythos Cloud 模型",
+  "Peacock Mythos Cloud is one of the sources for the chat, the hands, pictures and clips; what runs on it comes off your allowance.": "Peacock Mythos Cloud 是聊天、双手、图片和短片的来源之一；在它上面运行的内容会消耗你的额度。",
+  "Off: nothing runs on Peacock Mythos Cloud unless you choose it yourself. You stay signed in for sync and your devices.": "关闭后，除非你自己选择，否则不会有任何内容在 Peacock Mythos Cloud 上运行。账号保持登录，用于同步和你的设备。",
+  "Add a provider of your own first; with Peacock Mythos Cloud off, nothing else could answer.": "先添加一个自己的服务商；关掉 Peacock Mythos Cloud 后没有别的模型能回答。",
   "Use your own API key instead": "改用自己的 API key",
   "You can sign in later under Connections, for sync and your devices.": "之后可以在「连接」里登录，用于同步和你的设备。",
 
@@ -2031,7 +2031,7 @@ const zhCN: Record<string, string> = {
     "接口没有列出模型（GET /models）；请输入它提供的模型 id，用逗号分隔",
   "the chat model answers through this endpoint; pick another chat model first": "对话模型正通过这个接口回答；请先换一个对话模型",
   "the address must start with http:// or https://": "地址必须以 http:// 或 https:// 开头",
-  "that is nanoMuse Cloud; it is the account, not an endpoint": "那是 nanoMuse Cloud；它是账号，不是接口",
+  "that is Peacock Mythos Cloud; it is the account, not an endpoint": "那是 Peacock Mythos Cloud；它是账号，不是接口",
   "a key has no spaces in it": "密钥里不会有空格",
 };
 

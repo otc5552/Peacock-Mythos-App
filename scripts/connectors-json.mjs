@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // Writes the connectors catalogue the desktop keeps in TypeScript
-// (harness/dsh-nanomuse/src/connectors-catalogue.ts) as JSON for the clients that cannot
+// (harness/dsh-peacock-mythos/src/connectors-catalogue.ts) as JSON for the clients that cannot
 // import it — the Android app reads it from its assets, the iPhone app from its bundle.
 // Run after editing the catalogue:
 //
@@ -13,10 +13,10 @@ import { dirname, resolve } from 'node:path'
 import { fileURLToPath, pathToFileURL } from 'node:url'
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..')
-const source = resolve(root, 'harness/dsh-nanomuse/src/connectors-catalogue.ts')
+const source = resolve(root, 'harness/dsh-peacock-mythos/src/connectors-catalogue.ts')
 const targets = [
   resolve(root, 'android/src/android/app/src/main/assets/nanomuse/connectors.json'),
-  resolve(root, 'android/src/ios/NanoMuse/Resources/connectors.json'),
+  resolve(root, 'android/src/ios/PeacockMythos/Resources/connectors.json'),
 ]
 
 const { CATALOGUE, CATEGORY_ORDER } = await import(pathToFileURL(source).href)

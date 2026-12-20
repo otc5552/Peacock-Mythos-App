@@ -57,7 +57,7 @@ class BackupFileTreeExporter(
         logicalPrefix: String,
         category: BackupCategory,
         sessionId: String? = null,
-        // nanoMuse: list the tree but carry none of its content, a §3.4 cap of zero on this tree
+        // Peacock Mythos: list the tree but carry none of its content, a §3.4 cap of zero on this tree
         // alone, so chats can travel as messages only while the other categories keep their files (#561)
         tombstonesOnly: Boolean = false,
     ): Result {
@@ -96,7 +96,7 @@ class BackupFileTreeExporter(
                 continue
             }
 
-            when (val outcome = addFile(entry, logicalPath, sessionId, tombstonesOnly)) { // nanoMuse: the tree's own cap
+            when (val outcome = addFile(entry, logicalPath, sessionId, tombstonesOnly)) { // Peacock Mythos: the tree's own cap
                 is BackupBlobStore.Outcome.Stored -> {
                     fileIndex.write(
                         BackupFileIndexEntry.file(logicalPath, outcome.size, outcome.sha256, category)
@@ -137,9 +137,9 @@ class BackupFileTreeExporter(
         file: File,
         logicalPath: String,
         sessionId: String?,
-        tombstonesOnly: Boolean, // nanoMuse: see export()
+        tombstonesOnly: Boolean, // Peacock Mythos: see export()
     ): BackupBlobStore.Outcome? = try {
-        if (tombstonesOnly) blobStore.addFile(file, logicalPath, sessionId, capBytes = 0L) // nanoMuse
+        if (tombstonesOnly) blobStore.addFile(file, logicalPath, sessionId, capBytes = 0L) // Peacock Mythos
         else blobStore.addFile(file, logicalPath, sessionId)
     } catch (e: Exception) {
         // One bad file must not sink an entire backup — the tombstone above
@@ -183,7 +183,7 @@ class BackupFileTreeExporter(
  * The cost is one small write per file rather than per 8KB; next to hashing and
  * copying the file's contents, that is noise.
  */
-// nanoMuse: append only after the resume journal has truncated the incomplete category.
+// Peacock Mythos: append only after the resume journal has truncated the incomplete category.
 class BackupFileIndexWriter(file: File, append: Boolean = false) : AutoCloseable {
     private val stream = java.io.FileOutputStream(file.also { it.parentFile?.mkdirs() }, append)
 

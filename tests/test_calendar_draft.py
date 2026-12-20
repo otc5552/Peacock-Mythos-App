@@ -9,9 +9,9 @@ from zoneinfo import ZoneInfo
 
 import pytest
 
-from nanomuse.calendar.feeds import CalendarFeeds
-from nanomuse.config import CalendarSettings
-from nanomuse.tools.calendar_tool import Calendar
+from peacock_mythos.calendar.feeds import CalendarFeeds
+from peacock_mythos.config import CalendarSettings
+from peacock_mythos.tools.calendar_tool import Calendar
 
 
 @pytest.fixture()

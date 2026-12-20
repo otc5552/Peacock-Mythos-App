@@ -13,7 +13,7 @@ from typing import Any
 
 import pytest
 
-from nanomuse.coding import agents
+from peacock_mythos.coding import agents
 
 
 def _jsonl(path: Path, rows: list[dict[str, Any]]) -> None:
@@ -43,7 +43,7 @@ def _dir_slug(ws: Path) -> str:
 def coding_home(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Path:
     home = tmp_path / "home"
     home.mkdir()
-    monkeypatch.setenv("NANOMUSE_CODING_HOME", str(home))
+    monkeypatch.setenv("PEACOCK_MYTHOS_CODING_HOME", str(home))
     return home
 
 

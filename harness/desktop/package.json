@@ -1,8 +1,8 @@
 {
-  "name": "nanomuse-desktop",
+  "name": "peacock-mythos-desktop",
   "private": true,
   "version": "1.0.11",
-  "description": "nanoMuse Desktop: the nanoMuse desktop built on DeepSeek Harness. The harness's web app in a window of our own, with nanoMuse's account, face, Hands and Reach as plugins and the runtime for the hands bundled.",
+  "description": "Peacock Mythos Desktop: the Peacock Mythos desktop built on DeepSeek Harness. The harness's web app in a window of our own, with Peacock Mythos's account, face, Hands and Reach as plugins and the runtime for the hands bundled.",
   "homepage": "https://nanomuse.cn/",
   "license": "GPL-3.0-or-later",
   "engines": {

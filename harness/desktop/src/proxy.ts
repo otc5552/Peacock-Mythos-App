@@ -3,7 +3,7 @@
 // HTTP_PROXY / HTTPS_PROXY / NO_PROXY when NODE_USE_ENV_PROXY=1 (Node 24, which Electron 44
 // carries; checked against a loopback forward proxy: an http:// and a socks5:// proxy are both
 // taken, ALL_PROXY alone is not read). The bundled runtime for the hands, a child of the Host,
-// inherits the same variables and httpx reads them too. nanoMuse Cloud and loopback are on
+// inherits the same variables and httpx reads them too. Peacock Mythos Cloud and loopback are on
 // NO_PROXY, so the relay, the hub's WebSocket and the sync never go through the proxy.
 
 /** The schemes a proxy address may carry: a plain or TLS HTTP proxy, SOCKS5 with local or remote name lookup. */
@@ -66,7 +66,7 @@ export function noProxyList(relayHosts: readonly string[]): string[] {
 
 /** Relay exceptions come from the shell's trusted launch configuration, never renderer input. */
 export function trustedRelayHosts(env: NodeJS.ProcessEnv = process.env): string[] {
-  const configured = env.NANOMUSE_CLOUD_URL;
+  const configured = env.PEACOCK_MYTHOS_CLOUD_URL;
   return configured ? [configured] : [];
 }
 

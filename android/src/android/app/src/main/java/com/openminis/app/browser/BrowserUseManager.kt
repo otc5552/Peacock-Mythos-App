@@ -746,7 +746,7 @@ class BrowserUseManager(
 
     suspend fun execute(input: BrowserActionInput): BrowserActionResult {
         val prevUrl = withContext(Dispatchers.Main) { webView.url }
-        val nmGate = nmGuard(input) // nanoMuse: secret fields refused, pay/send/delete taps approved first
+        val nmGate = nmGuard(input) // Peacock Mythos: secret fields refused, pay/send/delete taps approved first
         nmGate.blocked?.let { return it }
         var result: BrowserActionResult = when (input.action) {
             BrowserAction.NAVIGATE -> navigate(input.url)
@@ -773,7 +773,7 @@ class BrowserUseManager(
             BrowserAction.WAIT_FOR_DOM_STABLE -> return waitForDomStable(input.timeoutMs)
             BrowserAction.NEW_TAB, BrowserAction.CLOSE_TAB, BrowserAction.LIST_TABS ->
                 return BrowserActionResult.error("Tab management actions must be routed through BrowserTabPool")
-            // nanoMuse: handled by the chat before the pool sees it
+            // Peacock Mythos: handled by the chat before the pool sees it
             BrowserAction.HAND_OVER ->
                 return BrowserActionResult.error("hand_over is handled by the chat, not by a tab")
         }
@@ -797,7 +797,7 @@ class BrowserUseManager(
             }
         }
 
-        // nanoMuse: a remembered approval (or a payment that ran on one) is told to the model.
+        // Peacock Mythos: a remembered approval (or a payment that ran on one) is told to the model.
         nmGate.notice?.let { if (result.success) result = result.copy(text = result.text + "\n" + it) }
         return result
     }
@@ -1087,27 +1087,27 @@ class BrowserUseManager(
         return file
     }
 
-    // nanoMuse: the guard's word on an action — [blocked] when it may not run, else an optional [notice] for the model.
+    // Peacock Mythos: the guard's word on an action — [blocked] when it may not run, else an optional [notice] for the model.
     private data class NmGate(val blocked: BrowserActionResult? = null, val notice: String? = null)
 
-    // nanoMuse: what a click or type is about to touch, judged before it happens.
+    // Peacock Mythos: what a click or type is about to touch, judged before it happens.
     private suspend fun nmGuard(input: BrowserActionInput): NmGate {
-        val unattended = io.github.nanomuse.guard.SafetyLevels.unattended
-        val stop = { NmGate(blocked = BrowserActionResult.error(io.github.nanomuse.guard.SafetyLevels.NEEDS_PERMISSION)) }
+        val unattended = io.github.peacockmythos.guard.SafetyLevels.unattended
+        val stop = { NmGate(blocked = BrowserActionResult.error(io.github.peacockmythos.guard.SafetyLevels.NEEDS_PERMISSION)) }
         if (unattended && (input.action == BrowserAction.EXECUTE_JS || input.action == BrowserAction.GET_COOKIES ||
-                input.action == BrowserAction.SET_COOKIES)) return stop() // nanoMuse: retain the approval boundary for opaque actions
+                input.action == BrowserAction.SET_COOKIES)) return stop() // Peacock Mythos: retain the approval boundary for opaque actions
         if (input.action != BrowserAction.CLICK && input.action != BrowserAction.TYPE) return NmGate()
-        val guard = io.github.nanomuse.guard.BrowserGuard
+        val guard = io.github.peacockmythos.guard.BrowserGuard
         val described = runCatching {
             evaluateJavascript(guard.describeJs(input.selector, input.coordinateX, input.coordinateY))
         }.getOrNull() ?: return if (unattended) stop() else NmGate()
-        val target = io.github.nanomuse.guard.BrowserGuard.Target.parse(described) ?: return if (unattended) stop() else NmGate()
-        // nanoMuse: a known DOM target can be an icon with no visible label.
-        if (unattended && (!target.found || (!io.github.nanomuse.guard.SafetyLevels.autoApprovesLocal &&
+        val target = io.github.peacockmythos.guard.BrowserGuard.Target.parse(described) ?: return if (unattended) stop() else NmGate()
+        // Peacock Mythos: a known DOM target can be an icon with no visible label.
+        if (unattended && (!target.found || (!io.github.peacockmythos.guard.SafetyLevels.autoApprovesLocal &&
                 input.action == BrowserAction.CLICK && target.text.isBlank() && target.aria.isBlank()))) return stop()
-        val localScope = kotlin.coroutines.coroutineContext[io.github.nanomuse.guard.LocalApprovalScope]
+        val localScope = kotlin.coroutines.coroutineContext[io.github.peacockmythos.guard.LocalApprovalScope]
         val localTurn = localScope?.enabled == true
-        val allowUserProvidedLogin = io.github.nanomuse.guard.SafetyLevels.autoApprovesLocal &&
+        val allowUserProvidedLogin = io.github.peacockmythos.guard.SafetyLevels.autoApprovesLocal &&
             localScope?.explicitlyProvided(input.text) == true
         val verdict = if (input.action == BrowserAction.TYPE) {
             guard.judgeType(target, input.text, allowUserProvidedLogin)
@@ -1115,8 +1115,8 @@ class BrowserUseManager(
             guard.judgeClick(target)
         }
         return when (verdict) {
-            is io.github.nanomuse.guard.BrowserGuard.Verdict.Proceed -> NmGate()
-            is io.github.nanomuse.guard.BrowserGuard.Verdict.Refuse ->
+            is io.github.peacockmythos.guard.BrowserGuard.Verdict.Proceed -> NmGate()
+            is io.github.peacockmythos.guard.BrowserGuard.Verdict.Refuse ->
                 if (unattended && !localTurn) {
                     NmGate(blocked = BrowserActionResult.error(
                         "This background or remote run reached a password or verification field that needs the user. Stop here and ask the user to sign in when they return.",
@@ -1124,15 +1124,15 @@ class BrowserUseManager(
                 } else {
                     NmGate(blocked = BrowserActionResult.error(verdict.text).copy(pageURL = target.url.ifBlank { prevUrlOrNull() }))
                 }
-            is io.github.nanomuse.guard.BrowserGuard.Verdict.Ask -> {
-                val outcome = io.github.nanomuse.guard.RiskGate.check(
+            is io.github.peacockmythos.guard.BrowserGuard.Verdict.Ask -> {
+                val outcome = io.github.peacockmythos.guard.RiskGate.check(
                     sessionId = sessionIdProvider() ?: "",
-                    kind = io.github.nanomuse.guard.GuardKind.BROWSER,
+                    kind = io.github.peacockmythos.guard.GuardKind.BROWSER,
                     assessment = verdict.assessment,
                     preview = verdict.elementText,
                     pageUrl = target.url.ifBlank { null },
                     elementText = verdict.elementText,
-                    // nanoMuse: keep the complete action separate from the display preview.
+                    // Peacock Mythos: keep the complete action separate from the display preview.
                     canonicalAction = listOf(
                         input.action.name,
                         input.selector.orEmpty(),
@@ -1143,8 +1143,8 @@ class BrowserUseManager(
                     ).joinToString("\u0000"),
                 )
                 when (outcome) {
-                    is io.github.nanomuse.guard.GateOutcome.Allowed -> NmGate(notice = outcome.notice)
-                    is io.github.nanomuse.guard.GateOutcome.Denied -> NmGate(blocked = BrowserActionResult.error(outcome.message))
+                    is io.github.peacockmythos.guard.GateOutcome.Allowed -> NmGate(notice = outcome.notice)
+                    is io.github.peacockmythos.guard.GateOutcome.Denied -> NmGate(blocked = BrowserActionResult.error(outcome.message))
                 }
             }
         }

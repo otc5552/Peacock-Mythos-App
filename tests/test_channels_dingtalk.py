@@ -14,9 +14,9 @@ from typing import Any
 import httpx
 import pytest
 
-from nanomuse.channels.base import InboundMessage
-from nanomuse.channels.dingtalk import DingTalkChannel
-from nanomuse.logger import logger
+from peacock_mythos.channels.base import InboundMessage
+from peacock_mythos.channels.dingtalk import DingTalkChannel
+from peacock_mythos.logger import logger
 
 
 class Bus:

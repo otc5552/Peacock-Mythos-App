@@ -116,7 +116,7 @@ func read(ctx context.Context, kind, target, raw string) (map[string]string, err
 	if err != nil {
 		return nil, err
 	}
-	req.Header.Set("User-Agent", "nanoMuse/public-watch")
+	req.Header.Set("User-Agent", "Peacock Mythos/public-watch")
 	req.Header.Set("Accept-Encoding", "identity")
 	resp, err := client.Do(req)
 	if err != nil {

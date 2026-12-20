@@ -40,9 +40,9 @@ class GroqVoiceProvider(providerId: String, baseURL: String, apiKey: String?) :
     override fun defaultVoiceInputModel() = "whisper-large-v3-turbo"
 }
 
-// nanoMuse: DashScope speech uses native WebSocket/HTTP protocols, not OpenAI audio routes.
+// Peacock Mythos: DashScope speech uses native WebSocket/HTTP protocols, not OpenAI audio routes.
 class AlibabaVoiceProvider(providerId: String, baseURL: String, apiKey: String?) :
-    io.github.nanomuse.speech.DashScopeVoiceProvider(providerId, baseURL, apiKey)
+    io.github.peacockmythos.speech.DashScopeVoiceProvider(providerId, baseURL, apiKey)
 
 // -- xAI (ASR endpoint path differs: /v1/stt) ---------------------------------
 

@@ -7,7 +7,7 @@
 > Android app the browser is OpenMinis's `browser_use` tool, and a page that needs you is
 > handed over through its `hand_over` action ([android.md](android.md#what-the-phone-does)).
 
-The agent has one browser tool and two browsers to run it in: Chromium through Playwright on the computer the server runs on, and the phone's own WebView inside the nanoMuse app. The tool is the same either way (the same actions, the same numbered elements on the page, the same pictures in the chat, the same take-over), so a skill written against one works on the other, and a task can move from the desk to the phone without changing a line.
+The agent has one browser tool and two browsers to run it in: Chromium through Playwright on the computer the server runs on, and the phone's own WebView inside the Peacock Mythos app. The tool is the same either way (the same actions, the same numbered elements on the page, the same pictures in the chat, the same take-over), so a skill written against one works on the other, and a task can move from the desk to the phone without changing a line.
 
 Where the browser sits in the order of things: the agent reaches a service through its API, MCP server or command-line tool first; then through a **logged-in `fetch`** (a request that carries the browser's cookies, no page rendered); then through the browser page itself; and only last through the screen of an app on the phone ([gui.md](gui.md)). The browser is rung two and three of that ladder.
 
@@ -15,13 +15,13 @@ Where the browser sits in the order of things: the agent reaches a service throu
 
 | | `playwright` | `device` |
 | --- | --- | --- |
-| Runs | on the server, headless Chromium | in the nanoMuse app on the phone, an offscreen WebView |
-| Needs | `pip install "nanomuse[browser]" && playwright install chromium` (or the `-browser` Docker image) | the app connected, either flavour; the local build always has it |
+| Runs | on the server, headless Chromium | in the Peacock Mythos app on the phone, an offscreen WebView |
+| Needs | `pip install "peacock-mythos[browser]" && playwright install chromium` (or the `-browser` Docker image) | the app connected, either flavour; the local build always has it |
 | Logins live in | `<workspace>/browser-profile/`, a persistent profile, so a login survives a restart | the app's WebView cookie store, on the phone |
 | Take over | from the browser card: tap the picture to click, type, press Enter | the same WebView slides up in the app: no reload, same cookies, your fingers on the real page |
 | Sites see | Chrome on Linux (or the profile's user agent) | Android WebView (or the profile's user agent) |
 
-`backend = "auto"` (the default) uses the phone when a nanoMuse app with a browser is connected and Playwright otherwise. On the phone's local build there is no Chromium (PRoot cannot start one), so the WebView is the browser, always.
+`backend = "auto"` (the default) uses the phone when a Peacock Mythos app with a browser is connected and Playwright otherwise. On the phone's local build there is no Chromium (PRoot cannot start one), so the WebView is the browser, always.
 
 ```toml
 [browser]
@@ -32,9 +32,9 @@ headless   = true       # Playwright only
 timeout_ms = 30000
 ```
 
-`NANOMUSE_BROWSER_ENABLED=1` switches the tool on; `NANOMUSE_BROWSER_BACKEND` picks the backend. On the phone (`NANOMUSE_DEVICE=android`) the tool is on by default.
+`PEACOCK_MYTHOS_BROWSER_ENABLED=1` switches the tool on; `PEACOCK_MYTHOS_BROWSER_BACKEND` picks the backend. On the phone (`PEACOCK_MYTHOS_DEVICE=android`) the tool is on by default.
 
-A program that embeds the runtime and brings a browser of its own (a remote browser service, say) does not need a third setting: it gives the `Browser` tool a `backend_factory`, a callable returning a `BrowserBackend` (`nanomuse/tools/browser_backends.py`, the interface the two built-in backends implement). A new session then takes that backend instead of Playwright or the phone, and from there nothing differs: the same actions drive it, the app shows its frames and can take it over, `close` and the tool's cleanup close it, and the Sentinel sees every URL before it is opened. Until the first session the app is told the kind `custom`; after that, the backend's own `kind`. The factory is asked again only after its backend was closed, so one session keeps one backend.
+A program that embeds the runtime and brings a browser of its own (a remote browser service, say) does not need a third setting: it gives the `Browser` tool a `backend_factory`, a callable returning a `BrowserBackend` (`peacock_mythos/tools/browser_backends.py`, the interface the two built-in backends implement). A new session then takes that backend instead of Playwright or the phone, and from there nothing differs: the same actions drive it, the app shows its frames and can take it over, `close` and the tool's cleanup close it, and the Sentinel sees every URL before it is opened. Until the first session the app is told the kind `custom`; after that, the backend's own `kind`. The factory is asked again only after its backend was closed, so one session keeps one backend.
 
 ## What the agent can do
 
@@ -69,7 +69,7 @@ redirects only. The user's own take-over view continues to show the page they ar
 
 Every action that changes the page sends a frame to the chat: a JPEG of the page, its title and URL, and a caption of what just happened ("Clicked 'Sign in'"). Frames are the size of the profile's viewport in CSS pixels, so a point on the picture is the same point on the page; the take-over relies on that. They stay in memory on the server for the session; the last dozen per chat.
 
-From a script inside the sandbox on the phone the same tool is `nanomuse-browser <action> …` ([local-runtime.md](local-runtime.md#the-python-side-on-a-phone)): `nanomuse-browser fetch https://example.com/api/orders` is rung two from the shell, under the same Sentinel.
+From a script inside the sandbox on the phone the same tool is `peacock-mythos-browser <action> …` ([local-runtime.md](local-runtime.md#the-python-side-on-a-phone)): `peacock-mythos-browser fetch https://example.com/api/orders` is rung two from the shell, under the same Sentinel.
 
 The Python runtime saves explicit screenshots under `<workspace>/screenshots/` with a
 timestamped filename. Shots taken within the same second get separate names such as
@@ -86,11 +86,11 @@ While the page is yours (a *hold*), every browser action of that conversation wa
 
 Passwords go to the website, never through the model: what the model sees is the frame after you are done. The agent asks in words (`ask_user`) only for things it needs to know (which account, which date), never for a password or a code.
 
-Cookies persist. On the server the Playwright profile is a real Chromium profile directory; on the phone the WebView's cookie store is flushed to disk after every navigation and `fetch`. Session cookies (the kind without an expiry, which a browser drops when it closes) do not survive a server restart on either side, so a site that uses only those asks again after `nanomuse serve` restarts; most sites set a longer "remember me" cookie once you tick the box.
+Cookies persist. On the server the Playwright profile is a real Chromium profile directory; on the phone the WebView's cookie store is flushed to disk after every navigation and `fetch`. Session cookies (the kind without an expiry, which a browser drops when it closes) do not survive a server restart on either side, so a site that uses only those asks again after `peacock-mythos serve` restarts; most sites set a longer "remember me" cookie once you tick the box.
 
 ### What does not work, and why
 
-- **Google accounts cannot sign in inside a WebView.** Google refuses embedded sign-in (`disallowed_useragent`) for good reasons. The take-over sheet has an arrow that opens the same URL in the system browser, but a login made there stays in Chrome, not in nanoMuse's WebView. For Google services use the API path (a calendar's private `.ics` link, an app password for mail) instead of the browser; on the server's Chromium a Google login works but may be challenged as "not secure".
+- **Google accounts cannot sign in inside a WebView.** Google refuses embedded sign-in (`disallowed_useragent`) for good reasons. The take-over sheet has an arrow that opens the same URL in the system browser, but a login made there stays in Chrome, not in Peacock Mythos's WebView. For Google services use the API path (a calendar's private `.ics` link, an app password for mail) instead of the browser; on the server's Chromium a Google login works but may be challenged as "not secure".
 - **A QR code cannot be scanned on the same phone.** Sites that log in by "scan with our app" (微信, 支付宝, 淘宝 …) show the code where the camera would need to be. On the phone's browser this is a dead end; on the server's Chromium you scan the frame in the chat with the phone, which is the one case where the server's browser is the easier one.
 - **Passkeys are not portable.** A passkey created in the phone's Chrome belongs to that browser's credential store; the WebView does not see it, and a headless Chromium on a server has none. Password-and-code logins work everywhere.
 - **Downloads** land in the workspace: `<workspace>/downloads/` on the server (Playwright) and in the local build on the phone (where the agent can read them); in the connect build, whose agent is on the computer, they go to the phone's Downloads folder.
@@ -104,7 +104,7 @@ Taps are injected as touch events at the element's centre, typing goes through t
 
 ### The protocol
 
-The phone announces `{"kind": "device", …, "browser": true}` when its socket opens; the server then sends `device_request` messages with `op: "browser"` and answers arrive as `device_result` with the same `id`. The ops, from `nanomuse/tools/browser_backends.py` (`DeviceBackend`), implemented in `android/…/browser/DeviceBrowser.kt`:
+The phone announces `{"kind": "device", …, "browser": true}` when its socket opens; the server then sends `device_request` messages with `op: "browser"` and answers arrive as `device_result` with the same `id`. The ops, from `peacock_mythos/tools/browser_backends.py` (`DeviceBackend`), implemented in `android/…/browser/DeviceBrowser.kt`:
 
 ```
 open      {user_agent, width, height, mobile}  → {url, title, width, height, …}
@@ -123,7 +123,7 @@ profile   {user_agent, width, height, mobile}  → {}
 close     {}                                   → {}
 ```
 
-An unknown op or a failure comes back as `{"ok": false, "error": "…"}`, a message the model can read. Another app that wants to lend its browser to a nanoMuse server implements these fourteen ops and the hello.
+An unknown op or a failure comes back as `{"ok": false, "error": "…"}`, a message the model can read. Another app that wants to lend its browser to a Peacock Mythos server implements these fourteen ops and the hello.
 
 ## Testing it
 

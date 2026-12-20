@@ -12,8 +12,8 @@ import com.openminis.app.accessibility.AccessibilityRecoveryManager
 import android.graphics.Color
 import androidx.activity.ComponentActivity
 import androidx.activity.SystemBarStyle
-// nanoMuse: protect both layouts before composing account or chat content.
-import io.github.nanomuse.ui.guard.secureSetContent as setContent
+// Peacock Mythos: protect both layouts before composing account or chat content.
+import io.github.peacockmythos.ui.guard.secureSetContent as setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.result.ActivityResultLauncher
 import androidx.activity.result.contract.ActivityResultContracts
@@ -159,8 +159,8 @@ class MainActivity : ComponentActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        // nanoMuse: startup reconciled an interrupted restore before opening the repositories.
-        io.github.nanomuse.backup.AndroidRestoreRecovery.showNotice(this)
+        // Peacock Mythos: startup reconciled an interrupted restore before opening the repositories.
+        io.github.peacockmythos.backup.AndroidRestoreRecovery.showNotice(this)
 
         // Register the crash-share "Save to..." launcher BEFORE the
         // safe-mode early-return below — ActivityResultLauncher must be
@@ -179,8 +179,8 @@ class MainActivity : ComponentActivity() {
                 pendingCrashSaveOnClosed = null
                 return@registerForActivityResult
             }
-            // nanoMuse: an external file picker may outlive the unlock lease.
-            io.github.nanomuse.guard.NativeAccess.afterUnlock(this) {
+            // Peacock Mythos: an external file picker may outlive the unlock lease.
+            io.github.peacockmythos.guard.NativeAccess.afterUnlock(this) {
                 try {
                     contentResolver.openOutputStream(targetUri)?.use { out ->
                         java.io.FileInputStream(zip).use { input -> input.copyTo(out) }
@@ -262,7 +262,7 @@ class MainActivity : ComponentActivity() {
                     "${com.openminis.app.crash.CrashFrequencyDetector.isSafeMode()}) — " +
                     "showing crash share dialog and finishing",
             )
-            // nanoMuse: safe-mode diagnostics must authenticate without touching uninitialized repositories.
+            // Peacock Mythos: safe-mode diagnostics must authenticate without touching uninitialized repositories.
             setContent {
                 androidx.compose.runtime.LaunchedEffect(Unit) {
                     com.openminis.app.crash.CrashFrequencyDetector.maybeShowOnActivity(
@@ -272,7 +272,7 @@ class MainActivity : ComponentActivity() {
                         // onClosed immediately when pendingShareFiles is null, which
                         // is exactly the state after the user dismissed the dialog on
                         // the previous launch — the app would close the instant it was
-                        // tapped, reading as "nanoMuse won't open at all". The process
+                        // tapped, reading as "Peacock Mythos won't open at all". The process
                         // still holds a permanently uninitialized Application, so the
                         // only real recovery is a fresh process: tell the user, then
                         // exit hard so the next tap gets a clean init.
@@ -337,8 +337,8 @@ class MainActivity : ComponentActivity() {
             OffloadPermissionManager.pendingAndroidPermission
                 .filterNotNull()
                 .collect { req ->
-                    // nanoMuse: native permission dialogs also wait behind the access gate.
-                    io.github.nanomuse.guard.awaitNativeAccess(lifecycle.currentStateFlow, io.github.nanomuse.guard.AppAccess.locked)
+                    // Peacock Mythos: native permission dialogs also wait behind the access gate.
+                    io.github.peacockmythos.guard.awaitNativeAccess(lifecycle.currentStateFlow, io.github.peacockmythos.guard.AppAccess.locked)
                     if (OffloadPermissionManager.pendingAndroidPermission.value !== req) return@collect
                     val permanentlyDenied = req.permissions.any { permission ->
                         ContextCompat.checkSelfPermission(this@MainActivity, permission) !=
@@ -368,8 +368,8 @@ class MainActivity : ComponentActivity() {
             OffloadPermissionManager.pendingSettingsGate
                 .filterNotNull()
                 .collect { gate ->
-                    // nanoMuse: do not expose pending permissions over the lock screen.
-                    io.github.nanomuse.guard.awaitNativeAccess(lifecycle.currentStateFlow, io.github.nanomuse.guard.AppAccess.locked)
+                    // Peacock Mythos: do not expose pending permissions over the lock screen.
+                    io.github.peacockmythos.guard.awaitNativeAccess(lifecycle.currentStateFlow, io.github.peacockmythos.guard.AppAccess.locked)
                     if (OffloadPermissionManager.pendingSettingsGate.value !== gate) return@collect
                     AlertDialog.Builder(this@MainActivity)
                         .setTitle(gate.title)
@@ -400,8 +400,8 @@ class MainActivity : ComponentActivity() {
                             )
                         }
                         .show().also { dialog ->
-                            // nanoMuse: revoke pending native permission choices with app access.
-                            io.github.nanomuse.guard.NativeAccess.protect(this@MainActivity, dialog) {
+                            // Peacock Mythos: revoke pending native permission choices with app access.
+                            io.github.peacockmythos.guard.NativeAccess.protect(this@MainActivity, dialog) {
                                 if (OffloadPermissionManager.pendingSettingsGate.value === gate) {
                                     OffloadPermissionManager.respondToSettingsGate(OffloadPermissionManager.SettingsGateDecision.CANCEL)
                                 }
@@ -425,8 +425,8 @@ class MainActivity : ComponentActivity() {
             AccessibilityRecoveryManager.pendingPrompt
                 .filterNotNull()
                 .collect { prompt ->
-                    // nanoMuse: repair prompts wait until the person unlocks the app.
-                    io.github.nanomuse.guard.awaitNativeAccess(lifecycle.currentStateFlow, io.github.nanomuse.guard.AppAccess.locked)
+                    // Peacock Mythos: repair prompts wait until the person unlocks the app.
+                    io.github.peacockmythos.guard.awaitNativeAccess(lifecycle.currentStateFlow, io.github.peacockmythos.guard.AppAccess.locked)
                     if (AccessibilityRecoveryManager.pendingPrompt.value !== prompt) return@collect
                     val b = AlertDialog.Builder(this@MainActivity)
                         .setTitle(getString(R.string.a11y_repair_dialog_title))
@@ -469,8 +469,8 @@ class MainActivity : ComponentActivity() {
                                 )
                             }
                     }
-                    // nanoMuse: native repair choices cannot remain above the lock screen.
-                    io.github.nanomuse.guard.NativeAccess.protect(this@MainActivity, b.show()) {
+                    // Peacock Mythos: native repair choices cannot remain above the lock screen.
+                    io.github.peacockmythos.guard.NativeAccess.protect(this@MainActivity, b.show()) {
                         if (AccessibilityRecoveryManager.pendingPrompt.value === prompt) {
                             AccessibilityRecoveryManager.respond(AccessibilityRecoveryManager.Decision.CANCEL)
                         }
@@ -589,14 +589,14 @@ class MainActivity : ComponentActivity() {
             MinisTheme(darkTheme = darkTheme, fontScale = fontScale) {
                 val navController = rememberNavController().also { this.navController = it }
 
-                // nanoMuse: preserve the route for process restoration. ChatScreen reports actual
+                // Peacock Mythos: preserve the route for process restoration. ChatScreen reports actual
                 // visibility for classic routes and the retained Muse tab through one shared hook.
                 DisposableEffect(navController) {
                     val job = lifecycleScope.launch {
                         navController.currentBackStackEntryFlow.collect { entry ->
                             val isChatRoute = entry.destination.route == Routes.CHAT
                             val sid = entry.arguments?.getString("sessionId").takeIf { isChatRoute }
-                            // nanoMuse: ChatScreen owns visibility in both layouts; retain only restoration state here.
+                            // Peacock Mythos: ChatScreen owns visibility in both layouts; retain only restoration state here.
                             currentChatSessionId = sid
                         }
                     }
@@ -666,9 +666,9 @@ class MainActivity : ComponentActivity() {
         val mode = getAppearancePrefs(this).getInt(KEY_LAUNCH_SESSION, 0)
         if (mode != 2) return
         val nav = navController ?: return
-        // nanoMuse: the home shell opens on the main chat by itself and the cold-start resolver
+        // Peacock Mythos: the home shell opens on the main chat by itself and the cold-start resolver
         // already steps aside for it; a warm return must not push the upstream chat on top.
-        if (io.github.nanomuse.ui.home.HomeShell.active) return
+        if (io.github.peacockmythos.ui.home.HomeShell.active) return
         val newRoute = Routes.chat("__new__${java.util.UUID.randomUUID()}")
         AppLogger.info("LaunchSession", "resume → mode=NewChat, navigating to $newRoute")
         nav.safeNavigate(newRoute) {
@@ -737,9 +737,9 @@ class MainActivity : ComponentActivity() {
                 nav.navigate(Routes.terminal(action.initCommand))
             }
             is DeepLinkAction.OpenSession -> {
-                // nanoMuse: in compact windows the home shell shows the chat itself —
+                // Peacock Mythos: in compact windows the home shell shows the chat itself —
                 // pushing chat/{sessionId} here put the OpenMinis chat screen on top of it.
-                if (io.github.nanomuse.ui.home.HomeShell.openSession(nav, action.sessionId)) return
+                if (io.github.peacockmythos.ui.home.HomeShell.openSession(nav, action.sessionId)) return
                 // T-double-chat-fix (secondary): mirror AppNavigation's
                 // OpenSession options so a runtime deep-link (notification /
                 // shortcut / onNewIntent) can't stack a duplicate chat on
@@ -764,9 +764,9 @@ class MainActivity : ComponentActivity() {
             is DeepLinkAction.OpenPermissionSettings -> {
                 nav.navigate(Routes.PERMISSIONS)
             }
-            // nanoMuse: a tab of the home shell (the Feed, from its notification)
+            // Peacock Mythos: a tab of the home shell (the Feed, from its notification)
             is DeepLinkAction.OpenHomeTab -> {
-                io.github.nanomuse.ui.home.HomeShell.openTab(nav, action.tab)
+                io.github.peacockmythos.ui.home.HomeShell.openTab(nav, action.tab)
             }
             is DeepLinkAction.OpenHtmlPreview -> {
                 DeepLinkCoordinator.setPendingHtmlPreview(
@@ -791,9 +791,9 @@ class MainActivity : ComponentActivity() {
                     else -> {}
                 }
                 val newId = "__new__${java.util.UUID.randomUUID()}"
-                // nanoMuse: in compact windows the draft opens inside the home shell, whose
+                // Peacock Mythos: in compact windows the draft opens inside the home shell, whose
                 // ChatScreen consumes the pending voice / camera action the same way.
-                if (io.github.nanomuse.ui.home.HomeShell.openSession(nav, newId)) return
+                if (io.github.peacockmythos.ui.home.HomeShell.openSession(nav, newId)) return
                 val newRoute = Routes.chat(newId)
                 nav.navigate(newRoute) {
                     popUpTo(Routes.SESSION_LIST) { inclusive = false }

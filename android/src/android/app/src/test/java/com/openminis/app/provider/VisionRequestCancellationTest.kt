@@ -5,7 +5,7 @@ import com.openminis.app.data.model.LLMModel
 import com.openminis.app.provider.anthropic.AnthropicProvider
 import com.openminis.app.provider.gemini.GeminiProvider
 import com.openminis.app.provider.openai.OpenAIProvider
-import io.github.nanomuse.net.awaitBlockedBodyReader
+import io.github.peacockmythos.net.awaitBlockedBodyReader
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.async
 import kotlinx.coroutines.runBlocking

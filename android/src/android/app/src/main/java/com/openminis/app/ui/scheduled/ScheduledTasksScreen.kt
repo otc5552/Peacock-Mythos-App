@@ -85,7 +85,7 @@ fun ScheduledTasksScreen(
 
     Scaffold(
         topBar = {
-            io.github.nanomuse.ui.muse.MuseTopAppBar( // nanoMuse: Muse's bar (drop-in for TopAppBar)
+            io.github.peacockmythos.ui.muse.MuseTopAppBar( // Peacock Mythos: Muse's bar (drop-in for TopAppBar)
                 title = {
                     Text(
                         stringResource(R.string.scheduled_tasks_title),
@@ -278,7 +278,7 @@ private fun ScheduledTaskRow(
 }
 
 internal fun formatScheduleSummary(task: ScheduledTask): String {
-    // nanoMuse: [GH#557] every time on the one row, joined ("08:00, 14:00,
+    // Peacock Mythos: [GH#557] every time on the one row, joined ("08:00, 14:00,
     // 20:00"); a single time reads exactly as it did before.
     val time = task.timesLabel()
     val repeat = when (task.repeatMode) {

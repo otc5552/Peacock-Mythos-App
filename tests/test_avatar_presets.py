@@ -52,7 +52,7 @@ def test_avatar_preset_sources_and_client_previews_match() -> None:
             ROOT / "web" / "public" / "avatar-presets" / f"{preset}-idle.webp"
         ).read_bytes() == idle
         assert (
-            ROOT / "harness" / "dsh-nanomuse" / "assets" / f"preset-{preset}.webp"
+            ROOT / "harness" / "dsh-peacock-mythos" / "assets" / f"preset-{preset}.webp"
         ).read_bytes() == idle
         assert (
             ROOT
@@ -67,13 +67,13 @@ def test_avatar_preset_sources_and_client_previews_match() -> None:
             / f"nm_preset_{preset.replace('-', '_')}.webp"
         ).read_bytes() == idle
         assert (
-            ROOT / "android" / "src" / "ios" / "NanoMuse" / "Resources" / f"preset-{preset}.webp"
+            ROOT / "android" / "src" / "ios" / "PeacockMythos" / "Resources" / f"preset-{preset}.webp"
         ).read_bytes() == idle
         assert f"preset-{preset}.webp in Resources" in ios_project
 
     assert not list(ROOT.glob("assets/avatar-presets/**/*.mp4"))
     assert not list(ROOT.glob("web/public/avatar-presets/*.mp4"))
-    assert not list(ROOT.glob("harness/dsh-nanomuse/assets/preset-*.mp4"))
+    assert not list(ROOT.glob("harness/dsh-peacock-mythos/assets/preset-*.mp4"))
 
 
 def test_avatar_preset_manifest_contains_no_secret_material() -> None:

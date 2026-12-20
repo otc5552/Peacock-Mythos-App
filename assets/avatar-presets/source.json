@@ -23,7 +23,7 @@
   },
   "image_model": "qwen-image-3.0-pro",
   "rights": {
-    "originality": "The prompts and character concepts were authored for nanoMuse; no existing IP, trademark, logo, celebrity or real person was requested.",
+    "originality": "The prompts and character concepts were authored for Peacock Mythos; no existing IP, trademark, logo, celebrity or real person was requested.",
     "ai_label": "These files are AI-generated examples. This manifest is the durable AI-generation label shipped beside the canonical assets.",
     "contribution": "The API caller contributes under GPL-3.0-or-later every copyright or related right they may hold in the prompts, selection, edits and outputs. No claim is made that copyright subsists in model output where applicable law says otherwise.",
     "service_basis": "The model card names Alibaba Cloud Model Studio as the inference provider. Bailian Service Agreement section 7.5 says qualifying rights in output from Alibaba or affiliate models remain with the customer, subject to law and other agreements.",

@@ -14,12 +14,12 @@ import httpx
 import pytest
 from fastapi.testclient import TestClient
 
-from nanomuse import nudges
-from nanomuse.config import Settings
-from nanomuse.llm import MockLLM
-from nanomuse.schema import LLMResponse
-from nanomuse.server import create_app, update
-from nanomuse.server.service import MuseService
+from peacock_mythos import nudges
+from peacock_mythos.config import Settings
+from peacock_mythos.llm import MockLLM
+from peacock_mythos.schema import LLMResponse
+from peacock_mythos.server import create_app, update
+from peacock_mythos.server.service import MuseService
 
 
 # ----------------------------------------------------------------------------- nudges: the policy
@@ -216,8 +216,8 @@ def test_release_check_asks_the_mirror_first_and_github_second(monkeypatch):
             )
 
     monkeypatch.setattr(update.httpx, "AsyncClient", Client)
-    monkeypatch.delenv("NANOMUSE_CLOUD_KEY", raising=False)
-    monkeypatch.delenv("NANOMUSE_NO_UPDATE_CHECK", raising=False)
+    monkeypatch.delenv("PEACOCK_MYTHOS_CLOUD_KEY", raising=False)
+    monkeypatch.delenv("PEACOCK_MYTHOS_NO_UPDATE_CHECK", raising=False)
 
     check = update.UpdateCheck(True, current="0.1.35")
     view = asyncio.run(check.view())
@@ -241,8 +241,8 @@ def test_release_check_asks_the_mirror_first_and_github_second(monkeypatch):
 
 def test_api_update_check_now(server, monkeypatch):
     client, _, _ = server
-    monkeypatch.delenv("NANOMUSE_CLOUD_KEY", raising=False)
-    monkeypatch.delenv("NANOMUSE_NO_UPDATE_CHECK", raising=False)
+    monkeypatch.delenv("PEACOCK_MYTHOS_CLOUD_KEY", raising=False)
+    monkeypatch.delenv("PEACOCK_MYTHOS_NO_UPDATE_CHECK", raising=False)
     forced: list[bool] = []
 
     async def fake_view(self: update.UpdateCheck, force: bool = False) -> dict:

@@ -15,13 +15,13 @@ CI（自动执行检查的持续集成流程）运行 `pytest -q -m "not live"`�
 按[配置说明](configuration.md)设置服务商、模型和密钥，然后运行：
 
 ```sh
-NANOMUSE_LIVE=1 NANOMUSE_GOAL_EVAL_OUTPUT=./goal-eval-output \
+PEACOCK_MYTHOS_LIVE=1 PEACOCK_MYTHOS_GOAL_EVAL_OUTPUT=./goal-eval-output \
   python -m pytest -q -m live tests/test_goal_eval_tasks.py
 ```
 
 测试会调用你配置的模型，关闭重试，并将每项任务限制在 50000 token 和 120 秒以内。token 是模型计算输入、输出和用量的文本单位，不等同于字数；这些调用可能产生服务商费用。
 
-`NANOMUSE_GOAL_EVAL_OUTPUT` 指定结果保存目录。不设置时，文件写入 pytest 的临时目录。`report.json` 保存判定结果和可取得的用量，`recording.json` 保存模型回答。用新录制数据替换 `tests/fixtures/goal_eval/tasks_v1_recording.json` 前，先检查文件是否包含个人信息或密钥。替换后重新运行离线测试，逐项核对判据结果的变化。
+`PEACOCK_MYTHOS_GOAL_EVAL_OUTPUT` 指定结果保存目录。不设置时，文件写入 pytest 的临时目录。`report.json` 保存判定结果和可取得的用量，`recording.json` 保存模型回答。用新录制数据替换 `tests/fixtures/goal_eval/tasks_v1_recording.json` 前，先检查文件是否包含个人信息或密钥。替换后重新运行离线测试，逐项核对判据结果的变化。
 
 结果中的 `verified` 表示这项任务的固定判据与实际观察结果相符。`partial`（部分满足）、`unknown`（无法确定）和 `contradicted`（观察结果与判据矛盾）也只描述这些判据，不能直接代表模型的整体能力。检查规则可能识别不了同义表达，也可能误读文本；这十项任务的表现不能推广到其他任务。live 测试只要求评测程序运行结束，不要求模型成功完成任务。
 
@@ -49,14 +49,14 @@ NANOMUSE_LIVE=1 NANOMUSE_GOAL_EVAL_OUTPUT=./goal-eval-output \
 
 ## 影子运行账本 {#shadow-run-ledger}
 
-`nanomuse/goals/shadow.py` 提供了默认关闭的 `ShadowGoalObserver` 与独立 SQLite 账本（默认位于
+`peacock_mythos/goals/shadow.py` 提供了默认关闭的 `ShadowGoalObserver` 与独立 SQLite 账本（默认位于
 `data_dir/goal-shadow.db`，即 `Settings.goal_shadow_db`，由 `agent.goal_shadow_eval` 控制开关，默认为 `false`）。
-常驻服务目标 worker、`nanomuse goals run` 与 `nanomuse daemon` 在 `begin_run` 和 `finish_run` 中分配
+常驻服务目标 worker、`peacock-mythos goals run` 与 `peacock-mythos daemon` 在 `begin_run` 和 `finish_run` 中分配
 `run_id` 与 `attempt`。常驻服务启动时通过 `recover_stale_runs` 将已失活的运行记录记为中断，再重放未完成投递。CLI 目标运行也会在记录新尝试前恢复失活记录，同时保留仍在运行的 CLI 和服务实例。Windows 进程查询失败时保留原运行记录，直到能确认所属进程已经退出。
 覆盖正常完成、执行失败、预算中止、用户停止与停机中断场景，同时排除普通聊天和 `goal_check` 问候提醒；影子观察器本身对 `GoalStore` 保持只读（正常的推进执行仍按原有流程更新目标步骤），遇到冲突时保留首份已提交终态并记录冲突，存储失败时隔离为 `observation_loss` 而不中断主流程；未挂载合约时记为 `contract_missing` 与 `unknown`，已挂载合约但暂无证据采集器时记为 `unknown` 与 `collect_evidence`。连续第三次 `unknown` 会记录为需要人工复核（`escalate`，原因为 `verification_budget_exhausted`），不会自动发起审批或改变目标状态。
 
-`nanomuse goals shadow` 以只读方式读取账本，不会创建或修改文件。报告包含运行数与各结论计数、目标状态为完成且建议为 `replan`（排除 `unknown` 结论）的虚假完成数、`unknown` 结论数、`file.sha256.v1` 与 `file.bytes.v1` 证据数、冲突数、账本全局的 `observation_loss`、损坏的快照行数，以及最近未达到 `verified` 的已完成运行。可用 `--goal-id` 将运行与冲突计数限定到单个目标（冲突按首个认领该运行的 goal 统计，`observation_loss` 保持全局口径），用 `--limit` 指定最近记录条数，用 `--json` 输出机器可读结果。`goal-shadow.db` 不存在时报告零值，不创建文件或目录。
+`peacock-mythos goals shadow` 以只读方式读取账本，不会创建或修改文件。报告包含运行数与各结论计数、目标状态为完成且建议为 `replan`（排除 `unknown` 结论）的虚假完成数、`unknown` 结论数、`file.sha256.v1` 与 `file.bytes.v1` 证据数、冲突数、账本全局的 `observation_loss`、损坏的快照行数，以及最近未达到 `verified` 的已完成运行。可用 `--goal-id` 将运行与冲突计数限定到单个目标（冲突按首个认领该运行的 goal 统计，`observation_loss` 保持全局口径），用 `--limit` 指定最近记录条数，用 `--json` 输出机器可读结果。`goal-shadow.db` 不存在时报告零值，不创建文件或目录。
 
-`NanoMuseApp` 默认从 `GoalStore`（`goals.db` 的 `goal_contracts` 附表，通过命令行 `nanomuse goals contract show | set | clear` 维护）读取宿主确认的评估合约，并为带合约的目标采集工作区只读文件证据（`file.sha256.v1` 用于校验已知期望的 `sha256`/`digest`，`file.bytes.v1` 用于校验 `size_bytes`/`bytes`；`workspace://` 与 `file://` 对象会在工作区内逐级检查并打开，POSIX 上通过目录描述符逐级锁定并禁止路径中的任何软链接，无目录描述符的平台（如 Windows）退化为逐级尽力检查，在流式读取过程中严格限制 16 MiB 上限，若读取期间文件被修改则丢弃该条证据；正常完成或普通失败路径的证据采集在后台工作线程执行，不阻塞事件循环）。硬链接也会被排除，避免读取工作区外文件的别名。发布证据前会重新打开路径，确认它仍然指向同一份未改变的文件；父目录被替换或移走时，该判据保持未知。工作区采集器核验的是本次运行结束后产物的当前状态，因此 `verified` 只表示工作区当前已满足合约条件，不代表该文件一定由这一次运行创建。对话侧的 `goals` 工具不提供写合约操作（通过 `shell` 执行命令仍受哨兵审批约束）；超出工作区、超过大小上限或通过软链接逃逸的目标不会产生证据，未挂载合约的目标仍按原有逻辑记为 `contract_missing` 与 `unknown`，调用方也可继续自行覆盖 `goal_contract_provider` 或 `goal_evidence_collector`。
+`NanoMuseApp` 默认从 `GoalStore`（`goals.db` 的 `goal_contracts` 附表，通过命令行 `peacock-mythos goals contract show | set | clear` 维护）读取宿主确认的评估合约，并为带合约的目标采集工作区只读文件证据（`file.sha256.v1` 用于校验已知期望的 `sha256`/`digest`，`file.bytes.v1` 用于校验 `size_bytes`/`bytes`；`workspace://` 与 `file://` 对象会在工作区内逐级检查并打开，POSIX 上通过目录描述符逐级锁定并禁止路径中的任何软链接，无目录描述符的平台（如 Windows）退化为逐级尽力检查，在流式读取过程中严格限制 16 MiB 上限，若读取期间文件被修改则丢弃该条证据；正常完成或普通失败路径的证据采集在后台工作线程执行，不阻塞事件循环）。硬链接也会被排除，避免读取工作区外文件的别名。发布证据前会重新打开路径，确认它仍然指向同一份未改变的文件；父目录被替换或移走时，该判据保持未知。工作区采集器核验的是本次运行结束后产物的当前状态，因此 `verified` 只表示工作区当前已满足合约条件，不代表该文件一定由这一次运行创建。对话侧的 `goals` 工具不提供写合约操作（通过 `shell` 执行命令仍受哨兵审批约束）；超出工作区、超过大小上限或通过软链接逃逸的目标不会产生证据，未挂载合约的目标仍按原有逻辑记为 `contract_missing` 与 `unknown`，调用方也可继续自行覆盖 `goal_contract_provider` 或 `goal_evidence_collector`。
 
 观察器不结算排队任务，也不改变投递恢复策略。停止聊天后，尚未开始的持久任务仍保持待执行，原有恢复流程可在重启后继续投递。执行中若在回忆检索或工具调用阶段取消，运行时会重置智能体状态，并为未结束的工具调用补上取消结果，使后续轮次能够继续。

@@ -2,7 +2,7 @@
 
 > **本文部分内容属于旧版 Python 实现的设计记录**。Playwright 后端、工具动作、带登录态的 `fetch` 和测试说明仍适用于电脑上的 Python 运行时。手机部分，包括 `device` 后端、虚拟显示器及下文手机浏览器协议，属于旧版 Python Android App。当前 Android App 使用 OpenMinis 的 `browser_use` 工具，页面需要用户处理时通过 `hand_over` 动作交接，见 [android.md](android.md#what-the-phone-does)。
 
-智能体使用同一个浏览器工具，底层可连接两种浏览器：服务器电脑上由 Playwright 控制的 Chromium，以及 nanoMuse 手机 App 内的 WebView（内嵌浏览器）。两种后端提供相同的动作、网页元素编号、聊天画面和接管流程。因此，为其中一种编写的技能也适用于另一种，任务从电脑移到手机时无需修改技能。
+智能体使用同一个浏览器工具，底层可连接两种浏览器：服务器电脑上由 Playwright 控制的 Chromium，以及 Peacock Mythos 手机 App 内的 WebView（内嵌浏览器）。两种后端提供相同的动作、网页元素编号、聊天画面和接管流程。因此，为其中一种编写的技能也适用于另一种，任务从电脑移到手机时无需修改技能。
 
 访问服务时，智能体先尝试 API（程序调用接口）、MCP 服务器（向智能体提供工具的服务）或命令行工具；其次使用带登录态的 `fetch`，也就是携带浏览器 cookie 直接发送请求，不渲染页面；然后才操作浏览器页面；最后才操作手机 App 的屏幕，见 [gui.md](gui.md)。浏览器工具负责其中第二和第三级。
 
@@ -10,13 +10,13 @@
 
 | | `playwright` | `device` |
 | --- | --- | --- |
-| 运行位置 | 服务器上的无头 Chromium，即不显示本地窗口的浏览器 | nanoMuse 手机 App 中的离屏 WebView |
-| 使用条件 | `pip install "nanomuse[browser]" && playwright install chromium`，或使用 `-browser` Docker 镜像 | App 保持连接，两个构建变体都支持；local 构建始终具备此功能 |
+| 运行位置 | 服务器上的无头 Chromium，即不显示本地窗口的浏览器 | Peacock Mythos 手机 App 中的离屏 WebView |
+| 使用条件 | `pip install "peacock-mythos[browser]" && playwright install chromium`，或使用 `-browser` Docker 镜像 | App 保持连接，两个构建变体都支持；local 构建始终具备此功能 |
 | 登录状态存放位置 | `<workspace>/browser-profile/` 持久配置目录，重启后可保留登录 | 手机上的 App WebView cookie 存储 |
 | 接管方式 | 在浏览器卡片中点击画面、输入文字或按 Enter | 将原来的 WebView 移入 App 弹出面板，不重载页面，保留 cookie，可直接触摸真实网页 |
 | 网站识别到的客户端 | Linux Chrome，或配置指定的 user agent（浏览器身份标识） | Android WebView，或配置指定的 user agent |
 
-默认的 `backend = "auto"` 会优先使用已连接且提供浏览器的 nanoMuse 手机 App，否则使用 Playwright。手机 local 构建中没有 Chromium，因为 PRoot 无法启动它，所以始终使用 WebView。
+默认的 `backend = "auto"` 会优先使用已连接且提供浏览器的 Peacock Mythos 手机 App，否则使用 Playwright。手机 local 构建中没有 Chromium，因为 PRoot 无法启动它，所以始终使用 WebView。
 
 ```toml
 [browser]
@@ -27,9 +27,9 @@ headless   = true       # Playwright only
 timeout_ms = 30000
 ```
 
-`NANOMUSE_BROWSER_ENABLED=1` 用于启用工具，`NANOMUSE_BROWSER_BACKEND` 用于选择后端。手机环境 `NANOMUSE_DEVICE=android` 默认启用该工具。
+`PEACOCK_MYTHOS_BROWSER_ENABLED=1` 用于启用工具，`PEACOCK_MYTHOS_BROWSER_BACKEND` 用于选择后端。手机环境 `PEACOCK_MYTHOS_DEVICE=android` 默认启用该工具。
 
-如果你把运行时嵌入自己的程序，并且已经有浏览器，例如远程浏览器服务，无需再增加一种配置值。给 `Browser` 工具传入 `backend_factory` 即可。它是一个返回 `BrowserBackend` 的可调用对象，接口定义在 `nanomuse/tools/browser_backends.py`，两个内置后端也实现了这个接口。新会话会使用工厂提供的后端，之后的行为相同：通过原有动作控制，App 显示画面并支持接管，`close` 或工具清理时关闭后端，每个 URL 打开前都经过哨兵（Sentinel）检查。首次会话前，App 收到的后端类型为 `custom`，此后为后端自身的 `kind`。只有旧后端关闭后才会再次调用工厂，因此一个会话始终使用同一个后端。
+如果你把运行时嵌入自己的程序，并且已经有浏览器，例如远程浏览器服务，无需再增加一种配置值。给 `Browser` 工具传入 `backend_factory` 即可。它是一个返回 `BrowserBackend` 的可调用对象，接口定义在 `peacock_mythos/tools/browser_backends.py`，两个内置后端也实现了这个接口。新会话会使用工厂提供的后端，之后的行为相同：通过原有动作控制，App 显示画面并支持接管，`close` 或工具清理时关闭后端，每个 URL 打开前都经过哨兵（Sentinel）检查。首次会话前，App 收到的后端类型为 `custom`，此后为后端自身的 `kind`。只有旧后端关闭后才会再次调用工厂，因此一个会话始终使用同一个后端。
 
 ## 智能体可以执行哪些操作 {#what-the-agent-can-do}
 
@@ -55,7 +55,7 @@ timeout_ms = 30000
 
 每次改变页面的动作都会向聊天发送一帧画面，包含网页 JPEG、标题、URL 和简短操作说明，例如「点击了登录」。画面尺寸与当前配置的视口 CSS 像素尺寸一致，图片上的坐标可直接映射到页面，接管功能据此实现。画面在会话期间保留在服务器内存中，每段聊天保留最近约十二帧。
 
-手机沙箱中的脚本可以用 `nanomuse-browser <action> …` 调用同一工具，见 [local-runtime.md](local-runtime.md#the-python-side-on-a-phone)。例如 `nanomuse-browser fetch https://example.com/api/orders` 就是从 shell 使用第二级访问方式，同样受哨兵检查。
+手机沙箱中的脚本可以用 `peacock-mythos-browser <action> …` 调用同一工具，见 [local-runtime.md](local-runtime.md#the-python-side-on-a-phone)。例如 `peacock-mythos-browser fetch https://example.com/api/orders` 就是从 shell 使用第二级访问方式，同样受哨兵检查。
 
 Python 运行时将明确请求保存的截图放入 `<workspace>/screenshots/`，文件名带时间戳。同一秒生成的截图会分配不同名称，例如 `20260101-120000-2.jpg`，不会覆盖之前的图片。
 
@@ -70,11 +70,11 @@ Python 运行时将明确请求保存的截图放入 `<workspace>/screenshots/`�
 
 密码直接提交给网站，不经过模型。模型看到的是你完成后的页面画面。智能体只会通过 `ask_user` 询问需要知道的信息，例如使用哪个账号或哪个日期，不会向你索要密码或验证码。
 
-登录 cookie 会持久保存。服务器上的 Playwright 使用真实 Chromium 配置目录；手机 WebView 在每次导航和 `fetch` 后将 cookie 写入磁盘。会话 cookie 不带过期时间，浏览器关闭后会丢失，两种后端在服务器重启后都无法保留它。因此，只使用会话 cookie 的网站会在 `nanomuse serve` 重启后要求重新登录。多数网站在勾选「记住我」后会设置有效期更长的 cookie。
+登录 cookie 会持久保存。服务器上的 Playwright 使用真实 Chromium 配置目录；手机 WebView 在每次导航和 `fetch` 后将 cookie 写入磁盘。会话 cookie 不带过期时间，浏览器关闭后会丢失，两种后端在服务器重启后都无法保留它。因此，只使用会话 cookie 的网站会在 `peacock-mythos serve` 重启后要求重新登录。多数网站在勾选「记住我」后会设置有效期更长的 cookie。
 
 ### 不支持的情况及原因 {#what-does-not-work-and-why}
 
-- **Google 账号不能在 WebView 中登录**。Google 禁止嵌入式登录，会返回 `disallowed_useragent`。接管面板的箭头可以在系统浏览器中打开相同 URL，但系统 Chrome 中的登录不会同步到 nanoMuse WebView。使用 Google 服务时，请采用 API 方式，例如日历私密 `.ics` 链接或邮箱应用专用密码。服务器 Chromium 可以登录 Google，但也可能被判定为「不安全」并要求额外验证。
+- **Google 账号不能在 WebView 中登录**。Google 禁止嵌入式登录，会返回 `disallowed_useragent`。接管面板的箭头可以在系统浏览器中打开相同 URL，但系统 Chrome 中的登录不会同步到 Peacock Mythos WebView。使用 Google 服务时，请采用 API 方式，例如日历私密 `.ics` 链接或邮箱应用专用密码。服务器 Chromium 可以登录 Google，但也可能被判定为「不安全」并要求额外验证。
 - **同一部手机无法扫描自己屏幕中的登录二维码**。微信、支付宝、淘宝等网站要求用手机 App 扫码时，二维码已经显示在这部手机上，无法再用它的摄像头扫描。服务器 Chromium 则可以把二维码显示在聊天画面中，供手机扫描；这种情况使用服务器浏览器更方便。
 - **通行密钥无法通用**。passkey（通行密钥）保存在创建它的浏览器凭据存储中。手机 Chrome 创建的通行密钥不能由 WebView 读取，服务器无头 Chromium 也没有这些凭据。密码加验证码的方式则可以在各端使用。
 - **下载位置不同**。服务器 Playwright 将文件保存到 `<workspace>/downloads/`；手机 local 构建也保存到工作区，智能体可以读取。connect 构建的智能体在电脑上，下载则保存到手机「下载」文件夹。
@@ -88,7 +88,7 @@ WebView 需要处于可见状态才能正常刷新。隐藏的 WebView 会停止
 
 ### 通信协议 {#the-protocol}
 
-手机 socket（双向网络连接）建立时，会发送 `{"kind": "device", …, "browser": true}` 声明浏览器能力。此后，服务器发送带 `op: "browser"` 的 `device_request`，手机以相同 `id` 的 `device_result` 返回结果。以下操作定义在 `nanomuse/tools/browser_backends.py` 的 `DeviceBackend` 中，由 `android/…/browser/DeviceBrowser.kt` 实现：
+手机 socket（双向网络连接）建立时，会发送 `{"kind": "device", …, "browser": true}` 声明浏览器能力。此后，服务器发送带 `op: "browser"` 的 `device_request`，手机以相同 `id` 的 `device_result` 返回结果。以下操作定义在 `peacock_mythos/tools/browser_backends.py` 的 `DeviceBackend` 中，由 `android/…/browser/DeviceBrowser.kt` 实现：
 
 ```
 open      {user_agent, width, height, mobile}  → {url, title, width, height, …}
@@ -107,7 +107,7 @@ profile   {user_agent, width, height, mobile}  → {}
 close     {}                                   → {}
 ```
 
-未知操作或执行失败时，返回 `{"ok": false, "error": "…"}`，错误文字可供模型理解。其他 App 若想向 nanoMuse 服务器提供自己的浏览器，需要实现这十四个操作及初始 hello 消息。
+未知操作或执行失败时，返回 `{"ok": false, "error": "…"}`，错误文字可供模型理解。其他 App 若想向 Peacock Mythos 服务器提供自己的浏览器，需要实现这十四个操作及初始 hello 消息。
 
 ## 测试方式 {#testing-it}
 

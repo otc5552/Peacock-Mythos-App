@@ -12,7 +12,7 @@ from types import SimpleNamespace
 
 import pytest
 
-DEPLOY = Path(__file__).parents[1] / "deploy" / "nanomuse-hk"
+DEPLOY = Path(__file__).parents[1] / "deploy" / "peacock-mythos-hk"
 SPEC = importlib.util.spec_from_file_location("backup_preflight", DEPLOY / "backup_preflight.py")
 assert SPEC is not None and SPEC.loader is not None
 preflight = importlib.util.module_from_spec(SPEC)

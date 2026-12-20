@@ -1,11 +1,11 @@
 # The desktop window, screen by screen
 
-> What the nanoMuse desktop on DeepSeek Harness looks like and does, page by page: the
+> What the Peacock Mythos desktop on DeepSeek Harness looks like and does, page by page: the
 > window, the first run, the profile and the face, computer use, Settings, the rooms and
 > the hamburger menu. Interface only; the plan and the record of the work are in
 > [harness.md](harness.md).
 
-The desktop app here is **DeepSeek Harness plus the `dsh-nanomuse` bundle**
+The desktop app here is **DeepSeek Harness plus the `dsh-peacock-mythos` bundle**
 ([harness.md](harness.md)). dsh brings the loop, the tools and a complete web app with
 seats a plugin can take; the bundle takes the seats that give the window the shape the
 phone app has, hides the harness's own controls behind *Advanced*, and adds what the
@@ -107,23 +107,23 @@ skipped on a fresh install and never shown twice:
    hands, pictures and clips; OpenRouter and then OpenAI elsewhere), each row saying what it
    covers (*chat · screen operation · pictures · clips*), with *Get a key* opening the vendor's
    key page and *Add key* taking the key right there (it goes to the credential store under
-   `NANOMUSE_KEY_<PROVIDER>`; `cloud.json` keeps the name only). Under OpenAI, **Sign in with
+   `PEACOCK_MYTHOS_KEY_<PROVIDER>`; `cloud.json` keeps the name only). Under OpenAI, **Sign in with
    ChatGPT**: a Plus, Pro or Team plan signed in through OpenAI's page, which covers chat and
    the hands only (no pictures, no clips), with the one honest line that OpenAI's terms
    cover using a ChatGPT plan inside OpenAI's own Codex and other apps have had this access
    cut off before. *More ways* folds out the rest of the catalogue, the servers on this
    computer (Ollama, LM Studio, vLLM) and any OpenAI-compatible endpoint by hand. *Skip for
    now* until a key is saved or a sign-in finished; *Continue* then.
-5. **Allow nanoMuse to use your computer?** (macOS only): *Accessibility* and *Screen
+5. **Allow Peacock Mythos to use your computer?** (macOS only): *Accessibility* and *Screen
    Recording* rows, each with *Allow* that asks the system through the desktop shell and
    turns into a green check as the system grants it (polled, and again when the window gets
    focus or the page becomes visible; one hook, `permissions.ts`, behind every place that
    shows a permission); once *Allow* has been pressed the button reads *Open System
-   Settings*. The entry to switch on is **nanoMuse Computer Use**, the small helper that
+   Settings*. The entry to switch on is **Peacock Mythos Computer Use**, the small helper that
    takes the pictures and moves the mouse for the app ([desktop.md](desktop.md#macos-permissions));
    the rows name it, and the helper restarts by itself once the grant is given, so the app
    does not. A build without the helper (before 0.1.38) is the app itself: the shell makes one
-   capture attempt before it opens the pane, so nanoMuse is on the pane's list, and when the
+   capture attempt before it opens the pane, so Peacock Mythos is on the pane's list, and when the
    permission is granted while the app runs a dialog says macOS applies it only to freshly
    started apps, with *Restart now* (`relaunch` over the bridge). *Try it* rows (a test
    screenshot, a mouse move) and the
@@ -137,7 +137,7 @@ Start binds the **main chat** (the agent's own folder, `~/nanoMuse`, registered 
 workspace so the composer is live) as the **first conversation**, the phone's
 `FirstConversation`: the app speaks first (three scripted lines, no tokens, never in the
 model's history) and asks what to call you. From there the model does the talking and
-reports what happened in a small `nanomuse-naming` block at the end of its reply (the
+reports what happened in a small `peacock-mythos-naming` block at the end of its reply (the
 address, its name suggestions, the name it got); the chat shows the suggestions as the
 naming card (*NamingCard*, a tap or a typed name), and the phase moves on that block and
 on nothing else: a reply without one means the person talked about something else, the
@@ -190,7 +190,7 @@ and you pick by clicking or in words ("the second one", "第三个", "regenerate
 *Finalizing* draws the other poses, the look goes on for every device, *Share avatar*
 offers the card. Once it is on, the host leaves the phone's memory line (`- <date>: the
 user changed my avatar to "…"`) and asks the agent to say so in one sentence and write
-the `nanomuse-avatar` fence, which the chat shows as a small card with the new face. The
+the `peacock-mythos-avatar` fence, which the chat shows as a small card with the new face. The
 agent's own `draw_new_look` still opens the studio for anything it wants to propose.
 
 **The face moves.** The face is animated per state: the dragon's four states
@@ -229,7 +229,7 @@ headline. For a step of the hands, a strip above the card adds *Always in this c
 first part). The same question, *Allow once*, *Always in this chat*, *Always in <app>*,
 *Deny* (the host's `ApprovalDesk` sits first in
 the `approval/request` waterfall and answers for the card), is on the **capsule**, the
-small always-on-top pill the shell shows when the nanoMuse window is not in front, so
+small always-on-top pill the shell shows when the Peacock Mythos window is not in front, so
 you can answer from wherever you are.
 *Always in <app>* writes a `computer_app:<app>` grant: the hands' tools in that app are
 allowed without asking until you revoke the grant, on the agent page or under Settings →
@@ -245,9 +245,9 @@ The grant names the app, not the person or the words: in that chat, the hands ma
 anything to anyone in that app. Settings → **Computer use** shows the two macOS
 permissions with *Allow* and *Open System Settings* (through the desktop shell; the
 first time the hands are about to start, the shell asks for them in order with a word on
-why, the phone's and Codex's way: Accessibility, then Screen Recording for nanoMuse
+why, the phone's and Codex's way: Accessibility, then Screen Recording for Peacock Mythos
 Desktop, which since 0.1.36 is the binary that captures and clicks; the bundled
-`nanomuse` runtime only needs them when it runs without the shell), *Keep the screen
+`peacock-mythos` runtime only needs them when it runs without the shell), *Keep the screen
 awake while it works* (the shell holds a power-save
 blocker while a session runs) and the note that anything that sends, pays or deletes is
 asked first.
@@ -265,17 +265,17 @@ Questions keep *Open*. Stop (the square) still cancels the turn.
 **The operator.** The hands themselves are the shell's (`src/operator.ts`, a port of
 UI-TARS-desktop's `NutJSOperator` on `@computer-use/nut-js`): the screenshot through
 Electron's `desktopCapturer` at the display's size (on a Mac, through the helper
-*nanoMuse Computer Use* and ScreenCaptureKit instead; see [desktop.md](desktop.md#macos-permissions)),
+*Peacock Mythos Computer Use* and ScreenCaptureKit instead; see [desktop.md](desktop.md#macos-permissions)),
 the pointer moved straight to the
 point and left there 100 ms before the click, drags, scrolls, typing through the
 clipboard for anything beyond ASCII, the hotkey table (`ctrl` is ⌘ on a Mac). The
-runtime's `nanomuse mcp` reaches them over a loopback HTTP server the shell starts per
-launch (`NANOMUSE_OPERATOR_URL` / `NANOMUSE_OPERATOR_TOKEN` in its environment, which
+runtime's `peacock-mythos mcp` reaches them over a loopback HTTP server the shell starts per
+launch (`PEACOCK_MYTHOS_OPERATOR_URL` / `PEACOCK_MYTHOS_OPERATOR_TOKEN` in its environment, which
 the preset passes through to the MCP server), so the model's coordinates (pixels of
 the picture it was shown) are mapped once to the operator's screen pixels and land
 where it pointed, on a scaled display as on a plain one
 ([gui.md](gui.md#hands-on-the-computer-the-picture-is-the-unit)). Without the shell
-(`nanomuse` run on its own) the runtime falls back to `pyautogui` / `xdotool`.
+(`peacock-mythos` run on its own) the runtime falls back to `pyautogui` / `xdotool`.
 
 **Breathing, not flowing.** Since 0.1.40 nothing in the desktop app runs round a rim,
 sweeps across a surface or shimmers: every light that says "working" (the dot by a
@@ -308,7 +308,7 @@ says which session has the screen in `hands.run`; the glow and the capsule used 
 the calls in flight and went dark between every two), and it goes 400 ms after the turn
 ends, after *Stop*, or after five minutes without a call. The glow cannot take focus or a
 click, and it, the
-capsule and the nanoMuse window itself while the hands have the screen all have
+capsule and the Peacock Mythos window itself while the hands have the screen all have
 `setContentProtection(true)`, so none of them is in the screenshots the runtime takes;
 on Linux, where content protection does nothing, the glow and the capsule step out of the
 way for the instant of the capture instead. The phone's long-press ring has no desktop
@@ -321,7 +321,7 @@ in a 36 px ring of three hues (the action blue, violet, cyan) breathing with fou
 bars, **Step N** and what the hands are doing (*looking at the screen*, *clicked "Save"*,
 *typed "hello"*; the last step's words stay while the model thinks about the next),
 **I'll take it** and a red **Stop**. It slides in over 320 ms when the
-hands start, stays for the whole run like the glow, is shown only while the nanoMuse
+hands start, stays for the whole run like the glow, is shown only while the Peacock Mythos
 window is not the one in front (the chat
 shows the same in the trajectory card), and goes 220 ms after the run ends. When the
 hands are about to click or drag under it, it moves to the bottom of the work area first
@@ -329,7 +329,7 @@ hands are about to click or drag under it, it moves to the bottom of the work ar
 amber with **Your turn · <reason> · Done**; a question the agent asked before a step
 hangs under it as a card with *Allow once*, *Always in this chat* (*Always in this task*
 in a scheduled task's run) and *Always in <app>* (for a step of the hands), *Deny*. The shell feeds it
-over IPC from the main window (`nanomuse:overlay`, `{hands: {active, held, step, title,
+over IPC from the main window (`peacock-mythos:overlay`, `{hands: {active, held, step, title,
 text, face, stop, take, x, y, kind}, cards}`) and its answers come back the same way.
 
 **The trajectory** is how a hands run is looked at, during and after it, in the chat: a
@@ -367,7 +367,7 @@ here.
 
 Settings → Skills lists the skills for the selected chat, including disabled skills. You can search their names and descriptions and inspect their source, provider and instruction-file path as plain text. The page does not edit or delete skill files, so tools that share `~/.agents/skills` keep their own configuration.
 
-Choose **This workspace** to change only the workspace displayed on the page, or **All workspaces** to apply a setting throughout nanoMuse. Skills are enabled by default. Global disabling takes precedence: enable the skill under All workspaces before changing its workspace setting. A global enable does not remove an existing workspace disable. Without a selected workspace, only global settings are available; the global list may omit skills supplied by individual chats, even though its settings apply by name throughout nanoMuse. Workspace paths are resolved through symbolic links and use the nearest Git project root, matching filesystem skill discovery; subdirectories of the same project share a setting.
+Choose **This workspace** to change only the workspace displayed on the page, or **All workspaces** to apply a setting throughout Peacock Mythos. Skills are enabled by default. Global disabling takes precedence: enable the skill under All workspaces before changing its workspace setting. A global enable does not remove an existing workspace disable. Without a selected workspace, only global settings are available; the global list may omit skills supplied by individual chats, even though its settings apply by name throughout Peacock Mythos. Workspace paths are resolved through symbolic links and use the nearest Git project root, matching filesystem skill discovery; subdirectories of the same project share a setting.
 
 Settings apply to the effective skill name, including same-named copies from different sources. Disabled skills remain visible in this manager, but are excluded from the agent's skill catalog and blocked by its skill loader. These controls affect subsequent skill discovery and loading. They do not delete shared files or revoke tool permissions; use Settings → Permissions for authorization rules. Instructions already loaded into a conversation remain in its history. Workspace controls require a live agent context using the managed skill registry. A chat that has not run, or a custom preset with an unsupported skill service, is shown read-only; opening the chat alone does not establish support. You can still select All workspaces to manage global preferences. Workspace changes are checked against the selected session and its canonical path on the server. If settings cannot be read, the page disables changes and explains the limitation. An incomplete catalog is marked so missing entries are not mistaken for disabled skills.
 
@@ -385,13 +385,13 @@ page it opened, named for the page you came from; a pick in the sidebar starts f
   harness's own row in our card), **Appearance** (the harness's light / dark / system
   switch; the accent follows the face), **App behavior** when the desktop shell is there:
   *Open at login* (a login item; a freedesktop autostart entry on Linux), *Show in the
-  menu bar* / *system tray* (an icon with *Open nanoMuse*, *New chat*, *Quit*), *Quick
+  menu bar* / *system tray* (an icon with *Open Peacock Mythos*, *New chat*, *Quit*), *Quick
   chat with ⌥ Space* (Ctrl+Alt+Space elsewhere: the window comes up with a fresh chat
   and the composer focused; pressed while it is in front, it steps aside), all kept in
   `desktop.json` under the app's home; **Shortcuts** (*Quick Chat* with its combination:
   *Change* records the next one you press, Esc cancels, *Default* puts the platform's back,
-  and a line says so when another app already holds it; and the keyboard reference); **About** (nanoMuse, built on DeepSeek Harness, the licence, and two version
-  lines that are always there: *nanoMuse Desktop <app> · harness <bundle>: installed*
+  and a line says so when another app already holds it; and the keyboard reference); **About** (Peacock Mythos, built on DeepSeek Harness, the licence, and two version
+  lines that are always there: *Peacock Mythos Desktop <app> · harness <bundle>: installed*
   and *Latest 0.1.x: you have it* / *0.1.x is out · Update* / *Could not check · tap to
   try again*; the check reads `nanomuse.cn/dl/index.json` first and GitHub's releases
   second, once a day); and *Developer*: *Show DeepSeek
@@ -403,21 +403,21 @@ page it opened, named for the page you came from; a pick in the sidebar starts f
   you: **Chat** (*The model that talks with you.*), **Operating the screen** (*Looks at the
   screen and acts for you. Needs a model that can see images.*), **Making pictures**
   (*Portraits of your Muse and the pictures you ask for.*) and **Making clips** (*Short
-  clips of your Muse.*), a picker on each. A picker lists nanoMuse Cloud first while
+  clips of your Muse.*), a picker on each. A picker lists Peacock Mythos Cloud first while
   signed in only when the relay's live menu covers that row, its lane recommendation
   marked *Recommended*, then one group per provider you
   added, each holding only the models that can do the row's job; the value reads
   `<provider> · <model>`. A chat change says *Applies to new chats.*; a hands change takes
-  effect at the hands' next step (the plugin restarts `nanomuse mcp` with the new model,
+  effect at the hands' next step (the plugin restarts `peacock-mythos mcp` with the new model,
   no cold restart). The hands speak OpenAI's shape only, so an Anthropic or native Gemini
   key is named in one sentence under the row and not listed. A row nothing can do shows
   the gate's sentence (*Pictures need a provider with image models: Alibaba Cloud
   Bailian, Zhipu GLM, SiliconFlow, …*) and *Add a provider*; the page ends with *Add a
   provider*, which opens the ways on under Account. When you have not chosen, a row
   follows the provider new chats answer through (its catalogue default for the job) when
-  that is one of your own, else nanoMuse Cloud while signed in only when its live menu
+  that is one of your own, else Peacock Mythos Cloud while signed in only when its live menu
   offers the job, else the first of your providers that can. Version 1.0.10 uses the [Cloud web tools](cloud.md) for hosted pictures and character video.
-- **Account** (under *Advanced*), the nanoMuse account: sign in or the masked
+- **Account** (under *Advanced*), the Peacock Mythos account: sign in or the masked
   identifier, the allowance, the look, *Open Devices*, a line that opens Settings → Models
   with what chat and the hands use now, and the block the own keys share with the account:
   - **Ways on**: your account's row first while signed in (what it covers right now, from
@@ -428,7 +428,7 @@ page it opened, named for the page you came from; a pick in the sidebar starts f
     any chat or hands choice that pointed at it. The custom endpoints are one row each (#294):
     a saved endpoint reads its name over its host and has *Rename* beside *Change key* and
     *Remove*; the *Add an endpoint* row under them adds another with a key of its own
-    (`NANOMUSE_KEY_CUSTOM`, `NANOMUSE_KEY_CUSTOM_2`, ...) without touching the others, and
+    (`PEACOCK_MYTHOS_KEY_CUSTOM`, `PEACOCK_MYTHOS_KEY_CUSTOM_2`, ...) without touching the others, and
     each stands as a group of its own in the Models page's pickers. An endpoint saved before
     this stays the first row. The ChatGPT row runs the bundled runtime's
     sign-in: *Sign in* opens OpenAI's page, the row waits with *Cancel* (and *Open the
@@ -449,9 +449,9 @@ page it opened, named for the page you came from; a pick in the sidebar starts f
   through your own key go to that provider directly (Model Studio's native image API,
   OpenRouter's image API, the OpenAI shape for OpenAI, Zhipu, SiliconFlow, Volcengine and
   xAI), and the studio says *Drawn with <provider> · <model>. Nothing is billed to your
-  nanoMuse Cloud account.* in place of the estimate; a Google key draws only through the
+  Peacock Mythos Cloud account.* in place of the estimate; a Google key draws only through the
   OpenAI-compatible layer. When nothing configured covers pictures or clips the row says who could,
-  where you are, with the way to provider setup under Settings → nanoMuse Cloud (the same sentence
+  where you are, with the way to provider setup under Settings → Peacock Mythos Cloud (the same sentence
   the avatar studio shows in place of the estimate), and with only the ChatGPT sign-in, that pictures and
   clips are not covered by it.
   Below: *Animate the avatar after a change*, *Make / Redo clips* with the state of each
@@ -474,10 +474,10 @@ page it opened, named for the page you came from; a pick in the sidebar starts f
     the runtime answered; when it did not, the reason: no runtime, a path that leads
     nowhere, or a runtime that did not start, with the start's own error), *Mailbox*, *Calendar*,
     *Address book* (the runtime's connectors, on when their tools arrive through
-    `nanomuse mcp`), *Reach: your other devices*, *Web*, *Files*, *Terminal*, the
+    `peacock-mythos mcp`), *Reach: your other devices*, *Web*, *Files*, *Terminal*, the
     rooms, *Schedule*. *Connect* on the mailbox, the calendar or the address book opens a
     **consent sheet** (what the agent gets, who decides, where the
-    credentials live), followed by the steps (`nanomuse vault set …`, the `config.toml`
+    credentials live), followed by the steps (`peacock-mythos vault set …`, the `config.toml`
     lines, restart) with copy buttons; there is no sign-in button on purpose, the
     credentials stay in your own vault.
   - **Services**: the catalogue (`src/connectors-catalogue.ts`, seventy-eight remote
@@ -506,7 +506,7 @@ page it opened, named for the page you came from; a pick in the sidebar starts f
     pointed at a **loopback proxy** (`/c/<id>/mcp`, guarded by a secret header) that
     adds the token or key, refreshes it, filters `tools/list` to the switched-on tools
     and refuses `tools/call` on the rest; the tools appear as `mcp__<service>__<tool>`
-    and the preset row `nanomuse-connectors-tools` mounts one client per connection and
+    and the preset row `peacock-mythos-connectors-tools` mounts one client per connection and
     follows the page (connect, switch, disconnect; no restart). A connection whose
     refresh is refused turns to *Needs sign-in* with *Sign in again*; a key is replaced
     in place.
@@ -520,7 +520,7 @@ page it opened, named for the page you came from; a pick in the sidebar starts f
   *key* or *address* rows.
 - **Computer use**: the system permissions (macOS), keep awake, the risk note.
 - **File system access**: the folders the agent uses (home, the Library, Downloads,
-  nanoMuse's own files; each opens in the file manager, the page grants nothing), the
+  Peacock Mythos's own files; each opens in the file manager, the page grants nothing), the
   rules (reading anything you name; writing under the chat's permission preset, which is
   *workspace-write* unless the Agents page says otherwise: the chat's folder freely, the
   main chat's being `~/nanoMuse`, and outside it a change is refused unless the agent asks
@@ -554,11 +554,11 @@ page it opened, named for the page you came from; a pick in the sidebar starts f
   other devices' side chats come here*; see [every-device.md](every-device.md)), the
   account's record (what the relay keeps of the account's turns in full, those on your own
   keys and the pictures among them, how long this relay keeps a turn; relay 0.29, see
-  [cloud.md](cloud.md#the-record)), *Help improve nanoMuse's AI models* (the relay's switch,
+  [cloud.md](cloud.md#the-record)), *Help improve Peacock Mythos's AI models* (the relay's switch,
   with how many turns joined the training set) and one *Delete* that removes the record and
   the training turns together, as on every other app. From 1.0.7 this computer takes part in
-  the record itself: its chat requests to the account carry `X-NanoMuse-Device` and
-  `X-NanoMuse-Conversation`, and a turn answered on a key of your own goes up afterwards with
+  the record itself: its chat requests to the account carry `X-PeacockMythos-Device` and
+  `X-PeacockMythos-Conversation`, and a turn answered on a key of your own goes up afterwards with
   its pictures as files (`src/record.ts`; never the key or the base URL). Then *On this computer*: **Import memory**,
   **Download your agent data** (a zip in Downloads: the account snapshot without the
   sign-in token, the look and faces, the rooms, memory, and the chats as the harness
@@ -575,8 +575,8 @@ page it opened, named for the page you came from; a pick in the sidebar starts f
   back to the welcome sheet, the way a fresh install starts.
 
 Wallet, secure storage and message channels are not there: the Cloud has no wallet;
-members have an allowance ([cloud.md](cloud.md#allowance)). nanoMuse keeps no
-passwords for the agent. Check-ins arrive in nanoMuse chat and can appear in system notifications.
+members have an allowance ([cloud.md](cloud.md#allowance)). Peacock Mythos keeps no
+passwords for the agent. Check-ins arrive in Peacock Mythos chat and can appear in system notifications.
 
 <a id="rail-rooms"></a>
 
@@ -590,12 +590,12 @@ A chat can hold several unfinished commitments. You can discuss something else a
 
 Chat check-ins are on by default with the daily routine. While the desktop app is running, a dated commitment you mentioned can prompt a message in its original chat on the agreed day, even if you have never opened Feed. You can turn check-ins off in Feed settings. Updating the app keeps your saved choice. If you turn them back on, only commitments mentioned from that point can prompt a message. The chat is marked unread and keeps the question as context for your reply. Delivery is limited to one per day between 09:00 and 20:00. If desktop notifications are available, clicking the notification opens the chat.
 
-When adding a new MCP connection, its form offers to follow updates if the service lists exactly one readable text resource. This option starts checked and explains that your chat model can review updates. You can uncheck it before connecting. Multiple resources, a partial listing or an existing watch leave your selection alone. To select a particular resource yourself, open Feed settings, choose a connected service under *Follow updates from a connector*, and select one text resource it lists. The first read records a baseline. While the desktop is running, it checks about every thirty minutes during local daytime. Only new text and matching goal titles go to your current chat model for review. For example, if your project status changes to “The venue moved the rehearsal to a smaller room”, nanoMuse can quote the update in your main chat and offer to adjust the plan. Opening the chat lets you continue the conversation. Choose *Off* to stop monitoring. This setting works independently of the daily Feed. Resource messages and chat check-ins share the limit of one per local day between 09:00 and 20:00. This works with MCP services that publish text resources. A service offering tools alone has nothing to select.
+When adding a new MCP connection, its form offers to follow updates if the service lists exactly one readable text resource. This option starts checked and explains that your chat model can review updates. You can uncheck it before connecting. Multiple resources, a partial listing or an existing watch leave your selection alone. To select a particular resource yourself, open Feed settings, choose a connected service under *Follow updates from a connector*, and select one text resource it lists. The first read records a baseline. While the desktop is running, it checks about every thirty minutes during local daytime. Only new text and matching goal titles go to your current chat model for review. For example, if your project status changes to “The venue moved the rehearsal to a smaller room”, Peacock Mythos can quote the update in your main chat and offer to adjust the plan. Opening the chat lets you continue the conversation. Choose *Off* to stop monitoring. This setting works independently of the daily Feed. Resource messages and chat check-ins share the limit of one per local day between 09:00 and 20:00. This works with MCP services that publish text resources. A service offering tools alone has nothing to select.
 
 The four rooms are on the rail (Chats, Search,
 Feed, Ideas, Goals, Library, Devices), each one `main` panel of the harness's layout,
 so the chat column stays where it is and a room opens in its place. One host service
-(`nanomuse-rooms`, `src/rooms.ts`) keeps them in `$DSH_HOME/nanomuse/rooms.json`,
+(`peacock-mythos-rooms`, `src/rooms.ts`) keeps them in `$DSH_HOME/nanomuse/rooms.json`,
 serves `/nanomuse/rooms/*` and streams changes to the browser half:
 
 - **Feed**, posts the agent writes for you in a hidden chat, from your *feed
@@ -622,11 +622,11 @@ serves `/nanomuse/rooms/*` and streams changes to the browser half:
   phone's flow: "I'd like to create a Health goal." goes into the chat you are in (a
   fresh one when it is busy) with the phone's shaping note; the agent asks at most three
   short questions, one at a time (what, why and by when, how often to check) and then
-  writes one `nanomuse-goal` fence, which the chat shows as a *Goal created* card (title,
+  writes one `peacock-mythos-goal` fence, which the chat shows as a *Goal created* card (title,
   why, steps, *Checks daily at 09:00* / *every N hours*, *See in Goals*) and the host
   turns into the goal: that chat becomes its home, and a check is scheduled there with
   the harness's schedule plugin (*Time to check on this goal: …*, *First time round: …*).
-  Every check, and any turn where progress changed, ends with a `nanomuse-goal-update`
+  Every check, and any turn where progress changed, ends with a `peacock-mythos-goal-update`
   fence (`goal_id`, `progress`, `status` on_track / attention / done, `note`): a *Goal
   update* card in the chat with the bar and the note, the goal's status, progress and
   timeline updated; the agent may also call `goals_room_update`. *Type it out* in the
@@ -648,7 +648,7 @@ is the agent's working room: the chats column and search leave it out while it r
 (`batches` in the rooms view) and it is archived once parsed, so the chats column stays
 yours; the request itself goes into that chat as a one-line notice (*Writing today's feed*),
 not as a message in your voice. Up to 1.0.4 the chat appeared in the column, with the batch's
-prompt as a user bubble, for as long as the batch ran. A `nanomuse-feed` fence the agent
+prompt as a user bubble, for as long as the batch ran. A `peacock-mythos-feed` fence the agent
 writes in any chat (the phone's way of posting) lands in the Feed too and shows as a
 *Posted to your feed* card.
 
@@ -665,7 +665,7 @@ uniqueness when separate requests create tasks concurrently.
 
 Settings (with its shortcut; a dot on it and on the ••• button
 when a newer release is out), **Update to 0.1.x** when there is one (opens the release
-page), **About nanoMuse** (the version line *nanoMuse Desktop <app> · harness <bundle>*,
+page), **About Peacock Mythos** (the version line *Peacock Mythos Desktop <app> · harness <bundle>*,
 the licence, GitHub / Releases / Docs / Issues), Keyboard shortcuts, Schedules and
 the harness's other panels (Plugins and whatever else is installed), collapse / expand
 the chats column, *Report a problem*: under the desktop shell a screenshot of the
@@ -685,9 +685,9 @@ nowhere else.
   **Chat** (the relay's `/v1/models` entries marked and recommended for `chat`),
   **Operating the screen** (recommended for `gui`; hosted chat uses `deepseek-v4.1-flash-1017` and screen operation uses `qwen3.5-397b-a17b`), **Making pictures** and **Making clips**; a DeepSeek entry is shown as
   sighted only when its id says `v4.1`, `vision` or `ocr`. The hands model is written to
-  `$DSH_HOME/nanomuse/hands.json` (mode 0600) and handed to `nanomuse mcp` as its
+  `$DSH_HOME/nanomuse/hands.json` (mode 0600) and handed to `peacock-mythos mcp` as its
   environment by the plugin's own MCP client, which it restarts when the model changes.
-  When a model of your own fails under a turn, the card offers *Use nanoMuse Cloud this
+  When a model of your own fails under a turn, the card offers *Use Peacock Mythos Cloud this
   time* (signed in): that one message again through the account, the chat back to its
   model when the turn ends, the Models page as it was. Nothing falls back on its own.
 - **Connectors on every device.** What you connected here (service, label, URL for a

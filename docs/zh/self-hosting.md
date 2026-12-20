@@ -1,13 +1,13 @@
-# 自己运行 nanoMuse {#自己部署-nanomuse}
+# 自己运行 Peacock Mythos {#自己部署-nanomuse}
 
-nanoMuse 可以在你自己的设备上运行，使用时不一定要经过我们提供的服务器。下面按维护工作从少到多，介绍三种做法。多数人只需给 App 填入自己的模型 key；家庭或小团队如果还想自己管理登录账号，可以部署中继；需要在自己的机器上使用网页版，则部署 Python 运行时。
+Peacock Mythos 可以在你自己的设备上运行，使用时不一定要经过我们提供的服务器。下面按维护工作从少到多，介绍三种做法。多数人只需给 App 填入自己的模型 key；家庭或小团队如果还想自己管理登录账号，可以部署中继；需要在自己的机器上使用网页版，则部署 Python 运行时。
 
 > 术语说明：中继是负责登录和设备通信的服务器；hub 是同一账号下的设备互联服务；运行时是实际运行智能体、调用工具的程序；key 是模型服务商用来识别账号和计费的密钥。
 
 | | 需要运行什么 | 可以做什么 |
 |---|---|---|
 | [1. 不部署服务器，使用自己的 key](#_1-no-server-your-own-key) | 不需要额外运行服务 | App 直接向模型服务商发请求；登录和设备发现仍使用社区中继 |
-| [2. 部署自己的中继](#_2-your-own-relay) | 在小型 VPS 或家用服务器上运行 nanoMuse Cloud | 自己管理账号、登录验证码、hub 和对话同步；账号信息不经过 nanomuse.cn |
+| [2. 部署自己的中继](#_2-your-own-relay) | 在小型 VPS 或家用服务器上运行 Peacock Mythos Cloud | 自己管理账号、登录验证码、hub 和对话同步；账号信息不经过 nanomuse.cn |
 | [3. 为网页版部署自己的运行时](#_3-a-runtime-of-your-own-for-the-web-app) | 在 Docker 中运行 Python 运行时 | 在常开的电脑上运行网页版和执行设备操作的「手」 |
 
 ## 1. 不部署服务器，使用自己的 key {#_1-no-server-your-own-key}
@@ -16,7 +16,7 @@ nanoMuse 可以在你自己的设备上运行，使用时不一定要经过我�
 
 ## 2. 部署自己的中继 {#_2-your-own-relay}
 
-nanoMuse Cloud 是 nanomuse.cn 使用的中继服务。它提供邮箱或手机号登录，通过一个兼容 OpenAI 的接口提供账号可用的模型，还负责 hub、对话同步、`/app` 网页控制台和 `/app/admin/` 管理页。它由一个 Python 服务和一个 SQLite 数据库文件组成，代码在仓库的 [`cloud/`](../../cloud/README.md) 目录中，也可以部署到你自己的服务器上。
+Peacock Mythos Cloud 是 nanomuse.cn 使用的中继服务。它提供邮箱或手机号登录，通过一个兼容 OpenAI 的接口提供账号可用的模型，还负责 hub、对话同步、`/app` 网页控制台和 `/app/admin/` 管理页。它由一个 Python 服务和一个 SQLite 数据库文件组成，代码在仓库的 [`cloud/`](../../cloud/README.md) 目录中，也可以部署到你自己的服务器上。
 
 ### 准备条件 {#what-you-need}
 
@@ -28,7 +28,7 @@ nanoMuse Cloud 是 nanomuse.cn 使用的中继服务。它提供邮箱或手机�
 ### 用脚本部署 {#in-one-command}
 
 ```bash
-git clone https://github.com/nano-muse/nanoMuse.git && cd nanoMuse
+git clone https://github.com/nano-muse/nanoMuse.git && cd Peacock Mythos
 bash scripts/self-host.sh
 ```
 
@@ -65,19 +65,19 @@ bash scripts/self-host.sh --local --bind 0.0.0.0   # 同一网络里的手机也
 
 - **Android**（0.1.38）。点击登录表单下方的「使用其他服务器」，填写中继地址。「检查」会请求服务器的 `/healthz` 并显示版本；「使用这个服务器」会保存地址，重启 App 后仍然有效。在自己的网络之外必须使用 `https://`；私有地址允许使用明文 `http://`，包括 `10.x`、`172.16-31.x`、`192.168.x`、`localhost`，以及 `.local` 或 `.ts.net` 域名。设置 → 账号中会显示当前服务器；点击「更换」会先退出手机上的账号，见 [android.md](android.md)。
 - **iPhone / iPad**。登录页有相同入口，规则也相同。
-- **nanoMuse 桌面版**。中继地址由插件 cloud 配置项中的 `baseURL` 决定。桌面版配置目录是 `~/.nanomuse/desktop/profiles/nanomuse/`，Windows 上为 `%USERPROFILE%\.nanomuse\desktop\profiles\nanomuse\`；也可以通过 `NANOMUSE_DESKTOP_HOME` 更改目录。将以下内容加入其中的 `cordis.patch.yml`，然后重启应用：
+- **Peacock Mythos 桌面版**。中继地址由插件 cloud 配置项中的 `baseURL` 决定。桌面版配置目录是 `~/.nanomuse/desktop/profiles/nanomuse/`，Windows 上为 `%USERPROFILE%\.nanomuse\desktop\profiles\peacock-mythos\`；也可以通过 `PEACOCK_MYTHOS_DESKTOP_HOME` 更改目录。将以下内容加入其中的 `cordis.patch.yml`，然后重启应用：
 
   ```yaml
-  - id: nanomuse-cloud
-    name: dsh-nanomuse/cloud
+  - id: peacock-mythos-cloud
+    name: dsh-peacock-mythos/cloud
     config:
       baseURL: https://cloud.example.com
       deviceName: ''
       statePath: ''
   ```
 
-  也可以在应用启动环境中设置 `NANOMUSE_CLOUD_URL=https://cloud.example.com`，效果相同，无需改文件，见 [desktop.md](desktop.md)。
-- **终端运行时和托管的网页版**，即 `nanomuse …` 和仓库根目录 `docker-compose.yml` 启动的服务：在环境变量或 `.env` 中设置 `NANOMUSE_CLOUD_BASE_URL=https://cloud.example.com`，也可以修改 `config/config.toml` 的 `[cloud] base_url`，见 [configuration.md](configuration.md)。
+  也可以在应用启动环境中设置 `PEACOCK_MYTHOS_CLOUD_URL=https://cloud.example.com`，效果相同，无需改文件，见 [desktop.md](desktop.md)。
+- **终端运行时和托管的网页版**，即 `peacock-mythos …` 和仓库根目录 `docker-compose.yml` 启动的服务：在环境变量或 `.env` 中设置 `PEACOCK_MYTHOS_CLOUD_BASE_URL=https://cloud.example.com`，也可以修改 `config/config.toml` 的 `[cloud] base_url`，见 [configuration.md](configuration.md)。
 - **网页控制台**由中继自身的 `/app` 提供，地址为 `https://<your domain>/app/`，不需要另设服务器地址。
 
 你的中继发出的邀请链接会指向自己的控制台。这个地址由脚本设置的 `INVITE_URL` 决定，因此受邀朋友会进入你的中继。
@@ -85,7 +85,7 @@ bash scripts/self-host.sh --local --bind 0.0.0.0   # 同一网络里的手机也
 ### 更新 {#updating}
 
 ```bash
-cd nanoMuse && git pull
+cd Peacock Mythos && git pull
 bash scripts/self-host.sh        # Enter through the questions; secrets and accounts are kept
 # or: cd cloud && docker compose up -d --build
 ```
@@ -115,7 +115,7 @@ EOF
 
 Caddy 证书保存在 `caddy_data` 卷中；如果丢失，Caddy 会重新申请。
 
-定时备份脚本 `cloud/deploy/nanomuse-hk/backup.sh` 需要宿主机安装 Python 3 和
+定时备份脚本 `cloud/deploy/peacock-mythos-hk/backup.sh` 需要宿主机安装 Python 3 和
 `flock`。开始复制前，脚本会检查数据库和备份目录所在文件系统中普通用户可用的空间。
 每个文件系统至少需要数据库与 WAL 文件总大小的两倍，再留出 5 GiB 供服务继续运行。
 脚本不允许多个备份同时执行。空间不足时，任务会在复制和清理旧备份之前退出，并在
@@ -132,14 +132,14 @@ Caddy 证书保存在 `caddy_data` 卷中；如果丢失，Caddy 会重新申请
 手机 App 和桌面版都自带智能体，网页版则连接 Python 运行时。在 nanomuse.cn 上，每位访客都有自己的运行时容器。你也可以在自己的机器上用 Docker 运行它，然后通过任意浏览器打开随附的网页版：
 
 ```bash
-cp .env.example .env && $EDITOR .env      # a model key, NANOMUSE_SERVER_TOKEN; NANOMUSE_CLOUD_BASE_URL for your own relay
-nanomuse config init                      # or copy config/config.example.toml to config/config.toml
+cp .env.example .env && $EDITOR .env      # a model key, PEACOCK_MYTHOS_SERVER_TOKEN; PEACOCK_MYTHOS_CLOUD_BASE_URL for your own relay
+peacock-mythos config init                      # or copy config/config.example.toml to config/config.toml
 docker compose up -d app                  # the web app on http://<host>:8787, the URL with its token in the logs
 ```
 
-如果本地中继已经占用 8787 端口，请在启动网页版前，将 `NANOMUSE_RUNTIME_PORT=8788` 加入仓库根目录的 `.env`，然后用 8788 端口访问。这个设置只修改宿主机发布的端口，容器内仍监听 8787，见[部署](deployment.md#docker)。
+如果本地中继已经占用 8787 端口，请在启动网页版前，将 `PEACOCK_MYTHOS_RUNTIME_PORT=8788` 加入仓库根目录的 `.env`，然后用 8788 端口访问。这个设置只修改宿主机发布的端口，容器内仍监听 8787，见[部署](deployment.md#docker)。
 
-容器只能访问自己的数据卷和 `./workspace`，并且已移除 Linux capabilities（容器进程可使用的额外系统权限）。如何持续运行、使用 arm64 发布镜像，以及从外部网络访问，见[部署](deployment.md)。运行时像其他设备一样登录中继；设置 `NANOMUSE_CLOUD_BASE_URL` 后，就会使用第 2 节中的自建中继。登录后，手机可以通过 hub 把任务交给它，相当于把工作交给一台常开的电脑，见[每台设备](every-device.md)。
+容器只能访问自己的数据卷和 `./workspace`，并且已移除 Linux capabilities（容器进程可使用的额外系统权限）。如何持续运行、使用 arm64 发布镜像，以及从外部网络访问，见[部署](deployment.md)。运行时像其他设备一样登录中继；设置 `PEACOCK_MYTHOS_CLOUD_BASE_URL` 后，就会使用第 2 节中的自建中继。登录后，手机可以通过 hub 把任务交给它，相当于把工作交给一台常开的电脑，见[每台设备](every-device.md)。
 
 ### 同时启动中继和运行时 {#the-relay-and-the-runtime-in-one-command}
 
@@ -150,10 +150,10 @@ bash scripts/self-host.sh --local --with-runtime                # 中继在 8787
 bash scripts/self-host.sh --local --with-runtime --runtime-port 9000   # 网页版换个端口
 ```
 
-`config/config.toml` 不存在时，脚本会从示例创建该文件。容器启动需要这个文件；如果宿主机缺少它，Docker 会将同名目录挂载进去，随后报 *not a directory* 并启动失败。如果已经出现这种情况，请先检查该目录，确认它为空后运行 `sudo rmdir -- config/config.toml`，再执行部署脚本。脚本还会在仓库根目录 `.env` 中补充尚未设置的两项：`NANOMUSE_SERVER_TOKEN` 用来保持重启后的网页版链接不变，`NANOMUSE_CLOUD_BASE_URL=http://relay:8787` 用来指定中继。你已经设置的值不会被覆盖。中继自身的配置仍在 `cloud/.env`，请一起备份这两个文件。
+`config/config.toml` 不存在时，脚本会从示例创建该文件。容器启动需要这个文件；如果宿主机缺少它，Docker 会将同名目录挂载进去，随后报 *not a directory* 并启动失败。如果已经出现这种情况，请先检查该目录，确认它为空后运行 `sudo rmdir -- config/config.toml`，再执行部署脚本。脚本还会在仓库根目录 `.env` 中补充尚未设置的两项：`PEACOCK_MYTHOS_SERVER_TOKEN` 用来保持重启后的网页版链接不变，`PEACOCK_MYTHOS_CLOUD_BASE_URL=http://relay:8787` 用来指定中继。你已经设置的值不会被覆盖。中继自身的配置仍在 `cloud/.env`，请一起备份这两个文件。
 
 `http://relay:8787` 中的 `relay` 是中继容器在共享 Docker 网络中的名称。运行时通过这个内部地址连接，所以即使使用 `--local`、中继只向本机回环地址开放端口，运行时也能访问。中继配置了公网域名时，内部地址也能避免经公网域名绕回本机，而这种绕行原本需要路由器支持 hairpin NAT。你在运行时页面登录后，它便能使用账号的模型访问凭据：运行时将中继视为一个兼容 OpenAI 的服务商，消耗账号额度，无需在自己的 `.env` 中另填 key。
 
-更新时先运行 `git pull`，再执行同一条部署命令。脚本会重新构建两个镜像，保留中继的 `cloud/data` 和运行时的 `nanomuse-data` 卷。脚本不会删除这两处数据；但如果你在仓库根目录手动执行 `docker compose down -v`，仍会删除运行时的数据卷。
+更新时先运行 `git pull`，再执行同一条部署命令。脚本会重新构建两个镜像，保留中继的 `cloud/data` 和运行时的 `peacock-mythos-data` 卷。脚本不会删除这两处数据；但如果你在仓库根目录手动执行 `docker compose down -v`，仍会删除运行时的数据卷。
 
 运行时默认只监听回环地址，也就是仅允许本机访问；即使中继配置了域名，这一点也不变。中继的 Caddy TLS 配置不保护运行时的 HTTP 端口。远程访问时，请使用 SSH 隧道或 TLS 反向代理。显式设置 `--local --bind 0.0.0.0` 才会将两个端口都发布到局域网。运行时创建、加入中继网络或启动失败时，脚本会报错，已运行的中继会继续运行。

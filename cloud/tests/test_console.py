@@ -1,7 +1,7 @@
 """The console's files as the relay serves them (after 0.22): revalidated on every load, so a
 deploy reaches the next reload; the web console's error table knows every code the relay
 can answer a signed-in person with, in both languages; and the admin console (0.28: built
-from cloud/console with Vite, committed under nanomuse_cloud/console/admin) keeps its two
+from cloud/console with Vite, committed under peacock_mythos_cloud/console/admin) keeps its two
 locales in step, its copy plain, and reads routes the relay serves."""
 
 from __future__ import annotations
@@ -12,7 +12,7 @@ from pathlib import Path
 from test_accounts import make
 
 CLOUD = Path(__file__).resolve().parents[1]
-CONSOLE = CLOUD / "nanomuse_cloud" / "console"
+CONSOLE = CLOUD / "peacock_mythos_cloud" / "console"
 ADMIN_SRC = CLOUD / "console" / "src"
 LOCALES = ADMIN_SRC / "lib" / "locales.ts"
 
@@ -98,7 +98,7 @@ def test_web_console_copy_has_no_dashes_in_sentences():
         assert "—" not in line, f"app.js: an em dash in a sentence: {line.strip()[:80]}"
 
 
-# -- the admin console (0.28): cloud/console, built into nanomuse_cloud/console/admin ------------
+# -- the admin console (0.28): cloud/console, built into peacock_mythos_cloud/console/admin ------------
 
 
 def _locale_tables() -> tuple[str, str]:
@@ -146,7 +146,7 @@ def test_admin_console_copy_has_no_dashes_or_exclamation_marks():
 
 
 def test_admin_console_build_is_the_committed_one():
-    """The build lands under nanomuse_cloud/console/admin as exactly index.html, admin.js and
+    """The build lands under peacock_mythos_cloud/console/admin as exactly index.html, admin.js and
     admin.css under fixed names, and index.html loads them from /app/admin/ (the relay's
     mount); CI rebuilds and fails on a difference, so the committed files are the source's."""
     out = CONSOLE / "admin"
@@ -162,7 +162,7 @@ def test_admin_console_build_is_the_committed_one():
 def test_admin_console_reads_routes_the_relay_serves():
     """Every /v1/admin route the console's sources name has a handler in api.py, and the
     0.28 analytics routes are read by a page each."""
-    api = (CLOUD / "nanomuse_cloud" / "api.py").read_text(encoding="utf-8")
+    api = (CLOUD / "peacock_mythos_cloud" / "api.py").read_text(encoding="utf-8")
     served = set(re.findall(r'@app\.(?:get|post|put|delete)\("(/v1/admin[^"]*)"', api))
     served_prefixes = {s.split("{")[0].rstrip("/") for s in served}
     sources = "\n".join(p.read_text(encoding="utf-8") for p in ADMIN_SRC.rglob("*.ts*"))
@@ -192,7 +192,7 @@ def test_admin_console_names_every_event_kind_the_relay_writes():
     has one."""
     kinds: set[str] = set()
     for name in ("service.py", "api.py", "hub.py", "sync.py", "controls.py"):
-        text = (CLOUD / "nanomuse_cloud" / name).read_text(encoding="utf-8")
+        text = (CLOUD / "peacock_mythos_cloud" / name).read_text(encoding="utf-8")
         for call in re.findall(r"(?:add_event|\.note)\((.*?)\)", text, flags=re.S):
             kinds.update(re.findall(r'"([a-z_]+\.[a-z_.]+)"', call))
         kinds.update(re.findall(r'kind = "([a-z_]+\.[a-z_.]+)" if', text))

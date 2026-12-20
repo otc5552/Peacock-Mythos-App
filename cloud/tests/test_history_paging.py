@@ -4,7 +4,7 @@ import sqlite3
 
 import pytest
 
-from nanomuse_cloud.db import Database
+from peacock_mythos_cloud.db import Database
 
 
 @pytest.fixture

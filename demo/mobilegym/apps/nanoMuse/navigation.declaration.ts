@@ -3,7 +3,7 @@ import type { NavigationDeclaration } from './navigation.types';
 const MAIN_SCROLL = [{ name: 'main', direction: 'vertical', description: 'Main content' }] as const;
 
 export const NAVIGATION_DECLARATION = {
-  app: 'nanomuse',
+  app: 'peacock-mythos',
   routes: [
     {
       path: '/',
@@ -12,12 +12,12 @@ export const NAVIGATION_DECLARATION = {
       entryPoint: 'home',
       scrollContainers: MAIN_SCROLL,
       uiStates: [
-        { id: 'nanomuse.muse.base', search: {}, description: 'The nanoMuse app (chat, feed, goals…)' },
-        { id: 'nanomuse.muse.thread', search: { thread: '*' }, description: 'A specific chat' },
-        { id: 'nanomuse.muse.tab', search: { tab: '*' }, description: 'A specific tab' },
+        { id: 'peacock_mythos.muse.base', search: {}, description: 'The Peacock Mythos app (chat, feed, goals…)' },
+        { id: 'peacock_mythos.muse.thread', search: { thread: '*' }, description: 'A specific chat' },
+        { id: 'peacock_mythos.muse.tab', search: { tab: '*' }, description: 'A specific tab' },
       ],
       queryParams: { thread: 'string', tab: 'string' },
-      description: 'nanoMuse, full screen',
+      description: 'Peacock Mythos, full screen',
     },
     {
       path: '/setup',
@@ -25,7 +25,7 @@ export const NAVIGATION_DECLARATION = {
       params: {},
       entryPoint: 'none',
       scrollContainers: MAIN_SCROLL,
-      uiStates: [{ id: 'nanomuse.setup.base', search: {}, description: 'Connect to an nanoMuse server' }],
+      uiStates: [{ id: 'peacock_mythos.setup.base', search: {}, description: 'Connect to an Peacock Mythos server' }],
       queryParams: {},
       description: 'Server address and access token',
     },
@@ -39,7 +39,7 @@ export const NAVIGATION_DECLARATION = {
       searchParams: {},
       mode: 'replace',
       params: {},
-      label: 'Show nanoMuse',
+      label: 'Show Peacock Mythos',
       ui: { placement: 'none', icon: 'home', gesture: 'tap' },
     },
     {
@@ -50,7 +50,7 @@ export const NAVIGATION_DECLARATION = {
       searchParams: {},
       mode: 'push',
       params: {},
-      label: 'Change the server nanoMuse connects to',
+      label: 'Change the server Peacock Mythos connects to',
       ui: { placement: 'content', icon: 'settings', gesture: 'tap' },
     },
   ],

@@ -36,7 +36,7 @@ export function ChatScreen({ drafts }: { drafts: Map<string, string> }) {
   const [activityOpen, setActivityOpen] = useState(false);
   // the browser card being watched (or driven) full-screen
   const [browserView, setBrowserView] = useState<string | null>(null);
-  const name = profile?.name ?? "nanoMuse";
+  const name = profile?.name ?? "Peacock Mythos";
   // a chat addressed to another device: is that device still on the hub?
   const deviceOnline = thread?.device ? (state.hub?.devices.find((d) => d.id === thread.device)?.online ?? null) : null;
   // another device of the account is working on this chat (C9): the quiet line under its message
@@ -214,7 +214,7 @@ export function ChatScreen({ drafts }: { drafts: Map<string, string> }) {
   // the steps (tool chips) stay out of the chat unless asked for; everything else always shows
   const steps = useShowSteps();
   const shown = useMemo(() => (steps ? events : events.filter((e) => e.type !== "tool")), [events, steps]);
-  // *Use nanoMuse Cloud this time* under a failed turn of one's own model (see cloud-retry.ts)
+  // *Use Peacock Mythos Cloud this time* under a failed turn of one's own model (see cloud-retry.ts)
   const cloudRetryCtx = { signedIn: Boolean(state.hub?.account.signed_in), chatOnCloud: Boolean(state.settings?.llm.cloud), deviceChat: Boolean(thread?.device) };
   const cloudRetryFor = (i: number): (() => Promise<void>) | undefined => {
     const target = cloudRetryTarget(shown, i, cloudRetryCtx);
@@ -390,7 +390,7 @@ function EventView({
   onOpenFile: (path: string) => void;
   onOpenBrowser: (id: string) => void;
   files: readonly string[];
-  /** a failed turn's *Use nanoMuse Cloud this time*, when it applies */
+  /** a failed turn's *Use Peacock Mythos Cloud this time*, when it applies */
   onCloudRetry?: () => Promise<void>;
   /** the chat this list is of, and the reply the thumbs go under (none while a run is on) */
   thread?: string;
@@ -561,7 +561,7 @@ function AssistantBubble({
   files?: readonly string[];
   /** said aloud on a call rather than written */
   spoken?: boolean;
-  /** *Use nanoMuse Cloud this time*: the account's model this reply came from */
+  /** *Use Peacock Mythos Cloud this time*: the account's model this reply came from */
   modelUsed?: string;
   /** the lightest feedback: two thumbs under the newest reply, the mark kept on one voted on */
   thumbs?: { thread: string; eventId: string; vote: "up" | "down" | ""; newest: boolean };
@@ -610,7 +610,7 @@ function AssistantBubble({
             <span className="inline-block w-1.5 h-4 align-middle bg-accent/70 animate-pulse rounded-sm" />
           </div>
         )}
-        {modelUsed && !streaming && <div className="ml-1 text-[11px] text-muted">{t("Answered by nanoMuse Cloud this time ({model})", { model: modelUsed })}</div>}
+        {modelUsed && !streaming && <div className="ml-1 text-[11px] text-muted">{t("Answered by Peacock Mythos Cloud this time ({model})", { model: modelUsed })}</div>}
         {thumbs && !streaming && blocks.length > 0 && <Thumbs {...thumbs} />}
       </div>
     </div>
@@ -832,8 +832,8 @@ export function Composer({
   // the desktop's quick-chat shortcut: the window is up, the cursor goes here
   useEffect(() => {
     const focus = () => ref.current?.focus();
-    window.addEventListener("nanomuse:quick-chat", focus);
-    return () => window.removeEventListener("nanomuse:quick-chat", focus);
+    window.addEventListener("peacock-mythos:quick-chat", focus);
+    return () => window.removeEventListener("peacock-mythos:quick-chat", focus);
   }, []);
 
   const addFiles = (list: FileList | File[]) => {

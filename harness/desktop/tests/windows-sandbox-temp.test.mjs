@@ -10,7 +10,7 @@ function setup(overrides = {}) {
   const logs = [];
   const options = {
     platform: "win32", env: { TEMP: "D:\\Temp", TMP: "D:\\Temp", KEEP: "yes" },
-    inheritedRoot: "D:\\Temp", fallbackRoots: ["C:\\Users\\test\\AppData\\Local\\nanoMuse\\sandbox-temp"],
+    inheritedRoot: "D:\\Temp", fallbackRoots: ["C:\\Users\\test\\AppData\\Local\\Peacock Mythos\\sandbox-temp"],
     probe: async (...args) => { calls.push(args); return { ok: true }; },
     log: (line) => logs.push(line), ...overrides,
   };
@@ -65,13 +65,13 @@ test("relative paths are refused and duplicate Windows paths are not probed agai
 });
 
 test("the probe labels only a fresh empty child and removes it after success or failure", async (t) => {
-  const root = await mkdtemp(join(tmpdir(), "nanomuse-temp-test-"));
+  const root = await mkdtemp(join(tmpdir(), "peacock-mythos-temp-test-"));
   t.after(() => rm(root, { recursive: true, force: true }));
   await writeFile(join(root, "untouched.txt"), "keep");
   for (const denied of [false, true]) {
     const result = await probeWindowsSandboxTemp(root, false, async (directory) => {
       assert.notEqual(directory, root);
-      assert.equal(directory.startsWith(join(root, "nanomuse-acl-probe-")), true);
+      assert.equal(directory.startsWith(join(root, "peacock-mythos-acl-probe-")), true);
       assert.deepEqual(await readdir(directory), []);
       if (denied) throw Object.assign(new Error("label denied"), { code: 5 });
     });
@@ -81,7 +81,7 @@ test("the probe labels only a fresh empty child and removes it after success or 
 });
 
 test("an absent inherited root is not created, but a fallback root can be created", async (t) => {
-  const root = await mkdtemp(join(tmpdir(), "nanomuse-temp-test-"));
+  const root = await mkdtemp(join(tmpdir(), "peacock-mythos-temp-test-"));
   t.after(() => rm(root, { recursive: true, force: true }));
   const absent = join(root, "app", "temp");
   assert.deepEqual(await probeWindowsSandboxTemp(absent, false, async () => {}), { ok: false, stage: "create", code: "ENOENT" });
@@ -90,7 +90,7 @@ test("an absent inherited root is not created, but a fallback root can be create
 });
 
 test("a probe that cannot be cleaned is rejected, preserving the original label error", async (t) => {
-  const root = await mkdtemp(join(tmpdir(), "nanomuse-temp-test-"));
+  const root = await mkdtemp(join(tmpdir(), "peacock-mythos-temp-test-"));
   t.after(() => rm(root, { recursive: true, force: true }));
   for (const denied of [false, true]) {
     const result = await probeWindowsSandboxTemp(root, false, async (directory) => {
@@ -108,7 +108,7 @@ test("a probe that cannot be cleaned is rejected, preserving the original label 
 });
 
 test("Windows can label and clean a real temporary probe", { skip: process.platform !== "win32" }, async (t) => {
-  const root = await mkdtemp(join(tmpdir(), "nanomuse-temp-native-"));
+  const root = await mkdtemp(join(tmpdir(), "peacock-mythos-temp-native-"));
   t.after(() => rm(root, { recursive: true, force: true }));
   assert.deepEqual(await probeWindowsSandboxTemp(root, false), { ok: true });
   assert.deepEqual(await readdir(root), []);

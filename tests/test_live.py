@@ -1,6 +1,6 @@
-"""Live smoke test against the configured model (skipped unless NANOMUSE_LIVE=1).
+"""Live smoke test against the configured model (skipped unless PEACOCK_MYTHOS_LIVE=1).
 
-NANOMUSE_LIVE=1 NANOMUSE_CONFIG=config/config.toml pytest -m live -s
+PEACOCK_MYTHOS_LIVE=1 PEACOCK_MYTHOS_CONFIG=config/config.toml pytest -m live -s
 """
 
 from __future__ import annotations
@@ -9,14 +9,14 @@ import os
 
 import pytest
 
-from nanomuse.app import NanoMuseApp
-from nanomuse.config import load_settings
-from nanomuse.ui import HeadlessUI
+from peacock_mythos.app import NanoMuseApp
+from peacock_mythos.config import load_settings
+from peacock_mythos.ui import HeadlessUI
 
 pytestmark = pytest.mark.live
 
 
-@pytest.mark.skipif(os.environ.get("NANOMUSE_LIVE") != "1", reason="set NANOMUSE_LIVE=1 to run")
+@pytest.mark.skipif(os.environ.get("PEACOCK_MYTHOS_LIVE") != "1", reason="set PEACOCK_MYTHOS_LIVE=1 to run")
 async def test_live_tool_use(tmp_path):
     settings = load_settings()
     settings.data_dir = tmp_path / "data"

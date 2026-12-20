@@ -16,7 +16,7 @@ test("mouse releases survive failures, restarts and shutdown during gestures", (
     return t.skip("Swift compiler unavailable");
   }
   assert.equal(available.status, 0, String(available.error ?? available.stderr));
-  const dir = mkdtempSync(join(tmpdir(), "nanomuse-mouse-test-"));
+  const dir = mkdtempSync(join(tmpdir(), "peacock-mythos-mouse-test-"));
   try {
     const binary = join(dir, "mouse-test");
     const compile = spawnSync("swiftc", [

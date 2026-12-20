@@ -81,11 +81,11 @@ def main() -> int:
     args.out.mkdir(parents=True, exist_ok=True)
     httpd, port = serve(SITE)
     try:
-        with tempfile.TemporaryDirectory(prefix="nanomuse-promo-") as tmp:
+        with tempfile.TemporaryDirectory(prefix="peacock-mythos-promo-") as tmp:
             frames = Path(tmp)
             print(f"rendering at {args.fps} fps, scale {args.scale} …")
             total, duration = asyncio.run(render_frames(port, frames, args.fps, args.scale))
-            mp4 = args.out / "nanomuse-promo.mp4"
+            mp4 = args.out / "peacock-mythos-promo.mp4"
             subprocess.run(
                 [
                     "ffmpeg", "-y", "-loglevel", "error",
@@ -96,7 +96,7 @@ def main() -> int:
                 ],
                 check=True,
             )
-            poster = args.out / "nanomuse-promo-poster.jpg"
+            poster = args.out / "peacock-mythos-promo-poster.jpg"
             subprocess.run(
                 ["ffmpeg", "-y", "-loglevel", "error", "-i", str(frames / "poster.png"), "-q:v", "3", str(poster)],
                 check=True,

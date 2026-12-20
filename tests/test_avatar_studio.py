@@ -14,8 +14,8 @@ import pytest
 from fastapi.testclient import TestClient
 from PIL import Image
 
-from nanomuse.avatar import studio as studio_mod
-from nanomuse.avatar.studio import (
+from peacock_mythos.avatar import studio as studio_mod
+from peacock_mythos.avatar.studio import (
     CLIP_MOODS,
     PICTURES_PER_FACE,
     Endpoint,
@@ -24,10 +24,10 @@ from nanomuse.avatar.studio import (
     parse_choice,
     parse_request,
 )
-from nanomuse.config import Settings
-from nanomuse.llm import MockLLM
-from nanomuse.server import create_app
-from nanomuse.server.service import MuseService
+from peacock_mythos.config import Settings
+from peacock_mythos.llm import MockLLM
+from peacock_mythos.server import create_app
+from peacock_mythos.server.service import MuseService
 
 
 @pytest.mark.parametrize(
@@ -395,7 +395,7 @@ def test_video_host_is_the_root_of_the_model_url(base: str, host: str) -> None:
         base_url=base,
         api_key="k",
         image_model="i",
-        cloud="nanomuse" in base,
+        cloud="peacock-mythos" in base,
         video_model="wan2.2-i2v-flash",
     )
     assert ep.video_host == host and ep.clips
@@ -421,14 +421,14 @@ def test_hosted_media_uses_current_menu_without_submitting_voice_free_avatar_cli
     service.settings.llm.image_model = "qwen-image-3.0"
     service.settings.llm.video_model = "wan2.2-i2v-flash"
     service.hub.models = [
-        {"id": "qwen-image-3.0", "nanomuse": {"kind": "image"}},
-        {"id": "wan2.2-i2v-flash", "nanomuse": {"kind": "video"}},
+        {"id": "qwen-image-3.0", "peacock-mythos": {"kind": "image"}},
+        {"id": "wan2.2-i2v-flash", "peacock-mythos": {"kind": "video"}},
     ]
     assert service.avatar.endpoint() is None
     service.hub.models.extend(
         [
-            {"id": "musesteamer-air-image", "nanomuse": {"kind": "image"}},
-            {"id": "ernie-wizshot-me", "nanomuse": {"kind": "video"}},
+            {"id": "musesteamer-air-image", "peacock-mythos": {"kind": "image"}},
+            {"id": "ernie-wizshot-me", "peacock-mythos": {"kind": "video"}},
         ]
     )
     ep = service.avatar.endpoint()

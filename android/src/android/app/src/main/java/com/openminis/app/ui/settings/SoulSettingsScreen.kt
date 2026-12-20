@@ -237,7 +237,7 @@ fun SoulSettingsScreen(onBack: () -> Unit) {
             // (long) prompt editor to the bottom.
             MinisTextButton(
                 onClick = save,
-                enabled = loaded && isDirty, // nanoMuse: warn on long SOUL.md without blocking save
+                enabled = loaded && isDirty, // Peacock Mythos: warn on long SOUL.md without blocking save
             ) { Text(stringResource(R.string.soul_save)) }
         },
     ) {
@@ -304,7 +304,7 @@ fun SoulSettingsScreen(onBack: () -> Unit) {
                 }
                 Column(modifier = Modifier.padding(start = 4.dp)) {
                     Text(
-                        text = name.ifBlank { "nanoMuse" },
+                        text = name.ifBlank { "Peacock Mythos" },
                         fontSize = 17.sp,
                         fontWeight = FontWeight.SemiBold,
                         color = MaterialTheme.colorScheme.onSurface,

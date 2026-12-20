@@ -10,10 +10,10 @@ from test_hub import PHONE, sign_in, tc, wait_for
 from test_hub import hub_server as hub_server_fixture
 from test_hub import relay as relay_fixture
 
-from nanomuse.cloud import CloudClient
-from nanomuse.hub.client import HubClient, IncomingCall
-from nanomuse.hub.turns import LiveTurn
-from nanomuse.schema import LLMResponse
+from peacock_mythos.cloud import CloudClient
+from peacock_mythos.hub.client import HubClient, IncomingCall
+from peacock_mythos.hub.turns import LiveTurn
+from peacock_mythos.schema import LLMResponse
 
 hub_server = hub_server_fixture
 relay = relay_fixture
@@ -108,7 +108,7 @@ def test_deleting_accepted_chat_does_not_recreate_and_execute_it(
 def test_failed_session_save_cannot_silently_restore_old_context(
     persistent_server, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    from nanomuse.agent.core import MuseAgent
+    from peacock_mythos.agent.core import MuseAgent
 
     client, service, llm, relay = persistent_server
     args = turn_args()
@@ -299,7 +299,7 @@ def test_worker_is_settled_before_ownership_is_released(
 
     monkeypatch.setattr(llm, "ask", wait_for_cancel)
     if cause == "timeout":
-        monkeypatch.setattr("nanomuse.hub.service.TASK_TIMEOUT_S", 0.1)
+        monkeypatch.setattr("peacock_mythos.hub.service.TASK_TIMEOUT_S", 0.1)
     args = turn_args()
     wire.call_runtime("task", args, "running")
     assert entered.wait(3)
@@ -324,7 +324,7 @@ def test_double_storage_failure_never_restores_old_context(
 ) -> None:
     import sqlite3
 
-    from nanomuse.agent.core import MuseAgent
+    from peacock_mythos.agent.core import MuseAgent
 
     client, service, llm, wire = persistent_server
     args = turn_args()
@@ -473,7 +473,7 @@ def test_stop_before_followup_starts_keeps_previous_context(
 def test_other_endpoint_invalidation_cannot_be_overwritten_by_late_result(
     persistent_server, monkeypatch: pytest.MonkeyPatch, phase: str
 ) -> None:
-    from nanomuse.hub.turns import TurnEndpoint
+    from peacock_mythos.hub.turns import TurnEndpoint
 
     client, service, llm, wire = persistent_server
     entered, release = threading.Event(), threading.Event()

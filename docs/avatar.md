@@ -3,7 +3,7 @@
 The agent's face is the bundled dragon until you ask for another; inspiration cards do
 not change that default. On the phone since
 0.1.20 and, from 0.1.23, on the web app and the desktop through the runtime
-(`nanomuse/avatar/studio.py`), the studio draws one from a description, in the chat:
+(`peacock_mythos/avatar/studio.py`), the studio draws one from a description, in the chat:
 
 1. **Ask.** In the chat: 「换个形象：一只戴圆眼镜的橘猫」, "new avatar: a robot owl",
    "change your avatar to a small fox with a scarf". Or on the studio screen (the pen on
@@ -74,7 +74,7 @@ use them), `POST /api/avatar/moods` draws the poses and clips of the worn face a
 of finished sessions are cleared after a day; faces stay in the workspace as long as the
 profile, or you, want them.
 
-With a nanoMuse Cloud account the face follows you to every device ([docs/cloud.md](cloud.md)):
+With a Peacock Mythos Cloud account the face follows you to every device ([docs/cloud.md](cloud.md)):
 the stills go to the relay once, the other devices wear them from `avatar/sync-<hash>/`
 with the description and style in their `face.json`, and a device keeps the face it drew,
 clips and all, when the account's pictures are the ones it already wears.
@@ -100,7 +100,7 @@ desktop where the system has the decoder, and its preview refuses a clip it cann
 takes H.264 only today). A longer or larger clip, or another format, is refused with a sentence
 that states the limits; nothing is trimmed or re-encoded, and the sound is never played.
 
-The clip stays on the device that chose it. It is not uploaded to nanoMuse Cloud and does not
+The clip stays on the device that chose it. It is not uploaded to Peacock Mythos Cloud and does not
 sync to your other devices, unlike the stills of a studio face; each device chooses its own.
 On Android it lives under `minis-global/nanomuse/avatar/own-clip.mp4` with its first frame
 beside it as `own-clip.png`, filed with the signed-in account's other files; on iOS under the
