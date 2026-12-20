@@ -3,7 +3,7 @@ import { readFileSync } from "node:fs";
 import test from "node:test";
 import vm from "node:vm";
 
-const assets = ["android/app/src/main/assets/nanomuse", "ios/PeacockMythos/Resources"];
+const assets = ["android/app/src/main/assets/peacock_mythos", "ios/NanoMuse/Resources"];
 const copies = assets.map((dir) =>
   readFileSync(new URL("../../" + dir + "/public-watches.js", import.meta.url), "utf8"),
 );
