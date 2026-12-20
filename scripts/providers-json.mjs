@@ -39,8 +39,8 @@ const root = resolve(dirname(fileURLToPath(import.meta.url)), '..')
 const source = resolve(root, 'peacock_mythos/llm/providers.json')
 const targets = [
   resolve(root, 'harness/dsh-peacock-mythos/assets/providers.json'),
-  resolve(root, 'android/src/android/app/src/main/assets/nanomuse/providers.json'),
-  resolve(root, 'android/src/ios/PeacockMythos/Resources/providers.json'),
+  resolve(root, 'android/src/android/app/src/main/assets/peacock_mythos/providers.json'),
+  resolve(root, 'android/src/ios/NanoMuse/Resources/providers.json'),
   // the relay builds the "ways on" guidance from the same facts (cloud/peacock_mythos_cloud/providers.py)
   resolve(root, 'cloud/peacock_mythos_cloud/providers.json'),
 ]

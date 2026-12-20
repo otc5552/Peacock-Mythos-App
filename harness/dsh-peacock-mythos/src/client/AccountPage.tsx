@@ -3,7 +3,7 @@
  * when it runs low (your own key, an invitation — and a star, once), the invite code, what was
  * used by kind and by model, the password, every device holding a key, the account's own
  * timeline, and the way out (this device, every device, the account itself). Everything here
- * is read from the relay through the host's pass-through routes (`/nanomuse/cloud/me`,
+ * is read from the relay through the host's pass-through routes (`/peacock_mythos/cloud/me`,
  * `/sessions`, `/account-events`, `/password`, …); nothing of it is kept on the computer.
  */
 import { Button, Input } from '@deepseek-ai/dsh-client-ui-primitives'

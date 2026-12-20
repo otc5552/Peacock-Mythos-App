@@ -7,7 +7,7 @@ const root = new URL('../', import.meta.url)
 const source = readFileSync(new URL('peacock_mythos/skills/builtin/skill-creator/SKILL.md', root))
 const targets = [
   'harness/dsh-peacock-mythos/assets/skill-creator.md',
-  'android/src/android/app/src/main/assets/nanomuse/skill-creator.md',
+  'android/src/android/app/src/main/assets/peacock_mythos/skill-creator.md',
 ]
 for (const target of targets) {
   const path = fileURLToPath(new URL(target, root))

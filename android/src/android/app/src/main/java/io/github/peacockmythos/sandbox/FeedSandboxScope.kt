@@ -17,7 +17,7 @@ import java.nio.file.StandardCopyOption
 object FeedSandboxScope {
     const val LINUX_ROOT = "/var/minis/feed"
 
-    private const val SOURCE_RELATIVE = "minis-global/nanomuse/feed"
+    private const val SOURCE_RELATIVE = "minis-global/peacock_mythos/feed"
     private const val MIRROR_RELATIVE = "feed-sandbox-scopes"
     private val DAY_NAME = Regex("^\\d{4}-\\d{2}-\\d{2}$")
     private val POST_NAME = Regex("^\\d{2}\\.md$")

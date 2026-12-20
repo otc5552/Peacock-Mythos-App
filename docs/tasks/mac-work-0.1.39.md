@@ -38,7 +38,7 @@ build 39，中继 0.20.0。下一版 0.1.39 由 L 统一发布；**你不改任�
 仓库约定里和你最相关的几条（全文在 AGENTS.md）：
 
 - **两棵树两套规矩。** `android/` 是上游 OpenMinis 子树，要保持可拉取：新代码放新文件
-  （iOS 放 `android/src/ios/PeacockMythos/*.swift`），改上游文件时每处带一行 `// Peacock Mythos:` 注释，
+  （iOS 放 `android/src/ios/NanoMuse/*.swift`），改上游文件时每处带一行 `// Peacock Mythos:` 注释，
   一处一改；不要改 Kotlin 包名、Gradle namespace、沙盒路径、Xcode 工程结构；品牌替换只走
   `scripts/rebrand.py`（改脚本，不改结果）。
 - **每个字符串进每个语言。** 用户可见的字符串先英文、再简体中文、再该文件已有的全部语言：
@@ -90,7 +90,7 @@ bash mac/computer-use/build.sh                       # → mac/computer-use/buil
   （x64 同名 `-mac-x64.dmg`），**先用它复现维护者看到的现象，再用源码构建修**。
 
 数据目录 `~/.nanomuse/desktop`（`PEACOCK_MYTHOS_DESKTOP_HOME` 可改）：`desktop.log` 是壳和 Host 的日志
-（菜单里有 *Open log folder*），`profiles/nanomuse/cordis.patch.yml` 是账号写入的提供方配置，
+（菜单里有 *Open log folder*），`profiles/peacock_mythos/cordis.patch.yml` 是账号写入的提供方配置，
 `peacock_mythos/hands.json` 是手用的模型。从头开始：`mv ~/.nanomuse/desktop ~/.nanomuse/desktop.bak`。
 
 权限相关的系统命令：`tccutil reset ScreenCapture io.github.peacockmythos.desktop.computer-use`、
@@ -215,7 +215,7 @@ TestFlight 上 build 8 = 0.1.37，build 9 = 0.1.38（2026-10-05 上传）。先�
 
 ### B.3 嫌疑（按可能性）
 
-0.1.38 在 iOS 上新加/改的东西都在 `android/src/ios/PeacockMythos/`（上游文件里的改动都带
+0.1.38 在 iOS 上新加/改的东西都在 `android/src/ios/NanoMuse/`（上游文件里的改动都带
 `// Peacock Mythos:`）：
 
 1. **首次拉取写入的数据让启动时的加载崩了。** 0.1.38 的同步契约 C9：登录后第一次拉

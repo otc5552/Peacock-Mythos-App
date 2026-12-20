@@ -43,7 +43,7 @@ jobs:
         id: meta
         uses: docker/metadata-action@dc802804100637a589fabce1cb79ff13a1411302 # v6.2.0
         with:
-          images: ghcr.io/${{ github.repository_owner }}/nanomuse
+          images: ghcr.io/${{ github.repository_owner }}/peacock-mythos
           # lower-case is required by GHCR; the owner is nano-muse
           flavor: latest=false
           tags: |
@@ -76,7 +76,7 @@ jobs:
         id: meta_browser
         uses: docker/metadata-action@dc802804100637a589fabce1cb79ff13a1411302 # v6.2.0
         with:
-          images: ghcr.io/${{ github.repository_owner }}/nanomuse
+          images: ghcr.io/${{ github.repository_owner }}/peacock-mythos
           flavor: |
             latest=false
             suffix=-browser

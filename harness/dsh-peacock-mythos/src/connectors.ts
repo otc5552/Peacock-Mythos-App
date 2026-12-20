@@ -16,7 +16,7 @@
  * - **Any other** Streamable HTTP server by URL, and the MCP registry's listing
  *   searched from the page.
  *
- * Tokens and keys live in `$DSH_HOME/nanomuse/connectors.json` (mode 0600) and
+ * Tokens and keys live in `$DSH_HOME/peacock_mythos/connectors.json` (mode 0600) and
  * nowhere else: the agent's MCP client (the preset row `dsh-peacock-mythos/connectors-tools`
  * mounts one `@deepseek-ai/dsh-mcp-client` per connection) talks to a loopback
  * proxy of this service, which adds the credential on the way out, refreshes an
@@ -39,7 +39,7 @@ import { hasUserinfo, USERINFO_TEXT } from './providers.ts'
 import { RelayError } from './relay.ts'
 import { resourceSession } from './context-resource.ts'
 
-export const API_PREFIX = '/nanomuse/connectors'
+export const API_PREFIX = '/peacock_mythos/connectors'
 /** The loopback port tried first (so OAuth clients registered once keep their redirect URI); any free one otherwise. */
 const PROXY_PORT = 38417
 const FLOW_TTL_MS = 10 * 60_000
@@ -239,7 +239,7 @@ export default class NanomuseConnectors extends Service {
       transport: 'streamable-http',
       serverName: connection.serverName,
       url: `http://127.0.0.1:${this.port}/c/${connection.id}/mcp`,
-      headers: { 'x-nanomuse-proxy': this.secret },
+      headers: { 'x-peacockmythos-proxy': this.secret },
       toolCallTimeoutMs: 120_000,
       failOnStartupError: false,
     }
@@ -617,7 +617,7 @@ export default class NanomuseConnectors extends Service {
 
   /** One MCP request on to the service, with the credential; `tools/list` and `tools/call` see the switches. */
   private async proxy(id: string, req: IncomingMessage, res: ServerResponse): Promise<void> {
-    const given = String(req.headers['x-nanomuse-proxy'] ?? '')
+    const given = String(req.headers['x-peacockmythos-proxy'] ?? '')
     if (given.length !== this.secret.length || !timingSafeEqual(Buffer.from(given), Buffer.from(this.secret))) {
       res.writeHead(403, { 'content-type': 'text/plain' }).end('Peacock Mythos: not for you')
       return

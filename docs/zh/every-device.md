@@ -66,11 +66,11 @@ you, on the phone ──"编译一下项目，把日志发我"──▶ phone's 
 
 设置 → 数据控制 →「在我的设备之间同步对话」默认开启。关闭会删除中继上该账号的同步存储，其他设备的开关也会关闭。「删除已同步的对话」只清空数据，不改变开关。手机和网页版将本地聊天映射到对话 id，直接将其他设备的修改应用到聊天列表。
 
-**桌面版的同步实现**。 dsh 插件将远端轮次按会话保存在 `$DSH_HOME/nanomuse/sync-remote.json`。dsh 会话日志只允许智能体循环追加，在轮次之外写入既不安全也不会显示。`client/RemoteBubbles.ts` 将远端气泡按时间插入本机消息之间；下一步执行前，用 `agent.inject` 将新内容作为上下文备注交给模型。备注不是日志记录，也不会再次上传。下载的旁聊会立即建立 dsh 会话并列入「旁聊」，即使本机尚未执行过轮次。主要聊天使用账号主对话对应的会话，账号已有主对话时，首次引导也在其中进行。即使缓存的对话记录被清空，持久化映射仍能接收最终回复，然后才推进同步游标，避免跳过回答。
+**桌面版的同步实现**。 dsh 插件将远端轮次按会话保存在 `$DSH_HOME/peacock_mythos/sync-remote.json`。dsh 会话日志只允许智能体循环追加，在轮次之外写入既不安全也不会显示。`client/RemoteBubbles.ts` 将远端气泡按时间插入本机消息之间；下一步执行前，用 `agent.inject` 将新内容作为上下文备注交给模型。备注不是日志记录，也不会再次上传。下载的旁聊会立即建立 dsh 会话并列入「旁聊」，即使本机尚未执行过轮次。主要聊天使用账号主对话对应的会话，账号已有主对话时，首次引导也在其中进行。即使缓存的对话记录被清空，持久化映射仍能接收最终回复，然后才推进同步游标，避免跳过回答。
 
 harness 不提供删除，日志也不擦除内容：远端删除的消息在本机隐藏，远端删除的聊天在本机归档。0.1.38 起，插件独立保存「同时同步旁聊」设置，默认关闭。关闭时，本机旁聊不进入上传列表，也不读取上传；即使收到旁聊记录也不建立会话。插件向中继请求 `scope=main`，首次获取和开启旁聊同步时先取最新部分。hub 的 `working` 消息将远端状态显示在其最后一条气泡下；中继 0.31 提供 `state`、`detail` 时，显示步骤或等待确认。收到回答、`working: false` 或十分钟后清除。远端记录不写入会话日志，所以 harness 不会把它误判为未完成轮次。Host 在会话变化时只读一次日志，将标题、消息行和提示位置缓存到下一个会话事件，并将密集 `sync` 通知合并为每秒一次获取，避免大账号空闲时反复占用聊天资源。
 
-代码位置：运行时 [`peacock_mythos/sync/`](../../nanomuse/sync/) 的 `ConversationSync`，接口 `/api/sync/*` 见 [app.md](app.md#api)；网页的 `SyncControls` 及 `web/src/` 消息来源说明；插件的 `src/sync.ts`、`client/RemoteBubbles.ts`、`tests/sync.test.mjs`；中继的 [`cloud/peacock_mythos_cloud/sync.py`](../../cloud/peacock_mythos_cloud/sync.py)。
+代码位置：运行时 [`peacock_mythos/sync/`](../../peacock_mythos/sync/) 的 `ConversationSync`，接口 `/api/sync/*` 见 [app.md](app.md#api)；网页的 `SyncControls` 及 `web/src/` 消息来源说明；插件的 `src/sync.ts`、`client/RemoteBubbles.ts`、`tests/sync.test.mjs`；中继的 [`cloud/peacock_mythos_cloud/sync.py`](../../cloud/peacock_mythos_cloud/sync.py)。
 
 **将任务发给其他设备**。 默认任务在当前输入设备执行。单条消息要交给其他设备时，以 `@` 加 hub 列表中的名字开头，例如 `@Desk compile the project and send me the log`，支持不分大小写的前缀匹配。输入框会提示设备名，发送时删除正文中的提及，气泡显示「发给 Desk」。本轮前会加入备注，要求本机智能体通过 `delegate`，手机上通过 `peacock-mythos-pc task … --on`，交给目标设备并报告结果。「设备」页的「交给这台设备」相同。iPhone 没有 delegate 工具，因此提及会直接通过 hub 的 `task` 发送，回答作为聊天一轮显示，且只匹配在线设备。电脑，包括桌面版和运行时，只要在线便可作为目标，其 hub 连接持续保持；Android、iPhone 只在 App 打开时可接收，因为连接位于 App 内，不在后台保持。网页和桌面版仍允许选择离线目标，但会返回 `device_offline`。网页控制台不能作为执行目标。替其他设备执行的会话只存于执行设备，不同步。
 

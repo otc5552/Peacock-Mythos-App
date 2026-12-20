@@ -2,7 +2,7 @@
 # Build "Peacock Mythos Computer Use.app" — the helper that holds the hands' macOS permissions
 # (Sources/main.swift says what it does; docs/desktop.md "macOS permissions" says why).
 #
-#   harness/desktop/mac/computer-use/build.sh            → build/nanoMuse Computer Use.app
+#   harness/desktop/mac/computer-use/build.sh            → build/Peacock Mythos Computer Use.app
 #
 # Plain swiftc, no Xcode project: one binary per architecture (arm64 and x86_64, or ARCHS
 # to pick), joined with lipo; the frameworks (AppKit, Network, CoreGraphics, ScreenCaptureKit)

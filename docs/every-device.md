@@ -154,7 +154,7 @@ every other device's switch follows. *Delete synced conversations* empties the
 store and keeps the switch. The phone and the web app map each local chat to a
 conversation id and apply the other devices' changes straight into their chat
 lists. **Peacock Mythos Desktop (the dsh plugin)** keeps another device's turns in
-its own store (`$DSH_HOME/nanomuse/sync-remote.json`, by session; a dsh session
+its own store (`$DSH_HOME/peacock_mythos/sync-remote.json`, by session; a dsh session
 log is append-only and owned by its agent loop, and a row written into it
 outside a turn is neither shown nor safe), shows them in the browser as the
 other device's bubbles (`client/RemoteBubbles.ts`), placed by time among the
@@ -179,7 +179,7 @@ session log, so the harness cannot take one for an unfinished turn. The host
 reads a session's log once per change (title, lines and prompt positions are
 kept until the session's next event) and turns a burst of `sync` frames into
 one pull a second, so a big account costs the chat nothing while idle.
-Code: the runtime's [`peacock_mythos/sync/`](../nanomuse/sync/)
+Code: the runtime's [`peacock_mythos/sync/`](../peacock_mythos/sync/)
 (`ConversationSync`, `/api/sync/*` in [app.md](app.md#api)), the web app's
 `SyncControls` and the message captions in `web/src/`, the plugin's
 `src/sync.ts`, `client/RemoteBubbles.ts` and `tests/sync.test.mjs`, the relay's

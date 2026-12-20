@@ -33,12 +33,12 @@ _MAX_INDEX = 1_000_000_000
 
 #: the header names (lower case, as Starlette hands them) and the body fields, in order
 HEADERS = {
-    "run": "x-nanomuse-run",
-    "turn": "x-nanomuse-turn",
-    "step": "x-nanomuse-step",
-    "trajectory": "x-nanomuse-trajectory",
-    "trajectory_step": "x-nanomuse-trajectory-step",
-    "platform": "x-nanomuse-platform",
+    "run": "x-peacockmythos-run",
+    "turn": "x-peacockmythos-turn",
+    "step": "x-peacockmythos-step",
+    "trajectory": "x-peacockmythos-trajectory",
+    "trajectory_step": "x-peacockmythos-trajectory-step",
+    "platform": "x-peacockmythos-platform",
 }
 FIELDS = tuple(HEADERS)
 

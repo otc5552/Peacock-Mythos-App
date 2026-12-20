@@ -26,7 +26,7 @@ export interface SkillCatalog {
 }
 
 async function skillsCall<T>(path: string, body?: unknown): Promise<T> {
-  const response = await fetch(`/nanomuse/skills/${path}`, {
+  const response = await fetch(`/peacock_mythos/skills/${path}`, {
     method: body === undefined ? 'GET' : 'POST',
     headers: { 'content-type': 'application/json', 'x-nanomuse': '1' },
     ...(body === undefined ? {} : { body: JSON.stringify(body) }),

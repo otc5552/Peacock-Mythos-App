@@ -119,7 +119,7 @@ def from_headers(headers: Mapping[str, str], peer_host: str | None, trusted: Tru
         ip=ip[:64],
         ua=(headers.get("user-agent") or "")[:UA_MAX],
         lang=(headers.get("accept-language") or "")[:LANG_MAX],
-        platform_hint=platform_claim(headers.get("x-nanomuse-platform")),
+        platform_hint=platform_claim(headers.get("x-peacockmythos-platform")),
     )
 
 

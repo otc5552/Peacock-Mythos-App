@@ -131,7 +131,7 @@ console.log(`GET / → ${noToken}; with the token → ${withToken}`);
 const cookie = (entry.headers.getSetCookie?.() ?? []).map((c) => c.split(";")[0]).join("; ");
 const origin = new URL(url).origin;
 const ours = {};
-for (const route of ["/nanomuse/cloud/status", "/nanomuse/rooms/state"]) {
+for (const route of ["/peacock_mythos/cloud/status", "/peacock_mythos/rooms/state"]) {
   const res = await fetch(origin + route, { headers: { cookie, "x-nanomuse": "1", "sec-fetch-site": "same-origin" } });
   ours[route] = res.status;
   if (res.status === 200) {
@@ -165,7 +165,7 @@ let skillsPassed = false;
 let skillsStage = "management catalog";
 try {
   const headers = { cookie, origin, "x-nanomuse": "1", "sec-fetch-site": "same-origin", "content-type": "application/json" };
-  const catalogResponse = await fetch(origin + "/nanomuse/skills/catalog", { headers });
+  const catalogResponse = await fetch(origin + "/peacock_mythos/skills/catalog", { headers });
   skillsStage = `management catalog: HTTP ${catalogResponse.status}, JSON ${catalogResponse.headers.get("content-type")?.includes("application/json") === true}`;
   const catalog = await catalogResponse.json();
   const skillName = "peacock-mythos-desktop";
@@ -183,7 +183,7 @@ try {
   if (catalog.managed === true && catalog.skills?.some((skill) => skill.name === skillName) && await visible()) {
     skillsPassed = true;
     for (const disabled of [true, false]) {
-      const saved = await fetch(origin + "/nanomuse/skills/toggle", {
+      const saved = await fetch(origin + "/peacock_mythos/skills/toggle", {
         method: "POST", headers, body: JSON.stringify({ name: skillName, scope: "global", disabled }),
       });
       if (!saved.ok) { skillsStage = `save preference: HTTP ${saved.status}`; skillsPassed = false; break; }

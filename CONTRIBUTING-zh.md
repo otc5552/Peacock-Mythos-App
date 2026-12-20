@@ -33,7 +33,7 @@ CI 会检查这项内容。以下内容一律不接受：
 3. **新代码放在新文件里**：使用 `io.github.peacockmythos.*` 包，或者在上游文件旁新建文件。必须修改上游文件时，在修改位置添加 `// Peacock Mythos:` 注释，并且每个位置只做一处修改。
 4. **品牌替换由脚本完成，不手工修改。** `scripts/rebrand.py`（名称、ID、颜色、链接，覆盖 Android 和 iOS）、`scripts/gen-android-icons.py` 和 `scripts/gen-ios-icons.py`（图标）都是幂等的；每次拉取上游后都运行一次。品牌替换有遗漏时，修改脚本，不要手工修补。
 5. **二进制资源**（图标 PNG）会以上游名称覆盖；拉取发生冲突时采用我们的版本（`git checkout --ours`）。
-6. **iOS 遵循相同规则。** 上游的 iOS 部分位于 `android/src/ios`（见 [docs/ios.md](docs/ios.md)）；我们的 Swift 代码放在 `android/src/ios/PeacockMythos/`，修改上游 Swift 文件时在修改位置添加 `// Peacock Mythos:` 注释。
+6. **iOS 遵循相同规则。** 上游的 iOS 部分位于 `android/src/ios`（见 [docs/ios.md](docs/ios.md)）；我们的 Swift 代码放在 `android/src/ios/NanoMuse/`，修改上游 Swift 文件时在修改位置添加 `// Peacock Mythos:` 注释。
 
 构建步骤见 [android/BUILDING.md](android/BUILDING.md)（上游）以及 `scripts/android/` 中本仓库使用的工具链说明：JDK 21、SDK CMake 3.22.1、NDK r27c、Go 1.25+、`gomobile`。`android/deps/build_proot.sh` 从 `android/deps/proot` 子模块（我们的分支；使用可移植的 `awk`，不需要 gawk）构建 proot，并且必须在 `android/scripts/prepare_android_sandbox.sh` 之前运行。
 
@@ -81,7 +81,7 @@ Peacock Mythos 在多个国家使用，因此用户可见的字符串不能只�
 
 - 事实必须与英文页面完全相同：版本号、路径、命令、配置键、URL、代码块、表格结构和链接目标都不变。不新增、不弱化、不夸大任何内容。
 - 标题下方的每一级标题都保留英文锚点：`## 安装 {#install}`。这样页面之间的链接（`android.md`、`configuration.md#connectors`）和侧边栏锚点在两种语言下都能工作。
-- 路径：页面之间使用裸文件名链接（`android.md`）；`docs/` 下的图片和其他文件向上一级引用（`../screenshots/feed.png`）；仓库文件向上两级引用（`../../nanomuse/config.py`）。
+- 路径：页面之间使用裸文件名链接（`android.md`）；`docs/` 下的图片和其他文件向上一级引用（`../screenshots/feed.png`）；仓库文件向上两级引用（`../../peacock_mythos/config.py`）。
 - 语气与其他地方一致：平实、具体、自然；使用符合中文习惯的表达，不要逐字翻译英文句子；不使用感叹号，不使用营销词。称呼用户用“你”，称呼智能体用“它”；菜单路径写成“设置 → 账号 → 设备”，按钮和开关名称放在「」中。
 - 事物名称以应用中文界面中的叫法为准。下方术语表来自 `res/values-zh/nm_strings.xml`、`locales.ts` 的 `zh` 部分、`Localizable.xcstrings`（zh-Hans）、`web/src/i18n/zh-CN.ts` 和中继控制台；界面与术语表不一致时，以界面为准，并修正术语表。
 - 标点放在粗体或斜体标记之外：写 `**轨迹**：` 和 `*提议*：`，不要写 `**轨迹：**` 或 `*提议：*`。在 CommonMark 中，如果强调标记紧挨冒号或括号结束，并且后面还有字符，标记不会被正确闭合，网站上就会显示星号；`tests/test_docs_markup.py` 会渲染每个页面，并在这种情况下失败。

@@ -8,7 +8,7 @@ export function isSafetyLevel(value: unknown): value is SafetyLevel {
 
 export const UNATTENDED_APPROVAL = 'Unattended mode skipped this action because it needs approval. Continue with authorized actions and report the skipped work.'
 export const UNATTENDED_POLICY_REVISION = 1
-export const UNATTENDED_HANDS_CAPABILITY = 'x-nanomuse-unattended-hands'
+export const UNATTENDED_HANDS_CAPABILITY = 'x-peacockmythos-unattended-hands'
 export const UNATTENDED_HANDS_PREFIX = 'local-unattended:'
 
 export function unattendedScreenInput(args: unknown): boolean {

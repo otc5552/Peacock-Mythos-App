@@ -11,7 +11,7 @@
  * relay has one), and a side conversation pulled from the relay gets a dsh session
  * at once, with its title, so it continues here like any other chat and its turns
  * go up under the same conversation id. The turns written elsewhere are *kept* by the
- * host in a store of its own (`$DSH_HOME/nanomuse/sync-remote.json`) — never written
+ * host in a store of its own (`$DSH_HOME/peacock_mythos/sync-remote.json`) — never written
  * into the session's log: a `user/message` appended there outside a turn makes the log
  * unreadable once a turn runs, and the chat does not render such a row anyway — and the
  * browser half (`client/RemoteBubbles.ts`) shows them as the other device's bubbles,
@@ -267,7 +267,7 @@ export class SyncRelay {
   }
 
   async deleteConversation(apiKey: string, cid: string, device: string): Promise<void> {
-    const res = await this.fetchImpl(`${this.origin}/v1/sync/conversations/${encodeURIComponent(cid)}`, { operation: 'SyncRelay.deleteConversation', method: 'DELETE', headers: { ...this.auth(apiKey), 'x-nanomuse-device': device } })
+    const res = await this.fetchImpl(`${this.origin}/v1/sync/conversations/${encodeURIComponent(cid)}`, { operation: 'SyncRelay.deleteConversation', method: 'DELETE', headers: { ...this.auth(apiKey), 'x-peacockmythos-device': device } })
     if (!res.ok && res.status !== 404) await fail(res)
   }
 

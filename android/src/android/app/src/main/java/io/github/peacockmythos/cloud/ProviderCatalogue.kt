@@ -71,7 +71,7 @@ data class CatalogueProvider(
 }
 
 /**
- * The own-key provider catalogue — `assets/nanomuse/providers.json`, a copy of the runtime's
+ * The own-key provider catalogue — `assets/peacock_mythos/providers.json`, a copy of the runtime's
  * `peacock_mythos/llm/providers.json` written by `scripts/providers-json.mjs` (never edited here).
  * Read once per process. [ordered] is the order the allowance card shows them in; [match]
  * says which vendor a configured provider is, so [Capabilities] can tell what it covers.

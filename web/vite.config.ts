@@ -11,7 +11,7 @@ const api = (process.env.PEACOCK_MYTHOS_API ?? "127.0.0.1:8787").replace(/^https
 export default defineConfig({
   plugins: [react(), tailwindcss()],
   build: {
-    outDir: "../nanomuse/server/static",
+    outDir: "../peacock_mythos/server/static",
     emptyOutDir: true,
     sourcemap: false,
   },

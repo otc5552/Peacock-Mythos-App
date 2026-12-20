@@ -17,7 +17,7 @@ import java.util.Locale
 
 /**
  * *Save to gallery* in the avatar workbench (#664). The face lives in the app's own storage
- * (`filesDir/minis-global/nanomuse/avatar`), which no file manager can open; this copies
+ * (`filesDir/minis-global/peacock_mythos/avatar`), which no file manager can open; this copies
  * what is there to the phone's gallery through MediaStore, where the person can keep it,
  * reuse it or carry it to another phone: the base picture, the mood stills, the candidates
  * of the last generation, the animated moods and — most of all — a clip of their own, which

@@ -467,28 +467,28 @@ computer's own hands) is in [every-device.md](every-device.md).
 - Peacock Mythos Desktop: [`harness/dsh-peacock-mythos/src/hub.ts`](../harness/dsh-peacock-mythos/src/hub.ts)
   (the socket, reconnect), [`harness/dsh-peacock-mythos/src/actions.ts`](../harness/dsh-peacock-mythos/src/actions.ts)
   (what this computer does for others, the card before a remote action); see [desktop.md](desktop.md).
-- iOS: [`PeacockMythos/NanoMuseHub.swift`](../android/src/ios/PeacockMythos/NanoMuseHub.swift):
+- iOS: [`PeacockMythos/NanoMuseHub.swift`](../android/src/ios/NanoMuse/NanoMuseHub.swift):
   `info`, `open`, `notify`, `task` (its `language` is honoured), `stop`; `screen` is
   refused (`no_screen`), the shell and files actions with `not_supported`. A step of a
   `task` that needs approval is not sent back as an `event`: with Peacock Mythos in front the
   phone shows its own card, in the background the step is declined and the answer says so.
   The other way round, a `task` the phone sends (`@〈device〉`,
-  [`NanoMuseDeviceMention.swift`](../android/src/ios/PeacockMythos/NanoMuseDeviceMention.swift))
+  [`NanoMuseDeviceMention.swift`](../android/src/ios/NanoMuse/NanoMuseDeviceMention.swift))
   has its `approval` events answered on the phone's card
-  ([`NanoMuseRemoteApproval.swift`](../android/src/ios/PeacockMythos/NanoMuseRemoteApproval.swift))
+  ([`NanoMuseRemoteApproval.swift`](../android/src/ios/NanoMuse/NanoMuseRemoteApproval.swift))
   and `approve` sent back; `approval_result` closes the card. A computer's pushed card
   ([above](#a-computer-s-own-cards-on-the-phone)) lands on the same card with *Allow once*,
   *Always in this task* and *Deny*. The reply is drawn while that
-  device works ([`NanoMuseDeviceReply.swift`](../android/src/ios/PeacockMythos/NanoMuseDeviceReply.swift)):
+  device works ([`NanoMuseDeviceReply.swift`](../android/src/ios/NanoMuse/NanoMuseDeviceReply.swift)):
   `tool`/`tool_result` as step capsules, `text` as it comes; the chat's stop sends `stop {call}`.
-- Runtime (`peacock-mythos serve`): [`peacock_mythos/cloud.py`](../nanomuse/cloud.py)
-  (the account), [`peacock_mythos/hub/client.py`](../nanomuse/hub/client.py) (the
-  socket, reconnect), [`peacock_mythos/hub/actions.py`](../nanomuse/hub/actions.py)
-  (what this computer does for others), [`peacock_mythos/hub/service.py`](../nanomuse/hub/service.py)
+- Runtime (`peacock-mythos serve`): [`peacock_mythos/cloud.py`](../peacock_mythos/cloud.py)
+  (the account), [`peacock_mythos/hub/client.py`](../peacock_mythos/hub/client.py) (the
+  socket, reconnect), [`peacock_mythos/hub/actions.py`](../peacock_mythos/hub/actions.py)
+  (what this computer does for others), [`peacock_mythos/hub/service.py`](../peacock_mythos/hub/service.py)
   (incoming `task`s in a visible side chat, the `tool`/`tool_result`/`approval`/
-  `approval_result` stages both ways, device threads), [`peacock_mythos/tools/devices.py`](../nanomuse/tools/devices.py)
+  `approval_result` stages both ways, device threads), [`peacock_mythos/tools/devices.py`](../peacock_mythos/tools/devices.py)
   (`devices`, `device_*`, `delegate`); `/api/cloud/*` and `/api/hub/*` in
-  [`peacock_mythos/server/api.py`](../nanomuse/server/api.py). Tests:
+  [`peacock_mythos/server/api.py`](../peacock_mythos/server/api.py). Tests:
   `tests/test_hub.py` with a fake relay.
 - Web app: `DevicesScreen`, the device chats and the relayed approval cards in
   [`web/src/`](../web/src/); see [every-device.md](every-device.md).

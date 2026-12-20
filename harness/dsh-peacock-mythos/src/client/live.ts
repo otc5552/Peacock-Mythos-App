@@ -1,6 +1,6 @@
 /**
  * The host's live state in the browser: one `EventSource` on
- * `/nanomuse/cloud/events`, mirrored into a snapshot React reads with
+ * `/peacock_mythos/cloud/events`, mirrored into a snapshot React reads with
  * `useSyncExternalStore`. The account, the agent's name and face, the hub and
  * its devices, the Hands/Reach calls in flight and the notices from other
  * devices all arrive on it; a dropped stream reconnects by itself.

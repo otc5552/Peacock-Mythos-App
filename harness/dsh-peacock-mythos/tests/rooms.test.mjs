@@ -334,7 +334,7 @@ test('memory import HTTP route accepts a full UTF-8 batch and refuses oversized 
   const post = async (text) => {
     const req = Readable.from([Buffer.from(JSON.stringify({ text }))])
     req.method = 'POST'
-    req.url = '/nanomuse/rooms/memory/import'
+    req.url = '/peacock_mythos/rooms/memory/import'
     req.headers = {}
     const res = { status: 0, body: undefined, writeHead(status) { this.status = status; return this }, end(body) { this.body = JSON.parse(body); return this } }
     await rooms.handle(req, res)

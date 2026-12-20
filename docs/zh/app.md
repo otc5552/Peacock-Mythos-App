@@ -302,7 +302,7 @@ Android 和 iPhone 都能自己检查这些公开来源，电脑关机也可以�
 | GET / PUT | `/api/sync/state` · `{enabled}` | 读取或修改[设备间对话同步](every-device.md#the-same-conversations-everywhere)：`{enabled, available, paused, cursor, last_pull_at, last_push_at, error, relay}`。`available` 表示已登录且配置允许；401 后 `paused` 保持到下次登录；`relay` 为中继 `{enabled, cursor, counts{conversations, messages}, limits}`，无法读取为 `null`。`PUT {enabled: false}` 关闭本机同步并删除该账号中继同步数据，其他设备下次上传或拉取收到 `sync_off` 后跟随关闭。`PUT {enabled: true}` 重开并上传本机聊天。中继错误按原状态、代号返回，例如 `409 sync_off`。0.1.38 起还含本机默认关闭的 `side_chats`，只同步主要聊天；以及来自 hub、十分钟后过期的 `working`，格式 `[{thread, cid, device, device_name, at}]`。`PUT {side_chats: true}` 上传本机旁聊并从头拉取账号旁聊一次，`false` 则之后只保留本地。 |
 | POST | `/api/sync/delete` | 清空中继全部同步对话，开关不变，返回状态。 |
 | POST | `/api/sync/pull` | 立即拉取并应用其他设备变更，返回 `{applied, …state}`。 |
-| GET | `/api/cloud` | 获取 App 显示的 Peacock Mythos Cloud 账号：`{base_url, signed_in, required, models, hint, channel, signed_in_at, has_password, account_id, member, any_model, region, is_model}`，见 [cloud.md](cloud.md)。下列 `/api/cloud/*` 遇中继拒绝时，保留中继状态和说明，并用 `X-Nanomuse-Code` 返回代号。未登录返回 401 `bad_key`。 |
+| GET | `/api/cloud` | 获取 App 显示的 Peacock Mythos Cloud 账号：`{base_url, signed_in, required, models, hint, channel, signed_in_at, has_password, account_id, member, any_model, region, is_model}`，见 [cloud.md](cloud.md)。下列 `/api/cloud/*` 遇中继拒绝时，保留中继状态和说明，并用 `X-PeacockMythos-Code` 返回代号。未登录返回 401 `bad_key`。 |
 | GET | `/api/cloud/config` | 获取新账号额度、邀请奖励、注册开关和项目仓库等公开配置。旧中继或未配置时返回 `{}`。 |
 | POST | `/api/cloud/code` `{identifier}` | 向邮箱或手机号发送登录验证码，返回 `{ok}`。 |
 | POST | `/api/cloud/verify` `{identifier, code, invite?}` | 验证码登录，首次注册可带邀请码，返回中继 `/v1/me` 并更新提醒策略。 |

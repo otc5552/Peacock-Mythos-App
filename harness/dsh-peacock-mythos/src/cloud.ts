@@ -21,7 +21,7 @@
  *   browser half can draw the capsule the Android app draws while it works.
  *
  * The browser half (`client/`) drives all of this through a small loopback HTTP
- * API under `/nanomuse/cloud/*` — plain JSON plus one server-sent-events stream
+ * API under `/peacock_mythos/cloud/*` — plain JSON plus one server-sent-events stream
  * (`/events`) carrying the live state — registered when the web server is
  * present; the headless and SDK profiles get the service without routes.
  */
@@ -108,7 +108,7 @@ export const STOCK_DEFAULT_MODEL = { provider: 'deepseek-official', model: 'deep
  */
 export const IMAGE_BUDGET = { maxRequestImageBytes: 2 * 1024 * 1024, requestImagePixelBudget: 2 * 1024 * 1024 } as const
 /** Where the browser half talks to us. */
-export const API_PREFIX = '/nanomuse/cloud'
+export const API_PREFIX = '/peacock_mythos/cloud'
 /** The hosted Cloud origin; self-hosted relays advertise their own media models. */
 export const OFFICIAL_CLOUD_ORIGIN = 'https://cloud.nanomuse.cn'
 
@@ -137,14 +137,14 @@ export interface Config {
   baseURL: string
   /** How this device introduces itself to the account's device list. */
   deviceName: string
-  /** Where the account snapshot lives (`$DSH_HOME/nanomuse/cloud.json` by default). */
+  /** Where the account snapshot lives (`$DSH_HOME/peacock_mythos/cloud.json` by default). */
   statePath: string
 }
 
 export const Config: z<Config> = z.object({
   baseURL: z.string().default('https://cloud.nanomuse.cn').description('The Peacock Mythos Cloud relay.'),
   deviceName: z.string().default('').description('This device in the account\'s device list; empty means the host name.'),
-  statePath: z.string().default('').description('Account snapshot file; empty means $DSH_HOME/nanomuse/cloud.json.'),
+  statePath: z.string().default('').description('Account snapshot file; empty means $DSH_HOME/peacock_mythos/cloud.json.'),
 })
 
 /** What the UI shows; never the key. */
@@ -2178,7 +2178,7 @@ export default class NanomuseCloud extends Service {
   }
 
   /**
-   * `$DSH_HOME/nanomuse/hands.json` (0600, next to `cloud.json`): the same body as `handsEnv`,
+   * `$DSH_HOME/peacock_mythos/hands.json` (0600, next to `cloud.json`): the same body as `handsEnv`,
    * kept for anything that reads the file (the hands check, a person looking); the preset of
    * 0.1.40 read it once at start, `hands-tools.ts` now takes the environment straight from the
    * service. Removed when nothing is configured.
@@ -5638,7 +5638,7 @@ export function providerRowFor(openaiBase: string, models: RelayModel[], deviceI
     api: 'openai-completions',
     baseURL: openaiBase,
     apiKeyEnv: TOKEN_REF,
-    ...(deviceId ? { headers: { 'x-nanomuse-device': deviceId } } : {}),
+    ...(deviceId ? { headers: { 'x-peacockmythos-device': deviceId } } : {}),
     retryPolicy: {
       ...CLOUD_RETRY_POLICY,
       retryableCodes: [...CLOUD_RETRY_POLICY.retryableCodes],

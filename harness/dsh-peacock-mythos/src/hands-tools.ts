@@ -5,7 +5,7 @@
  * and `computer_act` like any other MCP server's.
  *
  * Until 0.1.40 the preset mounted the client itself and read the hands model
- * from `$DSH_HOME/nanomuse/hands.json` once, when the server started; a change
+ * from `$DSH_HOME/peacock_mythos/hands.json` once, when the server started; a change
  * of model needed a restart. The MCP client has no way to change a server's
  * environment once it runs, so this plugin does what the connectors do
  * (`connectors-tools.ts`): it asks the cloud service for the hands'

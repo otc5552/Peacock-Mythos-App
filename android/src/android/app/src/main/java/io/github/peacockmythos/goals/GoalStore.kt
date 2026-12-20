@@ -8,11 +8,11 @@ import org.json.JSONArray
 import java.io.File
 
 /**
- * `minis-global/nanomuse/goals.json` — every goal, newest first. Small file, read once, written
+ * `minis-global/peacock_mythos/goals.json` — every goal, newest first. Small file, read once, written
  * whole on every change; the flow is what the Goals tab and the goal cards observe.
  */
 class GoalStore private constructor(context: Context) {
-    private val file = File(context.filesDir, "minis-global/nanomuse/goals.json")
+    private val file = File(context.filesDir, "minis-global/peacock_mythos/goals.json")
     private val _goals = MutableStateFlow(load())
     val goals: StateFlow<List<Goal>> = _goals
 

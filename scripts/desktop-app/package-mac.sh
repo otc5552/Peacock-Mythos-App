@@ -36,8 +36,8 @@ esac
 here="$(cd "$(dirname "$0")/../.." && pwd)"
 app_dir="${APP_DIR:-$here/harness/desktop}"
 case "$app_dir" in /*) ;; *) app_dir="$here/$app_dir" ;; esac
-app_name="${APP_NAME:-nanoMuse}"
-artifact="${ARTIFACT:-nanoMuse-Desktop}"
+app_name="${APP_NAME:-Peacock Mythos}"
+artifact="${ARTIFACT:-Peacock-Mythos-Desktop}"
 version="$(node -p "require('$app_dir/package.json').version")"
 bundle_dir="$app_dir/dist/$mac_dir"
 app="$bundle_dir/$app_name.app"
@@ -112,7 +112,7 @@ done
 # remember: with a Developer ID the designated requirement is the same from build to build and
 # the grant survives updates; ad-hoc, it is keyed to this binary's hash and each build starts
 # over (docs/desktop.md "macOS permissions").
-helper="$app/Contents/Helpers/nanoMuse Computer Use.app"
+helper="$app/Contents/Helpers/Peacock Mythos Computer Use.app"
 if [ -d "$helper" ]; then
   helper_flags=(--timestamp=none)
   [ "$identity" != "-" ] && helper_flags=(--timestamp --options runtime)

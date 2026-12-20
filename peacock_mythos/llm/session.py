@@ -18,7 +18,7 @@ call within it, and for a screen operation which task and step (:func:`trajector
 same context variables carry them; :func:`relay_headers` writes them as the ``X-PeacockMythos-*``
 headers for a call to the relay, and :func:`provenance` as the fields of a turn sent up from
 a key of the person's own. The relay's answer names the turn it kept
-(``x-nanomuse-request``); :func:`note_response` keeps that id for the turn's later word on
+(``x-peacockmythos-request``); :func:`note_response` keeps that id for the turn's later word on
 it (a thumb, why it was stopped), see :mod:`peacock_mythos.telemetry`.
 """
 
@@ -143,7 +143,7 @@ _turn: ContextVar[Turn | None] = ContextVar("peacock-mythos_turn", default=None)
 _trajectory: ContextVar[Trajectory | None] = ContextVar("peacock-mythos_trajectory", default=None)
 _run_only: ContextVar[str] = ContextVar("peacock-mythos_run", default="")
 #: the id the relay gave the last call made in this context, and where it ran
-#: ("cloud": the relay's `x-nanomuse-request`; "own": the id of the turn sent up from the
+#: ("cloud": the relay's `x-peacockmythos-request`; "own": the id of the turn sent up from the
 #: person's own key); ("", "") before any
 _last_turn: ContextVar[tuple[str, str]] = ContextVar("peacock-mythos_last_turn", default=("", ""))
 
@@ -297,10 +297,10 @@ def relay_headers(call_number: int | None = None) -> dict[str, str]:
 
 
 def note_response(response: Any) -> None:
-    """An httpx response hook: the relay names the turn it kept in ``x-nanomuse-request``;
+    """An httpx response hook: the relay names the turn it kept in ``x-peacockmythos-request``;
     the id is kept for this context, so the turn's later word on it finds it."""
     try:
-        rid = response.headers.get("x-nanomuse-request")
+        rid = response.headers.get("x-peacockmythos-request")
     except Exception:  # noqa: BLE001 - a hook never fails a call
         rid = None
     if rid:

@@ -18,7 +18,7 @@ class RelayAddressTest {
         assertEquals("https://relay.example.org", RelayAddress.normalize("  https://relay.example.org/  "))
         assertEquals("https://relay.example.org:8790", RelayAddress.normalize("relay.example.org:8790"))
         assertEquals("http://192.168.1.20:8790", RelayAddress.normalize("http://192.168.1.20:8790/"))
-        assertEquals("https://box.example.org/nanomuse", RelayAddress.normalize("https://box.example.org/nanomuse/"))
+        assertEquals("https://box.example.org/nanomuse", RelayAddress.normalize("https://box.example.org/peacock_mythos/"))
         assertNull(RelayAddress.normalize(""))
         assertNull(RelayAddress.normalize("   "))
         assertNull(RelayAddress.normalize("ftp://relay.example.org"))

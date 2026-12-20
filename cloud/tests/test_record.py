@@ -167,7 +167,7 @@ async def test_every_cloud_turn_is_kept_whole_and_read_back_by_the_account(tmp_p
         },
     )
     assert r.status_code == 200
-    request_id = r.headers["x-nanomuse-request"]
+    request_id = r.headers["x-peacockmythos-request"]
     # and a streamed, thinking one in another conversation
     async with client.stream(
         "POST",

@@ -3,7 +3,7 @@
  * entry: a status pill and the title at the top, the steps down the left
  * (started, each tool step, the summary, finished) and, on the right, the step
  * chosen — what it did, its arguments, what the tool returned. The record is
- * the host's (`/nanomuse/rooms/activity?session=`), fetched in full here; the
+ * the host's (`/peacock_mythos/rooms/activity?session=`), fetched in full here; the
  * stream carries it without the texts.
  */
 import { createElement as h, useEffect, useState, type ReactNode } from 'react'

@@ -160,7 +160,7 @@ def test_shared_skill_creator_copies_are_current() -> None:
     source = (BUILTIN_DIR / "skill-creator" / "SKILL.md").read_text(encoding="utf-8")
     for relative in (
         "harness/dsh-peacock-mythos/assets/skill-creator.md",
-        "android/src/android/app/src/main/assets/nanomuse/skill-creator.md",
+        "android/src/android/app/src/main/assets/peacock_mythos/skill-creator.md",
     ):
         assert (root / relative).read_text(encoding="utf-8") == source
 

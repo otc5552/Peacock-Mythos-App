@@ -28,10 +28,10 @@ const notPages = ['release-notes-template.md', 'launch-checklist.md', 'calls.md'
 // with the same file names. A page link (`android.md`) stays inside the reader's language;
 // everything else — images, the archive, the repository — is shared and lives one level up
 // from docs/zh/, which is why the Chinese pages write `../screenshots/x.png` and
-// `../../nanomuse/config.py`.
+// `../../peacock_mythos/config.py`.
 const localeDirs = ['zh/']
 
-/** `../nanomuse/config.py` from docs/cloud.md → a GitHub URL; a docs page stays a docs link. */
+/** `../peacock_mythos/config.py` from docs/cloud.md → a GitHub URL; a docs page stays a docs link. */
 function githubFor(href: string, fromPage: string): string | undefined {
   if (/^([a-z]+:|\/\/|#)/i.test(href)) return undefined // absolute, mailto:, anchors
   const [path, rest = ''] = href.split(/(?=[#?])/, 2)

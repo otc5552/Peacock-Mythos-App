@@ -53,8 +53,8 @@ test('the words around a goal match the phone, in both languages', () => {
 test('the Ideas list is the phones\' list, byte for byte, and reads into sections', () => {
   for (const lang of ['en', 'zh']) {
     const ours = readFileSync(new URL(`../assets/ideas.${lang}.json`, here), 'utf8')
-    const android = readFileSync(new URL(`../../../android/src/android/app/src/main/assets/nanomuse/ideas.${lang}.json`, here), 'utf8')
-    const ios = readFileSync(new URL(`../../../android/src/ios/PeacockMythos/Resources/ideas.${lang}.json`, here), 'utf8')
+    const android = readFileSync(new URL(`../../../android/src/android/app/src/main/assets/peacock_mythos/ideas.${lang}.json`, here), 'utf8')
+    const ios = readFileSync(new URL(`../../../android/src/ios/NanoMuse/Resources/ideas.${lang}.json`, here), 'utf8')
     assert.equal(ours, android, `assets/ideas.${lang}.json must be the Android app's file (copy it over)`)
     assert.equal(ours, ios, `assets/ideas.${lang}.json must be the iPhone app's file too (copy it over)`)
     const ideas = parseIdeas(ours)

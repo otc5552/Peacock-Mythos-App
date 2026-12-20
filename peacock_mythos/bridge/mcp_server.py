@@ -45,7 +45,7 @@ from peacock_mythos.tools.computer import ComputerAct, ComputerScreen
 SERVER_NAME = "peacock-mythos"
 CONFIRMED = "confirmed"
 CONFIRM_SECRET_ENV = "PEACOCK_MYTHOS_MCP_CONFIRM"
-UNATTENDED_HANDS_CAPABILITY = "x-nanomuse-unattended-hands"
+UNATTENDED_HANDS_CAPABILITY = "x-peacockmythos-unattended-hands"
 UNATTENDED_HANDS_PREFIX = "local-unattended:"
 
 _MIME = {".png": "image/png", ".jpg": "image/jpeg", ".jpeg": "image/jpeg", ".webp": "image/webp"}

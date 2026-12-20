@@ -14,7 +14,7 @@ import java.io.File
  */
 class GuidanceTest {
     private val shipped: List<CatalogueProvider> by lazy {
-        val f = listOf("src/main/assets/nanomuse/providers.json", "app/src/main/assets/nanomuse/providers.json").map(::File).first { it.exists() }
+        val f = listOf("src/main/assets/peacock_mythos/providers.json", "app/src/main/assets/peacock_mythos/providers.json").map(::File).first { it.exists() }
         ProviderCatalogue.parse(f.readText())
     }
 

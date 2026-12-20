@@ -1428,4 +1428,4 @@ class SkillRepository(private val context: Context) {
     }
 }
 
-// Peacock Mythos: skill-creator content lives in assets/nanomuse/skill-creator.md.
+// Peacock Mythos: skill-creator content lives in assets/peacock_mythos/skill-creator.md.

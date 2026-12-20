@@ -1347,7 +1347,7 @@ def create_app(settings: Settings, service: MuseService | None = None) -> FastAP
         return HTTPException(
             exc.status if exc.status >= 400 else 502,
             exc.describe(),
-            headers={"X-Nanomuse-Code": exc.code or "error"},
+            headers={"X-PeacockMythos-Code": exc.code or "error"},
         )
 
     @app.get("/api/cloud", dependencies=dep)
@@ -1927,7 +1927,7 @@ def create_app(settings: Settings, service: MuseService | None = None) -> FastAP
     # Not behind the app token: a command the agent runs holds a call token instead, minted
     # for it alone by the shell tool and good while it runs (peacock_mythos.bridge).
     def _bridge_token(request: Request) -> str | None:
-        return request.headers.get("x-nanomuse-bridge") or None
+        return request.headers.get("x-peacockmythos-bridge") or None
 
     @app.get("/api/bridge/tools")
     async def bridge_tools(request: Request) -> dict[str, Any]:

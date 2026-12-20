@@ -87,7 +87,7 @@ class OwnClipTest {
     // -- the copy -----------------------------------------------------------------------------
 
     @Test fun `the first clip creates its missing avatar directory`() {
-        val dst = File(tmp.root, "minis-global/nanomuse/avatar/own-clip.pending.mp4")
+        val dst = File(tmp.root, "minis-global/peacock_mythos/avatar/own-clip.pending.mp4")
         assertFalse(dst.parentFile!!.exists())
         val bytes = "first clip".toByteArray()
         assertEquals(bytes.size.toLong(), OwnClip.copyBounded(bytes.inputStream(), dst))

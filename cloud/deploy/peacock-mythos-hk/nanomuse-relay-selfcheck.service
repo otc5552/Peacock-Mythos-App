@@ -5,4 +5,4 @@ Requires=docker.service
 
 [Service]
 Type=oneshot
-ExecStart=/opt/nanomuse/relay/selfcheck.sh
+ExecStart=/opt/peacock_mythos/relay/selfcheck.sh

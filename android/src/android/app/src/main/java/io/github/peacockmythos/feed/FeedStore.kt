@@ -10,7 +10,7 @@ import java.io.File
 import java.util.Locale
 
 /**
- * The feed on disk: `minis-global/nanomuse/feed/<day>/<NN>.md` posts and the one-paragraph
+ * The feed on disk: `minis-global/peacock_mythos/feed/<day>/<NN>.md` posts and the one-paragraph
  * `feed-preferences.md` that steers them. Lives for the process; every write refreshes [posts].
  */
 object FeedStore {

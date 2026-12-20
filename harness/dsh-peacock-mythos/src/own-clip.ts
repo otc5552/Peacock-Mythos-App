@@ -6,11 +6,11 @@
  * screen; with no drawn face the clip's own first frame (a PNG the browser takes at the
  * preview) is the still.
  *
- * The clip lives next to the face's clips as `$DSH_HOME/nanomuse/avatar/own-clip.mp4`,
+ * The clip lives next to the face's clips as `$DSH_HOME/peacock_mythos/avatar/own-clip.mp4`,
  * its first frame as `own-clip.png`, and nowhere else: it is this computer's alone, never
  * part of the profile the relay holds and never synced. It survives a new drawn face (the
  * face's clips under `avatar/motion/` are the ones that go) and only "Default face"
- * removes it. The browser plays it from `/nanomuse/avatar/own-clip.mp4?v=<mtime>`.
+ * removes it. The browser plays it from `/peacock_mythos/avatar/own-clip.mp4?v=<mtime>`.
  *
  * The rule is the one every device follows (`docs/every-device.md`): MP4 or MOV, at most
  * 15 seconds and 30 MB, with H.264 video, or HEVC where the device can play it; nothing is
@@ -173,7 +173,7 @@ export function probeOwnClip(buf: Buffer): OwnClipProbe {
 }
 
 export interface OwnClipDeps {
-  /** `$DSH_HOME/nanomuse/avatar`. */
+  /** `$DSH_HOME/peacock_mythos/avatar`. */
   dir: string
   /** Called whenever the clip changes. */
   onChange(): void
@@ -215,7 +215,7 @@ export class OwnClip {
     return this.perMood
   }
 
-  /** The file behind `/nanomuse/avatar/<name>`: the clip, its first frame, or the pending copy; else nothing. */
+  /** The file behind `/peacock_mythos/avatar/<name>`: the clip, its first frame, or the pending copy; else nothing. */
   path(name: string): string | undefined {
     if (name === 'own-clip.mp4') return this.current ? this.clipFile : undefined
     if (name === 'own-clip.png') return this.current?.poster ? this.posterFile : undefined

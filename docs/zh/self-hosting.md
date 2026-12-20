@@ -65,7 +65,7 @@ bash scripts/self-host.sh --local --bind 0.0.0.0   # 同一网络里的手机也
 
 - **Android**（0.1.38）。点击登录表单下方的「使用其他服务器」，填写中继地址。「检查」会请求服务器的 `/healthz` 并显示版本；「使用这个服务器」会保存地址，重启 App 后仍然有效。在自己的网络之外必须使用 `https://`；私有地址允许使用明文 `http://`，包括 `10.x`、`172.16-31.x`、`192.168.x`、`localhost`，以及 `.local` 或 `.ts.net` 域名。设置 → 账号中会显示当前服务器；点击「更换」会先退出手机上的账号，见 [android.md](android.md)。
 - **iPhone / iPad**。登录页有相同入口，规则也相同。
-- **Peacock Mythos 桌面版**。中继地址由插件 cloud 配置项中的 `baseURL` 决定。桌面版配置目录是 `~/.nanomuse/desktop/profiles/nanomuse/`，Windows 上为 `%USERPROFILE%\.nanomuse\desktop\profiles\peacock-mythos\`；也可以通过 `PEACOCK_MYTHOS_DESKTOP_HOME` 更改目录。将以下内容加入其中的 `cordis.patch.yml`，然后重启应用：
+- **Peacock Mythos 桌面版**。中继地址由插件 cloud 配置项中的 `baseURL` 决定。桌面版配置目录是 `~/.nanomuse/desktop/profiles/peacock_mythos/`，Windows 上为 `%USERPROFILE%\.nanomuse\desktop\profiles\peacock-mythos\`；也可以通过 `PEACOCK_MYTHOS_DESKTOP_HOME` 更改目录。将以下内容加入其中的 `cordis.patch.yml`，然后重启应用：
 
   ```yaml
   - id: peacock-mythos-cloud

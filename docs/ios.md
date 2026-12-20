@@ -24,7 +24,7 @@ than in a second subtree, is what keeps `git subtree pull` working for both plat
 
 ```
 android/src/ios/                 the Xcode project: Minis.xcodeproj, app, extensions, tests
-android/src/ios/PeacockMythos/        ours: Peacock Mythos Cloud client and screens (a synchronized folder
+android/src/ios/NanoMuse/        ours: Peacock Mythos Cloud client and screens (a synchronized folder
                                  of the Minis target; drop a .swift file in, it is compiled)
 android/src/ios/fastlane/        the TestFlight lane
 android/deps/build_lame.sh       LAME → FFmpeg → iSH → Alpine rootfs → rclone, in that order
@@ -178,7 +178,7 @@ Ours, in `PeacockMythos/`:
   remains) is tapped into **the agent's page**. A short clip of your own can play as the
   face instead (`NanoMuseOwnClip.swift`: *Your own clip…* under the pen on the agent's page and in
   the avatar studio; MP4 or MOV with H.264 or HEVC video, up to 15 seconds and 30 MB, previewed
-  before it is used, kept on that phone only under `Application Support/nanomuse/avatar/own-clip.mp4`
+  before it is used, kept on that phone only under `Application Support/peacock_mythos/avatar/own-clip.mp4`
   and left out of the iCloud and computer backups with its still, and *Default face* removes it;
   the section in [avatar.md](avatar.md) has the fallback rule).
   After choosing a video, the photo picker closes before the preview appears. The preview stays
@@ -539,7 +539,7 @@ Ours, in `PeacockMythos/`:
   sign-out (here, everywhere, *Use a different server*) is a sheet with one switch, *Keep this
   account's chats on this device*, off by default: off, the account's chats, memory, feed, goals,
   routines and face leave the phone (its sync table too, so a later sign-in never tombstones
-  them on its other devices); on, they are put aside under `MinisConfig/nanomuse/accounts/<hash>/`
+  them on its other devices); on, they are put aside under `MinisConfig/peacock_mythos/accounts/<hash>/`
   and come back with the account. Signing in as another account goes through the same path.
   *Delete the account* removes all of it with no question. A key the relay refuses on a refresh
   (`401 bad_key`: revoked from another device, a relay reset) takes the *keep* path instead:

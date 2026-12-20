@@ -159,7 +159,7 @@ jobs:
           uv build
           uv venv --python 3.12 /tmp/smoke
           uv pip install --python /tmp/smoke/bin/python dist/*.whl
-          /tmp/smoke/bin/nanomuse version
+          /tmp/smoke/bin/peacock-mythos version
 
       - name: GUI regression report (offline reference)
         if: env.RUN == 'true' && (matrix.os == 'ubuntu-latest' && matrix.python-version == '3.12')

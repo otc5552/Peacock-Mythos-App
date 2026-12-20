@@ -36,7 +36,7 @@ const FILES_SECTION = 'peacock-mythos-files'
 const HARNESS_MCP_DOCS = 'https://github.com/deepseek-ai/deepseek-harness/blob/main/docs/subsystems/mcp.md'
 const RUNTIME_DOCS = 'https://github.com/nano-muse/nanoMuse/blob/main/docs/configuration.md#connectors'
 const REGISTRY_SITE = 'https://registry.modelcontextprotocol.io/'
-const API = '/nanomuse/connectors'
+const API = '/peacock_mythos/connectors'
 
 // ---- the host ------------------------------------------------------------------------
 

@@ -2,7 +2,7 @@
 // loopback door, a call the `llm/stream` hook lets through reaches the relay with the
 // session's run, turn and step and the relay's turn id is kept for the session; the
 // session's events become notes for the record (a decision, a stop, a hands run closing),
-// and the browser half's thumbs and stop reasons arrive through `POST /nanomuse/cloud/feedback`.
+// and the browser half's thumbs and stop reasons arrive through `POST /peacock_mythos/cloud/feedback`.
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { createServer } from 'node:http'
@@ -25,7 +25,7 @@ async function relay() {
       const body = Buffer.concat(chunks).toString('utf8')
       if (req.url === '/v1/chat/completions') {
         r.calls.push({ headers: req.headers, body: JSON.parse(body) })
-        res.writeHead(200, { 'content-type': 'text/event-stream', 'x-nanomuse-request': `req-${r.calls.length}` })
+        res.writeHead(200, { 'content-type': 'text/event-stream', 'x-peacockmythos-request': `req-${r.calls.length}` })
         res.end('data: {"choices":[{"delta":{"content":"Hi"}}]}\n\ndata: [DONE]\n\n')
       } else if (req.url === '/v1/events') {
         r.events.push({ headers: req.headers, body: JSON.parse(body) })
@@ -177,13 +177,13 @@ test('the provider row points at the door, a stale row is pointed at today\'s; a
     assert.equal(r.calls.length, 1)
     const h = r.calls[0].headers
     assert.equal(h.authorization, 'Bearer account-key')
-    assert.equal(h['x-nanomuse-device'], 'pc-dsh-test01')
-    assert.equal(h['x-nanomuse-platform'], 'desktop')
-    assert.equal(h['x-nanomuse-conversation'], 's1')
-    assert.equal(h['x-nanomuse-run'], 'schedule')
-    assert.equal(h['x-nanomuse-turn'], '2')
-    assert.equal(h['x-nanomuse-step'], '1')
-    assert.equal(h['x-nanomuse-trajectory'], undefined)
+    assert.equal(h['x-peacockmythos-device'], 'pc-dsh-test01')
+    assert.equal(h['x-peacockmythos-platform'], 'desktop')
+    assert.equal(h['x-peacockmythos-conversation'], 's1')
+    assert.equal(h['x-peacockmythos-run'], 'schedule')
+    assert.equal(h['x-peacockmythos-turn'], '2')
+    assert.equal(h['x-peacockmythos-step'], '1')
+    assert.equal(h['x-peacockmythos-trajectory'], undefined)
     assert.deepEqual(out.svc.provenance.lastTurn('s1'), { id: 'req-1', source: 'cloud' })
     assert.equal(out.svc.provenance.waiting, 0, 'nothing left announced')
 
@@ -191,9 +191,9 @@ test('the provider row points at the door, a stale row is pointed at today\'s; a
     out.emit('s1', 'user/message', { source: { kind: 'user' }, content: [{ type: 'text', text: 'and this' }] })
     out.emit('s1', 'turn/start', { turn: 3 })
     await callThrough(out, options('s1', 'name this chat', { purpose: 'title' }))
-    assert.equal(r.calls[1].headers['x-nanomuse-run'], 'person')
-    assert.equal(r.calls[1].headers['x-nanomuse-turn'], '3')
-    assert.equal(r.calls[1].headers['x-nanomuse-step'], undefined)
+    assert.equal(r.calls[1].headers['x-peacockmythos-run'], 'person')
+    assert.equal(r.calls[1].headers['x-peacockmythos-turn'], '3')
+    assert.equal(r.calls[1].headers['x-peacockmythos-step'], undefined)
   } finally {
     await out.done()
     await r.close()
@@ -273,8 +273,8 @@ test('the session\'s events become notes: a tool\'s result closes its decision, 
     assert.equal(out.svc.events.pending, 4)
     await out.svc.events.flush()
     assert.equal(r.events.length, 1)
-    assert.equal(r.events[0].headers['x-nanomuse-device'], 'pc-dsh-test01')
-    assert.equal(r.events[0].headers['x-nanomuse-platform'], 'desktop')
+    assert.equal(r.events[0].headers['x-peacockmythos-device'], 'pc-dsh-test01')
+    assert.equal(r.events[0].headers['x-peacockmythos-platform'], 'desktop')
     const notes = r.events[0].body.events
     assert.deepEqual(notes.map((n) => n.kind), ['sentinel.decision', 'sentinel.decision', 'turn.ended', 'turn.ended'])
     assert.deepEqual(notes[0].data, { tool: 'bash', policy: 'allow', decision: 'allow', by: 'policy', ok: true })

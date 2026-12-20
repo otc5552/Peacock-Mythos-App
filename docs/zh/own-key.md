@@ -55,7 +55,7 @@ Android、iPhone 和桌面版都在 设置 → 模型 配置；网页控制台�
 
 视频一栏只有百炼，是因为 Peacock Mythos 当前接入的是百炼视频 API（程序调用服务的接口）。其他厂商的视频模型使用各自的任务接口，本轮尚未接入。图片方面，OpenRouter 使用 Image API，例如 `openai/gpt-image-2`；Gemini 使用 `gemini-2.5-flash-image`。
 
-表格来自仓库目录 [`peacock_mythos/llm/providers.json`](../../nanomuse/llm/providers.json)。客户端和中继都读取它，其中包括接口地址、默认模型及支持能力，相关信息已在 2026 年 10 月对照厂商文档核验。
+表格来自仓库目录 [`peacock_mythos/llm/providers.json`](../../peacock_mythos/llm/providers.json)。客户端和中继都读取它，其中包括接口地址、默认模型及支持能力，相关信息已在 2026 年 10 月对照厂商文档核验。
 
 ## 创建 key {#making-a-key}
 

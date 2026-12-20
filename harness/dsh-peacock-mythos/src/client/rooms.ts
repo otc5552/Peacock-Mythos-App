@@ -1,6 +1,6 @@
 /**
  * The rooms' state in the browser — Feed, Ideas, Goals, Library — one
- * `EventSource` on `/nanomuse/rooms/events` mirrored into a snapshot React
+ * `EventSource` on `/peacock_mythos/rooms/events` mirrored into a snapshot React
  * reads with `useSyncExternalStore` (the same shape `live.ts` gives the
  * account), and the calls the rooms make. Types mirror `src/rooms.ts`.
  */

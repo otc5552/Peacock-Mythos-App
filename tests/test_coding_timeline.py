@@ -132,8 +132,8 @@ def test_pages_are_bounded_and_versioned() -> None:
 
 def test_scopes_do_not_confuse_project_prefixes(tmp_path: Path) -> None:
     assert scope("", tmp_path) == "chats"
-    assert scope(str(tmp_path / "Documents/nanoMuse/Chats/a"), tmp_path) == "chats"
-    assert scope(str(tmp_path / "Documents/nanoMuse/Chats-extra"), tmp_path) == "projects"
+    assert scope(str(tmp_path / "Documents/Peacock Mythos/Chats/a"), tmp_path) == "chats"
+    assert scope(str(tmp_path / "Documents/Peacock Mythos/Chats-extra"), tmp_path) == "projects"
 
 
 def test_item_and_diff_are_bound_to_a_session(monkeypatch: pytest.MonkeyPatch) -> None:

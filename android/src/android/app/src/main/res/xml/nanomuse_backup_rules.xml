@@ -16,5 +16,5 @@
     <exclude domain="sharedpref" path="peacock-mythos_proxy.xml" />
     <exclude domain="sharedpref" path="peacock-mythos_proxy_secrets.xml" />
     <!-- what the user allowed the agent to do once and for all belongs to this phone's screens -->
-    <exclude domain="file" path="minis-global/nanomuse/grants.json" />
+    <exclude domain="file" path="minis-global/peacock_mythos/grants.json" />
 </full-backup-content>

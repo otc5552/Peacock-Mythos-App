@@ -602,7 +602,7 @@ def test_use_cloud_this_time_runs_one_turn_on_the_account(server, settings: Sett
     settings.cloud.models = False  # the explicit retry is what spends while the models are off
     # signed out: refused with one sentence, nothing queued
     r = client.post("/api/threads/main/send", json={"text": "again", "via": "cloud"})
-    assert r.status_code == 401 and r.headers["x-nanomuse-code"] == "signed_out"
+    assert r.status_code == 401 and r.headers["x-peacockmythos-code"] == "signed_out"
     assert r.json()["detail"] == "Sign in to Peacock Mythos Cloud first."
     assert events_of(client) == []
     # signed in: the one-turn client is built for the relay with the account's key

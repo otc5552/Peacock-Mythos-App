@@ -443,7 +443,7 @@ itself does not show, as short records of codes and numbers: `POST /v1/events`
 with `{"events": [{kind, ts?, turn?, conversation?, data}]}`, at most 100 per
 request and 60 requests a minute from one account (a 429 says to send the rest
 later); the answer is `202 {kept, dropped}`. `kind` is dotted lower case;
-`turn` is the record's id for the turn (the `x-nanomuse-request` header of a
+`turn` is the record's id for the turn (the `x-peacockmythos-request` header of a
 Cloud turn; an own-key turn's `id` with `"source": "own"` beside it, which the
 relay turns into the record's `own-…` form); `data` is a flat object of at
 most 16 short codes, numbers and booleans. A value that looks like prose (over
@@ -659,7 +659,7 @@ Since relay 0.21 the refusal and `/v1/me` carry the whole card as data, not
 only two links (contract C11): `spend.guidance` (and `guidance` beside the
 `allowance_exhausted` error) lists the region's providers in order with what
 each one's key covers (`covers: chat | vision | image | video`, from the shared
-catalogue [`peacock_mythos/llm/providers.json`](../nanomuse/llm/providers.json), of
+catalogue [`peacock_mythos/llm/providers.json`](../peacock_mythos/llm/providers.json), of
 which the relay ships its own copy), the plans a person may already pay for and
 which clients can sign in with them (`plans`: ChatGPT everywhere, Claude and
 Kimi on the phones, OpenRouter on the phones), the local servers (`local`), the

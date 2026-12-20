@@ -1,4 +1,4 @@
-"""The relay names the turn it kept in ``x-nanomuse-request``; the hook keeps that id for the
+"""The relay names the turn it kept in ``x-peacockmythos-request``; the hook keeps that id for the
 turn's later word on it (a thumb, why it was stopped). A response that does not carry the
 header -- or one the hook cannot read at all -- leaves the previous id alone and never fails
 the call: the hook runs inside ``proxied_http``'s event hooks, where a raise would take down
@@ -14,7 +14,7 @@ import pytest
 
 from peacock_mythos.llm import session
 
-HEADER = "x-nanomuse-request"
+HEADER = "x-peacockmythos-request"
 
 
 @pytest.fixture(autouse=True)

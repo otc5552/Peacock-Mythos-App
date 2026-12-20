@@ -367,7 +367,7 @@ CREATE INDEX IF NOT EXISTS sample_stats_hash ON sample_stats(user_hash);
 -- with source 'own'. The person's own data: read back by their devices, deleted from Data
 -- controls or with the account, swept after RECORD_KEEP_DAYS when the operator set one.
 CREATE TABLE IF NOT EXISTS turns (
-    id            TEXT PRIMARY KEY,            -- the request id the app saw (x-nanomuse-request)
+    id            TEXT PRIMARY KEY,            -- the request id the app saw (x-peacockmythos-request)
     account_id    TEXT NOT NULL,
     ts            INTEGER NOT NULL,
     model         TEXT NOT NULL DEFAULT '',
@@ -436,7 +436,7 @@ CREATE TABLE IF NOT EXISTS client_events (
     device        TEXT NOT NULL DEFAULT '',      -- X-PeacockMythos-Device
     platform      TEXT NOT NULL DEFAULT '',
     kind          TEXT NOT NULL,                 -- sentinel.decision | approval.result | turn.stopped | turn.feedback | …
-    turn_id       TEXT NOT NULL DEFAULT '',      -- the record's id for the turn (x-nanomuse-request, or an own-… id)
+    turn_id       TEXT NOT NULL DEFAULT '',      -- the record's id for the turn (x-peacockmythos-request, or an own-… id)
     conversation  TEXT NOT NULL DEFAULT '',
     data          TEXT NOT NULL DEFAULT '{}'     -- a flat JSON object of codes, numbers and booleans
 );

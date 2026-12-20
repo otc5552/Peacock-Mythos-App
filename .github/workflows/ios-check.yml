@@ -41,15 +41,15 @@ jobs:
 
       - name: Announcement parsing and dismissal checks
         run: |
-          swiftc android/src/ios/PeacockMythos/NanoMuseAnnouncementPolicy.swift android/src/ios/MinisTests/Standalone/AnnouncementChecks.swift -o "$RUNNER_TEMP/announcement-checks"
+          swiftc android/src/ios/NanoMuse/NanoMuseAnnouncementPolicy.swift android/src/ios/MinisTests/Standalone/AnnouncementChecks.swift -o "$RUNNER_TEMP/announcement-checks"
           "$RUNNER_TEMP/announcement-checks"
 
       - name: Exit diagnostic evidence checks
         run: |
-          swiftc android/src/ios/PeacockMythos/NanoMuseCrashEvidence.swift \
+          swiftc android/src/ios/NanoMuse/NanoMuseCrashEvidence.swift \
             tests/ios/CrashEvidenceChecks.swift -o "$RUNNER_TEMP/crash-evidence-checks"
           "$RUNNER_TEMP/crash-evidence-checks"
-          swiftc android/src/ios/PeacockMythos/NanoMuseAnthropicPrompt.swift \
+          swiftc android/src/ios/NanoMuse/NanoMuseAnthropicPrompt.swift \
             tests/ios/AnthropicPromptChecks.swift -o "$RUNNER_TEMP/anthropic-prompt-checks"
           "$RUNNER_TEMP/anthropic-prompt-checks"
 
@@ -57,21 +57,21 @@ jobs:
         timeout-minutes: 2
         run: |
           swiftc -target "$(uname -m)-apple-macosx14.0" \
-            android/src/ios/PeacockMythos/NanoMuseDeviceConversations.swift \
+            android/src/ios/NanoMuse/NanoMuseDeviceConversations.swift \
             tests/ios/DeviceConversationsChecks.swift -o "$RUNNER_TEMP/device-conversations-checks"
           "$RUNNER_TEMP/device-conversations-checks"
 
       - name: Cross-device approval grant checks
         timeout-minutes: 2
         run: |
-          swiftc android/src/ios/PeacockMythos/NanoMuseApprovalGrantTarget.swift \
+          swiftc android/src/ios/NanoMuse/NanoMuseApprovalGrantTarget.swift \
             tests/ios/ApprovalGrantChecks.swift -o "$RUNNER_TEMP/approval-grant-checks"
           "$RUNNER_TEMP/approval-grant-checks"
 
       - name: App language configuration checks
         timeout-minutes: 2
         run: |
-          swiftc android/src/ios/PeacockMythos/NanoMuseAppLanguage.swift \
+          swiftc android/src/ios/NanoMuse/NanoMuseAppLanguage.swift \
             tests/ios/AppLanguageChecks.swift -o "$RUNNER_TEMP/app-language-checks"
           "$RUNNER_TEMP/app-language-checks"
 

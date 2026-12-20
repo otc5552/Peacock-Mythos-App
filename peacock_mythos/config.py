@@ -5,7 +5,7 @@ Search order for the TOML config file:
 1. explicit path (``--config`` / :func:`load_settings(path)`)
 2. ``$PEACOCK_MYTHOS_CONFIG``
 3. ``./config/config.toml``
-4. ``~/.peacock-mythos/config.toml``
+4. ``~/.peacock_mythos/config.toml``
 
 String values may reference environment variables with ``${VAR}`` or
 ``${VAR:-default}`` so that secrets never have to live in the file itself.

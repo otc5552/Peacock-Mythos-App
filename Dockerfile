@@ -33,7 +33,7 @@ RUN useradd --create-home --uid 1000 muse \
 
 WORKDIR /app
 COPY --chown=muse:muse pyproject.toml README.md LICENSE ./
-COPY --chown=muse:muse peacock-mythos ./nanomuse
+COPY --chown=muse:muse peacock_mythos ./peacock_mythos
 COPY --chown=muse:muse config/config.example.toml ./config/config.example.toml
 
 RUN if [ "$WITH_BROWSER" = "1" ]; then \

@@ -55,7 +55,7 @@ def package_tree(tmp_path: Path) -> PackageTree:
         runtime.parent.mkdir(parents=True)
         runtime.write_bytes(b"fixture native executable")
         runtime.chmod(0o755)
-        (app / "Contents/Helpers/nanoMuse Computer Use.app").mkdir(parents=True)
+        (app / "Contents/Helpers/Peacock Mythos Computer Use.app").mkdir(parents=True)
     bin_dir = tmp_path / "bin"
     bin_dir.mkdir()
     cli = bin_dir / "fake-cli"
@@ -115,7 +115,7 @@ def test_a_failed_signature_or_image_verification_stops_packaging(
 
 def test_executable_scripts_are_not_sent_to_codesign(package_tree: PackageTree) -> None:
     app_dir, env, trace = package_tree
-    script = app_dir / "dist/mac/nanoMuse.app/Contents/Resources/runtime/launcher.sh"
+    script = app_dir / "dist/mac/Peacock Mythos.app/Contents/Resources/runtime/launcher.sh"
     script.write_text("#!/bin/sh\nexit 0\n", encoding="utf-8")
     script.chmod(0o755)
     result = run_package(env)
@@ -126,7 +126,7 @@ def test_executable_scripts_are_not_sent_to_codesign(package_tree: PackageTree) 
 
 def test_a_single_bundle_named_after_the_executable_is_renamed(package_tree: PackageTree) -> None:
     app_dir, env, trace = package_tree
-    app = app_dir / "dist/mac/nanoMuse.app"
+    app = app_dir / "dist/mac/Peacock Mythos.app"
     candidate = app.with_name("peacock-mythos-desktop.app")
     app.rename(candidate)
     result = run_package(env)

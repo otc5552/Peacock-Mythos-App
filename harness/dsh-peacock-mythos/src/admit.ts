@@ -10,7 +10,7 @@
  * account's routes and the connectors' that is a sign-out, a connection to a
  * stranger's server or a spent allowance away. So every Peacock Mythos route goes
  * through here, and a request the harness would turn away from `/api` is
- * turned away from `/nanomuse/*` with the same status.
+ * turned away from `/peacock_mythos/*` with the same status.
  */
 import type { Context } from '@deepseek-ai/cordis'
 import type { IncomingMessage, ServerResponse } from 'node:http'

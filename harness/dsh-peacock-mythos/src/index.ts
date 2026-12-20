@@ -5,9 +5,9 @@
  * module system attaches a package's `dsh.client` bundle to the Loader row
  * whose specifier is the bare package name — and it needs the agent's face:
  * the dragon's stills and clips under `assets/`, served at
- * `/nanomuse/assets/<file>`, and the stills of a face drawn on the phone and
- * pulled from the account, served at `/nanomuse/assets/face/<id>/<mood>.webp`
- * from `$DSH_HOME/nanomuse/faces/` when a web server is present (a `.mp4` there
+ * `/peacock_mythos/assets/<file>`, and the stills of a face drawn on the phone and
+ * pulled from the account, served at `/peacock_mythos/assets/face/<id>/<mood>.webp`
+ * from `$DSH_HOME/peacock_mythos/faces/` when a web server is present (a `.mp4` there
  * is served too, should a face ever come with clips; today it is a 404 and the
  * browser shows the still). The cloud service is its own row
  * (`dsh-peacock-mythos/cloud`); the face files are read through its profile store.
@@ -27,7 +27,7 @@ import { MOTION_PREFIX, serveClip } from './motion.ts'
 export const name = 'peacock-mythos'
 
 /** Where the browser asks for the stills. */
-export const ASSETS_PREFIX = '/nanomuse/assets'
+export const ASSETS_PREFIX = '/peacock_mythos/assets'
 
 const ASSETS_DIR = packageAssetsDir(import.meta.url)
 const TYPES: Record<string, string> = { '.webp': 'image/webp', '.png': 'image/png', '.svg': 'image/svg+xml', '.mp4': 'video/mp4' }
@@ -46,8 +46,8 @@ export function apply(ctx: Context): void {
   if (getDefaultAutoSelectFamilyAttemptTimeout() < CONNECT_ATTEMPT_MS) setDefaultAutoSelectFamilyAttemptTimeout(CONNECT_ATTEMPT_MS)
   const handler = (req: IncomingMessage, res: ServerResponse) => serveAsset(req, res, (id, mood, ext) => ctx.get('peacock-mythosCloud')?.profile.stillPath(id, mood, ext))
   mountGuarded(ctx, ASSETS_PREFIX, handler, 'peacock-mythos: assets')
-  // The clips of a drawn face, made on this computer (`motion.ts`): `/nanomuse/avatar/motion/<mood>.mp4?v=<mtime>`;
-  // and the person's own clip (`own-clip.ts`): `/nanomuse/avatar/own-clip.mp4?v=<mtime>`, its first frame, the preview copy.
+  // The clips of a drawn face, made on this computer (`motion.ts`): `/peacock_mythos/avatar/motion/<mood>.mp4?v=<mtime>`;
+  // and the person's own clip (`own-clip.ts`): `/peacock_mythos/avatar/own-clip.mp4?v=<mtime>`, its first frame, the preview copy.
   mountGuarded(ctx, MOTION_PREFIX, (req, res) => serveClip(req, res, (mood) => ctx.get('peacock-mythosCloud')?.motion.clipPath(mood), (name) => ctx.get('peacock-mythosCloud')?.ownClip.path(name)), 'peacock-mythos: avatar clips')
 }
 

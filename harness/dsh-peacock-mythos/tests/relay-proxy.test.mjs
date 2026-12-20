@@ -16,7 +16,7 @@ async function upstream() {
     req.on('end', () => {
       u.requests.push({ method: req.method, url: req.url, headers: req.headers, body: Buffer.concat(chunks).toString('utf8') })
       const answer = u.answer ?? { status: 200, headers: { 'content-type': 'application/json' }, body: '{"ok":true}' }
-      res.writeHead(answer.status, { 'x-nanomuse-request': 'req-7', ...answer.headers })
+      res.writeHead(answer.status, { 'x-peacockmythos-request': 'req-7', ...answer.headers })
       if (answer.sse) {
         res.flushHeaders()
         let i = 0
@@ -62,7 +62,7 @@ test('a request with the account\'s key is sent on with the device, the platform
   const { proxy } = await door(u, {
     claim: (b) => {
       claimed.push(b)
-      return { sessionId: 'sess-1', headers: { 'x-nanomuse-conversation': 'sess-1', 'x-nanomuse-run': 'schedule', 'x-nanomuse-turn': '4', 'x-nanomuse-step': '2' } }
+      return { sessionId: 'sess-1', headers: { 'x-peacockmythos-conversation': 'sess-1', 'x-peacockmythos-run': 'schedule', 'x-peacockmythos-turn': '4', 'x-peacockmythos-step': '2' } }
     },
     noteTurn: (sessionId, id) => noted.push([sessionId, id]),
   })
@@ -74,7 +74,7 @@ test('a request with the account\'s key is sent on with the device, the platform
       body,
     })
     assert.equal(res.status, 200)
-    assert.equal(res.headers.get('x-nanomuse-request'), 'req-7')
+    assert.equal(res.headers.get('x-peacockmythos-request'), 'req-7')
     assert.deepEqual(await res.json(), { ok: true })
     assert.equal(u.requests.length, 1)
     const sent = u.requests[0]
@@ -82,12 +82,12 @@ test('a request with the account\'s key is sent on with the device, the platform
     assert.equal(sent.url, '/v1/chat/completions')
     assert.equal(sent.body, body)
     assert.equal(sent.headers.authorization, 'Bearer nm_live_key')
-    assert.equal(sent.headers['x-nanomuse-device'], 'pc-dsh-0001')
-    assert.equal(sent.headers['x-nanomuse-platform'], 'desktop')
-    assert.equal(sent.headers['x-nanomuse-conversation'], 'sess-1')
-    assert.equal(sent.headers['x-nanomuse-run'], 'schedule')
-    assert.equal(sent.headers['x-nanomuse-turn'], '4')
-    assert.equal(sent.headers['x-nanomuse-step'], '2')
+    assert.equal(sent.headers['x-peacockmythos-device'], 'pc-dsh-0001')
+    assert.equal(sent.headers['x-peacockmythos-platform'], 'desktop')
+    assert.equal(sent.headers['x-peacockmythos-conversation'], 'sess-1')
+    assert.equal(sent.headers['x-peacockmythos-run'], 'schedule')
+    assert.equal(sent.headers['x-peacockmythos-turn'], '4')
+    assert.equal(sent.headers['x-peacockmythos-step'], '2')
     assert.equal(sent.headers['x-stainless-retry-count'], '0')
     assert.equal(sent.headers['x-secret'], undefined)
     assert.equal(claimed[0].model, 'peacock-mythos-chat')
@@ -128,10 +128,10 @@ test('the relay\'s refusal comes back with its status and body; a request nothin
     assert.equal(res.headers.get('retry-after'), '30')
     assert.equal((await res.json()).error.code, 'allowance_spent')
     const sent = u.requests[0]
-    assert.equal(sent.headers['x-nanomuse-device'], 'pc-dsh-0001')
-    assert.equal(sent.headers['x-nanomuse-platform'], 'desktop')
-    assert.equal(sent.headers['x-nanomuse-run'], undefined)
-    assert.equal(sent.headers['x-nanomuse-conversation'], undefined)
+    assert.equal(sent.headers['x-peacockmythos-device'], 'pc-dsh-0001')
+    assert.equal(sent.headers['x-peacockmythos-platform'], 'desktop')
+    assert.equal(sent.headers['x-peacockmythos-run'], undefined)
+    assert.equal(sent.headers['x-peacockmythos-conversation'], undefined)
   } finally {
     await proxy.close()
     await u.close()

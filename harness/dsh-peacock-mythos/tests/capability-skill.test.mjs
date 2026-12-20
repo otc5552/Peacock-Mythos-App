@@ -77,8 +77,8 @@ test('authoring guidance loads on demand, respects cancellation and keeps client
     assert.equal(loads, 0)
     assert.equal((await ctx.skills.get(CREATOR_SKILL_NAME)).content, '# Guide')
     assert.equal(loads, 1)
-    const source = readFileSync(new URL('../../../nanomuse/skills/builtin/skill-creator/SKILL.md', import.meta.url), 'utf8')
-    for (const path of ['../assets/skill-creator.md', '../../../android/src/android/app/src/main/assets/nanomuse/skill-creator.md']) {
+    const source = readFileSync(new URL('../../../peacock_mythos/skills/builtin/skill-creator/SKILL.md', import.meta.url), 'utf8')
+    for (const path of ['../assets/skill-creator.md', '../../../android/src/android/app/src/main/assets/peacock_mythos/skill-creator.md']) {
       assert.equal(readFileSync(new URL(path, import.meta.url), 'utf8'), source)
     }
   } finally {

@@ -102,10 +102,10 @@ that states the limits; nothing is trimmed or re-encoded, and the sound is never
 
 The clip stays on the device that chose it. It is not uploaded to Peacock Mythos Cloud and does not
 sync to your other devices, unlike the stills of a studio face; each device chooses its own.
-On Android it lives under `minis-global/nanomuse/avatar/own-clip.mp4` with its first frame
+On Android it lives under `minis-global/peacock_mythos/avatar/own-clip.mp4` with its first frame
 beside it as `own-clip.png`, filed with the signed-in account's other files; on iOS under the
-app's `Application Support/nanomuse/avatar/own-clip.mp4`; on the desktop under
-`$DSH_HOME/nanomuse/avatar/own-clip.mp4`. It survives a new studio face and a reset to the
+app's `Application Support/peacock_mythos/avatar/own-clip.mp4`; on the desktop under
+`$DSH_HOME/peacock_mythos/avatar/own-clip.mp4`. It survives a new studio face and a reset to the
 built-in one.
 
 On Android that folder is inside the app's own storage, which no file manager or shell can

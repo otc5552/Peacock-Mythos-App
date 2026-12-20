@@ -21,10 +21,10 @@ name: harness bundle
 on:
   push:
     branches: [main]
-    paths: ["harness/**", "scripts/connectors-json.mjs", "scripts/providers-json.mjs", "peacock_mythos/llm/providers.json", "android/src/android/app/src/main/assets/nanomuse/connectors.json", "android/src/android/app/src/main/assets/nanomuse/providers.json", "android/src/android/app/src/main/assets/nanomuse/ideas.*.json", "android/src/ios/PeacockMythos/Resources/connectors.json", "android/src/ios/PeacockMythos/Resources/providers.json", "android/src/ios/PeacockMythos/Resources/ideas.*.json", ".github/workflows/harness.yml"]
+    paths: ["harness/**", "scripts/connectors-json.mjs", "scripts/providers-json.mjs", "peacock_mythos/llm/providers.json", "android/src/android/app/src/main/assets/peacock_mythos/connectors.json", "android/src/android/app/src/main/assets/peacock_mythos/providers.json", "android/src/android/app/src/main/assets/peacock_mythos/ideas.*.json", "android/src/ios/NanoMuse/Resources/connectors.json", "android/src/ios/NanoMuse/Resources/providers.json", "android/src/ios/NanoMuse/Resources/ideas.*.json", ".github/workflows/harness.yml"]
     tags: ["v*"]
   pull_request:
-    paths: ["harness/**", "scripts/connectors-json.mjs", "scripts/providers-json.mjs", "peacock_mythos/llm/providers.json", "android/src/android/app/src/main/assets/nanomuse/connectors.json", "android/src/android/app/src/main/assets/nanomuse/providers.json", "android/src/android/app/src/main/assets/nanomuse/ideas.*.json", "android/src/ios/PeacockMythos/Resources/connectors.json", "android/src/ios/PeacockMythos/Resources/providers.json", "android/src/ios/PeacockMythos/Resources/ideas.*.json", ".github/workflows/harness.yml"]
+    paths: ["harness/**", "scripts/connectors-json.mjs", "scripts/providers-json.mjs", "peacock_mythos/llm/providers.json", "android/src/android/app/src/main/assets/peacock_mythos/connectors.json", "android/src/android/app/src/main/assets/peacock_mythos/providers.json", "android/src/android/app/src/main/assets/peacock_mythos/ideas.*.json", "android/src/ios/NanoMuse/Resources/connectors.json", "android/src/ios/NanoMuse/Resources/providers.json", "android/src/ios/NanoMuse/Resources/ideas.*.json", ".github/workflows/harness.yml"]
   workflow_dispatch:
     inputs:
       release_tag:

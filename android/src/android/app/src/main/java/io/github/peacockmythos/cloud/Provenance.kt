@@ -27,7 +27,7 @@ import kotlin.coroutines.coroutineContext
  * element. Who started the turn is told by whoever starts it ([arm]) and lasts until the turn
  * ends ([turnEnded]); a turn nobody announced is the person's.
  *
- * The same rows remember the id the relay gave the last Cloud call (`x-nanomuse-request`) and
+ * The same rows remember the id the relay gave the last Cloud call (`x-peacockmythos-request`) and
  * the id of the last own-key turn sent up, so an event about the turn ([ClientEvents]) can name
  * it. The desktop twin is `src/provenance.ts`; the iOS one `NanoMuseProvenance.swift`.
  */
@@ -42,7 +42,7 @@ object Provenance {
     const val H_PLATFORM = "X-PeacockMythos-Platform"
 
     /** The relay names the turn it kept in this response header; events about the turn carry the same id. */
-    const val RESPONSE_HEADER = "x-nanomuse-request"
+    const val RESPONSE_HEADER = "x-peacockmythos-request"
 
     const val RUN_PERSON = "person"
     const val RUN_SCHEDULE = "schedule"

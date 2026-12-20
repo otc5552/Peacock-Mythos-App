@@ -20,9 +20,9 @@
  *   any session lands here, plus what `library_add` names — by kind: documents,
  *   web pages, images, videos, audio.
  *
- * Everything is one JSON file, `$DSH_HOME/nanomuse/rooms.json`; the browser
- * half mirrors it over `/nanomuse/rooms/events` and acts through the routes
- * under `/nanomuse/rooms/*`. The tools and the prompt context the agent sees
+ * Everything is one JSON file, `$DSH_HOME/peacock_mythos/rooms.json`; the browser
+ * half mirrors it over `/peacock_mythos/rooms/events` and acts through the routes
+ * under `/peacock_mythos/rooms/*`. The tools and the prompt context the agent sees
  * are the preset row `dsh-peacock-mythos/rooms-tools`.
  */
 import { avatarFence, avatarMemoryLine } from './avatar-flow.ts'
@@ -65,7 +65,7 @@ import { dshHome, json, message, sameOrigin, send } from './cloud.ts'
 import { RelayError } from './relay.ts'
 import { textOf } from './task.ts'
 
-export const API_PREFIX = '/nanomuse/rooms'
+export const API_PREFIX = '/peacock_mythos/rooms'
 
 /** A background batch may run this long (web searches included). */
 const RUN_TIMEOUT_MS = 8 * 60_000
@@ -127,7 +127,7 @@ export function redactProxyUserinfo(data: Buffer): Buffer {
 }
 
 /**
- * Top-level files and folders under `$DSH_HOME/nanomuse/` safe to include in
+ * Top-level files and folders under `$DSH_HOME/peacock_mythos/` safe to include in
  * "download your agent data". Credential stores (`hands.json`, `connectors.json`)
  * and any future secret files added beside them are left out by default.
  */

@@ -11,7 +11,7 @@
  * headphones and a laptop while working, a crystal ball while waiting, a star
  * when pleased — the same clips the phone and the web app play. A drawn face
  * moves too once this computer has drawn its clips (`motion.ts`, Settings →
- * Media): the same four moods from `/nanomuse/avatar/motion/<mood>.mp4`, with
+ * Media): the same four moods from `/peacock_mythos/avatar/motion/<mood>.mp4`, with
  * the file's mtime as the cache key, so a redrawn clip is not the old one from
  * the cache. The still shows where a clip is not worth it or not wanted: small
  * sizes, lists and pickers, a person who prefers reduced motion, a clip that

@@ -50,7 +50,7 @@ async def test_qianfan_cached_models_and_hands_share_the_same_account(qianfan):
     def upstream(req: httpx.Request) -> httpx.Response:
         assert req.url == f"{QIANFAN_BASE}/chat/completions"
         assert req.headers["authorization"] == "Bearer primary-key"
-        assert "x-nanomuse-trajectory" not in req.headers
+        assert "x-peacockmythos-trajectory" not in req.headers
         body = json.loads(req.content)
         calls.append(body)
         usage = {"prompt_tokens": 1000, "completion_tokens": 100}

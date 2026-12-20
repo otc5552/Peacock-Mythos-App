@@ -308,14 +308,14 @@ test('host routes reject cross-origin writes and sanitize persistence failures',
   const { registry } = await fixture(t, async () => { throw new Error('/private/path with secret') })
   const handler = skillsHandler({ get: () => undefined }, registry)
   const body = { name: 'shared-skill', scope: 'global', disabled: true }
-  const denied = await request(handler, 'POST', '/nanomuse/skills/toggle', body, { origin: 'https://example.invalid' })
+  const denied = await request(handler, 'POST', '/peacock_mythos/skills/toggle', body, { origin: 'https://example.invalid' })
   assert.equal(denied.status, 403)
-  const failed = await request(handler, 'POST', '/nanomuse/skills/toggle', body)
+  const failed = await request(handler, 'POST', '/peacock_mythos/skills/toggle', body)
   assert.equal(failed.status, 503)
   assert.equal(failed.body.error.code, 'skills_operation_failed')
   assert.doesNotMatch(JSON.stringify(failed.body), /private|secret/)
-  assert.equal((await request(handler, 'POST', '/nanomuse/skills/toggle', { ...body, disabled: 'false' })).status, 400)
-  assert.equal((await request(handler, 'POST', '/nanomuse/skills/toggle', body, { 'x-nanomuse': undefined })).status, 403)
+  assert.equal((await request(handler, 'POST', '/peacock_mythos/skills/toggle', { ...body, disabled: 'false' })).status, 400)
+  assert.equal((await request(handler, 'POST', '/peacock_mythos/skills/toggle', body, { 'x-nanomuse': undefined })).status, 403)
 })
 
 test('workspace writes require a verified live registry and its actual canonical workspace', async (t) => {
@@ -328,13 +328,13 @@ test('workspace writes require a verified live registry and its actual canonical
   } }
   const handler = skillsHandler(host, registry)
   const body = { name: 'shared-skill', scope: 'workspace', disabled: true, workspace: await skillWorkspace(directory) }
-  assert.equal((await request(handler, 'POST', '/nanomuse/skills/toggle', body)).status, 400)
-  const cold = await request(handler, 'POST', '/nanomuse/skills/toggle', { ...body, sessionId: 'synthetic-session' })
+  assert.equal((await request(handler, 'POST', '/peacock_mythos/skills/toggle', body)).status, 400)
+  const cold = await request(handler, 'POST', '/peacock_mythos/skills/toggle', { ...body, sessionId: 'synthetic-session' })
   assert.equal(cold.status, 503)
   assert.equal(cold.body.error.code, 'skills_scope_unavailable')
   assert.equal(preferences.flags(body.name, body.workspace).enabled, true)
   live = {}
-  assert.equal((await request(handler, 'POST', '/nanomuse/skills/toggle', { ...body, sessionId: 'synthetic-session', workspace: join(directory, 'another') })).status, 503)
-  assert.equal((await request(handler, 'POST', '/nanomuse/skills/toggle', { ...body, sessionId: 'synthetic-session' })).status, 200)
+  assert.equal((await request(handler, 'POST', '/peacock_mythos/skills/toggle', { ...body, sessionId: 'synthetic-session', workspace: join(directory, 'another') })).status, 503)
+  assert.equal((await request(handler, 'POST', '/peacock_mythos/skills/toggle', { ...body, sessionId: 'synthetic-session' })).status, 200)
   assert.equal(preferences.flags(body.name, body.workspace).enabled, false)
 })

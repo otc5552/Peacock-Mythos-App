@@ -4,7 +4,7 @@ import java.io.File
 import java.util.Locale
 
 /**
- * One post in the feed. On disk it is `minis-global/nanomuse/feed/YYYY-MM-DD/NN.md`: a YAML-ish
+ * One post in the feed. On disk it is `minis-global/peacock_mythos/feed/YYYY-MM-DD/NN.md`: a YAML-ish
  * front matter (title, type, emoji, source, created, liked) and a Markdown body. Plain files on
  * purpose — the agent can read them back, a backup carries them, and nothing is lost if the app
  * forgets about them.

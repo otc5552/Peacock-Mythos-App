@@ -1052,7 +1052,7 @@ def create_app(
         body = await _json(request)
         if not isinstance(body.get("enabled"), bool):
             raise CloudError(400, "bad_request", "enabled must be a boolean")
-        device = str(body.get("device") or request.headers.get("x-nanomuse-device") or "")[:80]
+        device = str(body.get("device") or request.headers.get("x-peacockmythos-device") or "")[:80]
         out = cloud.set_providers_sync_enabled(caller, bool(body["enabled"]))
         hub = getattr(app.state, "hub", None)
         if hub is not None:
@@ -1067,7 +1067,7 @@ def create_app(
     ) -> dict:
         """Upsert or tombstone one synced own-key API provider."""
         body = await _json(request)
-        device = str(body.get("device") or request.headers.get("x-nanomuse-device") or "")[:80]
+        device = str(body.get("device") or request.headers.get("x-peacockmythos-device") or "")[:80]
         out = cloud.put_provider(caller, provider_id, body, device=device)
         if out.get("changed"):
             hub = getattr(app.state, "hub", None)
@@ -1081,7 +1081,7 @@ def create_app(
         caller: Caller = Depends(caller_dep),
     ) -> dict:
         """Delete all synced API providers from the relay while leaving the switch unchanged."""
-        device = str(request.headers.get("x-nanomuse-device") or "")[:80]
+        device = str(request.headers.get("x-peacockmythos-device") or "")[:80]
         out = cloud.wipe_providers(caller)
         hub = getattr(app.state, "hub", None)
         if hub is not None:
@@ -1095,7 +1095,7 @@ def create_app(
         caller: Caller = Depends(caller_dep),
     ) -> dict:
         """Tombstone one synced API provider so other devices remove it."""
-        device = str(request.headers.get("x-nanomuse-device") or "")[:80]
+        device = str(request.headers.get("x-peacockmythos-device") or "")[:80]
         out = cloud.delete_provider_sync(caller, provider_id, device=device)
         if out.get("changed"):
             hub = getattr(app.state, "hub", None)
@@ -1118,7 +1118,7 @@ def create_app(
         }
         # 0.31: the app's own word on its platform, when the user agent would not say
         # (the desktop's Node fetch, the runtime's SDK calls); client.platform_from reads it
-        claim = provenance.platform_claim(request.headers.get("x-nanomuse-platform"))
+        claim = provenance.platform_claim(request.headers.get("x-peacockmythos-platform"))
         if claim:
             meta["platform"] = claim
         return meta
@@ -1158,7 +1158,7 @@ def create_app(
             caller,
             body,
             meta=_turn_meta(request),
-            device=(request.headers.get("x-nanomuse-device") or "")[:80],
+            device=(request.headers.get("x-peacockmythos-device") or "")[:80],
             headers=dict(request.headers),
         )
 
@@ -1175,7 +1175,7 @@ def create_app(
         body = await _json(request)
         who = client_info.current()
         return cloud.add_client_events(
-            caller, body.get("events"), platform=who.platform, device=(request.headers.get("x-nanomuse-device") or "")[:80]
+            caller, body.get("events"), platform=who.platform, device=(request.headers.get("x-peacockmythos-device") or "")[:80]
         )
 
     async def _raw(request: Request, limit: int) -> bytes:
@@ -1360,7 +1360,7 @@ def create_app(
         cid = str(body.get("cid") or "")
         if not cid or "working" not in body:
             raise CloudError(400, "bad_request", "Say cid and working: true or false")
-        device = str(body.get("device") or request.headers.get("x-nanomuse-device", ""))[:80]
+        device = str(body.get("device") or request.headers.get("x-peacockmythos-device", ""))[:80]
         state = str(body.get("state") or "")
         detail = str(body.get("detail") or "")
         frame = sync_store.set_working(caller.account_id, cid, device, bool(body["working"]), state=state, detail=detail)
@@ -1396,7 +1396,7 @@ def create_app(
         out = sync_store.delete_conversation(caller.account_id, cid)
         hub = getattr(app.state, "hub", None)
         if hub is not None:
-            await hub.notify_sync(caller.account_id, int(out["cursor"]), request.headers.get("x-nanomuse-device", "")[:80])
+            await hub.notify_sync(caller.account_id, int(out["cursor"]), request.headers.get("x-peacockmythos-device", "")[:80])
         return out
 
     # -- models ------------------------------------------------------------------------
@@ -1676,8 +1676,8 @@ def create_app(
             # 0.29: the record keeps the whole turn once it is answered (service.record_turn, off
             # the loop); a 1.0.7 app names the device and the conversation the turn belongs to
             turn_where = {
-                "device": (request.headers.get("x-nanomuse-device") or "")[:80],
-                "conversation": (request.headers.get("x-nanomuse-conversation") or "")[:80],
+                "device": (request.headers.get("x-peacockmythos-device") or "")[:80],
+                "conversation": (request.headers.get("x-peacockmythos-conversation") or "")[:80],
                 "provenance_": where,
             }
             sample_messages = body.get("messages") if caller.contribute and isinstance(body.get("messages"), list) else []
@@ -1765,7 +1765,7 @@ def create_app(
             if isinstance(obj, dict):
                 obj["model"] = spec.id
                 obj.setdefault("peacock-mythos", {})["charged"] = charged
-            return JSONResponse(content=obj, headers={"x-nanomuse-charged": str(charged), "x-nanomuse-request": request_id})
+            return JSONResponse(content=obj, headers={"x-peacockmythos-charged": str(charged), "x-peacockmythos-request": request_id})
 
         async def gen() -> AsyncIterator[bytes]:
             usage: Usage | None = None
@@ -1980,7 +1980,7 @@ def create_app(
         return StreamingResponse(
             gen(),
             media_type="text/event-stream",
-            headers={"Cache-Control": "no-cache", "X-Accel-Buffering": "no", "x-nanomuse-request": request_id},
+            headers={"Cache-Control": "no-cache", "X-Accel-Buffering": "no", "x-peacockmythos-request": request_id},
         )
 
     # -- images -------------------------------------------------------------------------------
@@ -2105,7 +2105,7 @@ def create_app(
             cloud.settle(caller, request_id)
         return JSONResponse(
             content={"created": int(time.time()), "data": [{"b64_json": base64.b64encode(png).decode()}], "peacock-mythos": {"charged": charged}},
-            headers={"x-nanomuse-charged": str(charged)},
+            headers={"x-peacockmythos-charged": str(charged)},
         )
 
     @app.post("/v1/images/edits")
@@ -2159,7 +2159,7 @@ def create_app(
             cloud.settle(caller, request_id)
         return JSONResponse(
             content={"created": int(time.time()), "data": [{"b64_json": base64.b64encode(png).decode()}], "peacock-mythos": {"charged": charged}},
-            headers={"x-nanomuse-charged": str(charged)},
+            headers={"x-peacockmythos-charged": str(charged)},
         )
 
     # -- video: the provider's asynchronous API, relayed under its own paths ------------------------

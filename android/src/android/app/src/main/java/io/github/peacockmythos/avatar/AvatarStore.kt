@@ -16,7 +16,7 @@ import java.io.FileOutputStream
 
 /**
  * The user's own face for the agent: one chosen picture plus, when the image model could make
- * them, one picture per mood. Everything lives under `minis-global/nanomuse/avatar/` as PNGs so
+ * them, one picture per mood. Everything lives under `minis-global/peacock_mythos/avatar/` as PNGs so
  * it survives updates and can be backed up like the rest of the app's files. Null means the
  * no drawn face; a profile emoji is worn before the built-in dragon.
  */
@@ -43,7 +43,7 @@ object AvatarStore {
     val emoji: StateFlow<EmojiLook?> = _emoji
 
     fun init(context: Context) {
-        dir = File(context.filesDir, "minis-global/nanomuse/avatar").apply { mkdirs() }
+        dir = File(context.filesDir, "minis-global/peacock_mythos/avatar").apply { mkdirs() }
         reload()
         AvatarMotion.init()
         OwnClip.init()

@@ -86,10 +86,10 @@ object AccountScope {
      */
     val accountPaths: List<String> = listOf(
         "minis-global/memory",
-        "minis-global/nanomuse/feed",
-        "minis-global/nanomuse/feed-preferences.md",
-        "minis-global/nanomuse/goals.json",
-        "minis-global/nanomuse/avatar",
+        "minis-global/peacock_mythos/feed",
+        "minis-global/peacock_mythos/feed-preferences.md",
+        "minis-global/peacock_mythos/goals.json",
+        "minis-global/peacock_mythos/avatar",
         "minis-global/shared",
     )
 }

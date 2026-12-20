@@ -242,7 +242,7 @@ Android 后台独立屏幕采用另一种显示方式，因为被操作的 App �
 
 **轨迹回看**。桌面聊天在本次运行最后一次操作工具调用下，显示各步截图、操作标记和操作前的智能体文字。点击用标记、拖动用箭头、滚动用 V 形符号，输入文字或组合键显示在标签胶囊中。你可以切换上一步、下一步，使用方向键，或点击「放大查看」「复制这一步」。
 
-这些内容从既有结果构建：`computer_screen` / `computer_act` / `device_screen` 提供图片，第一行提供标题和尺寸；`computer_act` 参数提供动作、拖动终点 `x2` / `y2` 或 `box2`，以及滚动 `dy`。工具、MCP 结果和 hub 帧无需新增字段。宿主内存最多保留每次运行 40 步、4 次运行、64 MB 图片，通过 `GET /nanomuse/cloud/trajectory?session=<id>`、`GET /nanomuse/cloud/stage/frame?seq=N` 提供给窗口。数据格式和上限见 [desktop-muse.md](desktop-muse.md#computer-use)。
+这些内容从既有结果构建：`computer_screen` / `computer_act` / `device_screen` 提供图片，第一行提供标题和尺寸；`computer_act` 参数提供动作、拖动终点 `x2` / `y2` 或 `box2`，以及滚动 `dy`。工具、MCP 结果和 hub 帧无需新增字段。宿主内存最多保留每次运行 40 步、4 次运行、64 MB 图片，通过 `GET /peacock_mythos/cloud/trajectory?session=<id>`、`GET /peacock_mythos/cloud/stage/frame?seq=N` 提供给窗口。数据格式和上限见 [desktop-muse.md](desktop-muse.md#computer-use)。
 
 ## 电脑操作统一使用图片坐标 {#hands-on-the-computer-the-picture-is-the-unit}
 

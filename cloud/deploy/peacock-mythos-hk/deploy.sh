@@ -7,7 +7,7 @@
 #   SKIP_CADDY=1 cloud/deploy/peacock-mythos-hk/deploy.sh # everything but the Caddy site
 #
 # What it does, idempotently:
-#   1. rsync cloud/ → /opt/nanomuse/relay/src (tests, caches and .env left out); the data
+#   1. rsync cloud/ → /opt/peacock_mythos/relay/src (tests, caches and .env left out); the data
 #      directory is given to uid 10001, the user the relay runs as in its container
 #   2. put this directory's compose file, backup and self-check scripts and systemd
 #      units in place; enable the backup and self-check timers
@@ -20,15 +20,15 @@
 set -eu
 
 host=${RELAY_HOST:-peacock-mythos-hk}
-remote=${RELAY_DIR:-/opt/nanomuse/relay}
-showcase=${SHOWCASE_DIR:-/opt/nanomuse/nanoMuse/demo/showcase}
+remote=${RELAY_DIR:-/opt/peacock_mythos/relay}
+showcase=${SHOWCASE_DIR:-/opt/peacock_mythos/nanoMuse/demo/showcase}
 public=${PUBLIC_BASE:-https://cloud.nanomuse.cn}
 here=$(cd "$(dirname "$0")" && pwd)
 cloud=$(cd "$here/../.." && pwd)
 build=1
 [ "${1:-}" = "--no-build" ] && build=
 
-ssh "$host" "sudo mkdir -p $remote/src $remote/data /opt/nanomuse/backups && sudo chown -R \$(id -u):\$(id -g) $remote /opt/nanomuse/backups"
+ssh "$host" "sudo mkdir -p $remote/src $remote/data /opt/peacock_mythos/backups && sudo chown -R \$(id -u):\$(id -g) $remote /opt/peacock_mythos/backups"
 # The relay runs as uid 10001 inside its container (cloud/Dockerfile), so the bind-mounted
 # data directory, cloud.db and its WAL files included, must belong to that uid on the host.
 ssh "$host" "sudo chown -R 10001:10001 $remote/data"

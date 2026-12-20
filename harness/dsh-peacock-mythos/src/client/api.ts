@@ -1,4 +1,4 @@
-/** The loopback API the host half serves under `/nanomuse/cloud/*` (see `cloud.ts`). */
+/** The loopback API the host half serves under `/peacock_mythos/cloud/*` (see `cloud.ts`). */
 import type { LiveHub, LiveProfile } from './live.ts'
 import type { Words } from './locales.ts'
 

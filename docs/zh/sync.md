@@ -15,7 +15,7 @@
 ## Android {#android}
 
 
-以下路径均位于 App 私有的 `files/` 目录内。未特别注明的偏好设置保存在 `peacock-mythos` SharedPreferences 文件中，SharedPreferences 是 Android 保存少量设置的机制。表中的「删除」表示移除本地数据；「单独保存」表示移到 `minis-global/nanomuse/accounts/<key>/`，同一账号重新登录时恢复；「保留」表示不改动。「key 被拒」一列中，斜线前对应 `bad_key` 或其他 `401`，斜线后对应 `account_deleted`。
+以下路径均位于 App 私有的 `files/` 目录内。未特别注明的偏好设置保存在 `peacock-mythos` SharedPreferences 文件中，SharedPreferences 是 Android 保存少量设置的机制。表中的「删除」表示移除本地数据；「单独保存」表示移到 `minis-global/peacock_mythos/accounts/<key>/`，同一账号重新登录时恢复；「保留」表示不改动。「key 被拒」一列中，斜线前对应 `bad_key` 或其他 `401`，斜线后对应 `account_deleted`。
 
 | 状态 | 位置 | 属于谁 | 退出登录（保留关 / 开） | 切换 | key 被拒（`bad_key` / `account_deleted`） | 删除账号 | 重装 |
 |---|---|---|---|---|---|---|---|
@@ -23,15 +23,15 @@
 | 未登录时创建的聊天 | 同上 | 无（`""`） | 登录期间单独保存，退出登录后恢复 | 单独保存 | 恢复 / 恢复 | 保留 | 删除 |
 | 同步映射（cid、游标、已知 mid） | `peacock-mythos_sync.db` | 账号 | 随聊天删除 / 保留 | 为原账号保留 | 保留 / 删除 | 删除 | 删除 |
 | 智能体记忆（SOUL.md、USER.md、GLOBAL.md、日记） | `minis-global/memory/` | 账号 | 删除 / 单独保存 | 单独保存；恢复新账号的数据，无数据则为空 | 单独保存 / 删除 | 删除 | 删除 |
-| 动态内容和偏好 | `minis-global/nanomuse/feed/`、`feed-preferences.md` | 账号 | 删除 / 单独保存 | 单独保存 | 单独保存 / 删除 | 删除 | 删除 |
-| 目标 | `minis-global/nanomuse/goals.json` | 账号 | 删除 / 单独保存 | 单独保存 | 单独保存 / 删除 | 删除 | 删除 |
+| 动态内容和偏好 | `minis-global/peacock_mythos/feed/`、`feed-preferences.md` | 账号 | 删除 / 单独保存 | 单独保存 | 单独保存 / 删除 | 删除 | 删除 |
+| 目标 | `minis-global/peacock_mythos/goals.json` | 账号 | 删除 / 单独保存 | 单独保存 | 单独保存 / 删除 | 删除 | 删除 |
 | 例程（定时任务，包括动态和目标的） | `minis_scheduled_tasks_prefs` | 账号 | 关闭定时唤醒，删除 / 单独保存（`routines.json`） | 单独保存 | 关闭定时唤醒，单独保存 / 删除 | 删除 | 删除 |
-| 形象 | `minis-global/nanomuse/avatar/` | 账号（中继的资料里也有） | 删除 / 单独保存 | 单独保存 | 单独保存 / 删除 | 删除 | 删除 |
+| 形象 | `minis-global/peacock_mythos/avatar/` | 账号（中继的资料里也有） | 删除 / 单独保存 | 单独保存 | 单独保存 / 删除 | 删除 | 删除 |
 | 共享工作区 | `minis-global/shared/` | 账号 | 删除 / 单独保存 | 单独保存 | 单独保存 / 删除 | 删除 | 删除 |
 | 主要聊天、第一场对话、动态开关 | 偏好项 `main_chat.*`、`first_conversation.*`、`feed.*` | 账号 | 删除 / 单独保存（`prefs.json`） | 单独保存 | 单独保存 / 删除 | 删除 | 删除 |
 | 中继 key、账号 id、额度、模型 | 服务商存储（key 加密）、偏好项 `cloud.*` 和 `peacock-mythos` 里的账号行 | 账号 | 删除 | 替换 | 删除 / 删除 | 删除 | 删除 |
 | 设备名和在 hub 的连接状态 | `minis_device_identity`、偏好项 `hub.*` | 设备 | 保留 | 保留 | 保留 / 保留 | 保留 | 新身份 |
-| 记住的授权 | `minis-global/nanomuse/grants.json` | 设备 | 保留（按聊天的：随聊天删除） | 保留 | 保留 / 保留（按聊天的：随聊天删除） | 保留 | 删除 |
+| 记住的授权 | `minis-global/peacock_mythos/grants.json` | 设备 | 保留（按聊天的：随聊天删除） | 保留 | 保留 / 保留（按聊天的：随聊天删除） | 保留 | 删除 |
 | 自己的服务商和 key、外观、手、语言 | 上游的存储 | 设备 | 保留 | 保留 | 保留 / 保留 | 保留 | 删除 |
 | 点子 | App 资源 | 无 | — | — | — | — | — |
 
@@ -40,7 +40,7 @@
 ## iPhone 和 iPad {#iphone-and-ipad}
 
 
-以下路径位于 App 沙箱（系统为 App 隔离的存储空间）中，包括 Application Support，以及 App 群组内的 `MinisConfig/` 和 `var/minis/`。「单独保存」指移入 `MinisConfig/nanomuse/accounts/<hash>/`。「key 被拒」列与 Android 一样，斜线前为 `bad_key`，斜线后为 `account_deleted`。
+以下路径位于 App 沙箱（系统为 App 隔离的存储空间）中，包括 Application Support，以及 App 群组内的 `MinisConfig/` 和 `var/minis/`。「单独保存」指移入 `MinisConfig/peacock_mythos/accounts/<hash>/`。「key 被拒」列与 Android 一样，斜线前为 `bad_key`，斜线后为 `account_deleted`。
 
 | 状态 | 位置 | 属于谁 | 退出登录（保留关 / 开） | 切换 | key 被拒（`bad_key` / `account_deleted`） | 删除账号 | 重装 |
 |---|---|---|---|---|---|---|---|
@@ -48,9 +48,9 @@
 | 未登录时创建的聊天 | 同上 | 无 | 登录期间单独保存，退出登录后恢复 | 单独保存 | 恢复 / 恢复 | 保留 | 删除 |
 | 同步表（按账号：cid、游标、已知 mid） | `peacock-mythos-sync-accounts.json` | 账号 | 随聊天删除 / 保留 | 为原账号保留 | 保留 / 删除 | 删除 | 删除 |
 | 智能体记忆 | App 群组的 `memory/` | 账号 | 删除 / 单独保存 | 单独保存 | 单独保存 / 删除 | 删除 | 删除 |
-| 动态内容和偏好 | `MinisConfig/nanomuse/feed/`、`feed-preferences.md` | 账号 | 删除 / 单独保存 | 单独保存 | 单独保存 / 删除 | 删除 | 删除 |
-| 目标 | `MinisConfig/nanomuse/goals.json` | 账号 | 删除 / 单独保存 | 单独保存 | 单独保存 / 删除 | 删除 | 删除 |
-| 例程 | `MinisConfig/nanomuse/routines.json` | 账号 | 关闭通知，删除 / 单独保存 | 单独保存 | 关闭通知，单独保存 / 删除 | 删除 | 删除 |
+| 动态内容和偏好 | `MinisConfig/peacock_mythos/feed/`、`feed-preferences.md` | 账号 | 删除 / 单独保存 | 单独保存 | 单独保存 / 删除 | 删除 | 删除 |
+| 目标 | `MinisConfig/peacock_mythos/goals.json` | 账号 | 删除 / 单独保存 | 单独保存 | 单独保存 / 删除 | 删除 | 删除 |
+| 例程 | `MinisConfig/peacock_mythos/routines.json` | 账号 | 关闭通知，删除 / 单独保存 | 单独保存 | 关闭通知，单独保存 / 删除 | 删除 | 删除 |
 | 形象（静态图；短视频会重新生成） | Application Support 的 `peacock_mythos/avatar/` | 账号 | 删除 / 单独保存 | 单独保存 | 单独保存 / 删除 | 删除 | 删除 |
 | 共享工作区 | App 群组的 `shared/` | 账号 | 删除 / 单独保存 | 单独保存 | 单独保存 / 删除 | 删除 | 删除 |
 | 主要聊天、第一场对话、动态开关 | UserDefaults `peacock_mythos.main_chat.*`、`peacock_mythos.first_conversation.*`、`peacock_mythos.feed.*` | 账号 | 删除 / 单独保存（`defaults.plist`） | 单独保存 | 单独保存 / 删除 | 删除 | 删除 |

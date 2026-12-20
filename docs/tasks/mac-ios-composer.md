@@ -46,7 +46,7 @@ Web 控制台 `web/`、中继 `cloud/`（登录、模型、hub、会话同步）
 
 **仓库约定里和你最相关的几条**（全文在 AGENTS.md）：
 
-- `android/` 是上游子树，要保持可拉取：新代码放新文件（`android/src/ios/PeacockMythos/*.swift`），
+- `android/` 是上游子树，要保持可拉取：新代码放新文件（`android/src/ios/NanoMuse/*.swift`），
   改上游文件时每处带一行 `// Peacock Mythos:` 注释，一处一改；不改 Xcode 工程结构、不改沙盒路径；
   品牌替换只走 `scripts/rebrand.py`（跑完必须输出 `clean`）。
 - 用户可见的字符串先英文、再简体中文、再 `Localizable.xcstrings` 已有的全部 locale；语气平实，

@@ -1,5 +1,5 @@
 // The link from the dsh profile's node_modules to the plugin shipped in the app's resources:
-// `<home>/profiles/nanomuse/node_modules/dsh-peacock-mythos` → `<resources>/dsh/node_modules/dsh-peacock-mythos`.
+// `<home>/profiles/peacock_mythos/node_modules/dsh-peacock-mythos` → `<resources>/dsh/node_modules/dsh-peacock-mythos`.
 // A symlink on macOS and Linux, a junction on Windows (no privilege needed, and it points at
 // a directory). Rewritten whenever its target is not the one this build ships.
 import { lstatSync, readlinkSync, rmdirSync, rmSync, symlinkSync, unlinkSync } from "node:fs";

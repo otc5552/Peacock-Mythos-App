@@ -13,7 +13,7 @@
         <!-- the proxy for own providers (Settings → Network); its password in the encrypted file beside it -->
         <exclude domain="sharedpref" path="peacock-mythos_proxy.xml" />
         <exclude domain="sharedpref" path="peacock-mythos_proxy_secrets.xml" />
-        <exclude domain="file" path="minis-global/nanomuse/grants.json" />
+        <exclude domain="file" path="minis-global/peacock_mythos/grants.json" />
     </cloud-backup>
     <device-transfer>
         <exclude domain="sharedpref" path="peacock-mythos_secure.xml" />
@@ -25,6 +25,6 @@
         <!-- the proxy for own providers (Settings → Network); its password in the encrypted file beside it -->
         <exclude domain="sharedpref" path="peacock-mythos_proxy.xml" />
         <exclude domain="sharedpref" path="peacock-mythos_proxy_secrets.xml" />
-        <exclude domain="file" path="minis-global/nanomuse/grants.json" />
+        <exclude domain="file" path="minis-global/peacock_mythos/grants.json" />
     </device-transfer>
 </data-extraction-rules>

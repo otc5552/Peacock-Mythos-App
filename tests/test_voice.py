@@ -11,7 +11,7 @@ import tokenize
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-PACKAGE = ROOT / "peacock-mythos"
+PACKAGE = ROOT / "peacock_mythos"
 DASH = "—"  # the Chinese "——" is two of them
 
 # character sets that strip or match a dash the model may have written: not sentences

@@ -16,7 +16,7 @@
 //  which the request builder and the own-key recorder read. Who started the turn is told by
 //  whoever starts it (`arm`) and lasts until the turn ends (`turnEnded`); a turn nobody
 //  announced is the person's. The same rows remember the id the relay gave the last Cloud call
-//  (`x-nanomuse-request`) and the id of the last own-key turn sent up, so an event about the
+//  (`x-peacockmythos-request`) and the id of the last own-key turn sent up, so an event about the
 //  turn (NanoMuseClientEvents) can name it. Android: cloud/Provenance.kt; desktop: src/provenance.ts.
 //
 
@@ -30,7 +30,7 @@ enum NanoMuseProvenance {
     static let stepHeader = "X-NanoMuse-Step"
     static let platformHeader = "X-NanoMuse-Platform"
     /// The relay names the turn it kept in this response header; events about the turn carry the same id.
-    static let responseHeader = "x-nanomuse-request"
+    static let responseHeader = "x-peacockmythos-request"
 
     static let runPerson = "person"
     static let runSchedule = "schedule"

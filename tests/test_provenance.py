@@ -54,7 +54,7 @@ class Wire:
         body = json.loads(request.content)
         headers = {}
         if request.url.host == "cloud.nanomuse.cn":
-            headers["x-nanomuse-request"] = f"req-{len(self.requests)}"
+            headers["x-peacockmythos-request"] = f"req-{len(self.requests)}"
         if request.url.path.endswith("/responses"):
             return httpx.Response(
                 200,
@@ -244,12 +244,12 @@ async def test_a_call_to_the_relay_carries_the_provenance_and_keeps_its_id(
             resp = await llm.ask([Message.user("hi")])
     finally:
         session.leave(token)
-    assert wire.header("x-nanomuse-run") == ["person"]
-    assert wire.header("x-nanomuse-turn") == ["2"]
-    assert wire.header("x-nanomuse-step") == ["1"]
-    assert wire.header("x-nanomuse-conversation") == ["thread-9"]
-    assert wire.header("x-nanomuse-device") == ["pc-test0001"]
-    assert wire.header("x-nanomuse-platform")[0] in ("macos", "windows", "linux", "runtime")
+    assert wire.header("x-peacockmythos-run") == ["person"]
+    assert wire.header("x-peacockmythos-turn") == ["2"]
+    assert wire.header("x-peacockmythos-step") == ["1"]
+    assert wire.header("x-peacockmythos-conversation") == ["thread-9"]
+    assert wire.header("x-peacockmythos-device") == ["pc-test0001"]
+    assert wire.header("x-peacockmythos-platform")[0] in ("macos", "windows", "linux", "runtime")
     # the relay's id for the turn it kept, on the response and for the notes after it
     assert resp.request_id == "req-1" and resp.turn_source == "cloud"
     # and nothing sent up as an own-key turn: the relay already has it
@@ -262,8 +262,8 @@ async def test_the_responses_client_sends_the_same(wire: Wire, cloud: FakeCloud)
     llm = create_llm(slot(base_url=RELAY, protocol="responses"))
     with session.turn("goal", 1):
         resp = await llm.ask([Message.user("hi")])
-    assert wire.header("x-nanomuse-run") == ["goal"]
-    assert wire.header("x-nanomuse-step") == ["1"]
+    assert wire.header("x-peacockmythos-run") == ["goal"]
+    assert wire.header("x-peacockmythos-step") == ["1"]
     assert resp.request_id == "req-1"
 
 
@@ -271,9 +271,9 @@ async def test_another_vendor_hears_nothing_of_it(wire: Wire, cloud: FakeCloud):
     llm = create_llm(slot(base_url=ELSEWHERE))
     with session.turn("person", 1):
         await llm.ask([Message.user("hi")])
-    assert wire.header("x-nanomuse-run") == [None]
-    assert wire.header("x-nanomuse-device") == [None]
-    assert wire.header("x-nanomuse-platform") == [None]
+    assert wire.header("x-peacockmythos-run") == [None]
+    assert wire.header("x-peacockmythos-device") == [None]
+    assert wire.header("x-peacockmythos-platform") == [None]
 
 
 async def test_a_turn_on_the_persons_own_key_goes_up_to_the_record(wire: Wire, cloud: FakeCloud):

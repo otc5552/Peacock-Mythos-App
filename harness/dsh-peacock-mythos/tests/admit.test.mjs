@@ -40,12 +40,12 @@ function fakeResponse() {
 test('an admitted request reaches the handler', async () => {
   const { ctx, routes } = fakeContext(undefined)
   let seen = 0
-  mountGuarded(ctx, '/nanomuse/x', (_req, res) => {
+  mountGuarded(ctx, '/peacock_mythos/x', (_req, res) => {
     seen++
     res.writeHead(200).end('ok')
   }, 'test')
   assert.equal(routes.length, 1)
-  assert.deepEqual([routes[0].kind, routes[0].path], ['prefix', '/nanomuse/x'])
+  assert.deepEqual([routes[0].kind, routes[0].path], ['prefix', '/peacock_mythos/x'])
   const res = fakeResponse()
   await routes[0].handler({ headers: {} }, res)
   assert.equal(seen, 1)
@@ -55,7 +55,7 @@ test('an admitted request reaches the handler', async () => {
 test('a request without the browser session is 401 before the handler', async () => {
   const { ctx, routes } = fakeContext(401)
   let seen = 0
-  mountGuarded(ctx, '/nanomuse/x', () => void seen++, 'test')
+  mountGuarded(ctx, '/peacock_mythos/x', () => void seen++, 'test')
   const res = fakeResponse()
   await routes[0].handler({ headers: {} }, res)
   assert.equal(seen, 0)
@@ -65,7 +65,7 @@ test('a request without the browser session is 401 before the handler', async ()
 
 test('a request from another origin is 403', async () => {
   const { ctx, routes } = fakeContext(403)
-  mountGuarded(ctx, '/nanomuse/x', () => assert.fail('handler ran'), 'test')
+  mountGuarded(ctx, '/peacock_mythos/x', () => assert.fail('handler ran'), 'test')
   const res = fakeResponse()
   await routes[0].handler({ headers: { origin: 'http://evil.example' } }, res)
   assert.equal(res.status, 403)

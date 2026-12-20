@@ -489,7 +489,7 @@ async def test_chat_is_relayed_and_charged(stack):
     assert r.status_code == 200, r.text
     assert r.json()["choices"][0]["message"]["content"] == "hi"
     assert r.json()["model"] == "qwen3.8-27b"
-    assert r.headers["x-nanomuse-charged"] == "150"
+    assert r.headers["x-peacockmythos-charged"] == "150"
     kind, up_headers, up_body = up.state.requests[-1]
     assert up_headers["authorization"] == "Bearer sk-upstream"
     assert up_body["model"] == "qwen3.8-27b" and up_body["user"]
@@ -503,7 +503,7 @@ async def test_chat_is_relayed_and_charged(stack):
     r = await client.post(
         "/v1/chat/completions", headers=headers, json={"model": "qwen3.8-flash", "messages": [{"role": "user", "content": "hi"}]}
     )
-    assert r.headers["x-nanomuse-charged"] == "45"
+    assert r.headers["x-peacockmythos-charged"] == "45"
 
     # A model we do not offer is refused before anything is forwarded.
     n = len(up.state.requests)
@@ -532,7 +532,7 @@ async def test_chat_bursts_are_queued_and_transient_refusals_are_retried(stack):
     up.state.chat_503s = 2
     before = len([row for row in up.state.requests if row[0] == "chat"])
     r = await client.post("/v1/chat/completions", headers=headers, json=body)
-    assert r.status_code == 200 and r.headers["x-nanomuse-charged"] == "45"
+    assert r.status_code == 200 and r.headers["x-peacockmythos-charged"] == "45"
     assert len([row for row in up.state.requests if row[0] == "chat"]) - before == 3
     assert cloud.db.events_since(0).get("upstream.error", 0) == 0
 
@@ -680,7 +680,7 @@ async def test_a_rate_limited_picture_is_tried_again_behind_the_gate(stack, monk
     assert r.status_code == 200, r.text
     assert naps == [2.0, 4.0]
     assert sum(1 for k, _, _ in up.state.requests if k == "image") == 3
-    assert r.headers["x-nanomuse-charged"] == "30000"
+    assert r.headers["x-peacockmythos-charged"] == "30000"
 
     # never clears: a 429 of the relay's own, a stable code, no charge
     naps.clear()
@@ -769,7 +769,7 @@ async def test_images_go_through_dashscope_native(stack):
     assert up_headers["authorization"] == "Bearer sk-dashscope"
     assert up_body["parameters"] == {"size": "1024*1024", "watermark": False, "prompt_extend": False}
     assert up_body["input"]["messages"][0]["content"] == [{"text": "a small dragon"}]
-    assert r.headers["x-nanomuse-charged"] == "30000"
+    assert r.headers["x-peacockmythos-charged"] == "30000"
 
     r = await client.post(
         "/v1/images/edits",

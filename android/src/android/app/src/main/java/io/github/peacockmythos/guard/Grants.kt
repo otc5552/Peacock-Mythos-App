@@ -32,7 +32,7 @@ data class Grant(
  * object it was given for when the call had one (the app a tap lands in, the host a command
  * sends to), so "for this chat" on WeChat says nothing about Alipay — the same rule the
  * runtime's "for this conversation" follows. "Always" grants are written to
- * `minis-global/nanomuse/grants.json` and listed under Settings → Permissions, where any of
+ * `minis-global/peacock_mythos/grants.json` and listed under Settings → Permissions, where any of
  * them can be revoked.
  */
 object Grants {

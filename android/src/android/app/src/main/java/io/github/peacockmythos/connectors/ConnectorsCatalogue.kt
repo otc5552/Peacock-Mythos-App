@@ -6,7 +6,7 @@ import java.util.Locale
 
 /**
  * The services Settings → Connectors offers — the same list the desktop keeps in
- * `harness/dsh-peacock-mythos/src/connectors-catalogue.ts`, written to `assets/nanomuse/connectors.json`
+ * `harness/dsh-peacock-mythos/src/connectors-catalogue.ts`, written to `assets/peacock_mythos/connectors.json`
  * by `scripts/connectors-json.mjs`. Each entry is a remote MCP server and how it lets a client in:
  * the MCP authorization flow (discovery, dynamic client registration, PKCE), a key the person
  * pastes, nothing at all, or "probe first".

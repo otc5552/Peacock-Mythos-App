@@ -140,7 +140,7 @@ App 知道一次模型调用在整段对话中的位置、发起原因等信息�
 
 中继 0.31 起，App 可上报模型请求本身未包含的周边事件。调用 `POST /v1/events`，正文为 `{"events": [{kind, ts?, turn?, conversation?, data}]}`，每次最多 100 条，每账号每分钟最多 60 次请求。超出时返回 429，应稍后发送。成功响应为 `202 {kept, dropped}`。
 
-`kind` 使用点分小写名称。`turn` 指完整记录中的调用 ID：Peacock Mythos Cloud 调用使用响应头 `x-nanomuse-request`；自备 key 调用使用 App 的 `id` 并附 `"source": "own"`，由中继转换为记录中的 `own-…` 格式。`data` 是不嵌套的对象，最多包含 16 个短代号、数字或布尔值。超过 120 字符或包含 `[A-Za-z0-9_.:/ -]` 之外字符的值、嵌套对象都会被略过。格式不合法的事件按条丢弃并计数，不拒绝整次请求，从而避免此通道传递消息正文。
+`kind` 使用点分小写名称。`turn` 指完整记录中的调用 ID：Peacock Mythos Cloud 调用使用响应头 `x-peacockmythos-request`；自备 key 调用使用 App 的 `id` 并附 `"source": "own"`，由中继转换为记录中的 `own-…` 格式。`data` 是不嵌套的对象，最多包含 16 个短代号、数字或布尔值。超过 120 字符或包含 `[A-Za-z0-9_.:/ -]` 之外字符的值、嵌套对象都会被略过。格式不合法的事件按条丢弃并计数，不拒绝整次请求，从而避免此通道传递消息正文。
 
 | kind | data |
 | --- | --- |
@@ -230,7 +230,7 @@ Peacock Mythos 是不收费的社区项目。公共中继 `cloud.nanomuse.cn` �
 
 推荐服务商顺序由地区决定。0.1.34 起，中继通过号码国家码或本地 ip2region 离线库确定 `region`，不向外部服务发送数据。中国大陆账号优先推荐阿里云百炼，并预填服务商表单，见[指南](own-key.md)；其他地区推荐 OpenRouter 或 OpenAI，因为百炼仅接受大陆注册。
 
-中继 0.21 起，契约 C11 将完整引导卡片作为数据放入 `/v1/me` 的 `spend.guidance`，以及 `allowance_exhausted` 错误旁的 `guidance`。它按地区列出服务商顺序和每家能力 `covers: chat | vision | image | video`，来源为共享目录 [`peacock_mythos/llm/providers.json`](../../nanomuse/llm/providers.json)，中继包含其副本。还列出已有付费套餐及适用客户端：`plans` 中 ChatGPT 适用于各端，Claude、Kimi 和 OpenRouter 的套餐登录适用于手机；另含本地服务器 `local`、文档链接和 ChatGPT 登录限制说明 `caveats.chatgpt` / `caveats.chatgpt_zh`。
+中继 0.21 起，契约 C11 将完整引导卡片作为数据放入 `/v1/me` 的 `spend.guidance`，以及 `allowance_exhausted` 错误旁的 `guidance`。它按地区列出服务商顺序和每家能力 `covers: chat | vision | image | video`，来源为共享目录 [`peacock_mythos/llm/providers.json`](../../peacock_mythos/llm/providers.json)，中继包含其副本。还列出已有付费套餐及适用客户端：`plans` 中 ChatGPT 适用于各端，Claude、Kimi 和 OpenRouter 的套餐登录适用于手机；另含本地服务器 `local`、文档链接和 ChatGPT 登录限制说明 `caveats.chatgpt` / `caveats.chatgpt_zh`。
 
 旧版 0.17 的 `ways` 仍返回，并补充服务商 `name`、`name_zh`、`key_url`、`covers`、`auth`，因此 0.1.38 客户端仍显示原来的两个按钮。`/app` 根据 `guidance` 绘制卡片，旧中继则退回两个链接。要求每个对话带固定 ID 的服务商，例如目录 `session_header` 对应的 OpenCode Go，另列在 `session_providers` 并指明请求头。1.0.1 及更早手机端只读 `providers`，不会发送该 ID，因此不推荐这些服务商；支持 ID 的客户端将这份列表接到 `providers` 后。
 

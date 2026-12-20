@@ -15,7 +15,7 @@
  * are not due — signed in (or a model of one's own), a model, and either a chat with
  * messages or a Start already pressed. A ready install that never saw the pages still
  * gets them: being ready only skips the account pages. What the pages decide lives on the
- * host (`$DSH_HOME/nanomuse/firstrun.json`), not in this browser.
+ * host (`$DSH_HOME/peacock_mythos/firstrun.json`), not in this browser.
  */
 import { useModalLayer } from '@deepseek-ai/dsh-client-ui-primitives'
 import { createElement as h, Fragment, useCallback, useEffect, useRef, useState, type FormEvent, type ReactNode } from 'react'

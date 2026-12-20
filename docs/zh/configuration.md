@@ -96,7 +96,7 @@ video_base_url = ""                # the asynchronous video API when it is not o
 
 网页版添加的自定义接口保存在 `app-settings.json` 的 `endpoints` 列表中，每项为 `{id, label, base_url, api_key, models}`，key 存入保险库，名称为 `ENDPOINT_<ID>_API_KEY`。某项模型配置使用该接口时，会保存服务地址和保险库引用，因此无需在本文件重复配置接口列表，见 [web.md](web.md#where-it-shows)。如果你在本文件的 `[llm]` 中配置了未收录的服务地址，程序会保留原配置；只有从应用设置的接口才会加入列表。
 
-`provider` 也可以填写[服务商目录 `peacock_mythos/llm/providers.json`](../../nanomuse/llm/providers.json)中的 id，如 `bailian`、`deepseek`、`moonshot`、`zhipu`、`openrouter`、`openai`、`gemini`。此时程序从目录补全 `base_url`，并在 `model` 为空时填入默认模型，你只需提供自己的 `api_key`。目录还记录各家 key 能用于对话、操作屏幕、图片或视频中的哪些功能。服务器的 `GET /api/providers` 会报告每项配置使用的服务商及尚未覆盖的功能，应用也会为不可用功能显示一句说明，见 [own-key.md](own-key.md)。
+`provider` 也可以填写[服务商目录 `peacock_mythos/llm/providers.json`](../../peacock_mythos/llm/providers.json)中的 id，如 `bailian`、`deepseek`、`moonshot`、`zhipu`、`openrouter`、`openai`、`gemini`。此时程序从目录补全 `base_url`，并在 `model` 为空时填入默认模型，你只需提供自己的 `api_key`。目录还记录各家 key 能用于对话、操作屏幕、图片或视频中的哪些功能。服务器的 `GET /api/providers` 会报告每项配置使用的服务商及尚未覆盖的功能，应用也会为不可用功能显示一句说明，见 [own-key.md](own-key.md)。
 
 ### 使用 ChatGPT 套餐 {#a-chatgpt-plan-instead-of-a-key}
 

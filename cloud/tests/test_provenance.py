@@ -20,34 +20,34 @@ from peacock_mythos_cloud.client import ClientInfo, from_headers, platform_from
 def test_the_fields_are_validated_one_by_one():
     got = provenance.from_headers(
         {
-            "x-nanomuse-run": "Schedule",
-            "x-nanomuse-turn": "3",
-            "x-nanomuse-step": "2",
-            "x-nanomuse-trajectory": "traj_01:abc",
-            "x-nanomuse-trajectory-step": "7",
-            "x-nanomuse-platform": "DESKTOP",
+            "x-peacockmythos-run": "Schedule",
+            "x-peacockmythos-turn": "3",
+            "x-peacockmythos-step": "2",
+            "x-peacockmythos-trajectory": "traj_01:abc",
+            "x-peacockmythos-trajectory-step": "7",
+            "x-peacockmythos-platform": "DESKTOP",
         }
     )
     assert got == {"run": "schedule", "turn": 3, "step": 2, "trajectory": "traj_01:abc", "trajectory_step": 7, "platform": "desktop"}
     # a value the relay cannot keep reads as not said, never as a guess
     bad = provenance.from_headers(
         {
-            "x-nanomuse-run": "person typed",
-            "x-nanomuse-turn": "-1",
-            "x-nanomuse-step": "lots",
-            "x-nanomuse-trajectory": "has space",
-            "x-nanomuse-trajectory-step": "99999999999",
-            "x-nanomuse-platform": "other",
+            "x-peacockmythos-run": "person typed",
+            "x-peacockmythos-turn": "-1",
+            "x-peacockmythos-step": "lots",
+            "x-peacockmythos-trajectory": "has space",
+            "x-peacockmythos-trajectory-step": "99999999999",
+            "x-peacockmythos-platform": "other",
         }
     )
     assert bad == provenance.EMPTY
     assert provenance.from_headers({}) == provenance.EMPTY
     # the body of an uploaded turn says first; a header fills in what it left out
-    merged = provenance.from_body({"run": "feed", "turn": 2}, {"x-nanomuse-run": "person", "x-nanomuse-platform": "ios"})
+    merged = provenance.from_body({"run": "feed", "turn": 2}, {"x-peacockmythos-run": "person", "x-peacockmythos-platform": "ios"})
     assert merged["run"] == "feed" and merged["turn"] == 2 and merged["platform"] == "ios"
     assert provenance.said(merged) == {"run": "feed", "turn": 2, "platform": "ios"}
     # a run word the relay has not met is kept as said (an app ahead of the relay), within the shape
-    assert provenance.from_headers({"x-nanomuse-run": "replay_2"})["run"] == "replay_2"
+    assert provenance.from_headers({"x-peacockmythos-run": "replay_2"})["run"] == "replay_2"
     assert "minis" not in provenance.PLATFORM_CLAIMS and "other" not in provenance.PLATFORM_CLAIMS
 
 
@@ -109,9 +109,9 @@ def test_client_events_are_codes_and_numbers_only():
 
 
 def test_the_platform_claim_beats_the_user_agent_only_when_it_is_one_of_ours():
-    info = from_headers({"user-agent": "node", "x-nanomuse-platform": "desktop"}, "127.0.0.1")
+    info = from_headers({"user-agent": "node", "x-peacockmythos-platform": "desktop"}, "127.0.0.1")
     assert info.platform == "desktop" and info.platform_hint == "desktop"
-    assert from_headers({"user-agent": "node", "x-nanomuse-platform": "minis"}, "127.0.0.1").platform == "other"
+    assert from_headers({"user-agent": "node", "x-peacockmythos-platform": "minis"}, "127.0.0.1").platform == "other"
     assert from_headers({"user-agent": "Peacock Mythos-Android/1.0.7"}, "127.0.0.1").platform == "android"
     assert ClientInfo(ua="Peacock Mythos-iOS/1.0.7", platform_hint="").platform == "ios"
     assert platform_from({"ua": "node", "platform": "desktop"}) == "desktop"
@@ -142,7 +142,7 @@ async def test_a_cloud_turn_carries_who_ran_it_into_the_record_the_training_view
         json={"model": "qwen3.8-27b", "messages": [{"role": "user", "content": "打开设置里的蓝牙"}]},
     )
     assert r.status_code == 200
-    request_id = r.headers["x-nanomuse-request"]
+    request_id = r.headers["x-peacockmythos-request"]
     # a streamed turn a person typed, with no headers but the run
     async with client.stream(
         "POST",
@@ -151,7 +151,7 @@ async def test_a_cloud_turn_carries_who_ran_it_into_the_record_the_training_view
         json={"model": "qwen3.8-27b", "stream": True, "messages": [{"role": "user", "content": "hello there"}]},
     ) as s:
         await s.aread()
-        streamed_id = s.headers["x-nanomuse-request"]
+        streamed_id = s.headers["x-peacockmythos-request"]
     await settled(app)
 
     # the record: the columns in the turn's own row, read back by the account and the operator
@@ -365,4 +365,4 @@ def replace_limit(pace, limit):
 
 @pytest.mark.parametrize("word", ["hub", "feed", "goal", "person", "schedule"])
 def test_every_known_run_word_passes(word):
-    assert provenance.from_headers({"x-nanomuse-run": word})["run"] == word and word in provenance.KNOWN_RUNS
+    assert provenance.from_headers({"x-peacockmythos-run": word})["run"] == word and word in provenance.KNOWN_RUNS

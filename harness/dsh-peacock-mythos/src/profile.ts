@@ -6,8 +6,8 @@
  * the phone — and, for a drawn face, its five stills as WebP) and tells the other
  * devices over the hub when it changes. Here the desktop *pulls*: on sign-in, on
  * start and on that `profile` frame, when the relay's `rev` is newer than the one
- * last worn. A drawn face's stills land under `$DSH_HOME/nanomuse/faces/<id>/`
- * and the host serves them at `/nanomuse/assets/face/<id>/<mood>.webp`, so the
+ * last worn. A drawn face's stills land under `$DSH_HOME/peacock_mythos/faces/<id>/`
+ * and the host serves them at `/peacock_mythos/assets/face/<id>/<mood>.webp`, so the
  * browser half shows the same face the phone does. Writes go the other way through
  * `cloud.ts` (`writeProfile`, `wearFace`): a rename, an emoji look or a face drawn in the
  * desktop's own studio is put to the relay whole, and `wearLocal` wears it here at once;

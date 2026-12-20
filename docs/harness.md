@@ -39,7 +39,7 @@ linked into a profile created from dsh's own web template:
   models into dsh's model adapter (`dsh-llm-pi-ai`) as a provider called *Peacock Mythos
   Cloud* with the relay's `/v1` as its base URL. No model adapter of ours: the relay
   speaks OpenAI Chat Completions, dsh speaks it back. Sign-out removes both again. A
-  loopback API (`/nanomuse/cloud/{status,code,verify,refresh,sign-out}`, same-origin
+  loopback API (`/peacock_mythos/cloud/{status,code,verify,refresh,sign-out}`, same-origin
   only) serves the settings section.
 - **Face and name.** The browser half fills dsh's slots: the dragon in the sidebar brand
   seat and the hero, the *Peacock Mythos* wordmark, and a *Peacock Mythos account* section in
@@ -86,8 +86,8 @@ The second slice adds what the Android app has around the chat, modelled on what
   provider the person added) unless it is reopened on purpose.
 - **Name, face and moods from the account.** The host pulls the relay's profile
   (`/v1/me/profile`) when the hub says it changed and keeps it under
-  `$DSH_HOME/nanomuse/`; a drawn face's five stills are cached once per face id and served
-  at `/nanomuse/assets/face/<id>/<mood>.webp`. The sidebar brand mark and the hero wear
+  `$DSH_HOME/peacock_mythos/`; a drawn face's five stills are cached once per face id and served
+  at `/peacock_mythos/assets/face/<id>/<mood>.webp`. The sidebar brand mark and the hero wear
   it (the dragon stills, an emoji on its colour, or the drawn face), *working* while a
   session runs and *waiting* while one asks something; the brand name is the name the
   person gave it on any device. A system-prompt context tells the model that name, so
@@ -109,7 +109,7 @@ The second slice adds what the Android app has around the chat, modelled on what
   the composer's stop does; the in-flight call ends with *aborted: the call was
   stopped*. The host learns about the calls through dsh's `tools/execute` hook and
   streams them, with the profile, the hub state and the notices, to the client over one
-  SSE connection (`/nanomuse/cloud/events`).
+  SSE connection (`/peacock_mythos/cloud/events`).
 
 Verified on the same scratch install with a second runtime on the account as *Laptop B*:
 the first run through to *Start*; `devices` and `device_files` on Laptop B; `device_shell`

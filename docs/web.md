@@ -20,7 +20,7 @@ Daily, the setup checklist and the avatar studio ignore older refresh responses 
 ## One catalogue
 
 The console reads the same list of providers as the phones, the desktop and the
-relay: [`peacock_mythos/llm/providers.json`](../nanomuse/llm/providers.json) (contract
+relay: [`peacock_mythos/llm/providers.json`](../peacock_mythos/llm/providers.json) (contract
 C11). Each provider says what one key there covers, `chat`, `vision` (the
 hands read screenshots), `image` (the avatar studio's pictures), `video` (its
 clips), and which sign-ins it has besides a key. The console asks the runtime

@@ -150,7 +150,7 @@ test('an existing unattended choice stays limited until the local user opts in a
   const name = 'mcp__nanomuse__computer_act'
   const args = { action: 'open_app', app: 'Editor' }
   const exec = { agent: { session }, name, callId: 'step-1', arguments: args, signal: new AbortController().signal }
-  const ctx = { get: () => ({ get: () => ({ parameters: { 'x-nanomuse-unattended-hands': 1 } }) }) }
+  const ctx = { get: () => ({ get: () => ({ parameters: { 'x-peacockmythos-unattended-hands': 1 } }) }) }
   const ok = { isError: false, content: [] }
   const before = process.env.PEACOCK_MYTHOS_MCP_CONFIRM
   process.env.PEACOCK_MYTHOS_MCP_CONFIRM = 'fixture-key'

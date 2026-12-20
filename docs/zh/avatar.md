@@ -36,6 +36,6 @@ Android 可以直接导入第一段自选视频，无需先生成工作室形象
 
 各设备采用相同限制，见 [every-device.md](every-device.md)：文件必须是 MP4 或 MOV，最长 15 秒，最大 30 MB，采用 H.264 视频编码。设备能够解码时，也接受 HEVC：iOS 支持，桌面版取决于系统是否有相应解码器，预览无法播放的视频会被拒绝；Android 目前只接受 H.264。超时长、超大小或格式不符时，应用会拒绝文件并说明限制，不会裁剪或重新编码，也不会播放声音。
 
-自选视频只保存在选择它的设备上，不会上传到 Peacock Mythos Cloud，也不会像工作室的静态图那样同步到其他设备。每台设备可以各自选择视频。Android 将它保存在 `minis-global/nanomuse/avatar/own-clip.mp4`，第一帧保存在旁边的 `own-clip.png`，与当前账号的其他文件放在一起。iOS 的路径是应用内的 `Application Support/nanomuse/avatar/own-clip.mp4`，桌面版是 `$DSH_HOME/nanomuse/avatar/own-clip.mp4`。更换工作室形象或恢复内置形象后，自选视频仍会保留。
+自选视频只保存在选择它的设备上，不会上传到 Peacock Mythos Cloud，也不会像工作室的静态图那样同步到其他设备。每台设备可以各自选择视频。Android 将它保存在 `minis-global/peacock_mythos/avatar/own-clip.mp4`，第一帧保存在旁边的 `own-clip.png`，与当前账号的其他文件放在一起。iOS 的路径是应用内的 `Application Support/peacock_mythos/avatar/own-clip.mp4`，桌面版是 `$DSH_HOME/peacock_mythos/avatar/own-clip.mp4`。更换工作室形象或恢复内置形象后，自选视频仍会保留。
 
 Android 的这个目录位于应用私有存储中，文件管理器和 shell（执行命令的终端环境）无法访问。因此，工作台菜单提供「保存到相册」：它会将底图、各状态静态图、上次生成的四张候选图、状态视频和自选视频复制到 `Pictures/nanoMuse/avatar` 和 `Movies/nanoMuse/avatar`。每批文件按保存时的分钟命名，完成后显示图片和视频数量。文件只会复制到这台手机的相册。清除应用数据或换手机前，可以用它保留形象和视频。([#664](https://github.com/nano-muse/nanoMuse/issues/664))

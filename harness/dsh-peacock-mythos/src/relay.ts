@@ -1005,7 +1005,7 @@ export class Relay {
 
   /** The device and the platform, on what this computer sends up of its own accord. */
   private where(device: string): Record<string, string> {
-    return { ...(device ? { 'x-nanomuse-device': device } : {}), 'x-nanomuse-platform': 'desktop' }
+    return { ...(device ? { 'x-peacockmythos-device': device } : {}), 'x-peacockmythos-platform': 'desktop' }
   }
 
   private auth(apiKey: string): Record<string, string> {

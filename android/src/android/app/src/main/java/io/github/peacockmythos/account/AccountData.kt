@@ -29,7 +29,7 @@ import java.io.File
  *   **preferences** ([AccountScope.accountPrefPrefixes]) and **routines** (the scheduled
  *   tasks) sit at their fixed paths while the account is signed in, so upstream reads them
  *   where it always did. When the account leaves they are put aside under
- *   `minis-global/nanomuse/accounts/<key>/` (*Keep*) or deleted, and the next account's
+ *   `minis-global/peacock_mythos/accounts/<key>/` (*Keep*) or deleted, and the next account's
  *   come back from its own folder or start empty. Signed out, the phone's own set
  *   (`_local`) is in place.
  * - Settings (providers and keys, appearance, hands, the hub's device identity, grants) are
@@ -38,7 +38,7 @@ import java.io.File
 object AccountData {
     private const val TAG = "AccountData"
     private const val PREFS = "peacock-mythos"
-    private const val STASH = "minis-global/nanomuse/accounts"
+    private const val STASH = "minis-global/peacock_mythos/accounts"
 
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
     @Volatile private var app: Context? = null
@@ -196,7 +196,7 @@ object AccountData {
         io.github.peacockmythos.hands.HandsReplayAccess.accountChanging(false)
     }
 
-    /** `minis-global/nanomuse/accounts/` holds something for [account]. */
+    /** `minis-global/peacock_mythos/accounts/` holds something for [account]. */
     fun hasKept(context: Context, account: String): Boolean =
         File(context.filesDir, "$STASH/${AccountScope.dirName(account)}").isDirectory
 

@@ -19,7 +19,7 @@
 
 ## 首次运行 {#the-first-run}
 
-首次引导沿用手机页面，Android 实现为 `FirstRunSetup`，在 harness 的 `settings.onboarding` 插槽内全窗口显示。插件接管默认步骤的 id，因此新用户先看到 Peacock Mythos，而不是输入 DeepSeek key 的要求。Host（管理插件、模型和会话的后台进程）将状态保存到 `$DSH_HOME/nanomuse/firstrun.json`，代码为 `src/firstrun.ts`，记录是否点击「开始」、是否看过权限页及模型来源。这样，全新安装不会跳过引导，完成后也不会重复显示。
+首次引导沿用手机页面，Android 实现为 `FirstRunSetup`，在 harness 的 `settings.onboarding` 插槽内全窗口显示。插件接管默认步骤的 id，因此新用户先看到 Peacock Mythos，而不是输入 DeepSeek key 的要求。Host（管理插件、模型和会话的后台进程）将状态保存到 `$DSH_HOME/peacock_mythos/firstrun.json`，代码为 `src/firstrun.ts`，记录是否点击「开始」、是否看过权限页及模型来源。这样，全新安装不会跳过引导，完成后也不会重复显示。
 
 1. **选择任务**。选一个想尝试的任务，点击任务页主按钮进入模型设置。可以登录、添加自己的 API key，也可以点「先跳过」完成引导，先看看应用。发送任务前需要连接模型。API key 是调用模型服务的密钥。登录使用与手机相同的手机号或邮箱流程，并说明只有中国大陆手机号能收短信，其他用户使用邮箱。验证码输入第六位时自动验证，「试试其他方式」可改用密码。接口为 `/v1/auth/code`、`/v1/auth/verify`、`/v1/auth/login`。
 2. **设置密码**。仅新账号显示，「以后再说」可跳过。
@@ -79,7 +79,7 @@ harness 的审批卡片使用 Peacock Mythos 权限卡片样式：盾牌、标�
 
 **暂停并交给用户操作**。需要输入密码、完成人机验证或作出不应代替用户的选择时，智能体调用 `computer_act`，传入 `action: "hand_over"` 和 `reason`。Host 创建暂停状态，契约 C1 为 `{type:"hold", tool:"computer", status:"on", by:"agent", reason}`。聊天轨迹卡片和窗口外胶囊显示「该你了 · <原因> · 好了」，胶囊和光晕变为琥珀色。工具最多等待十分钟，直到你点击「好了」。
 
-你也可在轨迹卡片或胶囊点「我来接手」，通过 `POST /nanomuse/cloud/holds` 主动暂停。智能体会在下一次手的调用前等待，让你使用鼠标，点「好了」继续。问题仍保持「打开」状态，方形停止按钮仍用于取消整轮任务。
+你也可在轨迹卡片或胶囊点「我来接手」，通过 `POST /peacock_mythos/cloud/holds` 主动暂停。智能体会在下一次手的调用前等待，让你使用鼠标，点「好了」继续。问题仍保持「打开」状态，方形停止按钮仍用于取消整轮任务。
 
 **操作器**负责实际截图和输入，代码为 `src/operator.ts`，基于 `@computer-use/nut-js` 移植 UI-TARS-desktop 的 `NutJSOperator`。通常由 Electron `desktopCapturer` 按显示器尺寸截图，Mac 则通过 *Peacock Mythos Computer Use* 和 ScreenCaptureKit，见 [desktop.md](desktop.md#macos-permissions)。点击前指针直接移动到目标，停 100 ms 再点击，也支持拖动、滚动、非 ASCII 文本剪贴板输入及快捷键映射，Mac 的 `ctrl` 对应 ⌘。
 
@@ -105,7 +105,7 @@ harness 的审批卡片使用 Peacock Mythos 权限卡片样式：盾牌、标�
 
 Host 通过 `src/trajectory.ts` 将轨迹保存在内存。一次运行从本轮首个手调用开始，到轮次结束或十分钟没有手操作为止。一步包括模型看到的截图、之后针对该图执行的动作，以及操作前最近的助手文字。`computer_screen` 返回截图，`computer_act` 返回操作后画面；`tools/execute` 中间件从 MCP 结果提取图片，并读取第一行的窗口标题和尺寸。
 
-上限是**每次运行 40 步**、**合计 4 次运行**、图片总量 **64 MB**。超过步数从最早移除，并显示「最早的 N 步已不再保留」；图片超限也先移除最旧图片，保留步骤文字并注明图片不在。轨迹不写磁盘，重启即清空。网页组件通过 `GET /nanomuse/cloud/trajectory?session=<id>` 获取 `{rev, runs: [{id, sessionId, source, device, startedAt, endedAt, firstCall, lastCall, dropped, steps: [{i, seq, at, width, height, title, action, words, callId}]}]}`，不含图片字节；用 `GET /nanomuse/cloud/stage/frame?seq=N` 获取图片，该图片不可变并缓存一小时。实时状态的 `trajectory: {rev, sessions}` 提示何时更新。
+上限是**每次运行 40 步**、**合计 4 次运行**、图片总量 **64 MB**。超过步数从最早移除，并显示「最早的 N 步已不再保留」；图片超限也先移除最旧图片，保留步骤文字并注明图片不在。轨迹不写磁盘，重启即清空。网页组件通过 `GET /peacock_mythos/cloud/trajectory?session=<id>` 获取 `{rev, runs: [{id, sessionId, source, device, startedAt, endedAt, firstCall, lastCall, dropped, steps: [{i, seq, at, width, height, title, action, words, callId}]}]}`，不含图片字节；用 `GET /peacock_mythos/cloud/stage/frame?seq=N` 获取图片，该图片不可变并缓存一小时。实时状态的 `trajectory: {rev, sessions}` 提示何时更新。
 
 通过 Reach 的 `device_screen` 查看手机时，轨迹标为带手机名字的设备运行。这是从桌面查看手机手工作时的画面，见 [gui.md](gui.md)。
 
@@ -132,7 +132,7 @@ Host 通过 `src/trajectory.ts` 将轨迹保存在内存。一次运行从本轮
 
     GitHub、Slack、Discord、HubSpot、Render、Bitrise、PagerDuty、Box 等不接受动态注册的授权服务器，在目录标为 `clientIdRequired`，运行时发现同类地址也采用专门表单。你需在所链接厂商开发者页创建 OAuth 应用，填入页面显示且可复制的回调地址，再粘贴 client id 和可选 secret。OAuth 是允许应用代表你访问服务、无需直接提供账号密码的授权机制。client id 会作为注册信息保存，下次不再询问。
 
-    搜索输入两字符后还会查询公开 MCP Registry `registry.modelcontextprotocol.io`。「按地址连接」接受任意 Streamable HTTP URL，即可持续传输 MCP 消息的 HTTP 接口，「更多选项」可填 key 或预注册 OAuth 客户端。凭据只在本机 `$DSH_HOME/nanomuse/connectors.json`，不传给模型。智能体的 `dsh-mcp-client` 连接本机代理 `/c/<id>/mcp`，由秘密请求头保护。代理添加并刷新 token 或 key，过滤 `tools/list` 只显示启用工具，并拒绝调用停用的 `tools/call`。工具名为 `mcp__<service>__<tool>`，预设的 `peacock-mythos-connectors-tools` 为每个连接挂一个客户端，连接、切换、断开均随页面更新，无需重启。刷新被拒绝会显示需要登录和「重新登录」，key 可直接更换。
+    搜索输入两字符后还会查询公开 MCP Registry `registry.modelcontextprotocol.io`。「按地址连接」接受任意 Streamable HTTP URL，即可持续传输 MCP 消息的 HTTP 接口，「更多选项」可填 key 或预注册 OAuth 客户端。凭据只在本机 `$DSH_HOME/peacock_mythos/connectors.json`，不传给模型。智能体的 `dsh-mcp-client` 连接本机代理 `/c/<id>/mcp`，由秘密请求头保护。代理添加并刷新 token 或 key，过滤 `tools/list` 只显示启用工具，并拒绝调用停用的 `tools/call`。工具名为 `mcp__<service>__<tool>`，预设的 `peacock-mythos-connectors-tools` 为每个连接挂一个客户端，连接、切换、断开均随页面更新，无需重启。刷新被拒绝会显示需要登录和「重新登录」，key 可直接更换。
   - **预设**列出手动写入智能体预设的 `@deepseek-ai/dsh-mcp-client` 行，此页只读，「添加连接器」打开预设。
 
   这里不提供逐动作权限下拉框，由权限预设和工具开关控制；Zapier、Heroku 等要求预先在厂商注册客户端的服务，也不提供直接登录，在目录以 key 或地址类型列出。
@@ -164,7 +164,7 @@ Host 通过 `src/trajectory.ts` 将轨迹保存在内存。一次运行从本轮
 
 新接入 MCP 服务时，若适用，连接页面会预先勾选「如果这个服务只有一项可读文本资源，允许当前聊天模型留意它的更新」。可在连接前取消。多项资源、列表未读全或已经关注了其他资源时，会保留原选择。也可以在动态设置的「关注连接器更新」里选择已连接的服务，再选它列出的一项文本资源。首次读取只记录当前状态。桌面应用运行期间，白天约每半小时检查一次，把新增内容和匹配的目标标题交给当前聊天模型判断。例如场地方把彩排改到较小的房间，Peacock Mythos 可以在主要聊天里引用这个变化，问你要不要一起调整安排。你可以直接接着聊。选择「关闭」就会停止关注。这个开关独立于每日动态；资源更新与聊天待办合计每天最多主动发一条，时段为当地时间 09:00 到 20:00。连接器需要通过 MCP 提供文本资源，只提供工具的服务没有可选项。
 
-这里将四个功能页称为「房间」。它们与聊天、搜索、设备一起位于图标侧栏，各自是 harness 布局的 `main` 主面板。打开时会切换主内容，聊天列仍留在原处。宿主服务 `peacock-mythos-rooms` 的实现为 `src/rooms.ts`，将数据保存在 `$DSH_HOME/nanomuse/rooms.json`，提供 `/nanomuse/rooms/*` 接口，并实时向网页组件发送变化。
+这里将四个功能页称为「房间」。它们与聊天、搜索、设备一起位于图标侧栏，各自是 harness 布局的 `main` 主面板。打开时会切换主内容，聊天列仍留在原处。宿主服务 `peacock-mythos-rooms` 的实现为 `src/rooms.ts`，将数据保存在 `$DSH_HOME/peacock_mythos/rooms.json`，提供 `/peacock_mythos/rooms/*` 接口，并实时向网页组件发送变化。
 
 - **动态**由智能体根据动态偏好、目标和资料，在隐藏会话中撰写。帖子包含标题、带链接的 Markdown 正文，来源页面有图片时也会附图，并提供 ♡ 和「讨论」，后者为该帖子打开旁聊。首次进入显示与手机相同的「关于动态」卡片，说明内容来源，并提供编辑偏好和知道了。空页说明每日例程的时间，例如每天 08:00 阅读关于你的记忆，并可「现在写一批」。第一天动态在首次对话结束后生成；每日例程在首次打开页面时建立，默认 08:00，可在调节入口下更改或关闭。图标圆点表示上次访问后有新帖子，智能体也可从任意聊天调用 `feed_post` 发帖。
 - **点子**沿用手机 `assets/ideas.{en,zh}.json`，24 项分为出行、工作、生活、学习、家庭与关系、更多点子六类。每项有 emoji、第一人称介绍和细节。点开后说明将开始对话、创建 08:00 例程或创建目标。「发到聊天」只将文字放入输入框，由你补充；「创建例程」会在独立聊天按指定时间建立每日任务，并提示设置时间和细节；「开始这个目标」用点子文字启动目标聊天。试过的项目显示绿勾，⋯ 可隐藏。
@@ -184,7 +184,7 @@ Host 通过 `src/trajectory.ts` 将轨迹保存在内存。一次运行从本轮
 ## 账号增加的功能 {#what-the-account-adds}
 
 - **设备之间互通**。手机使用同一号码登录后，桌面状态行会计入该设备。Reach 允许双方互相发起任务，见 [hub.md](hub.md)。
-- **模型与自有 key**。会员可用中继模型，也可用 DeepSeek key 或 harness 支持的任意 OpenAI 兼容服务商。设置 → 模型分对话、操作屏幕、生成图片、生成视频四行。对话依据中继 `/v1/models` 的 `for: ["chat"]` 和 `recommended_for` 标记，屏幕依据 `for: ["gui"]`。托管对话使用 `deepseek-v4.1-flash-1017`，屏幕操作使用 `qwen3.5-397b-a17b`。DeepSeek 只有 id 包含 `v4.1`、`vision`、`ocr` 时才标为支持图片。手的模型保存在权限 0600 的 `$DSH_HOME/nanomuse/hands.json`，由插件 MCP 客户端通过环境交给 `peacock-mythos mcp`，变更时重启该进程。自有模型单轮失败时，登录用户可选「这次改用 Peacock Mythos Cloud」重发同一消息，轮次结束回原模型，设置页不改，不会自动切换。
+- **模型与自有 key**。会员可用中继模型，也可用 DeepSeek key 或 harness 支持的任意 OpenAI 兼容服务商。设置 → 模型分对话、操作屏幕、生成图片、生成视频四行。对话依据中继 `/v1/models` 的 `for: ["chat"]` 和 `recommended_for` 标记，屏幕依据 `for: ["gui"]`。托管对话使用 `deepseek-v4.1-flash-1017`，屏幕操作使用 `qwen3.5-397b-a17b`。DeepSeek 只有 id 包含 `v4.1`、`vision`、`ocr` 时才标为支持图片。手的模型保存在权限 0600 的 `$DSH_HOME/peacock_mythos/hands.json`，由插件 MCP 客户端通过环境交给 `peacock-mythos mcp`，变更时重启该进程。自有模型单轮失败时，登录用户可选「这次改用 Peacock Mythos Cloud」重发同一消息，轮次结束回原模型，设置页不改，不会自动切换。
 - **查看其他设备的连接器**。本机发布到账号资料的只有服务、名称、自定义 MCP URL、认证方式、设备来源，遵循 C3，不包含 token 或 key，Host 拒绝名称疑似凭据的字段。手机和其他电脑可在「在你的其他设备上」看到并点击「连接」，本机也会列出它们的连接器。
 - **按地区显示接入方式**。中文界面、手机号登录或中继账号位于中国大陆时，账号页先列百炼，再 OpenRouter；其他地区顺序相反，各有「去拿 key」。
 - **更新检查**。Host 每天检查一次，也可在简介点检查更新，优先读取中国大陆可达且无限流的 `nanomuse.cn/dl/index.json`，无响应时再请求 GitHub releases API，比较版本。新版本会显示圆点、更新到 0.1.x 菜单项，以及简介中的本平台「下载」按钮。Linux 默认 `.deb`，当前为 AppImage 时选 AppImage。结果缓存一天，但始终与当前运行版本比较，安装期间更新后不会再提示安装同版本。两个来源均失败时只缓存一小时，之后自动再试；主动检查不受缓存限制。

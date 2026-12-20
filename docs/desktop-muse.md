@@ -88,7 +88,7 @@ decorative, every surface a flat tone one step from its neighbour. It comes from
 The phone's pages (`FirstRunSetup` on Android), full-window, in
 the harness's `settings.onboarding` seat (we take the shipped step's id, so a fresh
 install meets the agent instead of being asked for a DeepSeek key). The host keeps the
-state in `$DSH_HOME/nanomuse/firstrun.json` (`src/firstrun.ts`): *done* once Start was
+state in `$DSH_HOME/peacock_mythos/firstrun.json` (`src/firstrun.ts`): *done* once Start was
 pressed, the permissions page seen, which source answers. The pages are therefore never
 skipped on a fresh install and never shown twice:
 
@@ -258,7 +258,7 @@ the host opens a *hold* (contract C1: `{type:"hold", tool:"computer", status:"on
 by:"agent", reason}`), the trajectory card in the chat says **Your turn · <reason> ·
 Done**, the capsule says it outside the window (amber, the glow amber with it), and the
 tool call waits (up to ten minutes) until you press **Done**. **I'll take it**, on the
-trajectory card and on the capsule, opens a hold yourself (`POST /nanomuse/cloud/holds`)
+trajectory card and on the capsule, opens a hold yourself (`POST /peacock_mythos/cloud/holds`)
 so the agent pauses before its next hands call while you use the mouse; *Done* resumes.
 Questions keep *Open*. Stop (the square) still cancels the turn.
 
@@ -354,10 +354,10 @@ assistant message before acting. The caps: **40 steps per run** (older ones drop
 front and the card says *the first N steps are no longer kept*), **4 runs in all**, and
 the pictures together under **64 MB** (the oldest go first; their steps keep their words
 and say the picture is gone). Nothing is written to disk; a restart forgets it. The
-browser half reads `GET /nanomuse/cloud/trajectory?session=<id>` (`{rev, runs: [{id,
+browser half reads `GET /peacock_mythos/cloud/trajectory?session=<id>` (`{rev, runs: [{id,
 sessionId, source, device, startedAt, endedAt, firstCall, lastCall, dropped, steps: [{i,
 seq, at, width, height, title, action, words, callId}]}]}`, no bytes) and `GET
-/nanomuse/cloud/stage/frame?seq=N` for a picture (immutable, cached an hour); the live
+/peacock_mythos/cloud/stage/frame?seq=N` for a picture (immutable, cached an hour); the live
 state's `trajectory: {rev, sessions}` says when to read again. When the agent looks at a
 *phone* through Reach (`device_screen`), the run is a *device* run with the phone's name:
 that is what the phone app shows while its own Hands work ([gui.md](gui.md)), seen from
@@ -501,7 +501,7 @@ page it opened, named for the page you came from; a pick in the sidebar starts f
     rows under the search field also search the public **MCP Registry**
     (`registry.modelcontextprotocol.io`) once two characters are typed, and **Connect by
     address** takes any Streamable HTTP URL, with a key or a pre-registered OAuth client
-    under *More options*. Credentials live in `$DSH_HOME/nanomuse/connectors.json`,
+    under *More options*. Credentials live in `$DSH_HOME/peacock_mythos/connectors.json`,
     this computer only, and never reach the model: the agent's `dsh-mcp-client` is
     pointed at a **loopback proxy** (`/c/<id>/mcp`, guarded by a secret header) that
     adds the token or key, refreshes it, filters `tools/list` to the switched-on tools
@@ -595,8 +595,8 @@ When adding a new MCP connection, its form offers to follow updates if the servi
 The four rooms are on the rail (Chats, Search,
 Feed, Ideas, Goals, Library, Devices), each one `main` panel of the harness's layout,
 so the chat column stays where it is and a room opens in its place. One host service
-(`peacock-mythos-rooms`, `src/rooms.ts`) keeps them in `$DSH_HOME/nanomuse/rooms.json`,
-serves `/nanomuse/rooms/*` and streams changes to the browser half:
+(`peacock-mythos-rooms`, `src/rooms.ts`) keeps them in `$DSH_HOME/peacock_mythos/rooms.json`,
+serves `/peacock_mythos/rooms/*` and streams changes to the browser half:
 
 - **Feed**, posts the agent writes for you in a hidden chat, from your *feed
   instructions*, your goals and the profile: title, Markdown body with links inline, a
@@ -685,7 +685,7 @@ nowhere else.
   **Chat** (the relay's `/v1/models` entries marked and recommended for `chat`),
   **Operating the screen** (recommended for `gui`; hosted chat uses `deepseek-v4.1-flash-1017` and screen operation uses `qwen3.5-397b-a17b`), **Making pictures** and **Making clips**; a DeepSeek entry is shown as
   sighted only when its id says `v4.1`, `vision` or `ocr`. The hands model is written to
-  `$DSH_HOME/nanomuse/hands.json` (mode 0600) and handed to `peacock-mythos mcp` as its
+  `$DSH_HOME/peacock_mythos/hands.json` (mode 0600) and handed to `peacock-mythos mcp` as its
   environment by the plugin's own MCP client, which it restarts when the model changes.
   When a model of your own fails under a turn, the card offers *Use Peacock Mythos Cloud this
   time* (signed in): that one message again through the account, the chat back to its

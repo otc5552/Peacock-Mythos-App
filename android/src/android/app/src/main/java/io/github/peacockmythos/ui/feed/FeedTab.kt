@@ -221,7 +221,7 @@ fun FeedTab(
                     }) { Text(goal.title) }
                 }
                 if (post.source.isNotEmpty()) InfoRow(stringResource(R.string.nm_feed_info_source), post.source.joinToString("\n"))
-                InfoRow(stringResource(R.string.nm_feed_info_file), "minis-global/nanomuse/feed/${post.day}/${"%02d".format(Locale.ROOT, post.index)}.md")
+                InfoRow(stringResource(R.string.nm_feed_info_file), "minis-global/peacock_mythos/feed/${post.day}/${"%02d".format(Locale.ROOT, post.index)}.md")
                 Spacer(Modifier.height(16.dp))
                 TextButton(onClick = { FeedStore.delete(post); infoPost = null }) {
                     Icon(Icons.Outlined.DeleteOutline, contentDescription = null, tint = MaterialTheme.colorScheme.error, modifier = Modifier.size(18.dp))

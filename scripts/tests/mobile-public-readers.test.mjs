@@ -4,7 +4,7 @@ import { readFileSync } from "node:fs";
 import { test } from "node:test";
 import vm from "node:vm";
 
-const bundled = new URL("../../android/src/android/app/src/main/assets/nanomuse/public-watches.js", import.meta.url);
+const bundled = new URL("../../android/src/android/app/src/main/assets/peacock_mythos/public-watches.js", import.meta.url);
 const engine = vm.createContext({});
 vm.runInContext(readFileSync(bundled, "utf8"), engine);
 const now = Date.UTC(2026,4,17,12);

@@ -136,7 +136,7 @@ An account on the hosted service does not become an account on a new relay.
 
 The bundled profile uses `PEACOCK_MYTHOS_CLOUD_URL` as the `peacock-mythos-cloud` plugin's
 `config.baseURL`. A saved override for that plugin in
-`<desktop-home>/profiles/nanomuse/cordis.patch.yml` is applied after the bundled profile
+`<desktop-home>/profiles/peacock_mythos/cordis.patch.yml` is applied after the bundled profile
 and takes priority. If reusing a customised profile, remove that specific override or
 set it to the same relay address. The separate home above starts with its own profile
 and credentials. Changing an own-key model provider's base URL does not change the
@@ -191,14 +191,14 @@ speaking as Peacock Mythos through the `peacock-mythos` preset, with:
   adapter (nothing of ours sits in the model path); Settings → Account is the whole account
   as the phone has it (the pool in yuan with the ways on when it runs low, the invite code,
   usage by kind and by model, the password, the devices holding a key, the timeline, deletion),
-  read through the host's pass-through routes (`/nanomuse/cloud/me`, `/sessions`,
+  read through the host's pass-through routes (`/peacock_mythos/cloud/me`, `/sessions`,
   `/account-events`, `/password`, `/sign-out-all`, `/delete-account`, `/config`);
 - **a clip of your own as the face**: *Your own clip…* under the pen on the agent's page
   and in the avatar studio takes an MP4 or MOV of up to 15 seconds and 30 MB, with H.264
   video, or HEVC when this computer can decode it (Windows and macOS have the decoder, most
   Linux builds do not; a clip the preview cannot play is refused there), previews it in the
   face's round frame, and plays it muted in a loop for every mood;
-  it stays on this computer as `$DSH_HOME/nanomuse/avatar/own-clip.mp4`, is never sent to
+  it stays on this computer as `$DSH_HOME/peacock_mythos/avatar/own-clip.mp4`, is never sent to
   Peacock Mythos Cloud, and *Default face* removes it (the fallback rule is in
   [avatar.md](avatar.md));
 - **Hands** on this computer: `peacock-mythos mcp` from the bundled runtime over stdio, the
@@ -266,7 +266,7 @@ speaking as Peacock Mythos through the `peacock-mythos` preset, with:
   chat, which it covers too, and a grant in one task says *Only in the scheduled task “…”*,
   names its chat, and says so once the task was deleted. The empty state says that *always*
   on a card is what puts a row here. The Computer use page and the profile drawer keep their
-  own shorter lists, whose rows say the same; this one is the complete one. The host answers `GET /nanomuse/cloud/grants` with
+  own shorter lists, whose rows say the same; this one is the complete one. The host answers `GET /peacock_mythos/cloud/grants` with
   the list and `POST /grants/revoke {id}` for any row of it.
 - **A real quit protects the work in progress.** Quit (the menu's Quit, Ctrl+Q, the tray's
   Quit, or closing the last window when there is no tray) first asks the Host what is still
@@ -276,7 +276,7 @@ speaking as Peacock Mythos through the `peacock-mythos` preset, with:
   stops the Host. A task that arrives while the quit hands over is refused with the usual
   busy answer, so the asking device can send it again. Closing the window with the menu-bar
   switch on stays in the tray and has never been a quit. The routes are the plugin's
-  `GET /nanomuse/cloud/work` (the aggregate), `POST /work/gate {open}` (the hand-over) and
+  `GET /peacock_mythos/cloud/work` (the aggregate), `POST /work/gate {open}` (the hand-over) and
   `POST /work/stop` (the confirmed end). *Restart now* under the proxy row and the restart
   macOS asks for after a Screen Recording grant go through the same question; the restart
   of the helper alone does not touch the Host's work. If a confirmed stop or the restart
@@ -303,7 +303,7 @@ speaking as Peacock Mythos through the `peacock-mythos` preset, with:
   in time) and whether the tool then ran; how long an approval waited; each step of the
   hands (the action's kind, how it went, how long it took) and how the run closed; a turn
   stopped by hand or ended in an error; and the thumb or the stop reason the browser half
-  sends through `POST /nanomuse/cloud/feedback` (`{session, vote: up | down | "", reason?,
+  sends through `POST /peacock_mythos/cloud/feedback` (`{session, vote: up | down | "", reason?,
   turn_no?}` or `{session, stop_reason, turn_no?}`, the relay's words only, 400 for any
   other). Notes go up in batches a few seconds apart while an account is signed in; signing
   out empties the queue ([cloud.md](cloud.md#client-events)).
@@ -484,7 +484,7 @@ and unknown files under `peacock_mythos/`), and removes a password from the prox
 the `desktop.json` it packs. It stops instead of producing an invalid zip if the export
 exceeds 65,000 files or 3 GiB.
 
-Settings → Plugins saves the selected bundles in `profiles/nanomuse/package.json`.
+Settings → Plugins saves the selected bundles in `profiles/peacock_mythos/package.json`.
 Startup preserves that list and its order, including plugins you enabled and those you
 turned off. Defaults are written only when no bundle selection has been saved: Schedule
 starts enabled, while agent teams and automatic authorization review remain optional.
@@ -533,7 +533,7 @@ every group by model id or name as you type (*No model matches* when nothing doe
 or a click outside closes the panel; the same picker serves Settings → Media. The folding
 and the search live in `harness/dsh-peacock-mythos/src/client/model-list.ts`, checked by
 `tests/model-list.test.mjs`. If you trim a provider's `models` catalog in the `llm-pi-ai`
-settings (or pass `catalogOnly: true` to `POST /nanomuse/cloud/providers/save`), the
+settings (or pass `catalogOnly: true` to `POST /peacock_mythos/cloud/providers/save`), the
 desktop keeps that trimmed chat model list in `cloud.json`, the model pickers, across
 restarts and across later key updates instead of merging the full `/models` list back in.
 

@@ -81,9 +81,9 @@ test('the GUI trajectory and inherited output budget reach the relay together, w
   const gui = received[0]
   assert.equal(gui.body.model, offered.id, 'the relay owns selection of the final served model')
   assert.equal(gui.body.max_completion_tokens, offered.max_output_tokens, 'the budget comes from the live catalogue, not a hardcoded client GUI limit')
-  assert.equal(gui.headers.get('x-nanomuse-conversation'), sessionId)
-  assert.equal(gui.headers.get('x-nanomuse-trajectory'), provenance.headers(sessionId, 'test-desktop')['x-nanomuse-trajectory'])
-  assert.equal(gui.headers.get('x-nanomuse-trajectory-step'), '1')
+  assert.equal(gui.headers.get('x-peacockmythos-conversation'), sessionId)
+  assert.equal(gui.headers.get('x-peacockmythos-trajectory'), provenance.headers(sessionId, 'test-desktop')['x-peacockmythos-trajectory'])
+  assert.equal(gui.headers.get('x-peacockmythos-trajectory-step'), '1')
   assert.ok(gui.body.messages.some((message) => Array.isArray(message.content) && message.content.some((part) => part.type === 'image_url')))
   assert.equal(provenance.waiting, 0)
 
@@ -92,7 +92,7 @@ test('the GUI trajectory and inherited output budget reach the relay together, w
   trajectory.turnEnded(sessionId)
   await send()
   assert.equal(received.length, 3)
-  assert.equal(received[2].headers.has('x-nanomuse-trajectory'), false, 'a normal image chat must not be marked as a GUI call')
+  assert.equal(received[2].headers.has('x-peacockmythos-trajectory'), false, 'a normal image chat must not be marked as a GUI call')
   assert.equal(received[2].body.model, offered.id)
   assert.equal(received[2].body.max_completion_tokens, offered.max_output_tokens)
 })

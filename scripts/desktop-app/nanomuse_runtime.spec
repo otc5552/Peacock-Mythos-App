@@ -25,8 +25,8 @@ hidden += collect_submodules("anyio")
 hidden += ["pydantic.deprecated.decorator", "tzdata", "PIL.Image", "PIL.ImageDraw", "PIL.ImageFont"]
 
 datas = [
-    (os.path.join(ROOT, "peacock-mythos", "server", "static"), os.path.join("peacock-mythos", "server", "static")),
-    (os.path.join(ROOT, "peacock-mythos", "skills", "builtin"), os.path.join("peacock-mythos", "skills", "builtin")),
+    (os.path.join(ROOT, "peacock_mythos", "server", "static"), os.path.join("peacock_mythos", "server", "static")),
+    (os.path.join(ROOT, "peacock_mythos", "skills", "builtin"), os.path.join("peacock_mythos", "skills", "builtin")),
     (os.path.join(ROOT, "config", "config.example.toml"), "peacock-mythos"),
 ]
 binaries = []

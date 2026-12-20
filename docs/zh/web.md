@@ -14,7 +14,7 @@
 
 ## 共用的服务商目录 {#one-catalogue}
 
-控制台、手机、桌面版和中继共用 [`peacock_mythos/llm/providers.json`](../../nanomuse/llm/providers.json) 中的服务商目录，遵循约定 C11。中继是负责账号和设备间通信的服务器。目录列出各服务商 key 支持的能力：`chat` 用于对话，`vision` 用于让「手」看懂截图，`image` 用于形象工作室绘图，`video` 用于生成短视频；也列出 key 以外的登录方式。
+控制台、手机、桌面版和中继共用 [`peacock_mythos/llm/providers.json`](../../peacock_mythos/llm/providers.json) 中的服务商目录，遵循约定 C11。中继是负责账号和设备间通信的服务器。目录列出各服务商 key 支持的能力：`chat` 用于对话，`vision` 用于让「手」看懂截图，`image` 用于形象工作室绘图，`video` 用于生成短视频；也列出 key 以外的登录方式。
 
 控制台优先调用运行时的 `GET /api/providers`，同时获知当前配置的模型位置及其能力。连接不支持该接口的旧版运行时时，改用构建时打包的目录副本，但无法据此得知当前配置。实现位于 `web/src/providers.ts`，排序、映射和提示语由 `web/src/providers.test.ts` 检查。
 

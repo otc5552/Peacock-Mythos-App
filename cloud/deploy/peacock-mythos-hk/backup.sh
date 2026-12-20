@@ -4,8 +4,8 @@
 # days, and, when cos.env says where, sent off the box encrypted. Run by
 # peacock-mythos-relay-backup.timer; harmless to run by hand.
 #
-#   RELAY_DIR     where docker-compose.yml lives (default /opt/nanomuse/relay)
-#   BACKUP_DIR    where copies go (default /opt/nanomuse/backups)
+#   RELAY_DIR     where docker-compose.yml lives (default /opt/peacock_mythos/relay)
+#   BACKUP_DIR    where copies go (default /opt/peacock_mythos/backups)
 #   KEEP_DAYS     how many days of copies to keep (default 30)
 #   BACKUP_OWNER  who owns the copies, as user:group (default: the owner of RELAY_DIR,
 #                 the deploying user that deploy.sh gave the directory to)
@@ -25,13 +25,13 @@
 #
 # The timer runs this as root, and the database copy comes out of the container
 # owned by uid 10001, so without the chown below every file under BACKUP_DIR
-# was readable by root alone and `scp peacock-mythos-hk:/opt/nanomuse/backups/...`
+# was readable by root alone and `scp peacock-mythos-hk:/opt/peacock_mythos/backups/...`
 # as the deploying user failed. The copies are handed to BACKUP_OWNER, mode
 # 0600, so that user can read, copy off and restore them without sudo.
 set -eu
 
-relay=${RELAY_DIR:-/opt/nanomuse/relay}
-out=${BACKUP_DIR:-/opt/nanomuse/backups}
+relay=${RELAY_DIR:-/opt/peacock_mythos/relay}
+out=${BACKUP_DIR:-/opt/peacock_mythos/backups}
 keep=${KEEP_DAYS:-30}
 owner=${BACKUP_OWNER:-$(stat -c '%u:%g' "$relay")}
 here=$(cd "$(dirname "$0")" && pwd)

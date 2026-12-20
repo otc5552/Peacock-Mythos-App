@@ -8,12 +8,12 @@ relay itself is [`cloud/`](../../README.md).
 | | |
 |---|---|
 | host | `peacock-mythos-hk` (SSH alias), Ubuntu 24.04, Docker |
-| relay | `/opt/nanomuse/relay/` — `docker-compose.yml`, `.env`, `src/`, `data/cloud.db` |
+| relay | `/opt/peacock_mythos/relay/` — `docker-compose.yml`, `.env`, `src/`, `data/cloud.db` |
 | container | `peacock-mythos-relay`, on the `showcase_edge` network, no published ports; runs as uid 10001, which owns `data/` on the host (`deploy.sh` keeps it so) |
 | TLS / vhost | `demo/showcase/sites.d/cloud.nanomuse.cn.caddy` → `peacock-mythos-relay:8787` |
-| backups | `/opt/nanomuse/backups/cloud-*.db.gz`, daily 04:10 UTC, 14 days (`KEEP_DAYS` in the service unit; the script's own default is 30), and a mirror of the record's files in `/opt/nanomuse/backups/blobs/` (`backup.sh`, systemd timer); with `cos.env` on the box, the day's copy also goes to a COS bucket encrypted ([Off the box](#off-the-box)) |
-| self-check | `selfcheck.sh` every 10 min (systemd timer): the public `/healthz`, the relay's `/v1/admin/health` (aggregates only: requests under way, hub counters, the hour's upstream errors, content-check refusals and refusals, the database), free disk, and the age of the newest `cloud-*.db.gz` under `/opt/nanomuse/backups` (a problem when it is older than 48 hours, `BACKUP_MAX_H`, or there is none) — one line in the journal (`journalctl -t peacock-mythos-selfcheck`); with `ALERT_URL` in `.env` (a webhook taking `{"text": …}`) a problem is posted there, once an hour per problem |
-| admin | `https://cloud.nanomuse.cn/app/admin/`, token in `/opt/nanomuse/relay/ADMIN_TOKEN.txt` (0600) |
+| backups | `/opt/peacock_mythos/backups/cloud-*.db.gz`, daily 04:10 UTC, 14 days (`KEEP_DAYS` in the service unit; the script's own default is 30), and a mirror of the record's files in `/opt/peacock_mythos/backups/blobs/` (`backup.sh`, systemd timer); with `cos.env` on the box, the day's copy also goes to a COS bucket encrypted ([Off the box](#off-the-box)) |
+| self-check | `selfcheck.sh` every 10 min (systemd timer): the public `/healthz`, the relay's `/v1/admin/health` (aggregates only: requests under way, hub counters, the hour's upstream errors, content-check refusals and refusals, the database), free disk, and the age of the newest `cloud-*.db.gz` under `/opt/peacock_mythos/backups` (a problem when it is older than 48 hours, `BACKUP_MAX_H`, or there is none) — one line in the journal (`journalctl -t peacock-mythos-selfcheck`); with `ALERT_URL` in `.env` (a webhook taking `{"text": …}`) a problem is posted there, once an hour per problem |
+| admin | `https://cloud.nanomuse.cn/app/admin/`, token in `/opt/peacock_mythos/relay/ADMIN_TOKEN.txt` (0600) |
 | DNS | DNSPod: `cloud` A → the box's address, same as the apex |
 
 ## First time
@@ -21,8 +21,8 @@ relay itself is [`cloud/`](../../README.md).
 On the box, once, as the deploying user:
 
 ```bash
-sudo mkdir -p /opt/nanomuse/relay && sudo chown "$USER" /opt/nanomuse/relay
-cd /opt/nanomuse/relay
+sudo mkdir -p /opt/peacock_mythos/relay && sudo chown "$USER" /opt/peacock_mythos/relay
+cd /opt/peacock_mythos/relay
 umask 077
 cat > .env <<EOF
 PUBLIC_BASE=https://cloud.nanomuse.cn
@@ -70,7 +70,7 @@ cloud/deploy/peacock-mythos-hk/deploy.sh
 ```
 
 which syncs `cloud/`, installs the compose file, the backup and self-check
-scripts with their timers (the units run `/opt/nanomuse/relay/*.sh`, the copies
+scripts with their timers (the units run `/opt/peacock_mythos/relay/*.sh`, the copies
 `deploy.sh` puts there, not the checkout) and the Caddy site, builds and starts the container, and checks `/healthz` inside
 the container and through the public name. The public check fails until the
 `cloud` A record has spread and Caddy has fetched the certificate (a minute
@@ -89,9 +89,9 @@ The database and `.env` are never touched. A change to `.env` needs
 
 ```bash
 ssh peacock-mythos-hk docker logs -f --since 10m peacock-mythos-relay      # codes when CODE_SENDER=log, errors
-ssh peacock-mythos-hk 'cd /opt/nanomuse/relay && docker compose ps'
-ssh peacock-mythos-hk /opt/nanomuse/relay/backup.sh                     # a backup right now
-scp peacock-mythos-hk:/opt/nanomuse/backups/cloud-*.db.gz ~/backups/   # a copy off the box by hand (the bucket gets one daily, below)
+ssh peacock-mythos-hk 'cd /opt/peacock_mythos/relay && docker compose ps'
+ssh peacock-mythos-hk /opt/peacock_mythos/relay/backup.sh                     # a backup right now
+scp peacock-mythos-hk:/opt/peacock_mythos/backups/cloud-*.db.gz ~/backups/   # a copy off the box by hand (the bucket gets one daily, below)
 ```
 
 Sign-up is open; everyone gets ¥10 for the account's lifetime and +¥5 per
@@ -121,7 +121,7 @@ either empty the line lands only in the audit log or the journal.
 Kill switch — the process stops, nothing else on the box changes:
 
 ```bash
-ssh peacock-mythos-hk 'cd /opt/nanomuse/relay && docker compose stop'
+ssh peacock-mythos-hk 'cd /opt/peacock_mythos/relay && docker compose stop'
 ```
 
 and `docker compose start` brings it back. Blanking `UPSTREAM_KEY` and `up -d`
@@ -141,17 +141,17 @@ or review recovery points before retrying. This check cannot reserve space
 against other writers and does not automatically remove backups to make room.
 
 ```bash
-ssh peacock-mythos-hk 'cd /opt/nanomuse/relay && docker compose stop \
-  && gunzip -c /opt/nanomuse/backups/cloud-YYYYMMDD-HHMMSS.db.gz \
+ssh peacock-mythos-hk 'cd /opt/peacock_mythos/relay && docker compose stop \
+  && gunzip -c /opt/peacock_mythos/backups/cloud-YYYYMMDD-HHMMSS.db.gz \
      | docker compose run --rm --no-deps -T relay sh -c "cat > data/cloud.db && rm -f data/cloud.db-wal data/cloud.db-shm" \
   && docker compose start'
 ```
 
-The record's files go back with `sudo rsync -a /opt/nanomuse/backups/blobs/
-/opt/nanomuse/relay/data/blobs/` (then `sudo chown -R 10001:10001` on it); a
+The record's files go back with `sudo rsync -a /opt/peacock_mythos/backups/blobs/
+/opt/peacock_mythos/relay/data/blobs/` (then `sudo chown -R 10001:10001` on it); a
 turn whose file is missing is still read back, with the reference and no picture.
 
-No `sudo`: the copies under `/opt/nanomuse/backups` belong to the deploying
+No `sudo`: the copies under `/opt/peacock_mythos/backups` belong to the deploying
 user (`backup.sh` hands each one over, mode 0600; `BACKUP_OWNER` in the
 timer's environment names another owner), and the restored file is written
 by a one-off container of the relay's own image, which runs as uid 10001
@@ -159,7 +159,7 @@ and so leaves `data/cloud.db` owned by the user the relay runs as. A
 `cloud.db` written on the host by the deploying user would stop the relay at
 start with the sentence about the directory not being writable. Copies taken
 before the hand-over was in `backup.sh` are root's; one `sudo chown -R
-"$USER" /opt/nanomuse/backups` on the box (or the next `deploy.sh`, which
+"$USER" /opt/peacock_mythos/backups` on the box (or the next `deploy.sh`, which
 does the same) makes them readable too.
 
 A backup is only readable with the `CLOUD_SECRET` it was written under;
@@ -168,7 +168,7 @@ reason (`env.latest`, 0600).
 
 ## Off the box
 
-A copy that lives only on the box goes with the box. With `/opt/nanomuse/relay/cos.env`
+A copy that lives only on the box goes with the box. With `/opt/peacock_mythos/relay/cos.env`
 in place, `backup.sh` also sends each day's copy to a COS bucket, encrypted on the box
 to an [age](https://age-encryption.org) public key whose private half the maintainer keeps
 elsewhere (a password manager), so the bucket holds nothing anyone can read, Tencent
@@ -224,7 +224,7 @@ so the daily 6 GB travel over the private network and cost no traffic):
    BACKUP_AGE_RECIPIENT=age1…
    ```
 
-`ssh peacock-mythos-hk sudo /opt/nanomuse/relay/backup.sh` then ends with `backup: off the box
+`ssh peacock-mythos-hk sudo /opt/peacock_mythos/relay/backup.sh` then ends with `backup: off the box
 as relay/cloud-….db.gz.age in …`; the journal of `peacock-mythos-relay-backup.service` has the
 line each night, and a failed upload is a warning there (the local copy stands). About
 ¥25 a month at 30 copies of 6 GB in standard storage; 低频存储 halves it.

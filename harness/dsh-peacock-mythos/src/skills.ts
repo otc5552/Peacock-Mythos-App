@@ -12,7 +12,7 @@ import { RelayError } from './relay.ts'
 
 export const name = 'peacock-mythos-skills'
 export const Config = SkillRegistry.Config
-export const SKILLS_PREFIX = '/nanomuse/skills'
+export const SKILLS_PREFIX = '/peacock_mythos/skills'
 export interface ManagedSkill extends SkillFlags { name: string; description: string; source: string; provider: string; path?: string }
 export interface SkillsCatalog { workspace: string | null; complete: boolean; managed: boolean; policyError?: string; skills: ManagedSkill[] }
 

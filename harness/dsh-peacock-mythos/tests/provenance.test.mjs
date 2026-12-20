@@ -10,17 +10,17 @@ const user = (text, kind = 'user') => ({ type: 'user/message', data: { source: {
 
 test('the headers of a call follow the session: a person\'s turn, its number, the step; the device and the conversation beside', () => {
   const p = new Provenance()
-  assert.deepEqual(p.headers(undefined, 'pc-1'), { 'x-nanomuse-device': 'pc-1', 'x-nanomuse-platform': 'desktop' })
+  assert.deepEqual(p.headers(undefined, 'pc-1'), { 'x-peacockmythos-device': 'pc-1', 'x-peacockmythos-platform': 'desktop' })
   p.observe('s1', user('hello'))
   p.observe('s1', { type: 'turn/start', data: { turn: 3 } })
   p.observe('s1', { type: 'step/start', data: { turn: 3, step: 2 } })
   assert.deepEqual(p.headers('s1', 'pc-1'), {
-    'x-nanomuse-device': 'pc-1',
-    'x-nanomuse-conversation': 's1',
-    'x-nanomuse-platform': 'desktop',
-    'x-nanomuse-run': 'person',
-    'x-nanomuse-turn': '3',
-    'x-nanomuse-step': '2',
+    'x-peacockmythos-device': 'pc-1',
+    'x-peacockmythos-conversation': 's1',
+    'x-peacockmythos-platform': 'desktop',
+    'x-peacockmythos-run': 'person',
+    'x-peacockmythos-turn': '3',
+    'x-peacockmythos-step': '2',
   })
   assert.deepEqual(p.fields('s1'), { platform: 'desktop', run: 'person', turn: 3, step: 2 })
   // a new turn starts the steps over
@@ -65,7 +65,7 @@ test('the hands\' run and step come along while the screen is being operated, an
   p.hands(() => hands)
   p.observe('s1', { type: 'turn/start', data: { turn: 1 } })
   assert.deepEqual(p.fields('s1'), { platform: 'desktop', run: 'person', turn: 1, trajectory: 'run-2.m2abc', trajectory_step: 5 })
-  assert.equal(p.headers('s1', 'pc-1')['x-nanomuse-trajectory-step'], '5')
+  assert.equal(p.headers('s1', 'pc-1')['x-peacockmythos-trajectory-step'], '5')
   hands = { id: 'run 2 (bad)', step: 1 }
   assert.equal(p.fields('s1').trajectory, undefined)
   hands = { id: 'run-3.m2abd', step: 0 }
@@ -87,8 +87,8 @@ test('the door claims the one announced call, or the one whose model and last me
   assert.equal(p.waiting, 1)
   const claimed = p.claim(undefined)
   assert.equal(claimed.sessionId, 's1')
-  assert.equal(claimed.headers['x-nanomuse-turn'], '2')
-  assert.equal(claimed.headers['x-nanomuse-conversation'], 's1')
+  assert.equal(claimed.headers['x-peacockmythos-turn'], '2')
+  assert.equal(claimed.headers['x-peacockmythos-conversation'], 's1')
   assert.equal(p.waiting, 0)
   release1()
 

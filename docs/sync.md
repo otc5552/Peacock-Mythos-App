@@ -58,7 +58,7 @@ earlier rule for conversations alone (C10, 0.1.39) is in
 
 Paths are under the app's private `files/`; preferences are the `peacock-mythos`
 SharedPreferences file unless named. *Out* means removed; *aside* means moved
-under `minis-global/nanomuse/accounts/<key>/` and restored when that account
+under `minis-global/peacock_mythos/accounts/<key>/` and restored when that account
 returns; *stays* means untouched. The *Key refused* column reads `bad_key` (or
 any other `401`) first, `account_deleted` second.
 
@@ -68,15 +68,15 @@ any other `401`) first, `account_deleted` second.
 | Chats made while signed out | the same | nobody (`""`) | aside while signed in, back when signed out | aside | back / back | stay | gone |
 | Sync mappings (cids, cursor, known mids) | `peacock-mythos_sync.db` | account | out with the chats / stay | stay for the account that left | stay / out | out | gone |
 | What the muse remembers (SOUL.md, USER.md, GLOBAL.md, diary) | `minis-global/memory/` | account | out / aside | aside; the new account's back or empty | aside / out | out | gone |
-| Feed posts and preferences | `minis-global/nanomuse/feed/`, `feed-preferences.md` | account | out / aside | aside | aside / out | out | gone |
-| Goals | `minis-global/nanomuse/goals.json` | account | out / aside | aside | aside / out | out | gone |
+| Feed posts and preferences | `minis-global/peacock_mythos/feed/`, `feed-preferences.md` | account | out / aside | aside | aside / out | out | gone |
+| Goals | `minis-global/peacock_mythos/goals.json` | account | out / aside | aside | aside / out | out | gone |
 | Routines (the scheduled tasks, the feed's and the goals' included) | `minis_scheduled_tasks_prefs` | account | alarms off, out / aside (`routines.json`) | aside | alarms off, aside / out | out | gone |
-| The face | `minis-global/nanomuse/avatar/` | account (the relay's profile has it too) | out / aside | aside | aside / out | out | gone |
+| The face | `minis-global/peacock_mythos/avatar/` | account (the relay's profile has it too) | out / aside | aside | aside / out | out | gone |
 | The shared workspace | `minis-global/shared/` | account | out / aside | aside | aside / out | out | gone |
 | Main chat, first conversation, feed switches | prefs `main_chat.*`, `first_conversation.*`, `feed.*` | account | out / aside (`prefs.json`) | aside | aside / out | out | gone |
 | The relay key, account id, allowance, models | the provider store (the key encrypted), prefs `cloud.*` and the account rows of `peacock-mythos` | account | out | replaced | out / out | out | gone |
 | Device name and presence at the hub | `minis_device_identity`, prefs `hub.*` | device | stay | stay | stay / stay | stay | new identity |
-| Remembered approvals | `minis-global/nanomuse/grants.json` | device | stay (per chat: out with the chat) | stay | stay / stay (per chat: out with the chat) | stay | gone |
+| Remembered approvals | `minis-global/peacock_mythos/grants.json` | device | stay (per chat: out with the chat) | stay | stay / stay (per chat: out with the chat) | stay | gone |
 | Your own providers and keys, appearance, hands, language | upstream stores | device | stay | stay | stay / stay | stay | gone |
 | Ideas | app assets | nobody | — | — | — | — | — |
 
@@ -90,7 +90,7 @@ out), the hooks in `ChatRepository.createSession` and `MinisApp`, the sheet in
 
 Paths are in the app's sandbox: Application Support, or the app group's
 `MinisConfig/` and `var/minis/`. *Aside* means moved under
-`MinisConfig/nanomuse/accounts/<hash>/`. The *Key refused* column reads as on
+`MinisConfig/peacock_mythos/accounts/<hash>/`. The *Key refused* column reads as on
 Android: `bad_key` first, `account_deleted` second.
 
 | State | Where | Whose | Sign out (keep off / on) | Switch | Key refused (`bad_key` / `account_deleted`) | Delete account | Reinstall |
@@ -99,9 +99,9 @@ Android: `bad_key` first, `account_deleted` second.
 | Chats made while signed out | the same | nobody | aside while signed in, back when signed out | aside | back / back | stay | gone |
 | Sync tables (per account, cids, cursor, known mids) | `peacock-mythos-sync-accounts.json` | account | out with the chats / stay | stay for the account that left | stay / out | out | gone |
 | What the muse remembers | app group `memory/` | account | out / aside | aside | aside / out | out | gone |
-| Feed posts and preferences | `MinisConfig/nanomuse/feed/`, `feed-preferences.md` | account | out / aside | aside | aside / out | out | gone |
-| Goals | `MinisConfig/nanomuse/goals.json` | account | out / aside | aside | aside / out | out | gone |
-| Routines | `MinisConfig/nanomuse/routines.json` | account | notifications off, out / aside | aside | notifications off, aside / out | out | gone |
+| Feed posts and preferences | `MinisConfig/peacock_mythos/feed/`, `feed-preferences.md` | account | out / aside | aside | aside / out | out | gone |
+| Goals | `MinisConfig/peacock_mythos/goals.json` | account | out / aside | aside | aside / out | out | gone |
+| Routines | `MinisConfig/peacock_mythos/routines.json` | account | notifications off, out / aside | aside | notifications off, aside / out | out | gone |
 | The face (stills; the clips are redrawn) | Application Support `peacock_mythos/avatar/` | account | out / aside | aside | aside / out | out | gone |
 | The shared workspace | app group `shared/` | account | out / aside | aside | aside / out | out | gone |
 | Main chat, first conversation, feed switches | UserDefaults `peacock_mythos.main_chat.*`, `peacock_mythos.first_conversation.*`, `peacock_mythos.feed.*` | account | out / aside (`defaults.plist`) | aside | aside / out | out | gone |

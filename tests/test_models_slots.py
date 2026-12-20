@@ -405,7 +405,7 @@ def test_cloud_models_off_is_refused_while_the_chat_model_is_the_account(
         settings.llm.api_key = "{{vault:PEACOCK_MYTHOS_CLOUD_KEY}}"
         res = client.post("/api/cloud/models", json={"on": False})
         assert res.status_code == 409
-        assert res.headers["X-Nanomuse-Code"] == "chat_on_cloud"
+        assert res.headers["X-PeacockMythos-Code"] == "chat_on_cloud"
         assert settings.cloud.models is True
         # another chat model first, then the switch takes
         client.put(

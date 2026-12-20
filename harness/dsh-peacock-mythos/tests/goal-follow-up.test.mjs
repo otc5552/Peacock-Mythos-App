@@ -23,7 +23,7 @@ function host(goals = []) {
 }
 async function post(rooms, route, body = {}) {
   const req = Readable.from([Buffer.from(JSON.stringify(body))])
-  Object.assign(req, { method: 'POST', url: '/nanomuse/rooms/' + route, headers: {} })
+  Object.assign(req, { method: 'POST', url: '/peacock_mythos/rooms/' + route, headers: {} })
   const res = { writeHead(status) { this.status = status; return this }, end(raw) { this.body = raw ? JSON.parse(raw) : undefined } }
   await rooms.handle(req, res)
   return res

@@ -9,7 +9,7 @@
  * device and the platform always, and the account's key as the adapter sent it. The reply
  * streams back byte for byte — the relay's queue notices, its SSE comment lines, its
  * refusals with their status and body — and the id the relay gave the turn
- * (`x-nanomuse-request`) is kept for the session.
+ * (`x-peacockmythos-request`) is kept for the session.
  *
  * Nothing new can be done through this door: a request is forwarded only when it carries
  * the account's own key, which the adapter resolves from the credential store and no page
@@ -27,7 +27,7 @@ import { PLATFORM } from './provenance.ts'
 /** Headers of the adapter's request that travel on; the rest (host, connection, length) are the hop's own. */
 const FORWARDED = ['content-type', 'accept', 'accept-language', 'user-agent', 'x-stainless-retry-count', 'x-stainless-timeout']
 /** Headers of the relay's reply that travel back; `content-encoding` does not, fetch undid it already. */
-const RETURNED = ['content-type', 'cache-control', 'x-nanomuse-request', 'x-request-id', 'retry-after']
+const RETURNED = ['content-type', 'cache-control', 'x-peacockmythos-request', 'x-request-id', 'retry-after']
 /** A request body past this is refused here, before the relay would (its cap is 16 MB). */
 export const MAX_BODY = 24 * 1024 * 1024
 
@@ -40,7 +40,7 @@ export interface RelayProxyOptions {
   device: () => string
   /** The announced call this request is, with its headers; nothing when none matches. */
   claim: (body: unknown) => { sessionId: string; headers: Record<string, string> } | undefined
-  /** The relay named the turn it kept for the session (`x-nanomuse-request`). */
+  /** The relay named the turn it kept for the session (`x-peacockmythos-request`). */
   noteTurn?: (sessionId: string, requestId: string) => void
   fetchImpl?: typeof fetch
   log?: (level: 'info' | 'warn', text: string) => void
@@ -144,8 +144,8 @@ export class RelayProxy {
     headers.authorization = `Bearer ${token}`
     // the device and the platform on every request; the call's provenance when the hook announced it
     const device = this.options.device()
-    if (device) headers['x-nanomuse-device'] = device
-    headers['x-nanomuse-platform'] = PLATFORM
+    if (device) headers['x-peacockmythos-device'] = device
+    headers['x-peacockmythos-platform'] = PLATFORM
     let sessionId = ''
     if (body && url.pathname === '/v1/chat/completions') {
       let parsed: unknown
@@ -171,7 +171,7 @@ export class RelayProxy {
       signal: controller.signal,
     })
     this.forwarded += 1
-    const requestId = upstream.headers.get('x-nanomuse-request')
+    const requestId = upstream.headers.get('x-peacockmythos-request')
     if (requestId && sessionId) this.options.noteTurn?.(sessionId, requestId)
     const out: Record<string, string> = {}
     for (const name of RETURNED) {

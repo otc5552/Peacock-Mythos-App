@@ -17,18 +17,18 @@
 # incoming hook), the same line is posted there, at most once an hour for the same problem
 # (state in STATE_DIR).
 #
-#   RELAY_DIR     where .env lives (default /opt/nanomuse/relay)
+#   RELAY_DIR     where .env lives (default /opt/peacock_mythos/relay)
 #   PUBLIC_BASE   the public name (default https://cloud.nanomuse.cn)
 #   DISK_MIN_MB   warn below this much free on the relay's volume (default 2048)
-#   BACKUP_DIR    where backup.sh writes (default /opt/nanomuse/backups, as in backup.sh)
+#   BACKUP_DIR    where backup.sh writes (default /opt/peacock_mythos/backups, as in backup.sh)
 #   BACKUP_MAX_H  warn when the newest backup is older than this many hours (default 48)
 #   STATE_DIR     where the once-an-hour state lives (default /run/nanomuse-selfcheck)
 set -eu
 
-relay=${RELAY_DIR:-/opt/nanomuse/relay}
+relay=${RELAY_DIR:-/opt/peacock_mythos/relay}
 public=${PUBLIC_BASE:-https://cloud.nanomuse.cn}
 disk_min=${DISK_MIN_MB:-2048}
-backups=${BACKUP_DIR:-/opt/nanomuse/backups}
+backups=${BACKUP_DIR:-/opt/peacock_mythos/backups}
 backup_max_h=${BACKUP_MAX_H:-48}
 state=${STATE_DIR:-/run/nanomuse-selfcheck}
 mkdir -p "$state"

@@ -2,7 +2,7 @@
  * The avatar studio, as Muse draws a new face: describe it, four candidates come
  * up in a 2×2 grid, pick one, the other poses are drawn from it, and the new look
  * is on — for every device of the account. The pictures come through the host
- * from the relay's image model (`/nanomuse/cloud/studio/*`); the browser does the
+ * from the relay's image model (`/peacock_mythos/cloud/studio/*`); the browser does the
  * picture work (a square 512 px WebP of each still) so the host needs no image
  * library. The prompts are the runtime's (`peacock_mythos/avatar/studio.py`), kept in
  * step by hand, so a face drawn on any device comes out alike. Opened from the

@@ -80,7 +80,7 @@ App 提供英文和中文。Android 还沿用了上游的十五种其他语言�
 
 ## 代码位置 {#where-the-code-is}
 
-仓库分为两部分。`android/` 是通过 `git subtree` 引入并修改的 OpenMinis 1.13。`git subtree` 用于将外部项目作为子目录保留在本仓库中。Peacock Mythos 的 Android 代码位于 `io.github.peacockmythos.*`，iOS 代码位于 `android/src/ios/PeacockMythos/`。修改规则见 [CONTRIBUTING.md](../../CONTRIBUTING.md)。
+仓库分为两部分。`android/` 是通过 `git subtree` 引入并修改的 OpenMinis 1.13。`git subtree` 用于将外部项目作为子目录保留在本仓库中。Peacock Mythos 的 Android 代码位于 `io.github.peacockmythos.*`，iOS 代码位于 `android/src/ios/NanoMuse/`。修改规则见 [CONTRIBUTING.md](../../CONTRIBUTING.md)。
 
 `peacock_mythos/`、`harness/`、`cloud/` 和 `web/` 由项目自行维护，分别包含为桌面和网页提供屏幕操作的 Python 运行时、DeepSeek Harness 桌面插件、中继和网页控制台。[architecture.md](architecture.md) 介绍整体结构，[AGENTS.md](../../AGENTS.md) 提供简明规则和检查命令。
 

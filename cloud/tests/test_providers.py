@@ -15,7 +15,7 @@ DOCS = "https://nanomuse.cn/own-key"
 def test_catalogue_copy_is_the_runtimes():
     """`node scripts/providers-json.mjs` writes the relay's copy; it must be byte-identical
     to the source of truth (CI runs `--check`, this test says the same from Python)."""
-    source = ROOT / "peacock-mythos" / "llm" / "providers.json"
+    source = ROOT / "peacock_mythos" / "llm" / "providers.json"
     if not source.exists():  # the relay installed on its own, without the monorepo
         return
     assert pv.CATALOGUE.read_bytes() == source.read_bytes()

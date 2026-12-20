@@ -103,7 +103,7 @@ def test_the_report_prints_on_a_console_whose_code_page_is_not_utf8(tmp_path: Pa
     (tmp_path / "ws").mkdir()
     env = {**os.environ, "PYTHONIOENCODING": "gbk", "PYTHONUTF8": "0", "NO_COLOR": "1"}
     result = subprocess.run(
-        [sys.executable, "-m", "peacock-mythos", "doctor", "--no-model", "--config", str(config)],
+        [sys.executable, "-m", "peacock_mythos", "doctor", "--no-model", "--config", str(config)],
         capture_output=True,
         text=True,
         encoding="utf-8",

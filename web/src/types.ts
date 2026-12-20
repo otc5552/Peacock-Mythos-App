@@ -480,7 +480,7 @@ export interface CloudMe {
   contribute?: { on: boolean; samples: number; default_on?: boolean; keeps?: { kept: string[]; not_kept: string[] }; privacy_url?: string };
   /** Relay 0.4 counted clips; 0.5 no longer does (always unlimited here). */
   clips?: { unlimited: boolean; allowed: number | null; used: number; left: number | null; per_face: number };
-  models?: Array<{ id: string; name?: string; peacock-mythos?: { kind?: string; recommended?: boolean } }>;
+  models?: Array<{ id: string; name?: string; peacock_mythos?: { kind?: string; recommended?: boolean } }>;
 }
 
 // ------------------------------------------------------------------ own-key providers (C11)

@@ -17,11 +17,11 @@ harness/**/*.icns binary
 harness/**/*.ico binary
 # The phones' copies of the desktop's catalogues and Ideas lists: the desktop's tests compare
 # them with its own byte for byte (tests/fences.test.mjs), so they keep LF the same way.
-android/src/android/app/src/main/assets/nanomuse/*.json text eol=lf
-android/src/ios/PeacockMythos/Resources/*.json text eol=lf
+android/src/android/app/src/main/assets/peacock_mythos/*.json text eol=lf
+android/src/ios/NanoMuse/Resources/*.json text eol=lf
 # The shared authoring guide is also checked byte for byte against the desktop copy.
 peacock_mythos/skills/builtin/skill-creator/SKILL.md text eol=lf
-android/src/android/app/src/main/assets/nanomuse/skill-creator.md text eol=lf
+android/src/android/app/src/main/assets/peacock_mythos/skill-creator.md text eol=lf
 
 # The web app is built on Windows too (`cd web && npm run build` writes the console into
 # peacock_mythos/server/static), and Vite carries the source's line endings into what it writes: with

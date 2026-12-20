@@ -5,9 +5,9 @@
  * phone's `avatar/AvatarMotion.kt`, ported: the same four moods in the same order, the same
  * four seconds, the same prompts, word for word.
  *
- * Clips live next to the account's pictures, under `$DSH_HOME/nanomuse/avatar/motion/
+ * Clips live next to the account's pictures, under `$DSH_HOME/peacock_mythos/avatar/motion/
  * <mood>.mp4`. The browser plays whichever exists for the current mood from
- * `/nanomuse/avatar/motion/<mood>.mp4?v=<mtime>` and falls back to the still. A new face,
+ * `/peacock_mythos/avatar/motion/<mood>.mp4?v=<mtime>` and falls back to the still. A new face,
  * drawn here or arriving from the account, throws the old clips away and, when the person
  * has not switched the animation off and a video model is set, draws them again, one after
  * another (each takes a few minutes and costs per second). Since relay 0.29 the clips travel
@@ -28,7 +28,7 @@ export type MotionMood = 'idle' | 'working' | 'waiting' | 'happy'
 export const ANIMATED: readonly MotionMood[] = ['idle', 'working', 'waiting', 'happy']
 export const SECONDS = 4
 /** Where the browser asks for a clip. */
-export const MOTION_PREFIX = '/nanomuse/avatar'
+export const MOTION_PREFIX = '/peacock_mythos/avatar'
 
 /** Muse's fixed motions, one per mood, on top of the pose picture (the phone's `motionPrompt`, verbatim). */
 export function motionPrompt(mood: MotionMood | 'error'): string {
@@ -83,7 +83,7 @@ export interface MotionView {
 }
 
 export interface MotionDeps {
-  /** `$DSH_HOME/nanomuse/avatar/motion`. */
+  /** `$DSH_HOME/peacock_mythos/avatar/motion`. */
   dir: string
   /** The video model to draw with, or nothing (no key, switched off, OpenRouter); `viaCloud` asks for the account whatever the slot says. */
   endpoint(viaCloud?: boolean): Promise<VideoEndpoint | undefined>
@@ -321,8 +321,8 @@ const CLIP = /^\/motion\/([a-z]+)\.mp4$/
 const OWN = /^\/(own-clip\.mp4|own-clip\.png|own-clip\.pending\.mp4|own-clip-(?:idle|working|waiting|happy|error)\.(?:mp4|png))$/
 
 /**
- * `GET /nanomuse/avatar/motion/<mood>.mp4`: the clip of the worn face, or 404. With `ownPath`,
- * `GET /nanomuse/avatar/own-clip.mp4` (and `.png`, `.pending.mp4`) the same way for the person's own clip.
+ * `GET /peacock_mythos/avatar/motion/<mood>.mp4`: the clip of the worn face, or 404. With `ownPath`,
+ * `GET /peacock_mythos/avatar/own-clip.mp4` (and `.png`, `.pending.mp4`) the same way for the person's own clip.
  */
 export async function serveClip(req: IncomingMessage, res: ServerResponse, clipPath: (mood: string) => string | undefined, ownPath?: (name: string) => string | undefined): Promise<void> {
   const url = new URL(req.url ?? '/', 'http://127.0.0.1')

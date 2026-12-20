@@ -2,8 +2,8 @@
  * The star nudges (C1): when it is fair to ask for a star on GitHub, decided by one gate
  * from a policy the relay publishes (`GET /v1/nudges`, also carried on `/v1/me`) and a
  * ledger of what this computer already asked. Pure shapes and decisions; `rooms.ts` keeps
- * both in `$DSH_HOME/nanomuse/nudges.json`, fetches the policy at most once a day, and
- * answers the browser's questions under `/nanomuse/rooms/nudges/*`.
+ * both in `$DSH_HOME/peacock_mythos/nudges.json`, fetches the policy at most once a day, and
+ * answers the browser's questions under `/peacock_mythos/rooms/nudges/*`.
  *
  * Semantics, as every app agrees them:
  * - `enabled: false` → no asks at all (the Star rows that are always there stay).

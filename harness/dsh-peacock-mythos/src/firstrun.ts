@@ -1,7 +1,7 @@
 /**
  * The first run and the first conversation, the way the phone does them (C4), as
  * pure shapes and decisions. No Cordis, no files: `rooms.ts` keeps the state in
- * `$DSH_HOME/nanomuse/firstrun.json`, serves it under `/nanomuse/rooms/firstrun/*`
+ * `$DSH_HOME/peacock_mythos/firstrun.json`, serves it under `/peacock_mythos/rooms/firstrun/*`
  * and calls into here; the browser half imports the same module for the copy the
  * app speaks on its own behalf, so both halves agree on every word.
  *

@@ -10,7 +10,7 @@ import java.io.File
 import java.time.Instant
 
 class PublicWatchesTest {
-    private val engine = PublicWatchEngine(File("src/main/assets/nanomuse/public-watches.js").readText())
+    private val engine = PublicWatchEngine(File("src/main/assets/peacock_mythos/public-watches.js").readText())
     private var state = JSONObject()
     private val now = Instant.parse("2026-11-24T09:00:00Z").toEpochMilli()
     private fun ledger(op: String, fields: JSONObject = JSONObject(), at: Long = now): JSONObject =

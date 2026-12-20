@@ -5,10 +5,10 @@
 # published on the host.
 #
 # Layout on the server (deploy.sh keeps it so):
-#   /opt/nanomuse/relay/docker-compose.yml   this file
-#   /opt/nanomuse/relay/.env                 secrets (600, never leaves the box)
-#   /opt/nanomuse/relay/src/                 the cloud/ directory of the repository
-#   /opt/nanomuse/relay/data/cloud.db        SQLite (backed up by backup.timer)
+#   /opt/peacock_mythos/relay/docker-compose.yml   this file
+#   /opt/peacock_mythos/relay/.env                 secrets (600, never leaves the box)
+#   /opt/peacock_mythos/relay/src/                 the cloud/ directory of the repository
+#   /opt/peacock_mythos/relay/data/cloud.db        SQLite (backed up by backup.timer)
 services:
   relay:
     build: ./src

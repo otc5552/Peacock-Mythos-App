@@ -85,7 +85,7 @@ const MD_IMAGE = /!\[([^\]]*)\]\(([^)\s]+)\)/g
 
 function isDeviceLocalImageUrl(rawUrl: string): boolean {
   const lower = rawUrl.trim().toLowerCase()
-  if (lower.startsWith('http://') || lower.startsWith('https://') || lower.startsWith('data:') || lower.startsWith('/nanomuse/')) return false
+  if (lower.startsWith('http://') || lower.startsWith('https://') || lower.startsWith('data:') || lower.startsWith('/peacock_mythos/')) return false
   return lower.startsWith('minis://') ||
     lower.startsWith('file://') ||
     lower.startsWith('/var/minis/') ||
@@ -127,7 +127,7 @@ function bubble(t: Translate, row: RemoteRow, markdownRoots: Map<HTMLElement, Ro
         const att = attachments[idx]!
         if (att.sha256 && att.mime.startsWith('image/')) {
           const safeAlt = (alt || att.name).replace(/[\[\]]/g, '')
-          return `![${safeAlt}](/nanomuse/cloud/sync/blob/${encodeURIComponent(att.sha256)})`
+          return `![${safeAlt}](/peacock_mythos/cloud/sync/blob/${encodeURIComponent(att.sha256)})`
         }
         return `[${att.name || urlBase || alt || 'image'}]`
       }
@@ -149,7 +149,7 @@ function bubble(t: Translate, row: RemoteRow, markdownRoots: Map<HTMLElement, Ro
   if (remainingAttachments.length) {
     const media = el('div', 'nm-remote-media')
     for (const att of remainingAttachments) {
-      const blobUrl = att.sha256 ? `/nanomuse/cloud/sync/blob/${encodeURIComponent(att.sha256)}` : ''
+      const blobUrl = att.sha256 ? `/peacock_mythos/cloud/sync/blob/${encodeURIComponent(att.sha256)}` : ''
       if (blobUrl && att.mime.startsWith('image/')) {
         const link = document.createElement('a')
         link.href = blobUrl

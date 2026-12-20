@@ -26,7 +26,7 @@ data class Idea(
 data class IdeaSection(val id: String, val title: String, val ideas: List<Idea>)
 
 /**
- * The Ideas tab content: `assets/nanomuse/ideas.<lang>.json`, picked by the app's locale
+ * The Ideas tab content: `assets/peacock_mythos/ideas.<lang>.json`, picked by the app's locale
  * (zh-TW reads the zh file). Curated, not generated — these are the things a phone-local agent
  * can actually do today.
  */

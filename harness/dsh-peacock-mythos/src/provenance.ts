@@ -15,7 +15,7 @@
  * request nothing matches goes out with the device and the platform only — never with a
  * guess.
  *
- * The id the relay gives a turn (`x-nanomuse-request` on its reply, or our own id for a
+ * The id the relay gives a turn (`x-peacockmythos-request` on its reply, or our own id for a
  * turn we sent up) is kept per session (`lastTurn`), so the notes about the turn — a thumb,
  * a stop, an approval — can name it.
  */
@@ -34,19 +34,19 @@ export const EXPECT_TTL_MS = 60_000
 
 /** Header names of the fields, as docs/cloud.md lists them. */
 export const HEADER_OF: Record<string, string> = {
-  run: 'x-nanomuse-run',
-  turn: 'x-nanomuse-turn',
-  step: 'x-nanomuse-step',
-  trajectory: 'x-nanomuse-trajectory',
-  trajectory_step: 'x-nanomuse-trajectory-step',
-  platform: 'x-nanomuse-platform',
-  conversation: 'x-nanomuse-conversation',
-  device: 'x-nanomuse-device',
+  run: 'x-peacockmythos-run',
+  turn: 'x-peacockmythos-turn',
+  step: 'x-peacockmythos-step',
+  trajectory: 'x-peacockmythos-trajectory',
+  trajectory_step: 'x-peacockmythos-trajectory-step',
+  platform: 'x-peacockmythos-platform',
+  conversation: 'x-peacockmythos-conversation',
+  device: 'x-peacockmythos-device',
 }
 
 const ID_RE = /^[A-Za-z0-9_.:-]{1,80}$/
-const DEVICE_HEADER = 'x-nanomuse-device'
-const CONVERSATION_HEADER = 'x-nanomuse-conversation'
+const DEVICE_HEADER = 'x-peacockmythos-device'
+const CONVERSATION_HEADER = 'x-peacockmythos-conversation'
 
 /** What one session is doing right now. */
 interface SessionRow {

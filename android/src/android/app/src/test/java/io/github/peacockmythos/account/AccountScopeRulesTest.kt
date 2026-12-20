@@ -129,7 +129,7 @@ class AccountScopeRulesTest {
 
     @Test fun `the account's files are under the app's files directory and never the grants`() {
         assertTrue(AccountScope.accountPaths.contains("minis-global/memory"))
-        assertTrue(AccountScope.accountPaths.contains("minis-global/nanomuse/goals.json"))
+        assertTrue(AccountScope.accountPaths.contains("minis-global/peacock_mythos/goals.json"))
         assertFalse(AccountScope.accountPaths.any { it.contains("grants") })
         assertTrue(AccountScope.accountPaths.none { it.startsWith("/") })
     }

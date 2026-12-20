@@ -83,7 +83,7 @@ Image API with models such as `openai/gpt-image-2`; Gemini uses
 `gemini-2.5-flash-image`.
 
 The table is the repository's catalogue,
-[`peacock_mythos/llm/providers.json`](../nanomuse/llm/providers.json): every client
+[`peacock_mythos/llm/providers.json`](../peacock_mythos/llm/providers.json): every client
 and the relay read it; endpoints, default models and what each covers are in
 there, checked against each vendor's documentation in October 2026.
 

@@ -2,7 +2,7 @@
  * The lightest feedback (relay 0.31, docs/cloud.md "Client events"): a thumb up or down
  * beside each reply, with a one-word reason after a thumb down, and, right after the person
  * pressed Stop, one question above the composer — why — with five answers and Skip. Both
- * go to the host's `POST /nanomuse/cloud/feedback`, which turns them into `turn.feedback`
+ * go to the host's `POST /peacock_mythos/cloud/feedback`, which turns them into `turn.feedback`
  * and `turn.stopped` notes for the account's record, codes only. Nothing is asked twice: a
  * thumb stays as it was set (and a second click on the same thumb takes it back), the stop
  * question goes with its answer, with Skip, or with the next turn.
