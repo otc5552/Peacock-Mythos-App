@@ -93,7 +93,7 @@ jobs:
         working-directory: android/src/android
         run: |
           export ANDROID_NDK_HOME="$ANDROID_HOME/ndk/$NDK_VERSION"
-          ./gradlew :app:assembleDebug --console=plain --no-daemon
+          export PEACOCK_VERSION_NAME=1.0.${{ github.run_number }}; export PEACOCK_VERSION_CODE=$((1000 + ${{ github.run_number }})); echo "Building version $PEACOCK_VERSION_NAME ($PEACOCK_VERSION_CODE)"; ./gradlew :app:assembleDebug --console=plain --no-daemon
 
       # Our unit tests (io.github.peacockmythos.*: the guards, the hub client, the sandbox paths, the
       # strings' parity), plus the upstream provider and sandbox tests, the two OpenMinis packages
@@ -132,7 +132,7 @@ jobs:
       # needs no third-party action. Debug-signed: it installs on a phone, it is not a store
       # build; `scripts/release-apk.sh` makes the signed one on a developer machine.
       - name: Publish the APK to the rolling release
-        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        if: github.ref == 'refs/heads/main' && (github.event_name == 'push' || github.event_name == 'workflow_dispatch')
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
@@ -150,3 +150,16 @@ jobs:
           gh release upload apk-latest "$apk" apk.sha256 --clobber
           gh release view apk-latest --json url,assets \
             --jq '{url, assets: [.assets[] | {name, size}]}'
+
+      - name: publish versioned release v1.0.${{ github.run_number }}
+        if: github.ref == 'refs/heads/main' && (github.event_name == 'push' || github.event_name == 'workflow_dispatch')
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          apk=android/src/android/app/build/outputs/apk/debug/app-debug.apk
+          tag="v1.0.${{ github.run_number }}"
+          if gh release view "$tag" >/dev/null 2>&1; then
+            gh release upload "$tag" "$apk" --clobber
+          else
+            gh release create "$tag" "$apk" --target "${{ github.sha }}" --latest --title "Peacock Mythos $tag" --notes "Debug APK (arm64-v8a), version 1.0.${{ github.run_number }} (code $((1000 + ${{ github.run_number }}))), built from ${{ github.sha }}."
+          fi
