@@ -36,7 +36,7 @@ from nanomuse.gemini_cli import gemini_app
 
 app = typer.Typer(
     name="nanomuse",
-    help="nanoMuse: an open-source personal agent for every device you own. This is its runtime: the agent, the Sentinel that decides what may run, and the web app.",
+    help="Peacock Mythos: a personal agent for every device you own (the PeacockAI edition of the open-source nanoMuse, GPL-3.0-or-later). This is its runtime: the agent, the Sentinel that decides what may run, and the web app.",
     no_args_is_help=True,
     rich_markup_mode="rich",
     pretty_exceptions_show_locals=False,
@@ -101,7 +101,7 @@ def _root(
         is_eager=True,
     ),
 ) -> None:
-    """nanoMuse: an open-source personal agent for every device you own. This is its runtime: the agent, the Sentinel that decides what may run, and the web app."""
+    """Peacock Mythos: a personal agent for every device you own (the PeacockAI edition of the open-source nanoMuse, GPL-3.0-or-later). This is its runtime: the agent, the Sentinel that decides what may run, and the web app."""
     from nanomuse import loopback
     from nanomuse.stdio import utf8_console
 
@@ -189,9 +189,9 @@ def _agent_name(settings: Settings) -> str:
 
 def _banner(settings: Settings) -> None:
     name = _agent_name(settings)
-    who = f"  ·  [bold]{name}[/bold]" if name and name != "nanoMuse" else ""
+    who = f"  ·  [bold]{name}[/bold]" if name and name not in ("nanoMuse", "Peacock Mythos") else ""
     console.print(
-        f"[bold magenta]nanoMuse[/bold magenta] v{__version__}{who}  ·  model [cyan]{settings.llm.model}[/cyan] "
+        f"[bold magenta]Peacock Mythos[/bold magenta] v{__version__}{who}  ·  model [cyan]{settings.llm.model}[/cyan] "
         f"via {settings.llm.provider}  ·  sentinel [yellow]{settings.sentinel.mode}[/yellow]  ·  "
         f"config [dim]{settings.source}[/dim]"
     )

@@ -1,8 +1,25 @@
 # Peacock Mythos
 
-Peacock Mythos is the PeacockAI edition of the open-source nanoMuse personal agent (GPL-3.0-or-later, based on OpenMinis). The Android app is rebranded **Peacock Mythos** (`com.peacockai.mythos`) and ships with a first provider, **Peacock Mythos 4.4 (local)**: OpenAI-compatible at `http://100.111.86.87:8080/v1`, model `peacock-mythos-4.4`, served by Peacock Bridge on the owner's laptop over Tailscale. No cloud model is required. Change the base URL, model, or optional key in the app's provider settings if the laptop address changes. Original nanoMuse/OpenMinis attribution and license notices are preserved below and in LICENSE/NOTICE.
+Peacock Mythos is the PeacockAI edition of the open-source nanoMuse personal agent (GPL-3.0-or-later, based on OpenMinis). The Android app is rebranded **Peacock Mythos** (`com.peacockai.mythos`) and ships with a first provider, **Peacock Mythos 4.4 (local)**: any OpenAI-compatible server, model `peacock-mythos-4.4`. The provider's default address is loopback, `http://127.0.0.1:8080/v1`, so it only answers on the machine that serves it; put your own address (a laptop over Tailscale, a server, a tunnel) and the optional key in the app's provider settings. No cloud model is required. Original nanoMuse/OpenMinis attribution and license notices are preserved below and in LICENSE/NOTICE.
 
 Created by Dr Mostafa Ahmed Farghaly Ibrahim (PeacockAI).
+
+## Building the Android app
+
+A plain `git clone` cannot build the Android app: it needs two git submodules that carry the
+native sandbox, `android/deps/proot` and `android/deps/ish`. Without them the native build step
+fails. Clone with them, or fetch them afterwards:
+
+```sh
+git clone --recurse-submodules https://github.com/otc5552/Peacock-Mythos-App.git
+# already cloned without them?
+git submodule update --init --recursive
+```
+
+You also need the Android SDK and NDK; the native dependencies are built from source on the first
+build (30-60 minutes). `android/BUILDING.md` has the full steps. The Python runtime and the web
+console do not need any of this: `pip install -e ".[dev]"` and `npm ci && npm run build` in `web/`.
+
 
 ---
 

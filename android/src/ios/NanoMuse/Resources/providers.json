@@ -22,7 +22,7 @@
    "name": "Peacock Mythos 4.4 (local)",
    "name_zh": "Peacock Mythos 4.4",
    "protocol": "openai",
-   "base_url": "http://100.111.86.87:8080/v1",
+   "base_url": "http://127.0.0.1:8080/v1",
    "key_url": "",
    "key_hint": "optional",
    "auth": [
@@ -39,7 +39,7 @@
     "chat": "peacock-mythos-4.4",
     "hands": "peacock-mythos-4.4"
    },
-   "note": "Local Peacock Mythos 4.4 on the owner's laptop via Peacock Bridge over Tailscale. Edit the base URL in provider settings if the laptop address changes. No cloud model, no key required by default.",
+   "note": "Local Peacock Mythos 4.4 on the machine that serves it. The default is loopback (http://127.0.0.1:8080/v1); set your own address in provider settings. No cloud model, no key required by default.",
    "note_zh": "Peacock Mythos 4.4 local.",
    "verified": "2026-12"
   },

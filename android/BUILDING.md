@@ -1,4 +1,4 @@
-# Building Minis
+# Building Peacock Mythos
 
 Minis ships a full Linux sandbox inside the app, so a first build is not just
 "open the project and press Run": the native dependencies (iSH on iOS, PRoot on
@@ -18,7 +18,7 @@ Clone with submodules — the iSH and PRoot forks are submodules, and a clone
 without them will fail at the native build step:
 
 ```sh
-git clone --recurse-submodules https://github.com/OpenMinis/OpenMinis.git
+git clone --recurse-submodules https://github.com/otc5552/Peacock-Mythos-App.git
 cd OpenMinis
 
 # Already cloned without --recurse-submodules?
