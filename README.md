@@ -1,3 +1,11 @@
+# Peacock Mythos
+
+Peacock Mythos is the PeacockAI edition of the open-source nanoMuse personal agent (GPL-3.0-or-later, based on OpenMinis). The Android app is rebranded **Peacock Mythos** (`com.peacockai.mythos`) and ships with a first provider, **Peacock Mythos 4.4 (local)**: OpenAI-compatible at `http://100.111.86.87:8080/v1`, model `peacock-mythos-4.4`, served by Peacock Bridge on the owner's laptop over Tailscale. No cloud model is required. Change the base URL, model, or optional key in the app's provider settings if the laptop address changes. Original nanoMuse/OpenMinis attribution and license notices are preserved below and in LICENSE/NOTICE.
+
+Created by Dr Mostafa Ahmed Farghaly Ibrahim (PeacockAI).
+
+---
+
 <p align="center">
   <img src="https://raw.githubusercontent.com/nano-muse/nanoMuse/main/assets/brand/nanomuse-cover.png" alt="nanoMuse: an open-source personal agent for every device you own">
 </p>

@@ -54,7 +54,7 @@ android {
     }
 
     defaultConfig {
-        applicationId = "io.github.nanomuse.app"
+        applicationId = "com.peacockai.mythos" // Peacock Mythos: independent app id; Kotlin package/namespace kept upstream per AGENTS.md
         minSdk = 26
         targetSdk = 35
         versionCode = 58
