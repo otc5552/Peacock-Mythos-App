@@ -89,6 +89,32 @@ jobs:
           export PATH="$GOPATH/bin:$PATH" # gomobile / gobind land there
           bash scripts/android/build-natives.sh
 
+      # One signing key for every published APK. Android refuses to install an
+      # update whose certificate differs from the installed app, and a debug build
+      # on a fresh runner otherwise gets a brand-new debug key every run - which
+      # would make the in-app updater useless on the phone. The keystore lives in
+      # repo secrets and is written here only for the build; nothing is committed.
+      - name: Signing key
+        env:
+          PEACOCK_KEYSTORE_BASE64: ${{ secrets.PEACOCK_KEYSTORE_BASE64 }}
+          PEACOCK_KEYSTORE_PASSWORD: ${{ secrets.PEACOCK_KEYSTORE_PASSWORD }}
+          PEACOCK_KEY_ALIAS: ${{ secrets.PEACOCK_KEY_ALIAS }}
+          PEACOCK_KEY_PASSWORD: ${{ secrets.PEACOCK_KEY_PASSWORD }}
+        run: |
+          if [ -z "$PEACOCK_KEYSTORE_BASE64" ]; then
+            echo "PEACOCK_KEYSTORE_BASE64 is not set: refusing to build an APK that would be signed with a per-run debug key" >&2
+            exit 1
+          fi
+          KEYSTORE_PATH="$GITHUB_WORKSPACE/android/peacock-release.jks"
+          printf '%s' "$PEACOCK_KEYSTORE_BASE64" | base64 -d > "$KEYSTORE_PATH"
+          {
+            echo "storeFile=$KEYSTORE_PATH"
+            echo "storePassword=$PEACOCK_KEYSTORE_PASSWORD"
+            echo "keyAlias=$PEACOCK_KEY_ALIAS"
+            echo "keyPassword=$PEACOCK_KEY_PASSWORD"
+          } > "$GITHUB_WORKSPACE/android/keystore.properties"
+          ls -l "$KEYSTORE_PATH"
+
       - name: assembleDebug
         working-directory: android/src/android
         run: |
@@ -114,6 +140,12 @@ jobs:
         run: |
           export ANDROID_NDK_HOME="$ANDROID_HOME/ndk/$NDK_VERSION"
           ./gradlew :app:compileDebugAndroidTestKotlin --console=plain --no-daemon
+
+      - name: Signing certificate
+        run: |
+          bt="$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)"
+          "$bt/apksigner" verify --print-certs android/src/android/app/build/outputs/apk/debug/app-debug.apk
+          rm -f "$GITHUB_WORKSPACE/android/peacock-release.jks" "$GITHUB_WORKSPACE/android/keystore.properties"
 
       - name: Badging
         run: |

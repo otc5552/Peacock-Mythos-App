@@ -114,6 +114,13 @@ android {
             // Peacock Mythos: project key if present, debug key otherwise (see signingConfigs).
             signingConfig = signingConfigs.findByName("peacock-mythos") ?: signingConfigs.getByName("debug")
         }
+        debug {
+            // The published APK is a debug build, and Android refuses to install an
+            // update whose certificate differs from the installed app - so the debug
+            // build carries the same project key when it is available. Without a
+            // keystore.properties (a plain checkout) this is the ordinary debug key.
+            signingConfigs.findByName("peacock-mythos")?.let { signingConfig = it }
+        }
     }
 
     compileOptions {
