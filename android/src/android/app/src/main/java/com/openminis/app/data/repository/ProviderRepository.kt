@@ -661,8 +661,15 @@ class ProviderRepository(private val context: Context) {
         //   - API-key instances on an official endpoint (no customBaseURL, or
         //     a customBase that points at the canonical host) keep the seed so
         //     UI isn't blank during the first refresh round-trip.
-        val shouldSeed = instance.credentialType == ProviderCredential.oauth ||
-            !isThirdPartyOpenAICompat(instance)
+        // Peacock Mythos: local bridge seed, selectable without /models.
+        val isPeacock = (instance.effectiveBaseURL ?: "").contains(":8080") ||
+            instance.label.contains("Peacock", ignoreCase = true)
+        if (isPeacock) {
+            config.modelEntries.add(ModelEntry(providerInstanceId = instance.id,
+                baseModel = LLMModel(id = "peacock-mythos-4.4", displayName = "Peacock Mythos 4.4", provider = "peacock-mythos", contextWindow = 32768, maxOutputTokens = 8192, supportsReasoning = true)))
+        }
+        val shouldSeed = !isPeacock && (instance.credentialType == ProviderCredential.oauth ||
+            !isThirdPartyOpenAICompat(instance))
         if (shouldSeed) {
             val entries = instance.providerType.builtInModels.map { model ->
                 ModelEntry(providerInstanceId = instance.id, baseModel = model)
