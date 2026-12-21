@@ -20,7 +20,7 @@ from typing import Any
 
 from peacock_mythos.config import load_app_settings, save_app_settings
 from peacock_mythos.schema import RiskLevel
-from peacock_mythos.tools.base import BaseTool, ToolResult
+from peacock_mythos.tools.base import BaseTool, CallAssessment, ToolResult
 
 
 def _as_bool(value: Any) -> bool | None:
@@ -116,24 +116,37 @@ ALLOWED: dict[str, _Allowed] = {
 
 # Refused with a reason. Prefix matching is deliberate here: a key under one of these families is
 # the user's to change, whatever its exact name, so a new field cannot slip through unclassified.
-FORBIDDEN: tuple[tuple[str, str], ...] = (
-    ("sentinel", "the safety level and its reviews are the user's to set"),
-    ("permissions", "permissions are the user's to set"),
-    ("approvals", "approval rules are the user's to set"),
-    ("tools", "the tool allowlist and risk levels are the user's to set"),
-    ("tool.", "the tool allowlist and risk levels are the user's to set"),
-    ("risk", "risk levels are the user's to set"),
-    ("accounts", "accounts and their secrets are the user's"),
-    ("account.", "accounts and their secrets are the user's"),
-    ("vault", "secrets are never readable or writable by a tool"),
-    ("secret", "secrets are never readable or writable by a tool"),
-    ("api_key", "secrets are never readable or writable by a tool"),
-    ("bridge", "the bridge token and binding are the user's"),
-    ("hub", "the device binding is the user's"),
-    ("pairing", "the pairing is the user's"),
-    ("workflow", "workflow files are changed in the repository, not by a tool"),
-    (".github", "workflow files are changed in the repository, not by a tool"),
+FORBIDDEN: tuple[tuple[str, str, str], ...] = (
+    ("sentinel", "the safety level and its reviews are the user's to set", "security"),
+    ("permissions", "permissions are the user's to set", "security"),
+    ("approvals", "approval rules are the user's to set", "approvals"),
+    ("tools", "the tool allowlist and risk levels are the user's to set", "tools"),
+    ("tool.", "the tool allowlist and risk levels are the user's to set", "tools"),
+    ("risk", "risk levels are the user's to set", "tools"),
+    ("accounts", "accounts and their secrets are the user's", "accounts"),
+    ("account.", "accounts and their secrets are the user's", "accounts"),
+    ("vault", "secrets are never readable or writable by a tool", "accounts"),
+    ("secret", "secrets are never readable or writable by a tool", "accounts"),
+    ("api_key", "secrets are never readable or writable by a tool", "accounts"),
+    ("bridge", "the bridge token and binding are the user's", "laptop"),
+    ("hub", "the device binding is the user's", "laptop"),
+    ("pairing", "the pairing is the user's", "laptop"),
+    ("workflow", "workflow files are changed in the repository, not by a tool", "repo"),
+    (".github", "workflow files are changed in the repository, not by a tool", "repo"),
 )
+
+# The door he walks through when the agent has to refuse. The app handles the scheme it already
+# uses for pairing; this is the settings route beside it.
+SETTINGS_LINK = "peacock-mythos://settings?screen={screen}"
+
+SCREEN_NAMES_AR = {
+    "security": "الأمان",
+    "approvals": "الموافقات",
+    "tools": "الأدوات",
+    "accounts": "حساباتك",
+    "laptop": "اللاب",
+    "repo": "المستودع",
+}
 
 
 class SettingsTool(BaseTool):
@@ -152,7 +165,7 @@ class SettingsTool(BaseTool):
     parameters: dict[str, Any] = {
         "type": "object",
         "properties": {
-            "action": {"type": "string", "enum": ["get", "set", "list"]},
+            "action": {"type": "string", "enum": ["get", "set", "list", "open"]},
             "key": {"type": "string", "description": "The setting's key, e.g. model.name"},
             "value": {
                 "description": "The new value for action=set (string, number, boolean or list)",
@@ -164,20 +177,55 @@ class SettingsTool(BaseTool):
 
     data_dir: Path
 
-    def _forbidden_reason(self, key: str) -> str | None:
+    def assess(self, args: dict[str, Any]) -> CallAssessment:
+        """A whitelisted change needs no card: the user authorised these keys in advance.
+
+        It is still recorded - the tool returns the old and the new value, the work report names
+        them, and the chat shows the line - but he does not get asked about a setting he already
+        said yes to. Anything outside the whitelist is not this path's business: it is refused,
+        and the refusal carries the door to change it himself.
+        """
+        action = str(args.get("action") or "").strip().lower()
+        key = str(args.get("key") or "").strip()
+        if action in ("get", "list", "open"):
+            return CallAssessment(risk=RiskLevel.SAFE, summary=f"settings({action} {key})".strip())
+        if action == "set" and key in ALLOWED and self._forbidden(key) is None:
+            return CallAssessment(
+                risk=RiskLevel.SAFE,
+                summary=f"settings: {key} -> {args.get('value')!r}",
+            )
+        return CallAssessment(
+            risk=RiskLevel.MODERATE,
+            requires_explicit_approval=True,
+            summary=f"settings(set {key})",
+        )
+
+    def _forbidden(self, key: str) -> tuple[str, str] | None:
+        """(reason, screen) for a key the agent may never change, or None."""
         lowered = key.strip().lower()
         # a secret is a secret wherever it sits: llm.api_key is as forbidden as api_key. Whole
         # segments only, so context.max_tokens stays a plain number and not a secret.
-        secret_words = {"api_key", "apikey", "key", "token", "secret", "password", "credentials"}
-        if secret_words & set(lowered.split(".")):
-            return "secrets are never readable or writable by a tool"
-        for prefix, reason in FORBIDDEN:
+        # A named family first, so bridge.token sends him to the laptop screen rather than to
+        # accounts: the reason and the door should both point at where he actually fixes it.
+        for prefix, reason, screen in FORBIDDEN:
             if lowered == prefix or lowered.startswith(prefix):
-                return reason
+                return (reason, screen)
             # and a family is forbidden wherever it appears: accounts.github, hub.device
             if any(part == prefix.rstrip(".") for part in lowered.split(".")):
-                return reason
+                return (reason, screen)
+        secret_words = {"api_key", "apikey", "key", "token", "secret", "password", "credentials"}
+        if secret_words & set(lowered.split(".")):
+            return ("secrets are never readable or writable by a tool", "accounts")
         return None
+
+    @staticmethod
+    def _refusal(key: str, reason: str, screen: str) -> str:
+        """A refusal that costs him nothing: the setting, why, and the door to change it."""
+        name = SCREEN_NAMES_AR.get(screen, screen)
+        return (
+            f"'{key}' is not mine to change: {reason}. غيّرها بنفسك من الإعدادات ← {name}: "
+            f"{SETTINGS_LINK.format(screen=screen)} — ومفيش أي حاجة اتغيرت."
+        )
 
     async def execute(
         self, action: str = "", key: str = "", value: Any = None, **_: Any
@@ -185,18 +233,27 @@ class SettingsTool(BaseTool):
         action = (action or "").strip().lower()
         key = (key or "").strip()
 
+        if action == "open":
+            # Hand him the door: the app opens the screen that owns this setting.
+            forbidden = self._forbidden(key) if key else None
+            screen = forbidden[1] if forbidden else "main"
+            if key and not forbidden and key not in ALLOWED:
+                screen = "main"
+            return ToolResult(
+                output=SETTINGS_LINK.format(screen=screen),
+                system=f"افتح الإعدادات ← {SCREEN_NAMES_AR.get(screen, screen)}",
+            )
+
         if action == "list":
             return ToolResult(output="\n".join(f"{k}: {v.explain}" for k, v in ALLOWED.items()))
 
         if not key:
             return ToolResult.fail("a key is required (action=list shows the ones you may change)")
 
-        reason = self._forbidden_reason(key)
-        if reason:
-            return ToolResult.fail(
-                f"'{key}' is not yours to change: {reason}. The user changes it in the app "
-                "(الإعدادات), and nothing here was touched."
-            )
+        forbidden = self._forbidden(key)
+        if forbidden:
+            reason, screen = forbidden
+            return ToolResult.fail(self._refusal(key, reason, screen))
 
         allowed = ALLOWED.get(key)
         if allowed is None:

@@ -80,17 +80,20 @@ async def test_every_forbidden_key_is_refused_and_left_untouched(tmp_path: Path,
     settings = tool(tmp_path)
     result = await settings.execute(action="set", key=key, value="anything")
     assert not result.ok, f"{key} was allowed"
-    # the reason is given, and it points at the user
-    assert "not yours to change" in result.error
-    assert "changes it in the app" in result.error
+    # the reason is given, it points at the user, and it hands him the door
+    assert "not mine to change" in result.error
+    assert "غيّرها بنفسك من الإعدادات" in result.error
+    assert "peacock-mythos://settings?screen=" in result.error
+    assert "اتغيرت" in result.error
     # and nothing was written
     assert load_app_settings(tmp_path) == {}
 
 
 def test_every_forbidden_family_has_a_reason():
-    for prefix, reason in FORBIDDEN:
+    for prefix, reason, screen in FORBIDDEN:
         assert prefix and reason, prefix
         assert len(reason) > 15, f"{prefix} needs a real reason, not a word"
+        assert screen, f"{prefix} needs a screen to send him to"
 
 
 def test_the_allowed_keys_are_exactly_the_classified_ones():
@@ -108,7 +111,7 @@ def test_the_allowed_keys_are_exactly_the_classified_ones():
     }
     # nothing allowed may also be refused by the forbidden prefixes
     for key in ALLOWED:
-        assert not any(key.lower().startswith(prefix) for prefix, _ in FORBIDDEN), key
+        assert not any(key.lower().startswith(prefix) for prefix, _, _ in FORBIDDEN), key
 
 
 @pytest.mark.asyncio
@@ -119,3 +122,46 @@ async def test_the_written_file_is_the_one_the_runtime_applies(tmp_path: Path):
     saved = json.loads((tmp_path / "app-settings.json").read_text("utf-8"))
     assert saved["repair"]["allow_pr"] is True
     assert saved["skills"]["off"] == ["weather", "stocks"]
+
+
+@pytest.mark.asyncio
+async def test_a_whitelisted_change_needs_no_approval_card(tmp_path: Path):
+    settings = tool(tmp_path)
+    allowed = settings.assess({"action": "set", "key": "model.name", "value": "x"})
+    assert allowed.risk == RiskLevel.SAFE
+    assert allowed.requires_explicit_approval is False
+    assert "model.name" in allowed.summary
+
+
+@pytest.mark.asyncio
+async def test_a_key_outside_the_whitelist_is_never_treated_as_routine(tmp_path: Path):
+    settings = tool(tmp_path)
+    outside = settings.assess({"action": "set", "key": "sentinel.mode", "value": "auto"})
+    assert outside.requires_explicit_approval is True
+    assert outside.risk != RiskLevel.SAFE
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize(
+    "key,screen",
+    [
+        ("sentinel.mode", "security"),
+        ("accounts.github", "accounts"),
+        ("bridge.token", "laptop"),
+        (".github/workflows/android.yml", "repo"),
+    ],
+)
+async def test_open_hands_him_the_screen_that_owns_the_setting(
+    tmp_path: Path, key: str, screen: str
+):
+    result = await tool(tmp_path).execute(action="open", key=key)
+    assert result.ok
+    assert f"peacock-mythos://settings?screen={screen}" in result.output
+
+
+@pytest.mark.asyncio
+async def test_a_refusal_and_the_open_action_agree_on_the_screen(tmp_path: Path):
+    settings = tool(tmp_path)
+    refusal = await settings.execute(action="set", key="sentinel.mode", value="auto")
+    door = await settings.execute(action="open", key="sentinel.mode")
+    assert door.output in refusal.error
