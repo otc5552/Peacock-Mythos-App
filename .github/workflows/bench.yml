@@ -55,8 +55,9 @@ jobs:
       - name: The checkout is untouched
         if: always()
         run: |
-          git status --porcelain
-          test -z "$(git status --porcelain)" || (echo "BENCH-ERROR: the benchmark wrote to the checkout" && exit 1)
+          # Tracked files only: `pip install -e .` legitimately leaves an egg-info behind.
+          git status --porcelain --untracked-files=no
+          git diff --quiet || (echo "BENCH-ERROR: the benchmark wrote to the checkout" && exit 1)
 
       - uses: actions/upload-artifact@v4
         if: always()

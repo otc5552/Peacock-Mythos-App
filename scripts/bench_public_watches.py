@@ -196,7 +196,7 @@ async def run_agent(tree: Path, endpoint: str, model: str, token: str, timeout_s
     settings.llm.max_tokens = 2048
     settings.llm.stream = True
     settings.llm.timeout = 120.0
-    settings.agent.workspace = str(tree)
+    settings.agent.workspace = Path(tree)
 
     recorder = Recorder()
     cwd = os.getcwd()
@@ -248,6 +248,9 @@ def main() -> int:
         try:
             recorder = asyncio.run(run_agent(tree, args.endpoint, args.model, token, args.timeout))
         except Exception as exc:  # noqa: BLE001
+            import traceback
+
+            traceback.print_exc()
             return fail(4, f"the agent run failed: {type(exc).__name__}: {exc}")
         wall = round(time.monotonic() - started, 1)
 
