@@ -26,6 +26,13 @@ class ContextMaintenance(private val maxCompactions: Int = 3) {
      * A failed early summary must not block an input that still leaves output space. At most
      * one request may probe a calibration-only overflow; actual oversized inputs still stop.
      * Cancellation propagates, including while preparing the replacement request.
+     *
+     * Peacock Mythos: a window under 32K is the local model (16,384). Compaction there is
+     * bypassed entirely: a summary call to the same small local model is slow, can fail on
+     * the very history that overflowed, and stopping dead-ends the chat in a loop of
+     * "context near limit" notices. History is shortened deterministically instead: the
+     * caller's local trim before this check, and the bridge's context guard, which caps
+     * every request to fit the window. Never compact, never stop.
      */
     suspend fun check(
         budget: ContextBudget.Plan,
@@ -35,13 +42,11 @@ class ContextMaintenance(private val maxCompactions: Int = 3) {
     ): Action {
         calibrationProbeGranted = false
         if (budget.window <= 0) return Action.PROCEED
+        if (budget.window < 32_000) return Action.PROCEED
         val tokens = measure()
         if (tokens <= 0 || tokens < budget.compactThreshold) return Action.PROCEED
         val atHardLimit = tokens >= budget.hardLimit
         if (!atHardLimit && softDeferred) return Action.PROCEED
-        // Peacock Mythos: a window under 32K used to skip compaction entirely and stop instead.
-        // That is backwards - a small window is exactly where shortening is needed, and his
-        // local server runs 16,384. Only the attempt cap stops us now.
         if (attempts >= maxCompactions) {
             softDeferred = true
             return capacityAction(budget, tokens, measureUncalibrated())

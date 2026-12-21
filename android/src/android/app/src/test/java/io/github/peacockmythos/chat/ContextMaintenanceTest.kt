@@ -6,6 +6,7 @@ import org.junit.Assert.*
 import org.junit.Test
 
 class ContextMaintenanceTest {
+
     private val budget = ContextBudget.forModel(128_000, 16_384, 4_000)
 
     @Test fun `existing Chinese conversation at 32038 does not summarize`() = runTest {
@@ -88,15 +89,22 @@ class ContextMaintenanceTest {
         })
     }
 
-    @Test fun `small models leave output room without expensive summaries`() = runTest {
-        val small = ContextBudget.forModel(16_000, 4_096)
+    // Peacock Mythos: the local 16K model never compacts and never stops. History is
+    // trimmed deterministically in the app and capped by the bridge guard, so an
+    // oversized estimate proceeds instead of dead-ending the chat in a notice loop.
+    @Test fun `small local model bypasses compaction and never stops`() = runTest {
+        val small = ContextBudget.forModel(16_384, 2_048)
         val guard = ContextMaintenance()
         assertEquals(ContextMaintenance.Action.PROCEED, guard.check(small, { small.hardLimit - 1 }) { _, _ ->
             error("small window does not summarize")
         })
-        assertEquals(ContextMaintenance.Action.STOP, guard.check(small, { small.hardLimit }) { _, _ ->
+        assertEquals(ContextMaintenance.Action.PROCEED, guard.check(small, { small.hardLimit }) { _, _ ->
             error("small window does not summarize")
         })
+        assertEquals(ContextMaintenance.Action.PROCEED, guard.check(small, { small.window * 4 }) { _, _ ->
+            error("small window does not summarize")
+        })
+        assertEquals(0, guard.attempts)
     }
 
     @Test fun `cancel propagates without resuming an answer`() = runTest {

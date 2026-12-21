@@ -57,15 +57,18 @@ data class ContextPolicy(
          *   - `64K–128K` → offload + compact; headroom 10k for compact.
          *   - `≥128K`  → generous offload + compact; headroom 20k.
          */
-        // Peacock Mythos: UI callers retain native tiers; outgoing requests use ContextBudget.forModel
+        // nanoMuse: UI callers retain native tiers; outgoing requests use ContextBudget.forModel
         // with the model's output reserve and the cost of the fixed prompt and tool schemas.
         fun forContextWindow(contextWindow: Int): ContextPolicy = tierFor(contextWindow)
         private fun tierFor(contextWindow: Int): ContextPolicy = when {
+            // Peacock Mythos: under 32K is the local model. No compact prompt and no
+            // repeated "context near limit" notice: history is trimmed deterministically
+            // in the app and capped by the bridge guard, so the chat never dead-ends.
             contextWindow < 32_000 -> ContextPolicy(
                 offloadThreshold = 0,
                 offloadTarget = 0,
                 compactThreshold = 0,
-                exhaustedOnly = true,
+                exhaustedOnly = false,
                 manualCompactAllowed = false,
             )
             contextWindow < 64_000 -> ContextPolicy(
