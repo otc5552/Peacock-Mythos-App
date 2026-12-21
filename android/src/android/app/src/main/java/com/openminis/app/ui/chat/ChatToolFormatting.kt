@@ -7,6 +7,7 @@ import androidx.compose.material.icons.filled.Description
 import androidx.compose.material.icons.filled.EditNote
 import androidx.compose.material.icons.filled.Image
 import androidx.compose.material.icons.filled.Language
+import androidx.compose.material.icons.filled.PhotoCamera
 import androidx.compose.material.icons.filled.Psychology
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.Smartphone
@@ -59,6 +60,7 @@ internal fun toolAccentColor(toolName: String): Color = when (toolName) {
     "browser_use" -> Color(0xFF015CFB)
     "hands_run" -> Color(0xFF34C759)
     "read_image" -> Color(0xFFAF52DE)
+    "camera_capture" -> Color(0xFFFF9F0A)
     "memory_write", "memory_get" -> Color(0xFFFF2D55)
     "web_search" -> Color(0xFF32ADE6)    // iOS: .cyan for search
     else -> Color(0xFF8E8E93)
@@ -73,6 +75,7 @@ internal fun toolIconFor(toolName: String) = when (toolName) {
     "browser_use" -> Icons.Default.Language            // iOS: globe
     "hands_run" -> Icons.Default.Smartphone
     "read_image" -> Icons.Default.Image                // iOS: photo
+    "camera_capture" -> Icons.Default.PhotoCamera      // iOS: camera
     "memory_write", "memory_get" -> Icons.Default.Psychology // iOS: brain.head.profile
     "web_search" -> Icons.Default.Search               // iOS: magnifyingglass
     else -> Icons.Default.Build
@@ -87,6 +90,7 @@ internal fun toolDisplayName(toolName: String): String = when (toolName) {
     "browser_use" -> "browser"
     "hands_run" -> "screen"
     "read_image" -> "image viewer"
+    "camera_capture" -> "camera"
     "memory_write" -> "memory"
     "memory_get" -> "memory"
     "web_search" -> "search"

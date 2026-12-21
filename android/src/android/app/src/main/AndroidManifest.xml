@@ -306,6 +306,19 @@
                 android:resource="@xml/shortcuts" />
         </activity-alias>
 
+        <!-- Peacock Mythos: invisible host for a photo the agent takes itself.
+             The camera_capture tool starts it; it asks for the camera
+             permission if needed, hands off to the system camera with a
+             FileProvider output URI, copies the shot into the session's
+             attachments and closes. Not exported - nothing outside the app can
+             start it. Deliberately NOT noHistory: it must stay alive while the
+             camera app is in front so the result still comes back to it. -->
+        <activity
+            android:name=".camera.CameraCaptureActivity"
+            android:exported="false"
+            android:excludeFromRecents="true"
+            android:theme="@android:style/Theme.Translucent.NoTitleBar" />
+
         <!-- Share receiver activity -->
         <activity
             android:name=".share.ShareReceiverActivity"

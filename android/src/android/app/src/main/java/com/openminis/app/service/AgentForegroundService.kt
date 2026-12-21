@@ -1000,6 +1000,7 @@ class AgentForegroundService : Service() {
         "file_edit" -> "Peacock Mythos is editing File"
         "browser_use" -> "Peacock Mythos is using Browser"
         "read_image" -> "Peacock Mythos is reading Image"
+        "camera_capture" -> "Peacock Mythos is using Camera"
         "memory_write", "memory_get" -> "Peacock Mythos is using Memory"
         "web_search" -> "Peacock Mythos is using Search"
         else -> "Peacock Mythos is using $toolName"
@@ -1024,7 +1025,7 @@ class AgentForegroundService : Service() {
 
     private fun toolSmallIconRes(toolName: String?): Int = when (toolName) {
         "shell_execute" -> android.R.drawable.ic_menu_edit
-        "file_read", "read_image" -> android.R.drawable.ic_menu_view
+        "file_read", "read_image", "camera_capture" -> android.R.drawable.ic_menu_camera
         "file_write", "file_edit" -> android.R.drawable.ic_menu_edit
         "browser_use" -> android.R.drawable.ic_menu_compass
         "memory_write", "memory_get" -> android.R.drawable.ic_menu_save
