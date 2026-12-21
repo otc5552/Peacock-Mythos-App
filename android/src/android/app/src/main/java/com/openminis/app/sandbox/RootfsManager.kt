@@ -46,6 +46,14 @@ class RootfsManager private constructor(private val context: Context) {
 
     private val archFile: File get() = File(rootfsDir, ".arch")
 
+    /**
+     * Which packaged image this install was extracted from. An app update can
+     * ship a different rootfs (v1.0.38 added Python and the office libraries),
+     * and a healthy old install would otherwise keep the old image forever:
+     * [isInstalled] only checks the architecture marker.
+     */
+    private val imageVersionFile: File get() = File(rootfsDir, ".rootfs-image")
+
     val isInstalled: Boolean
         get() = rootfsDir.exists() && archFile.exists() &&
                 archFile.readText().trim() == ARCH
@@ -76,6 +84,18 @@ class RootfsManager private constructor(private val context: Context) {
         try {
             if (isInstalled) {
                 // Peacock Mythos: an upgrade keeps the rootfs, including a missing guest shell.
+                // A new packaged image is the exception: overlay it in place.
+                // Extraction writes the archive's entries over the tree and
+                // deletes nothing, so the user's own files under /var/minis
+                // and /root survive the upgrade.
+                val extractedVersion = runCatching {
+                    imageVersionFile.readText().trim().toIntOrNull()
+                }.getOrNull()
+                if (extractedVersion != ROOTFS_IMAGE_VERSION) {
+                    Log.i(TAG, "Rootfs image $extractedVersion -> $ROOTFS_IMAGE_VERSION, re-extracting")
+                    extractBundledRootfs(rootfsDir, null)
+                    imageVersionFile.writeText(ROOTFS_IMAGE_VERSION.toString())
+                }
                 AlpineShellFiles.restoreMissing(rootfsDir, ::extractBundledRootfs)
                 _installState.value = RootfsInstallState.Installed
                 return
@@ -98,6 +118,7 @@ class RootfsManager private constructor(private val context: Context) {
             // this installation complete; a healthy rootfs does not open the archive again.
             AlpineShellFiles.restoreMissing(rootfsDir, ::extractBundledRootfs)
             archFile.writeText(ARCH)
+            imageVersionFile.writeText(ROOTFS_IMAGE_VERSION.toString())
 
             // Pre-create /var/minis directories. Mirrors iOS
             // RootfsManager.swift:76-80 (attachments/offloads/workspace/skills/
@@ -655,6 +676,15 @@ class RootfsManager private constructor(private val context: Context) {
     companion object {
         private const val TAG = "RootfsManager"
         private const val ARCH = "aarch64"
+
+        /**
+         * Bump this every time assets/alpine-minirootfs.tar.gz changes, so an
+         * existing install picks the new image up on the next app start
+         * instead of keeping the one it extracted months ago.
+         *   1 = bare Alpine minirootfs
+         *   2 = Python 3 + the office libraries + Noto Naskh Arabic
+         */
+        internal const val ROOTFS_IMAGE_VERSION = 2
         private const val ROOTFS_ASSET = "alpine-minirootfs.tar.gz"
         private const val ROOTFS_ASSET_TAR = "alpine-minirootfs.tar"
         private const val PROOT_ASSET = "proot-aarch64"

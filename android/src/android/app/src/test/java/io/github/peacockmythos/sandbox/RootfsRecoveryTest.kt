@@ -44,6 +44,7 @@ class RootfsRecoveryTest {
         manager = ctor.newInstance(context)
         root = manager.rootfsDir.apply { mkdirs() }
         root.resolve(".arch").writeText("aarch64")
+        root.resolve(".rootfs-image").writeText(RootfsManager.ROOTFS_IMAGE_VERSION.toString())
         `when`(assets.open("alpine-minirootfs.tar.gz")).thenThrow(FileNotFoundException())
     }
 
@@ -78,6 +79,22 @@ class RootfsRecoveryTest {
         assertEquals("upgraded musl", previousLib.readText())
         assertEquals("user data", root.resolve("keep").readText())
         manager.installIfNeeded()
+        verify(assets, times(1)).open("alpine-minirootfs.tar")
+    }
+
+    @Test fun anUpdatedImageIsExtractedOverAnInstalledRootfs(): Unit = runBlocking {
+        root.resolve(".rootfs-image").writeText("1")
+        val userFile = root.resolve("var/minis/workspace/notes.txt")
+        userFile.parentFile!!.mkdirs()
+        userFile.writeText("mine")
+        `when`(assets.open("alpine-minirootfs.tar")).thenAnswer { bundledTar().inputStream() }
+        manager.installIfNeeded()
+        assertEquals(
+            RootfsManager.ROOTFS_IMAGE_VERSION.toString(),
+            root.resolve(".rootfs-image").readText(),
+        )
+        assertEquals("busybox", root.resolve("bin/busybox").readText())
+        assertEquals("mine", userFile.readText())
         verify(assets, times(1)).open("alpine-minirootfs.tar")
     }
 
