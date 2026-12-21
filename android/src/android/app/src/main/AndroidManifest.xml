@@ -607,6 +607,23 @@
                 android:resource="@xml/file_provider_paths" />
         </provider>
 
+        <!-- Peacock Mythos: the app's own file tree as a storage root in the
+             phone's Files app (DocumentsUI), so memory/, skills/ and shared/
+             can be browsed, opened and copied out without a share round-trip.
+             Exposes only those three top-level folders: memory/ and skills/
+             are read-only there, shared/ is writable. Guarded by
+             MANAGE_DOCUMENTS, which only the system picker holds. -->
+        <provider
+            android:name=".providers.MinisDocumentsProvider"
+            android:authorities="${applicationId}.minis.documents"
+            android:exported="true"
+            android:grantUriPermissions="true"
+            android:permission="android.permission.MANAGE_DOCUMENTS">
+            <intent-filter>
+                <action android:name="android.content.action.DOCUMENTS_PROVIDER" />
+            </intent-filter>
+        </provider>
+
         <!-- T323: AccessibilityService backing `android-a11y-cli`. The user
              must enable this manually under Settings → Accessibility; we
              never start it programmatically (Android forbids that). -->

@@ -22,27 +22,16 @@ import java.io.FileNotFoundException
  *   - `shared/` accepts new subitems and in-place edits
  *   - root itself is read-only (can't create a new top-level folder)
  *
- * **Manifest registration is not yet wired.** AndroidManifest.xml has
- * pre-existing in-flight edits this commit can't touch — once that file
- * gets its own cleanup commit, add:
- * ```xml
- * <provider android:name=".providers.MinisDocumentsProvider"
- *     android:authorities="com.openminis.minis.documents"
- *     android:exported="true"
- *     android:grantUriPermissions="true"
- *     android:permission="android.permission.MANAGE_DOCUMENTS">
- *   <intent-filter>
- *     <action android:name="android.content.action.DOCUMENTS_PROVIDER" />
- *   </intent-filter>
- * </provider>
- * ```
- * Until then this class compiles cleanly but is unreachable by the
- * Files app.
+ * Registered in AndroidManifest.xml under `${applicationId}.minis.documents`
+ * with the `DOCUMENTS_PROVIDER` intent filter, so the Files app lists it as
+ * a storage root. The authority is derived from the application id there;
+ * [AUTHORITY] is the same string built at runtime, for anything in-process
+ * that needs to address this provider.
  */
 class MinisDocumentsProvider : DocumentsProvider() {
 
     companion object {
-        const val AUTHORITY = "com.openminis.minis.documents"
+        val AUTHORITY: String = BuildConfig.APPLICATION_ID + ".minis.documents"
         private const val ROOT_ID = "minis-root"
         private const val ROOT_DOC_ID = ""        // empty = providerRoot
         private val TOP_LEVEL = listOf("memory", "skills", "shared")
@@ -203,6 +192,18 @@ class MinisDocumentsProvider : DocumentsProvider() {
         val ok = if (mimeType == Document.MIME_TYPE_DIR) created.mkdirs() else created.createNewFile()
         if (!ok && !created.exists()) throw FileNotFoundException("Failed to create $safeName")
         return documentIdFor(created)
+    }
+
+    /**
+     * Backs [Root.FLAG_SUPPORTS_IS_CHILD], which the root advertises. Without
+     * this override the picker can't tell whether a drag/copy target is
+     * already inside the source and offers an impossible move.
+     */
+    override fun isChildDocument(parentDocumentId: String, documentId: String): Boolean {
+        val parent = parentDocumentId.trim('/')
+        val child = documentId.trim('/')
+        if (parent.isEmpty()) return true
+        return child == parent || child.startsWith("$parent/")
     }
 
     override fun deleteDocument(documentId: String) {
