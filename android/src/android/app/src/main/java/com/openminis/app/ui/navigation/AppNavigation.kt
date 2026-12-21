@@ -1508,12 +1508,13 @@ fun AppNavigation(
             val context = androidx.compose.ui.platform.LocalContext.current
             val initCommand = backStackEntry.arguments?.getString("initCommand")
             val sessionId = backStackEntry.arguments?.getString("sessionId")
-            val session = remember { TerminalSession(context.applicationContext) }
-            TerminalScreen(
-                terminalSession = session,
+            // Peacock Mythos: no Linux runtime on the phone. The terminal is the laptop's,
+            // reached over the bridge, and every command it runs goes through the same
+            // approval gate the agent's shell does.
+            io.github.peacockmythos.ui.terminal.LaptopTerminalScreen(
                 onBack = { navController.safePopBackStack() },
+                onOpenPairing = { navController.safeNavigate(io.github.peacockmythos.ui.reach.ROUTE_COMPUTERS) },
                 initCommand = initCommand,
-                sessionId = sessionId,
             )
         }
 
