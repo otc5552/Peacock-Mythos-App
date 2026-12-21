@@ -301,11 +301,14 @@ class RuntimeSupervisor:
     MAX_RESTARTS = 5
     BACKOFF_S = (5, 10, 20, 40, 60)
 
+    STARTUP_WAIT_S = 150
+
     def __init__(
         self,
         runtime_url: str,
         command: list[str] | None = None,
         log: Callable[[str], None] = print,
+        log_file: Path | None = None,
     ) -> None:
         self.runtime_url = runtime_url.rstrip("/")
         self.command = command
@@ -313,6 +316,8 @@ class RuntimeSupervisor:
         self.process: Any = None
         self.restarts = 0
         self.last_error = ""
+        self.starting = False
+        self.log_file = log_file or (pairing_file().parent / "runtime.log")
         self._stop = threading.Event()
         self._thread: threading.Thread | None = None
 
@@ -327,11 +332,23 @@ class RuntimeSupervisor:
 
     def state(self) -> dict[str, Any]:
         up = self.healthy()
+        if up:
+            return {"up": True, "starting": False, "restarts": self.restarts, "error": ""}
         return {
-            "up": up,
+            "up": False,
+            "starting": self.starting,
             "restarts": self.restarts,
-            "error": "" if up else (self.last_error or "بيحاول يشغّله…"),
+            # a state, not a failure: the tray says "starting" while it boots
+            "error": self.last_error or ("بيبدأ…" if self.starting else "واقف"),
+            "log_tail": self._log_tail(),
         }
+
+    def _log_tail(self, limit: int = 300) -> str:
+        try:
+            text = self.log_file.read_text("utf-8", "replace")
+        except OSError:
+            return ""
+        return text.strip()[-limit:]
 
     # ------------------------------------------------------------------ starting
     def _default_command(self) -> list[str]:
@@ -343,32 +360,41 @@ class RuntimeSupervisor:
     def start_once(self) -> bool:
         if self.command is None:
             self.command = self._default_command()
+        self.log_file.parent.mkdir(parents=True, exist_ok=True)
+        self.starting = True
         try:
-            self.process = __import__("subprocess").Popen(  # noqa: S603
-                self.command,
-                stdout=__import__("subprocess").PIPE,
-                stderr=__import__("subprocess").STDOUT,
-                text=True,
-            )
+            with open(self.log_file, "ab") as sink:  # noqa: SIM115
+                self.process = __import__("subprocess").Popen(  # noqa: S603
+                    self.command,
+                    stdout=sink,
+                    stderr=__import__("subprocess").STDOUT,
+                    stdin=__import__("subprocess").DEVNULL,
+                )
         except Exception as exc:  # noqa: BLE001
+            self.starting = False
             self.last_error = f"مش قادر أشغّل الـ runtime: {exc}"
             return False
-        # wait for it to answer: a cold runtime takes ~30s to open its port
-        for _ in range(30):
+        # wait for it to answer. A packaged runtime has to unpack and import first; on a slow
+        # laptop that is over a minute, so this waits rather than declaring a failure.
+        waited = 0
+        while waited < self.STARTUP_WAIT_S:
             if self.healthy(timeout=2.0):
+                self.starting = False
                 self.last_error = ""
                 return True
+            if self.process.poll() is not None:
+                break  # it exited: no point waiting
             time.sleep(2)
-        tail = ""
-        try:
-            if self.process is not None and self.process.stdout is not None:
-                tail = (self.process.stdout.read() or "")[-400:]
-        except Exception:  # noqa: BLE001
-            tail = ""
-        if "provider" in tail.lower() or "api key" in tail.lower() or "model" in tail.lower():
+            waited += 2
+        self.starting = False
+        tail = self._log_tail()
+        low = tail.lower()
+        if "provider" in low or "api key" in low or "model" in low:
             self.last_error = "الـ runtime اشتغل بس الموديل مش متظبط: " + tail.strip()[-160:]
+        elif tail.strip():
+            self.last_error = "الـ runtime ما ردّش: " + tail.strip()[-160:]
         else:
-            self.last_error = "الـ runtime ما ردّش" + ((": " + tail.strip()[-160:]) if tail else "")
+            self.last_error = "الـ runtime ما ردّش (مفيش سجل)"
         return False
 
     def ensure(self) -> bool:
@@ -390,8 +416,12 @@ class RuntimeSupervisor:
         while not self._stop.wait(every_s):
             if self._stop.is_set():
                 return
-            if not self.healthy():
-                self.ensure()
+            if self.healthy():
+                continue
+            if self.process is not None and self.process.poll() is None:
+                # still booting: leave it alone, the tray says "starting"
+                continue
+            self.ensure()
 
     def start(self) -> None:
         self.ensure()
