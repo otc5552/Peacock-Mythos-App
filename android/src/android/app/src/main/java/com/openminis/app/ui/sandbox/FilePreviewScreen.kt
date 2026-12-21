@@ -49,6 +49,7 @@ import androidx.compose.material.icons.filled.Android
 import androidx.compose.material.icons.filled.Download
 import androidx.compose.material.icons.filled.Print
 import androidx.compose.material.icons.filled.Share
+import androidx.compose.material.icons.outlined.SaveAlt
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
@@ -186,6 +187,25 @@ fun FilePreviewScreen(
                     // ACTION_SEND + FLAG_GRANT_READ_URI_PERMISSION. iOS parity.
                     IconButton(onClick = { shareFile(context, item) }) {
                         Icon(Icons.Default.Share, contentDescription = stringResource(R.string.filepreview_share))
+                    }
+                    // One tap straight into the phone's Downloads folder, for
+                    // every file type, next to share and print. The picker
+                    // (Save as…) stays for the times he wants a different
+                    // folder; this is the path he actually asked for.
+                    IconButton(onClick = {
+                        scope.launch {
+                            val ok = saveToDownloads(context, item.file)
+                            Toast.makeText(
+                                context,
+                                context.getString(
+                                    if (ok) R.string.filepreview_saved_to_downloads_toast
+                                    else R.string.file_save_failed_toast,
+                                ),
+                                Toast.LENGTH_SHORT,
+                            ).show()
+                        }
+                    }) {
+                        Icon(Icons.Outlined.SaveAlt, contentDescription = stringResource(R.string.filepreview_save_to_downloads))
                     }
                     // Print: HTML renders via WebView; markdown / plain text /
                     // json / csv print their raw text wrapped in a WebView so we
@@ -1275,6 +1295,65 @@ private fun printFile(context: Context, item: FileItem) {
         Toast.makeText(context, context.getString(R.string.file_print_failed_toast, e.message ?: ""), Toast.LENGTH_SHORT).show()
     }
 }
+
+/**
+ * One-tap save into the phone's Downloads folder, no picker.
+ *
+ * Q+ goes through MediaStore.Downloads, which needs no storage permission
+ * and lets MediaProvider dedupe the name. Pre-Q writes the public Downloads
+ * directory directly; if the legacy WRITE_EXTERNAL_STORAGE grant isn't there
+ * this reports failure instead of crashing, and the Save as… picker next to
+ * it still works.
+ */
+private suspend fun saveToDownloads(context: Context, src: File): Boolean =
+    withContext(Dispatchers.IO) {
+        try {
+            val mime = MimeTypeMap.getSingleton()
+                .getMimeTypeFromExtension(src.extension.lowercase())
+                ?: "application/octet-stream"
+            val name = src.name.ifBlank { "peacock-${System.currentTimeMillis()}" }
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+                val resolver = context.contentResolver
+                val values = ContentValues().apply {
+                    put(MediaStore.Downloads.DISPLAY_NAME, name)
+                    put(MediaStore.Downloads.MIME_TYPE, mime)
+                    put(MediaStore.Downloads.RELATIVE_PATH, Environment.DIRECTORY_DOWNLOADS)
+                    put(MediaStore.Downloads.IS_PENDING, 1)
+                }
+                val uri = resolver.insert(MediaStore.Downloads.EXTERNAL_CONTENT_URI, values)
+                    ?: return@withContext false
+                val wrote = runCatching {
+                    resolver.openOutputStream(uri)?.use { out ->
+                        src.inputStream().use { input -> input.copyTo(out) }
+                        true
+                    } ?: false
+                }.getOrDefault(false)
+                if (!wrote) {
+                    // Don't leave a zero-byte pending row behind in Downloads.
+                    runCatching { resolver.delete(uri, null, null) }
+                    return@withContext false
+                }
+                values.clear()
+                values.put(MediaStore.Downloads.IS_PENDING, 0)
+                resolver.update(uri, values, null, null)
+                true
+            } else {
+                @Suppress("DEPRECATION")
+                val dir = Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DOWNLOADS)
+                if (!dir.exists() && !dir.mkdirs()) return@withContext false
+                var dest = File(dir, name)
+                var n = 1
+                while (dest.exists()) {
+                    dest = File(dir, "${src.nameWithoutExtension} (${n++}).${src.extension}")
+                }
+                src.inputStream().use { input -> dest.outputStream().use { input.copyTo(it) } }
+                true
+            }
+        } catch (e: Exception) {
+            AppLogger.warning("FilePreview", "save to Downloads failed for ${src.name}: ${e.message}")
+            false
+        }
+    }
 
 private fun escapeHtml(s: String): String =
     s.replace("&", "&amp;")

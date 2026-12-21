@@ -459,6 +459,8 @@
     <string name="action_print">Print</string>
     <string name="filepreview_save_to_gallery">Save to gallery</string>
     <string name="filepreview_save_as">Save as…</string>
+    <string name="filepreview_save_to_downloads">Save to Downloads</string>
+    <string name="filepreview_saved_to_downloads_toast">Saved to Downloads</string>
     <string name="filepreview_loading">Loading…</string>
     <string name="filepreview_loading_pdf">Loading PDF…</string>
     <string name="filepreview_loading_archive">Reading archive…</string>

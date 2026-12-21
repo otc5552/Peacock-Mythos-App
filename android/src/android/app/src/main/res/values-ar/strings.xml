@@ -463,6 +463,8 @@
         <string name="action_print">طباعة</string>
         <string name="filepreview_save_to_gallery">حفظ في المعرض</string>
         <string name="filepreview_save_as">حفظ باسم…</string>
+        <string name="filepreview_save_to_downloads">حفظ في التنزيلات</string>
+        <string name="filepreview_saved_to_downloads_toast">حُفظ في التنزيلات</string>
         <string name="filepreview_loading">جارٍ التحميل…</string>
         <string name="filepreview_loading_pdf">جارٍ تحميل PDF…</string>
         <string name="filepreview_loading_archive">جارٍ قراءة الأرشيف…</string>
