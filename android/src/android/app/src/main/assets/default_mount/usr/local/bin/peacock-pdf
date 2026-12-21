@@ -1,0 +1,6 @@
+#!/bin/sh
+# Arabic-correct PDFs from the command line. Thin wrapper over
+# /usr/local/lib/peacock_pdf.py so the agent can call it without knowing
+# where the module lives:
+#   peacock-pdf --out /var/minis/workspace/تقرير.pdf --title "تقرير" --text "..."
+exec python3 /usr/local/lib/peacock_pdf.py "$@"
