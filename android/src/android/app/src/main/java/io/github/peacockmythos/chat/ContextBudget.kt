@@ -4,6 +4,17 @@ package io.github.peacockmythos.chat
 object ContextBudget {
     private const val DEFAULT_OUTPUT_TOKENS = 4_096
 
+    /**
+     * What to assume when the provider publishes no context window for the model.
+     *
+     * The model-id heuristics guess 128K so the context slider does not collapse. That guess is
+     * fine for a slider and wrong for a request: when it is too big the request goes out over the
+     * real limit and the provider refuses the whole turn ("Message too long: 16826 tokens exceeds
+     * the 16384-token context window"). Being early to compact costs a summary; being late costs
+     * the conversation. So an unpublished window is treated as this floor, not as 128K.
+     */
+    const val UNKNOWN_WINDOW = 16_384
+
     data class Plan(
         val window: Int,
         val fixedTokens: Int,

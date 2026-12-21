@@ -2801,7 +2801,7 @@ class ChatViewModel(
             // Peacock Mythos: an internal Continue reminder does not make the real request optional.
             val hasNewUser = postAnchor.any(ContextTurns::isUserRequest)
             val plan = nmHistoryBudget ?: ContextBudget.forModel(
-                effectiveContextWindowTokens() ?: 128_000,
+                effectiveContextWindowTokens() ?: ContextBudget.UNKNOWN_WINDOW,
                 currentProvider?.let { it.effectiveMaxOutputTokens(it.model) } ?: 16_384,
             )
             val reserved = nmHistoryCalibration.estimate(ContextEstimate.request(
@@ -7790,7 +7790,11 @@ class ChatViewModel(
                 preparedMessages = null
             }
             nmHistoryCalibration = contextEstimate
-            val window = effectiveContextWindowTokens(currentProvider) ?: currentProvider.model.contextWindowTokens
+            // Peacock Mythos: an unpublished window is a guess, and the guess that breaks the chat
+            // is the one that is too big. Use the conservative floor until the provider tells us.
+            val window = effectiveContextWindowTokens(currentProvider)
+                ?: currentProvider.model.contextWindow?.takeIf { it > 0 }
+                ?: ContextBudget.UNKNOWN_WINDOW
             val fixed = contextEstimate.estimate(ContextEstimate.request(
                 emptyList(), systemPrompt, agentTools,
             ))
