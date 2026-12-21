@@ -1,0 +1,66 @@
+name: Bench
+
+# The programming benchmark, run where a model is reachable: the runner's own GitHub Models
+# access. It measures the agent loop and (when it lands) the RAG, not the user's local model.
+#
+# One fixed task: an inverted comparison is planted in peacock_mythos/server/public_watches.py
+# in a throwaway `git archive` copy, the agent is asked to fix it, and the file's own test is
+# what decides whether it is fixed. No secret is needed from the user.
+
+on:
+  workflow_dispatch:
+    inputs:
+      rag:
+        description: "Run with the RAG on or off (on fails until the RAG code is in the repo)"
+        type: choice
+        options: [off, on]
+        default: off
+      model:
+        description: "Model on GitHub Models"
+        type: string
+        default: openai/gpt-4o-mini
+
+permissions:
+  contents: read
+  models: read
+
+concurrency:
+  group: bench-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  bench:
+    name: bench (rag=${{ inputs.rag }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install
+        run: |
+          python -m pip install --quiet --upgrade pip
+          python -m pip install --quiet -e . pytest
+
+      - name: Run the benchmark
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: |
+          set -o pipefail
+          python scripts/bench_public_watches.py --rag "${{ inputs.rag }}" --model "${{ inputs.model }}" | tee bench.log
+
+      - name: The checkout is untouched
+        if: always()
+        run: |
+          git status --porcelain
+          test -z "$(git status --porcelain)" || (echo "BENCH-ERROR: the benchmark wrote to the checkout" && exit 1)
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: bench-log-rag-${{ inputs.rag }}
+          path: bench.log
+          if-no-files-found: ignore
