@@ -64,6 +64,33 @@ object ContextTrimmer {
         return Outcome(next, true, "oldest round")
     }
 
+    /**
+     * What one trim pass is allowed to do, with the caller deciding whether the result fits.
+     *
+     * [fits] must measure the candidate it is given - never a cached view of the old history.
+     * Measuring the stale view is how a trim turns into a loop that empties the conversation
+     * while reporting that nothing worked.
+     */
+    data class Result(val messages: List<LLMMessage>, val steps: Int, val fits: Boolean, val verdict: String)
+
+    fun reduceUntil(
+        messages: List<LLMMessage>,
+        maxSteps: Int = 24,
+        keepRecent: Int = KEEP_RECENT,
+        fits: (List<LLMMessage>) -> Boolean,
+    ): Result {
+        var current = messages
+        if (fits(current)) return Result(current, 0, true, "")
+        var steps = 0
+        while (steps < maxSteps) {
+            val next = reduceOnce(current, keepRecent) ?: break
+            current = next.messages
+            steps += 1
+            if (fits(current)) return Result(current, steps, true, "")
+        }
+        return Result(current, steps, false, describeLargest(current))
+    }
+
     /** Which single thing is too large, when even an empty history would not fit. */
     fun describeLargest(messages: List<LLMMessage>): String {
         val system = messages.firstOrNull { it.role == LLMMessage.Role.USER && it.content.startsWith("You are") }

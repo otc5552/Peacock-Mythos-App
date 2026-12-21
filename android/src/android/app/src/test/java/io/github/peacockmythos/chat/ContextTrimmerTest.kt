@@ -81,6 +81,27 @@ class ContextTrimmerTest {
     }
 
     @Test
+    fun `trimming stops as soon as the candidate fits`() {
+        // The regression this pins: measuring a cached view instead of the candidate made the
+        // loop keep trimming after it had already fit, down to the last few messages.
+        val history = (1..6).flatMap { listOf(user("q$it"), assistant("a$it")) }
+        val result = ContextTrimmer.reduceUntil(history) { candidate -> candidate.size <= 8 }
+        assertTrue(result.fits)
+        assertEquals(8, result.messages.size)
+        assertEquals(2, result.steps)
+        assertEquals("", result.verdict)
+    }
+
+    @Test
+    fun `when nothing can fit it stops at the protected tail and names the culprit`() {
+        val history = (1..6).flatMap { listOf(user("q$it"), assistant("a$it")) }
+        val result = ContextTrimmer.reduceUntil(history) { false }
+        assertTrue(!result.fits)
+        assertTrue(result.messages.size >= ContextTrimmer.KEEP_RECENT)
+        assertTrue(result.verdict.isNotBlank())
+    }
+
+    @Test
     fun `the caller's list is never mutated - the trim is a prompt-side view`() {
         // The saved thread lives behind chatRepository.appendMessage and is rebuilt from the DB on
         // load; this object only ever produces a new list. If it mutated the caller's list, a trim

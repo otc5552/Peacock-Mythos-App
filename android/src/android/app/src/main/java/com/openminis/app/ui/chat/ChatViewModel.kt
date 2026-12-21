@@ -3372,6 +3372,7 @@ class ChatViewModel(
         measureContextTokens: () -> Int,
         measureRawTokens: () -> Int,
         prepareAfterSummary: suspend () -> Unit,
+        trimLocally: () -> Boolean,
     ): ContextMaintenance.Action {
         val wasDeferred = maintenance.softDeferred
         val action = maintenance.check(budget, measureContextTokens, measureRawTokens) { tokens, attempt ->
@@ -3380,7 +3381,7 @@ class ChatViewModel(
             // Peacock Mythos: the deterministic trim runs FIRST and needs no model call. A local
             // server that refuses an oversized request cannot summarize the history that
             // overflowed it, so a summary-only path dead-ends exactly when it is needed.
-            val trimmed = trimDeterministically(budget)
+            val trimmed = trimLocally()
             if (trimmed) {
                 AppLogger.info(TAG, "[AutoCompact] deterministic trim brought it under hardLimit")
                 return@check true
@@ -3409,20 +3410,19 @@ class ChatViewModel(
      * summary is still worth trying, and if that cannot fit either, the notice names the part
      * that is too large instead of the generic line.
      */
-    private fun trimDeterministically(budget: ContextBudget.Plan): Boolean {
-        var guard = 0
-        while (measureContextTokens() >= budget.hardLimit && guard < 400) {
-            val next = io.github.peacockmythos.chat.ContextTrimmer
-                .reduceOnce(agentHistory.toList()) ?: break
-            if (!next.changed) break
+    private fun trimDeterministically(
+        budget: ContextBudget.Plan,
+        fits: (List<LLMMessage>) -> Boolean,
+    ): Boolean {
+        val result = io.github.peacockmythos.chat.ContextTrimmer
+            .reduceUntil(agentHistory.toList(), fits = fits)
+        if (result.steps > 0) {
             agentHistory.clear()
-            agentHistory.addAll(next.messages)
-            guard += 1
+            agentHistory.addAll(result.messages)
+            AppLogger.info(TAG, "[AutoCompact] trimmed ${result.steps} step(s) without a model call")
         }
-        if (measureContextTokens() < budget.hardLimit) return true
-        lastTrimVerdict = io.github.peacockmythos.chat.ContextTrimmer
-            .describeLargest(agentHistory.toList())
-        return false
+        lastTrimVerdict = if (result.fits) "" else result.verdict
+        return result.fits
     }
 
     /** What the trimmer found too large, when it could not get under the limit. */
@@ -7858,6 +7858,16 @@ class ChatViewModel(
             return usageMeter.estimate(usageSnapshot(messages), rawTokens(messages), contextEstimate)
                 .also { lastContextTokens = it }
         }
+        /**
+         * Peacock Mythos: measure a candidate history. The trim must measure the list it just
+         * produced - measuring the cached request view reports the pre-trim size forever, and a
+         * trim loop that never sees progress empties the conversation while claiming it failed.
+         */
+        fun measureListTokens(messages: List<LLMMessage>): Int {
+            alignContextEstimate()
+            val view = applyRequestImageBudget(messages, preview = true)
+            return usageMeter.estimate(usageSnapshot(view), rawTokens(view), contextEstimate)
+        }
         fun measureProbeTokens(): Int = if (usageMeter.lastEstimateUsedAnchor) {
             // A provider's measured prefix cannot be overruled by a lower raw heuristic.
             lastContextTokens
@@ -8026,8 +8036,14 @@ class ChatViewModel(
 
             // Peacock Mythos: deterministic trimming runs first and never edits saved history.
             prepareContext()
+            // Peacock Mythos: trim before the maintenance check. The check stops after three
+            // summary attempts, and that cap must never block the step that needs no model.
+            if (trimDeterministically(requestBudget) { c -> measureListTokens(c) < requestBudget.hardLimit }) {
+                prepareContext()
+            }
             when (inLoopContextCheck(contextMaintenance, requestBudget,
-                ::measureContextTokens, ::measureProbeTokens, { prepareContext() })) {
+                ::measureContextTokens, ::measureProbeTokens, { prepareContext() },
+                { trimDeterministically(requestBudget) { c -> measureListTokens(c) < requestBudget.hardLimit } })) {
                 ContextMaintenance.Action.PROCEED -> {}
                 ContextMaintenance.Action.COMPACTED -> {
                     resumeAfterCompaction()
@@ -8259,9 +8275,13 @@ class ChatViewModel(
                     alignContextEstimate()
                     if (preparedMessages == null) {
                         prepareContext()
+                        if (trimDeterministically(requestBudget) { c -> measureListTokens(c) < requestBudget.hardLimit }) {
+                            prepareContext()
+                        }
                         // Peacock Mythos: fallback to a smaller model must pass the same guard.
                         when (inLoopContextCheck(contextMaintenance, requestBudget,
-                            ::measureContextTokens, ::measureProbeTokens, { prepareContext() })) {
+                            ::measureContextTokens, ::measureProbeTokens, { prepareContext() },
+                            { trimDeterministically(requestBudget) { c -> measureListTokens(c) < requestBudget.hardLimit } })) {
                             ContextMaintenance.Action.PROCEED -> Unit
                             ContextMaintenance.Action.COMPACTED -> {
                                 resumeAfterCompaction()
