@@ -703,3 +703,30 @@ def test_language_name_from_tags():
     assert language_name("in") == language_name("id") == "Indonesian"
     assert language_name("") == language_name("tlh") == language_name("x" * 40) == ""
     assert language_name("en; drop table") == ""
+
+
+class FakeAccountTool(BaseTool):
+    """A stand-in for a connected-account tool: only its name reaches the prompt."""
+
+    description: str = "reads the user's account"
+
+    async def execute(self, **_: Any) -> ToolResult:  # pragma: no cover - never called here
+        return ToolResult(output="ok")
+
+
+async def test_the_prompt_tells_the_model_it_has_account_tools(settings: Settings):
+    github = FakeAccountTool(name="github")
+    gmail = FakeAccountTool(name="gmail")
+    agent, *_ = make_agent(settings, [], extra_tools=[github, gmail])
+
+    prompt = agent.build_system_prompt("اعمل على الريبو بتاعي وابعتلي ايميل بالنتيجة")
+
+    # the tools are named, so the model can see what it has
+    assert "github" in prompt and "gmail" in prompt
+    # the refusal this exists to stop
+    assert "## Your accounts" in prompt
+    assert "Never refuse a task because you are an AI model" in prompt
+    assert "Never tell the user to open a page themselves" in prompt
+    # and the honest answer when a connection is missing, in the user's language
+    assert "Settings → Accounts" in prompt
+    assert "حساباتك" in prompt
