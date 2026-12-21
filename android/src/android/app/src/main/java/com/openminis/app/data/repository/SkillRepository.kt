@@ -1082,21 +1082,36 @@ class SkillRepository(private val context: Context) {
     // -- Bundled Skills --
 
     private fun installBundledSkills() {
-        val bundledId = "skill-creator"
-        val bundledVersion = io.github.peacockmythos.skills.BundledSkills.CREATOR_VERSION // Peacock Mythos: content revision.
+        // Peacock Mythos: every app-managed skill (creator + the Muse-like
+        // tool skills) installs/refreshes the same way; a user's own
+        // same-name skill is never overwritten.
+        for (bundled in io.github.peacockmythos.skills.BundledSkills.ALL) {
+            runCatching { installBundledSkill(bundled) }.onFailure {
+                Log.e(TAG, "installBundledSkill ${bundled.id} failed: ${it.message}", it)
+            }
+        }
+    }
+
+    private fun installBundledSkill(
+        bundled: io.github.peacockmythos.skills.BundledSkills.Bundled,
+    ) {
+        val bundledId = bundled.id
+        val bundledVersion = bundled.version
         val existing = _skills.value.find { it.id == bundledId }
 
         // Skip if local version is same or newer
         if (existing != null && existing.version >= bundledVersion) return
         if (existing != null && !existing.isReadOnly) return // Peacock Mythos: preserve a user's same-name skill.
 
-        // Peacock Mythos: the packaged guide is generated from the runtime's shared skill.
-        val parsed = parseSkillMd(io.github.peacockmythos.skills.BundledSkills.creator(context)) ?: return
+        val parsed = parseSkillMd(
+            io.github.peacockmythos.skills.BundledSkills.read(context, bundled)
+        ) ?: return
         if (existing != null) {
-            // Upgrade existing
-            // Peacock Mythos: update only app-owned text while preserving enablement and usage state.
-            val updated = io.github.peacockmythos.skills.BundledSkills.creatorUpdate(
-                existing, parsed.description, parsed.body, System.currentTimeMillis(),
+            // Upgrade existing: update only app-owned text while preserving
+            // enablement and usage state.
+            val updated = io.github.peacockmythos.skills.BundledSkills.update(
+                existing, bundled, parsed.description, parsed.body,
+                System.currentTimeMillis(),
             ) ?: return
             db.execSQL(
                 "UPDATE skills SET description=?, version=?, updated_at=? WHERE id=?",
@@ -1112,7 +1127,7 @@ class SkillRepository(private val context: Context) {
                 description = parsed.description,
                 body = parsed.body,
                 source = ImportSource.BUNDLED,
-                version = bundledVersion, // Peacock Mythos: persist the installed content revision on first install.
+                version = bundledVersion,
             )
             Log.i(TAG, "Installed bundled skill: $bundledId (v$bundledVersion)")
         }

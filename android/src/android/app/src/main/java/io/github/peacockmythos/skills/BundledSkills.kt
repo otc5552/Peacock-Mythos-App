@@ -7,24 +7,49 @@ import com.openminis.app.data.repository.SkillRepository
 object BundledSkills {
     const val CREATOR_VERSION = "2.1.0"
 
-    fun creator(context: Context): String =
-        context.assets.open("peacock_mythos/skill-creator.md").bufferedReader().use { it.readText() }
+    /** One app-managed skill: registry id, asset path, content revision. */
+    data class Bundled(val id: String, val asset: String, val version: String)
+
+    // Peacock Mythos: the Muse-like tool skills ship with the app so the
+    // model finds search, email, laptop control and documents without the
+    // user installing anything. Their commands live in the sandbox image
+    // (assets/default_mount/usr/local/bin/peacock-*).
+    val ALL: List<Bundled> = listOf(
+        Bundled("skill-creator", "peacock_mythos/skill-creator.md", CREATOR_VERSION),
+        Bundled("peacock-search", "peacock_mythos/peacock-search.md", "1.0.0"),
+        Bundled("peacock-mail", "peacock_mythos/peacock-mail.md", "1.0.0"),
+        Bundled("peacock-laptop", "peacock_mythos/peacock-laptop.md", "1.0.0"),
+        Bundled("documents", "peacock_mythos/documents.md", "1.0.0"),
+    )
+
+    fun read(context: Context, bundled: Bundled): String =
+        context.assets.open(bundled.asset).bufferedReader().use { it.readText() }
+
+    fun creator(context: Context): String = read(context, ALL.first())
 
     fun canEdit(source: String): Boolean = source != "bundled"
 
     /** Preserve user-owned names and all installed state when refreshing bundled text. */
+    fun update(
+        current: SkillRepository.Skill,
+        bundled: Bundled,
+        description: String,
+        body: String,
+        now: Long,
+    ): SkillRepository.Skill? {
+        if (!current.isReadOnly || current.version >= bundled.version) return null
+        return current.copy(
+            description = description,
+            version = bundled.version,
+            body = body,
+            updatedAt = now,
+        )
+    }
+
     fun creatorUpdate(
         current: SkillRepository.Skill,
         description: String,
         body: String,
         now: Long,
-    ): SkillRepository.Skill? {
-        if (!current.isReadOnly || current.version >= CREATOR_VERSION) return null
-        return current.copy(
-            description = description,
-            version = CREATOR_VERSION,
-            body = body,
-            updatedAt = now,
-        )
-    }
+    ): SkillRepository.Skill? = update(current, ALL.first(), description, body, now)
 }
