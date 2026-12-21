@@ -48,11 +48,16 @@ class ContextTrimmerTest {
 
     @Test
     fun `when no tool results are left the oldest whole round goes`() {
+        // Six rounds, not four: KEEP_RECENT protects the last six messages, so a four-round
+        // history has nothing droppable at all and this test would be asserting a trim that the
+        // mechanism is designed to refuse.
         val history = listOf(
             user("q1"), assistant("a1"),
             user("q2"), assistant("a2"),
             user("q3"), assistant("a3"),
             user("q4"), assistant("a4"),
+            user("q5"), assistant("a5"),
+            user("q6"), assistant("a6"),
         )
         val outcome = ContextTrimmer.reduceOnce(history)
         assertNotNull(outcome)
