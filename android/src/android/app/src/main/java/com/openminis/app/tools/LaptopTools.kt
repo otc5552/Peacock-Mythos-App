@@ -21,8 +21,9 @@ import org.json.JSONObject
 object LaptopTools {
     const val SHELL = "laptop_shell"
     const val FILES = "laptop_files"
+    const val BROWSER = "laptop_browser"
 
-    fun definitions(): List<AgentToolDefinition> = listOf(shellDefinition(), filesDefinition())
+    fun definitions(): List<AgentToolDefinition> = listOf(shellDefinition(), filesDefinition(), browserDefinition())
 
     private fun shellDefinition() = AgentToolDefinition(
         name = SHELL,
@@ -38,6 +39,28 @@ object LaptopTools {
         ),
         required = listOf("tool_title", "command"),
         propertyOrdering = listOf("tool_title", "command", "cwd", "timeout"),
+    )
+
+    private fun browserDefinition() = AgentToolDefinition(
+        name = BROWSER,
+        description = "Drive a real Chromium running on the user's laptop — a desktop browser with a desktop user agent, not the phone's WebView. " +
+            "Use it for any site that refuses a phone browser, needs a desktop layout, or needs to be seen rather than fetched. " +
+            "action=navigate opens a URL; text returns the visible page text; click takes a CSS selector; type fills a field and optionally submits; " +
+            "screenshot returns the page as an image you can look at; hand_over brings the page to the user's screen when the site needs a human " +
+            "(login, a code, a captcha) and pass visible=false when they are done. " +
+            "It cannot solve a captcha or log in for him, and sites that block automation can still block it.",
+        parameters = mapOf(
+            "tool_title" to AgentToolParam("string", "A concise 5-10 word summary, shown to the user. Same language as the user."),
+            "action" to AgentToolParam("string", "navigate | text | click | type | screenshot | hand_over"),
+            "url" to AgentToolParam("string", "For action=navigate: the http(s) URL to open."),
+            "selector" to AgentToolParam("string", "For click/type: a CSS selector for the element."),
+            "text" to AgentToolParam("string", "For action=type: what to type."),
+            "submit" to AgentToolParam("boolean", "For action=type: submit the form after typing (default false)."),
+            "note" to AgentToolParam("string", "For action=hand_over: one short line telling him what to do (e.g. 'سجّل الدخول بحسابك')."),
+            "visible" to AgentToolParam("boolean", "For action=hand_over: true to show the page, false to hide it again."),
+        ),
+        required = listOf("tool_title", "action"),
+        propertyOrdering = listOf("tool_title", "action", "url", "selector", "text", "submit", "note", "visible"),
     )
 
     private fun filesDefinition() = AgentToolDefinition(
@@ -114,6 +137,90 @@ object LaptopTools {
         return when (result) {
             is LaptopResult.Failed -> fail("${result.message}\n\nاللي كان شغال على اللاب ووقف: $action $path", toolTitle)
             is LaptopResult.Ok -> ToolExecutionResult(render(action, result.body), true, toolTitle = laptopTitle(toolTitle))
+        }
+    }
+
+    suspend fun executeBrowser(argsJson: String, sessionId: String?, context: Context?): ToolExecutionResult {
+        val args = runCatching { JSONObject(argsJson) }.getOrElse { JSONObject() }
+        val toolTitle = args.optString("tool_title", BROWSER)
+        if (context == null) return fail("مفيش سياق للتطبيق.", toolTitle)
+        val client = LaptopEngine.client(context) ?: return fail(LaptopEngine.NOT_PAIRED, toolTitle)
+        val action = args.optString("action").lowercase()
+
+        val result = when (action) {
+            "navigate" -> {
+                val url = args.optString("url").trim()
+                if (url.isEmpty()) return fail("مفيش لينك تفتحه.", toolTitle)
+                client.navigate(url)
+            }
+            "text" -> client.pageText()
+            "click" -> {
+                val selector = args.optString("selector").trim()
+                if (selector.isEmpty()) return fail("محتاج selector للعنصر.", toolTitle)
+                client.click(selector)
+            }
+            "type" -> {
+                val selector = args.optString("selector").trim()
+                if (selector.isEmpty()) return fail("محتاج selector للخانة.", toolTitle)
+                client.type(selector, args.optString("text"), args.optBoolean("submit", false))
+            }
+            "screenshot" -> client.screenshot()
+            "hand_over" -> client.handOver(args.optBoolean("visible", true), args.optString("note").takeIf { it.isNotBlank() })
+            else -> return fail("action لازم تكون navigate أو text أو click أو type أو screenshot أو hand_over.", toolTitle)
+        }
+
+        return when (result) {
+            is LaptopResult.Failed -> fail("${result.message}\n\nاللي كان شغال على اللاب ووقف: متصفح — $action", toolTitle)
+            is LaptopResult.Ok -> when (action) {
+                "screenshot" -> saveScreenshot(result.body, sessionId, context, toolTitle)
+                "text" -> {
+                    val body = result.body
+                    val text = body.optString("text").take(20_000)
+                    ToolExecutionResult(
+                        "Laptop browser: ${body.optString("title")} — ${body.optString("url")}\n\n$text",
+                        true,
+                        toolTitle = laptopTitle(toolTitle),
+                    )
+                }
+                "hand_over" -> ToolExecutionResult(
+                    if (result.body.optBoolean("visible")) "الصفحة ظهرت على شاشة اللاب. قوله يعمل اللي محتاج وبعدين كمّل."
+                    else "قفلت نافذة المتصفح على اللاب.",
+                    true,
+                    toolTitle = laptopTitle(toolTitle),
+                )
+                else -> ToolExecutionResult(
+                    "Laptop browser: ${result.body.optString("title")} — ${result.body.optString("url")}",
+                    true,
+                    toolTitle = laptopTitle(toolTitle),
+                )
+            }
+        }
+    }
+
+    /**
+     * A page screenshot lands in the session's attachments, the same place the
+     * phone's own screenshots go, so the agent can look at it with read_image.
+     */
+    private fun saveScreenshot(
+        body: JSONObject,
+        sessionId: String?,
+        context: Context,
+        toolTitle: String,
+    ): ToolExecutionResult {
+        if (sessionId.isNullOrBlank()) return fail("مفيش جلسة أحفظ فيها الصورة.", toolTitle)
+        return try {
+            val bytes = android.util.Base64.decode(body.optString("base64"), android.util.Base64.DEFAULT)
+            val dir = java.io.File(context.filesDir, "minis-sessions/$sessionId/attachments").apply { mkdirs() }
+            val name = "laptop-${System.currentTimeMillis()}.png"
+            java.io.File(dir, name).writeBytes(bytes)
+            ToolExecutionResult(
+                "Screenshot of ${body.optString("width")}x${body.optString("height")} saved to /var/minis/attachments/$name. Call read_image on it to look at the page.",
+                true,
+                toolTitle = laptopTitle(toolTitle),
+                imageLinuxPath = "/var/minis/attachments/$name",
+            )
+        } catch (error: Exception) {
+            fail("مش قادر أحفظ صورة الصفحة: ${error.message}", toolTitle)
         }
     }
 

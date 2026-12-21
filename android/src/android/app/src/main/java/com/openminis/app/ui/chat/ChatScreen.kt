@@ -2516,6 +2516,39 @@ fun ChatScreen(
         topBar = {
             // Peacock Mythos: measured notice height also insets the transcript below the header.
             Column {
+            // Peacock Mythos: which machine is doing the work. There are two engines
+            // now — the phone, and a paired laptop — and he should not have to read
+            // the tool cards to work out which one answered. One line, always on,
+            // only when a laptop is paired; the phone needs no label of its own.
+            val nmLaptopEngine = remember {
+                com.openminis.app.laptop.LaptopBridgeStore(context).current()?.displayName
+            }
+            if (nmLaptopEngine != null) {
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = 12.dp, vertical = 4.dp)
+                        .background(Color(0xFF16212B))
+                        .padding(horizontal = 10.dp, vertical = 5.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.Center,
+                ) {
+                    Icon(
+                        Icons.Default.Computer,
+                        contentDescription = null,
+                        tint = Color(0xFF8FD0C8),
+                        modifier = Modifier.size(14.dp),
+                    )
+                    Spacer(Modifier.width(6.dp))
+                    Text(
+                        text = "المحرّك: اللاب — $nmLaptopEngine",
+                        color = Color(0xFF8FD0C8),
+                        style = MaterialTheme.typography.labelSmall,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                    )
+                }
+            }
             // Peacock Mythos: the header is an overlay. The list slides underneath and
             // the scrim melts it away: a soft shade at the top edge dissolving
             // to clear, never a bar.

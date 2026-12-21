@@ -127,6 +127,28 @@ class LaptopClient(private val pairing: LaptopPairing) {
     suspend fun read(path: String, maxBytes: Int = 256 * 1024): LaptopResult =
         call("POST", "/fs/read", JSONObject().apply { put("path", path); put("max_bytes", maxBytes) })
 
+    suspend fun navigate(url: String): LaptopResult =
+        call("POST", "/browser/navigate", JSONObject().apply { put("url", url) }, readTimeoutMs = 60_000)
+
+    suspend fun pageText(): LaptopResult = call("GET", "/browser/text", readTimeoutMs = 60_000)
+
+    suspend fun click(selector: String): LaptopResult =
+        call("POST", "/browser/click", JSONObject().apply { put("selector", selector) }, readTimeoutMs = 60_000)
+
+    suspend fun type(selector: String, text: String, submit: Boolean): LaptopResult =
+        call(
+            "POST",
+            "/browser/type",
+            JSONObject().apply { put("selector", selector); put("text", text); put("submit", submit) },
+            readTimeoutMs = 60_000,
+        )
+
+    suspend fun screenshot(): LaptopResult = call("GET", "/browser/screenshot", readTimeoutMs = 90_000)
+
+    /** Put the page in front of him for a login or a code; false hides it again. */
+    suspend fun handOver(visible: Boolean, note: String?): LaptopResult =
+        call("POST", "/browser/show", JSONObject().apply { put("visible", visible); if (note != null) put("note", note) })
+
     suspend fun write(path: String, text: String? = null, base64: String? = null): LaptopResult =
         call(
             "POST",
