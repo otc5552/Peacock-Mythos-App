@@ -187,7 +187,16 @@ MEMORY_OPENING_NOTE = (
 GOALS_SECTION = """
 ## Active goals
 {items}
-(Use `goals` with action=get for details, and update steps as you make progress.)
+(Use `goals` with action=get for details.)
+
+**Working a plan.** A goal with steps is a queue, not a note. Take the first step that is not
+done, do it, then run that step's check and record the result with `goals action=record_check`.
+If the check fails, fix the step and run the check again; do not move to the next step on a
+failure and do not report the plan as finished while a step is still open. Keep going through
+the steps in one turn until they are all recorded or one of them needs the user's decision -
+then say which step is blocked and what you need. Never close a step by asserting it: a step
+with no passing check is not done, and `record_check` is the only way to close one. If a step
+has no check yet, give it one with `set_check` before you start it.
 """
 
 CALENDAR_SECTION = """
@@ -261,7 +270,7 @@ ADVANCE_GOAL_PROMPT = """Continue working on this goal on the user's behalf (bac
 {goal}
 
 Instructions:
-- Work on the next pending or in-progress step(s) using your tools. Mark a step `in_progress` when you start and `done` when finished (`goals` action=update_step), adding a short note with the outcome.
+- Work on the next pending or in-progress step(s) using your tools. Mark a step `in_progress` when you start it. A step is finished only when its check passed: run the check, record what it said with `goals` action=record_check, and let that close the step. If the check fails, fix the step and run the check again - do not move on to the next step on a failure. When a step has no check, give it one with action=set_check before you start it.
 - If a step is blocked (needs the user, credentials, or a decision), mark it `blocked` with a note explaining why, and move on if other steps are independent.
 - If what you learn means the remaining plan should change (a step is impossible, the order is wrong, something important is missing), use `goals` action=propose with the reason and the revised remaining steps instead of editing the plan yourself; the user accepts or dismisses it in the app.
 - Do not invent results. When you have done what can be done in this session, call `terminate` with a progress summary for the user.

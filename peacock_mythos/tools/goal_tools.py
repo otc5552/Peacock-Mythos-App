@@ -9,6 +9,13 @@ from peacock_mythos.schema import RiskLevel, ToolResult
 from peacock_mythos.tools.base import BaseTool, CallAssessment
 
 
+class _EmptyGoal:
+    steps: list = []
+
+
+_EMPTY = _EmptyGoal()
+
+
 class Goals(BaseTool):
     name: str = "goals"
     description: str = (
@@ -19,7 +26,10 @@ class Goals(BaseTool):
         "`update_step` (goal_id, step_index, status, note), `add_step` (goal_id, title), "
         "`propose` (goal_id, note=why, steps=revised remaining steps; the user accepts or dismisses "
         "in the app; never silently rewrite a plan), "
-        "`set_status` (goal_id, status: active|paused|done|cancelled), `note` (goal_id, note). "
+        "`set_status` (goal_id, status: active|paused|done|cancelled), `note` (goal_id, note), "
+        "`set_check` (goal_id, step_index, check=the command that proves the step), "
+        "`record_check` (goal_id, step_index, passed, detail=what the command said). "
+        "A step is only done when its check passed: record_check is the only way to close one. "
         "Create a goal whenever the user gives you a multi-step or long-running objective, then "
         "keep steps up to date as you work. Pick the category and, if the user gave one, the "
         "target date; offer a check-in cadence when a goal is a habit or needs regular nudges."
@@ -39,6 +49,8 @@ class Goals(BaseTool):
                     "propose",
                     "set_status",
                     "note",
+                    "set_check",
+                    "record_check",
                 ],
             },
             "goal_id": {"type": "string"},
@@ -63,6 +75,15 @@ class Goals(BaseTool):
                 "description": f"goal: {'|'.join(GOAL_STATUSES)}; step: {'|'.join(STEP_STATUSES)}",
             },
             "note": {"type": "string"},
+            "check": {
+                "type": "string",
+                "description": "For set_check: the command or file that proves the step is done.",
+            },
+            "passed": {"type": "boolean", "description": "For record_check: what the check said."},
+            "detail": {
+                "type": "string",
+                "description": "For record_check: the command's output, or why it failed.",
+            },
         },
         "required": ["action"],
     }
@@ -82,6 +103,10 @@ class Goals(BaseTool):
             detail = str(args.get("title") or "")[:80]
         elif action == "update_step":
             detail = f"{gid} step {args.get('step_index')} → {args.get('status') or 'note'}"
+        elif action == "record_check":
+            detail = f"{gid} step {args.get('step_index')} → {'passed' if args.get('passed') else 'failed'}"
+        elif action == "set_check":
+            detail = f"{gid} step {args.get('step_index')}: {str(args.get('check') or '')[:60]}"
         elif action in ("add_step", "note"):
             detail = f"{gid}: {str(args.get('title') or args.get('note') or '')[:60]}"
         elif action == "propose":
@@ -113,6 +138,9 @@ class Goals(BaseTool):
         step_index: int | None = None,
         status: str | None = None,
         note: str | None = None,
+        check: str | None = None,
+        passed: bool | None = None,
+        detail: str | None = None,
         **_: Any,
     ) -> ToolResult:
         def show(goal) -> ToolResult:  # noqa: ANN001
@@ -157,6 +185,22 @@ class Goals(BaseTool):
             if action == "update_step":
                 if step_index is None:
                     return ToolResult.fail("`step_index` is required")
+                if status == "done":
+                    # Peacock Mythos: the agent does not get to declare a step finished. Its
+                    # checks are the only thing that closes one, so a pass has to be recorded.
+                    step = next(
+                        (s for s in (self.store.get(goal_id) or _EMPTY).steps
+                         if s.idx == int(step_index)),
+                        None,
+                    )
+                    if step is not None and step.check_result != "passed":
+                        return ToolResult.fail(
+                            f"step {step_index} is not done: a step closes on a passing check, "
+                            + (f"not on a claim. Run `{step.check}` and record what it said with "
+                               "action=record_check" if step.check else
+                               "not on a claim. Give it a check first with action=set_check, "
+                               "then run that check and record it with action=record_check")
+                        )
                 return show(
                     self.store.update_step(goal_id, int(step_index), status=status, note=note)
                 )
@@ -181,6 +225,22 @@ class Goals(BaseTool):
                 if not status:
                     return ToolResult.fail("`status` is required")
                 return show(self.store.set_status(goal_id, status))
+            if action == "set_check":
+                if step_index is None:
+                    return ToolResult.fail("`step_index` is required")
+                if not check:
+                    return ToolResult.fail("`check` is required: the command that proves the step")
+                return show(self.store.set_step_check(goal_id, int(step_index), check))
+            if action == "record_check":
+                if step_index is None:
+                    return ToolResult.fail("`step_index` is required")
+                if passed is None:
+                    return ToolResult.fail("`passed` is required: what the check said")
+                return show(
+                    self.store.record_check(
+                        goal_id, int(step_index), bool(passed), detail or ""
+                    )
+                )
             if action == "note":
                 if not note:
                     return ToolResult.fail("`note` is required")
