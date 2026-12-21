@@ -73,6 +73,7 @@ import com.openminis.app.tools.FileReadTool
 import com.openminis.app.tools.FileWriteTool
 import com.openminis.app.tools.MemoryTools
 import com.openminis.app.tools.CameraTool
+import com.openminis.app.tools.LaptopTools
 import com.openminis.app.tools.ReadImageTool
 import com.openminis.app.tools.ToolExecutionResult
 import com.openminis.app.offload.OffloadPermissionManager
@@ -9577,6 +9578,8 @@ class ChatViewModel(
                 }
             }
             CameraTool.NAME -> CameraTool.execute(argsJson, activeSessionId, context)
+            LaptopTools.SHELL -> LaptopTools.executeShell(argsJson, context)
+            LaptopTools.FILES -> LaptopTools.executeFiles(argsJson, context)
             "shell_execute" -> executeShellCommand(argsJson, toolId, toolBlocks, assistantId, currentText)
             "browser_use" -> executeBrowserUseTool(argsJson)
             "memory_write" -> executeMemoryWriteTool(argsJson)
@@ -10612,6 +10615,7 @@ Available tools:
 - file_write: Create new files or overwrite existing files (faster than echo/tee).
 - file_edit: Edit existing files with exact string replacement (old_string → new_string). Preferred over file_write for modifications — always file_read first.
 - camera_capture: Open the phone's camera and take one photo, then get back the path it was saved to (under /var/minis/attachments/). Use it when the user wants you to look at something in front of them instead of asking them to shoot it and attach it. Follow it with read_image on the returned path.
+- laptop_shell / laptop_files: the work runs on his laptop, not on the phone. Use them for anything the phone cannot do — heavy builds, git, real developer tools, the files already on his computer — and to leave a finished file where he will find it. The laptop must be on the same Wi-Fi with the Peacock Mythos bridge running; if it is not, the tool says so in Arabic and tells him what to do.
 - browser_use: Web browsing (navigate, screenshot, click, type, hand_over, get_text, scroll, scroll_and_collect, get_readable, get_backbone, fetch, etc.). Starts with a desktop Chrome user agent. Use screenshot to see the page. Whenever a webpage needs login, QR scan, SMS/email code, CAPTCHA, or human confirmation (and credentials were not provided upfront in this chat), ALWAYS call browser_use(action="hand_over", reason="...") to pop up the live in-app browser for the user instead of asking them in prose to log in manually.
   当 browser_use 触达 Google 登录 / OAuth 页（accounts.google.com、signin.google.com、myaccount.google.com、oauth2.googleapis.com 等）或网页返回 "disallowed_useragent" / 403 包含 "browser is not secure" 字样时，**不要重试或尝试登录** — Google 永久禁止 in-app WebView 完成登录，重试只会浪费 turn。改为告诉用户："此页面需要在系统 Chrome 完成登录" 并给出可点击的 Markdown link [在 Chrome 中打开](https://accounts.google.com/...)。点该 link 时 app 会跳出 Custom Tab；用户在 Chrome 完成操作后，请他**把所需结果（邮件正文 / 文档摘要 / 表格数据）粘贴回 chat**，你再继续帮他处理。这是 Android 平台限制，不是 bug。${memoryToolListInStablePrefix}
 

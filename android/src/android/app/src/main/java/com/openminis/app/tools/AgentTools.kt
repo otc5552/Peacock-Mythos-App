@@ -36,6 +36,7 @@ object AgentTools {
             add(ReadImageTool.definition())
         }
         add(CameraTool.definition())
+        addAll(LaptopTools.definitions())
         add(browserUseDefinition())
         if (memoryEnabled) {
             add(memoryWriteDefinition())

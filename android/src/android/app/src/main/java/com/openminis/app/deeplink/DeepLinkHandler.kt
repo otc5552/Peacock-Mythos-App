@@ -54,6 +54,12 @@ sealed class DeepLinkAction {
     data class OpenSession(val sessionId: String) : DeepLinkAction()
 
     /**
+     * A laptop bridge pairing, scanned from the QR code the desktop shows.
+     * `peacock-mythos://laptop?host=…&port=…&token=…&name=…`
+     */
+    data class LaptopPaired(val pairing: com.openminis.app.laptop.LaptopPairing) : DeepLinkAction()
+
+    /**
      * App-icon long-press quick actions (mirrors iOS QuickActionRouter).
      *
      *  - [NewChat] — plain new draft chat
@@ -108,6 +114,10 @@ object DeepLinkHandler {
         val path = uri.path.orEmpty()
 
         return when (host) {
+            // Pairing a laptop: the phone keeps the address and token from here on.
+            "laptop" -> com.openminis.app.laptop.LaptopPairing.parse(uri)
+                ?.let { DeepLinkAction.LaptopPaired(it) }
+                ?: DeepLinkAction.Unknown
             "share" -> DeepLinkAction.OpenShare
             "views" -> when (path) {
                 "/alarm" -> DeepLinkAction.OpenAlarmList

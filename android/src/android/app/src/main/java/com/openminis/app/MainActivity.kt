@@ -755,6 +755,20 @@ class MainActivity : ComponentActivity() {
                     restoreState = true
                 }
             }
+            // A scanned laptop QR: keep the address and token, say so, and land
+            // in a new chat so he can immediately ask for something on the laptop.
+            is DeepLinkAction.LaptopPaired -> {
+                com.openminis.app.laptop.LaptopBridgeStore(this).save(action.pairing)
+                android.widget.Toast.makeText(
+                    this,
+                    "اتوصل بلاب ${action.pairing.displayName}. من هنا الشغل هيتنفذ عليه.",
+                    android.widget.Toast.LENGTH_LONG,
+                ).show()
+                nav.navigate(Routes.SESSION_LIST) {
+                    popUpTo(Routes.SESSION_LIST) { inclusive = true }
+                    launchSingleTop = true
+                }
+            }
             is DeepLinkAction.CreateEnvironmentVariable -> {
                 DeepLinkCoordinator.setPendingEnvVarCreate(action.key, action.value, action.note)
                 nav.navigate(Routes.ENV_VARS)
