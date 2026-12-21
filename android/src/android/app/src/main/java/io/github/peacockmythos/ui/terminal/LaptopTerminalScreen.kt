@@ -115,13 +115,22 @@ fun LaptopTerminalScreen(
         lines = lines + Line.Typed(command)
         running = true
         scope.launch {
-            val gate = RiskGate.check(
-                "terminal",
-                GuardKind.SHELL,
-                RiskAssessment(RiskClass.REMOTE, "تنفيذ على اللاب بتاعك", "laptop"),
-                preview = "اللاب — $command",
-                canonicalAction = command,
-            )
+            // Peacock Mythos: a command that only looks at things runs; anything that writes,
+            // deletes, installs or reaches the network keeps its card.
+            val gate: GateOutcome =
+                if (io.github.peacockmythos.guard.ReadOnlyShell.enabled(context) &&
+                    io.github.peacockmythos.guard.ReadOnlyShell.isReadOnly(command)
+                ) {
+                    GateOutcome.Allowed()
+                } else {
+                    RiskGate.check(
+                        "terminal",
+                        GuardKind.SHELL,
+                        RiskAssessment(RiskClass.REMOTE, "تنفيذ على اللاب بتاعك", "laptop"),
+                        preview = "اللاب — $command",
+                        canonicalAction = command,
+                    )
+                }
             when (gate) {
                 is GateOutcome.Denied -> {
                     lines = lines + Line.Err("اتلغى: ${gate.message}")

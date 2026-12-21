@@ -31,6 +31,7 @@ import com.openminis.app.ui.settings.SettingsSwitchRow
 import com.openminis.app.ui.settings.SettingsValueRow
 import io.github.peacockmythos.guard.AccessAuthentication
 import io.github.peacockmythos.guard.AccessLease
+import io.github.peacockmythos.guard.ReadOnlyShell
 import io.github.peacockmythos.guard.AppAccess
 import io.github.peacockmythos.guard.SessionAccess
 import io.github.peacockmythos.ui.home.MuseTones
@@ -50,6 +51,7 @@ fun LockSettingsScreen(onBack: () -> Unit) {
     var available by remember { mutableStateOf(AccessAuthentication.available(context)) }
     var confirming by remember { mutableStateOf(false) }
     var picker by rememberSaveable { mutableStateOf<LockScope?>(null) }
+    var readOnlyAuto by remember { mutableStateOf(ReadOnlyShell.enabled(context)) }
     val appTitle = stringResource(R.string.nm_access_settings)
     val appAfter = stringResource(R.string.nm_lock_app_after_background)
     val chatAfter = stringResource(R.string.nm_lock_chat_relock)
@@ -94,6 +96,24 @@ fun LockSettingsScreen(onBack: () -> Unit) {
                     showDivider = false,
                 )
             }
+        }
+        // Peacock Mythos: the line between a card the user needed and a tap they resented. Read-only
+        // inspection runs; anything that writes, deletes, installs or reaches the network still asks.
+        SettingsSection(
+            header = "الأوامر",
+            footer = "أوامر القراءة بس — زي عرض الملفات والبحث وتشغيل التستات — بتشتغل من غير سؤال. " +
+                "أي حاجة بتكتب أو تمسح أو تنصّب أو تخرج على النت بتفضل تسأل زي ما هي.",
+        ) {
+            SettingsSwitchRow(
+                title = "شغّل أوامر القراءة من غير سؤال",
+                checked = readOnlyAuto,
+                enabled = true,
+                onCheckedChange = { on ->
+                    ReadOnlyShell.setEnabled(context, on)
+                    readOnlyAuto = on
+                },
+                showDivider = false,
+            )
         }
         SettingsSection(
             header = stringResource(R.string.nm_lock_chat_group),
