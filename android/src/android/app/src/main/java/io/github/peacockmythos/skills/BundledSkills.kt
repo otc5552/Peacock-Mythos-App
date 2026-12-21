@@ -20,11 +20,11 @@ object BundledSkills {
     val ALL: List<Bundled> = listOf(
         Bundled("skill-creator", "peacock_mythos/skill-creator.md", CREATOR_VERSION),
         Bundled("peacock-search", "peacock_mythos/peacock-search.md", "1.0.0"),
-        Bundled("peacock-mail", "peacock_mythos/peacock-mail.md", "1.1.0"),
+        Bundled("peacock-mail", "peacock_mythos/peacock-mail.md", "2.0.0"),
         Bundled("peacock-laptop", "peacock_mythos/peacock-laptop.md", "1.0.0"),
         Bundled("documents", "peacock_mythos/documents.md", "1.0.0"),
-        Bundled("peacock-github", "peacock_mythos/peacock-github.md", "1.0.0"),
-        Bundled("peacock-social", "peacock_mythos/peacock-social.md", "1.0.0"),
+        Bundled("peacock-github", "peacock_mythos/peacock-github.md", "2.0.0"),
+        Bundled("peacock-social", "peacock_mythos/peacock-social.md", "2.0.0"),
         Bundled("peacock-notifications", "peacock_mythos/peacock-notifications.md", "1.0.0"),
     )
 
