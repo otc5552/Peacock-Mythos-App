@@ -135,9 +135,24 @@ FORBIDDEN: tuple[tuple[str, str, str], ...] = (
     (".github", "workflow files are changed in the repository, not by a tool", "repo"),
 )
 
-# The door he walks through when the agent has to refuse. The app handles the scheme it already
-# uses for pairing; this is the settings route beside it.
-SETTINGS_LINK = "peacock-mythos://settings?screen={screen}"
+# The door he walks through when the agent has to refuse. These are paths the app's own deep-link
+# handler already resolves (DeepLinkHandler.parseSettingsPath), not invented ones: permissions is
+# the safety/approval screen, accounts is Settings → حساباتك, devices is the laptop binding.
+SCREEN_PATHS = {
+    "security": "permissions",
+    "approvals": "permissions",
+    "tools": "permissions",
+    "accounts": "accounts",
+    "laptop": "devices",
+}
+# No app screen owns a repository workflow file; that refusal carries the sentence only.
+SETTINGS_LINK = "peacock-mythos://settings/{path}"
+
+
+def settings_link(screen: str) -> str | None:
+    path = SCREEN_PATHS.get(screen)
+    return SETTINGS_LINK.format(path=path) if path else None
+
 
 SCREEN_NAMES_AR = {
     "security": "الأمان",
@@ -222,9 +237,12 @@ class SettingsTool(BaseTool):
     def _refusal(key: str, reason: str, screen: str) -> str:
         """A refusal that costs him nothing: the setting, why, and the door to change it."""
         name = SCREEN_NAMES_AR.get(screen, screen)
+        link = settings_link(screen)
+        door = f": {link}" if link else ""
+        where = f"من الإعدادات ← {name}" if link else "من إعدادات المستودع على GitHub"
         return (
-            f"'{key}' is not mine to change: {reason}. غيّرها بنفسك من الإعدادات ← {name}: "
-            f"{SETTINGS_LINK.format(screen=screen)} — ومفيش أي حاجة اتغيرت."
+            f"'{key}' is not mine to change: {reason}. غيّرها بنفسك {where}{door} — "
+            "ومفيش أي حاجة اتغيرت."
         )
 
     async def execute(
@@ -236,11 +254,15 @@ class SettingsTool(BaseTool):
         if action == "open":
             # Hand him the door: the app opens the screen that owns this setting.
             forbidden = self._forbidden(key) if key else None
-            screen = forbidden[1] if forbidden else "main"
-            if key and not forbidden and key not in ALLOWED:
-                screen = "main"
+            screen = forbidden[1] if forbidden else "security"
+            link = settings_link(screen)
+            if link is None:
+                return ToolResult.fail(
+                    f"'{key}' is not changed in the app: {SCREEN_NAMES_AR.get(screen, screen)} "
+                    "is where it lives."
+                )
             return ToolResult(
-                output=SETTINGS_LINK.format(screen=screen),
+                output=link,
                 system=f"افتح الإعدادات ← {SCREEN_NAMES_AR.get(screen, screen)}",
             )
 

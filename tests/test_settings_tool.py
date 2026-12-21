@@ -82,9 +82,12 @@ async def test_every_forbidden_key_is_refused_and_left_untouched(tmp_path: Path,
     assert not result.ok, f"{key} was allowed"
     # the reason is given, it points at the user, and it hands him the door
     assert "not mine to change" in result.error
-    assert "غيّرها بنفسك من الإعدادات" in result.error
-    assert "peacock-mythos://settings?screen=" in result.error
+    assert "غيّرها بنفسك" in result.error
     assert "اتغيرت" in result.error
+    if "workflow" in key or key.startswith(".github"):
+        assert "peacock-mythos://" not in result.error
+    else:
+        assert "peacock-mythos://settings/" in result.error
     # and nothing was written
     assert load_app_settings(tmp_path) == {}
 
@@ -143,20 +146,27 @@ async def test_a_key_outside_the_whitelist_is_never_treated_as_routine(tmp_path:
 
 @pytest.mark.asyncio
 @pytest.mark.parametrize(
-    "key,screen",
+    "key,link",
     [
-        ("sentinel.mode", "security"),
-        ("accounts.github", "accounts"),
-        ("bridge.token", "laptop"),
-        (".github/workflows/android.yml", "repo"),
+        ("sentinel.mode", "peacock-mythos://settings/permissions"),
+        ("accounts.github", "peacock-mythos://settings/accounts"),
+        ("bridge.token", "peacock-mythos://settings/devices"),
     ],
 )
-async def test_open_hands_him_the_screen_that_owns_the_setting(
-    tmp_path: Path, key: str, screen: str
-):
+async def test_open_hands_him_the_screen_that_owns_the_setting(tmp_path: Path, key: str, link: str):
     result = await tool(tmp_path).execute(action="open", key=key)
     assert result.ok
-    assert f"peacock-mythos://settings?screen={screen}" in result.output
+    assert result.output == link
+
+
+@pytest.mark.asyncio
+async def test_a_workflow_file_has_no_app_screen_and_says_where_it_lives(tmp_path: Path):
+    settings = tool(tmp_path)
+    result = await settings.execute(action="open", key=".github/workflows/android.yml")
+    assert not result.ok
+    refusal = await settings.execute(action="set", key=".github/workflows/android.yml", value="x")
+    assert "peacock-mythos://" not in refusal.error
+    assert "GitHub" in refusal.error
 
 
 @pytest.mark.asyncio

@@ -222,6 +222,9 @@ object DeepLinkHandler {
             "backup" -> DeepLinkAction.OpenSettingsScreen(Routes.BACKUP) // Peacock Mythos: Settings → Backup and restore (#560)
             "about" -> DeepLinkAction.OpenSettingsScreen(Routes.ABOUT)
             "permissions" -> DeepLinkAction.OpenPermissionSettings
+            // Peacock Mythos: the settings tool's refusal hands him this link, so the door it
+            // names has to exist: Settings → حساباتك.
+            "accounts" -> DeepLinkAction.OpenSettingsScreen(io.github.peacockmythos.ui.accounts.AccountsScreen.ROUTE)
             // mirrors live as a section inside Rootfs management — no
             // standalone destination, so route both /mirrors and /rootfs
             // there. The user lands on the same screen; mirror config is
