@@ -1234,6 +1234,8 @@
     <!-- Context maintenance -->
     <string name="nm_context_compacting">会話のコンテキストを短くしています（推定 %1$d / %2$d トークン）。</string>
     <string name="nm_context_compact_deferred">コンテキストを短くできませんでした。モデルの上限内なので処理を続けます。</string>
+    <string name="nm_context_trimmed_turns">モデルのウィンドウに収めるため短縮しました: 古いメッセージ %1$d 件をこのリクエストから外しました。チャットからは何も削除していません。</string>
+    <string name="nm_context_trimmed_tools">モデルのウィンドウに収めるため短縮しました: 古いツール結果を短いメモに置き換えました。チャットからは何も削除していません。</string>
     <string name="nm_context_limit_reached">コンテキストがモデルの上限に近づいており、短くできませんでした。圧縮を再試行するか、新しいチャットを始めてください。</string>
     <string name="nm_context_compact_timeout">コンテキストの圧縮が %1$d 秒でタイムアウトしました（モデル呼び出し %2$d 回）。</string>
     <string name="nm_context_compact_idle_timeout">%1$d 秒間応答がなかったため、コンテキストの圧縮を停止しました（モデル呼び出し %2$d 回）。</string>

@@ -1251,6 +1251,8 @@
     <!-- Context maintenance -->
         <string name="nm_context_compacting">جارٍ تحضير سياق أقصر (المقدّر %1$d / %2$d رمز).</string>
         <string name="nm_context_compact_deferred">تعذر تقصير السياق. المتابعة لأنها ما زالت تناسب نافذة النموذج.</string>
+        <string name="nm_context_trimmed_turns">تم اختصار السياق ليتّسع لنافذة النموذج: %1$d رسالة قديمة لم تُرسل في هذا الطلب، ولم يُحذف شيء من المحادثة.</string>
+        <string name="nm_context_trimmed_tools">تم اختصار السياق ليتّسع لنافذة النموذج: استُبدلت نتائج أدوات قديمة بملاحظات قصيرة في هذا الطلب، ولم يُحذف شيء من المحادثة.</string>
         <string name="nm_context_limit_reached">السياق قريب من حد النموذج وتعذر تقصيره. جرّب الضغط مرة أخرى أو ابدأ محادثة جديدة.</string>
         <string name="nm_context_compact_timeout">انتهت مهلة الضغط بعد %1$d ثانية (%2$d استدعاء للنموذج).</string>
         <string name="nm_context_compact_idle_timeout">توقف الضغط بعد %1$d ثانية بلا رد (%2$d استدعاء للنموذج).</string>

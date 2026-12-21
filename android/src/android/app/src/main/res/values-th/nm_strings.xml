@@ -1234,6 +1234,8 @@
     <!-- Context maintenance -->
     <string name="nm_context_compacting">กำลังย่อบริบท (ประมาณ %1$d / %2$d โทเค็น)</string>
     <string name="nm_context_compact_deferred">ไม่สามารถย่อบริบทได้ แต่ยังอยู่ภายในขีดจำกัดของโมเดล จึงดำเนินการต่อ</string>
+    <string name="nm_context_trimmed_turns">ย่อบริบทให้พอดีหน้าต่างโมเดล: ไม่ส่งข้อความเก่า %1$d ข้อความในคำขอนี้ ไม่มีอะไรถูกลบออกจากแชท</string>
+    <string name="nm_context_trimmed_tools">ย่อบริบทให้พอดีหน้าต่างโมเดล: แทนผลลัพธ์เครื่องมือเก่าด้วยบันทึกสั้น ๆ ในคำขอนี้ ไม่มีอะไรถูกลบออกจากแชท</string>
     <string name="nm_context_limit_reached">บริบทใกล้ถึงขีดจำกัดของโมเดลและไม่สามารถย่อได้ ลองย่ออีกครั้งหรือเริ่มแชตใหม่</string>
     <string name="nm_context_compact_timeout">การย่อบริบทหมดเวลาหลังจาก %1$d วินาที (เรียกใช้โมเดล %2$d ครั้ง)</string>
     <string name="nm_context_compact_idle_timeout">หยุดย่อบริบทหลังจากไม่มีการตอบกลับเป็นเวลา %1$d วินาที (เรียกโมเดล %2$d ครั้ง)</string>

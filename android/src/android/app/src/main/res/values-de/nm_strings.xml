@@ -1238,6 +1238,8 @@
     <!-- Context maintenance -->
     <string name="nm_context_compacting">Der Kontext wird gekürzt (geschätzt %1$d / %2$d Tokens).</string>
     <string name="nm_context_compact_deferred">Der Kontext konnte nicht gekürzt werden. Die Verarbeitung wird fortgesetzt, da er noch in das Kontextfenster des Modells passt.</string>
+    <string name="nm_context_trimmed_turns">Kontext gekürzt, damit er ins Modellfenster passt: %1$d ältere Nachricht(en) wurden in dieser Anfrage weggelassen. Aus dem Chat wurde nichts gelöscht.</string>
+    <string name="nm_context_trimmed_tools">Kontext gekürzt, damit er ins Modellfenster passt: ältere Werkzeugergebnisse wurden in dieser Anfrage durch kurze Hinweise ersetzt. Aus dem Chat wurde nichts gelöscht.</string>
     <string name="nm_context_limit_reached">Der Kontext ist nahe am Modelllimit und konnte nicht gekürzt werden. Versuche erneut, ihn zu kürzen, oder starte einen neuen Chat.</string>
     <string name="nm_context_compact_timeout">Das Kürzen des Kontexts wurde nach %1$d Sekunden abgebrochen (%2$d Modellaufrufe).</string>
     <string name="nm_context_compact_idle_timeout">Die Komprimierung wurde nach %1$d Sekunden ohne Antwort gestoppt (%2$d Modellaufrufe).</string>

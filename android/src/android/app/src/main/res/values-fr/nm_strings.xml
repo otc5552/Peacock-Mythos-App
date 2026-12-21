@@ -1239,6 +1239,8 @@
     <!-- Context maintenance -->
     <string name="nm_context_compacting">Réduction du contexte en cours (estimation : %1$d / %2$d tokens).</string>
     <string name="nm_context_compact_deferred">Le contexte n’a pas pu être réduit. Le traitement continue, car il tient encore dans la fenêtre du modèle.</string>
+    <string name="nm_context_trimmed_turns">Contexte raccourci pour tenir dans la fenêtre du modèle : %1$d ancien(s) message(s) écarté(s) de cette requête. Rien n'a été supprimé de la conversation.</string>
+    <string name="nm_context_trimmed_tools">Contexte raccourci pour tenir dans la fenêtre du modèle : les anciens résultats d'outils ont été remplacés par de courtes notes dans cette requête. Rien n'a été supprimé de la conversation.</string>
     <string name="nm_context_limit_reached">Le contexte approche de la limite du modèle et n’a pas pu être réduit. Réessayez la réduction ou démarrez une nouvelle discussion.</string>
     <string name="nm_context_compact_timeout">La réduction du contexte a dépassé le délai de %1$d secondes (%2$d appels au modèle).</string>
     <string name="nm_context_compact_idle_timeout">La compression s’est arrêtée après %1$d secondes sans réponse (%2$d appels au modèle).</string>

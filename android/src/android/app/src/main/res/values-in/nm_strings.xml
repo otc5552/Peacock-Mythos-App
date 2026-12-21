@@ -1234,6 +1234,8 @@
     <!-- Context maintenance -->
     <string name="nm_context_compacting">Memperpendek konteks (perkiraan %1$d / %2$d token).</string>
     <string name="nm_context_compact_deferred">Konteks tidak dapat diperpendek. Proses dilanjutkan karena masih muat dalam jendela konteks model.</string>
+    <string name="nm_context_trimmed_turns">Konteks dipersingkat agar muat di jendela model: %1$d pesan lama tidak disertakan dalam permintaan ini. Tidak ada yang dihapus dari chat.</string>
+    <string name="nm_context_trimmed_tools">Konteks dipersingkat agar muat di jendela model: hasil alat lama diganti dengan catatan singkat dalam permintaan ini. Tidak ada yang dihapus dari chat.</string>
     <string name="nm_context_limit_reached">Konteks mendekati batas model dan tidak dapat diperpendek. Coba ringkas lagi atau mulai percakapan baru.</string>
     <string name="nm_context_compact_timeout">Peringkasan konteks kehabisan waktu setelah %1$d detik (%2$d panggilan model).</string>
     <string name="nm_context_compact_idle_timeout">Pemadatan berhenti setelah %1$d detik tanpa respons (%2$d panggilan model).</string>

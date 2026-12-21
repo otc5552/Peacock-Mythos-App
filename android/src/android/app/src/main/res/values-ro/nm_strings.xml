@@ -1242,6 +1242,8 @@
     <!-- Context maintenance -->
     <string name="nm_context_compacting">Se reduce contextul (estimare: %1$d / %2$d tokenuri).</string>
     <string name="nm_context_compact_deferred">Contextul nu a putut fi redus. Procesarea continuă deoarece încă încape în fereastra modelului.</string>
+    <string name="nm_context_trimmed_turns">Context scurtat pentru a încăpea în fereastra modelului: %1$d mesaje vechi au fost omise din această cerere. Nimic nu a fost șters din conversație.</string>
+    <string name="nm_context_trimmed_tools">Context scurtat pentru a încăpea în fereastra modelului: rezultatele vechi ale instrumentelor au fost înlocuite cu note scurte în această cerere. Nimic nu a fost șters din conversație.</string>
     <string name="nm_context_limit_reached">Contextul este aproape de limita modelului și nu a putut fi redus. Încearcă din nou reducerea sau începe o conversație nouă.</string>
     <string name="nm_context_compact_timeout">Reducerea contextului a depășit timpul de așteptare după %1$d secunde (%2$d apeluri către model).</string>
     <string name="nm_context_compact_idle_timeout">Comprimarea s-a oprit după %1$d secunde fără răspuns (%2$d apeluri către model).</string>

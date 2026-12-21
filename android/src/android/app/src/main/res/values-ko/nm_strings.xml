@@ -1234,6 +1234,8 @@
     <!-- Context maintenance -->
     <string name="nm_context_compacting">대화 맥락을 줄이고 있습니다(추정 %1$d / %2$d 토큰).</string>
     <string name="nm_context_compact_deferred">맥락을 줄이지 못했습니다. 아직 모델 한도 내이므로 계속 진행합니다.</string>
+    <string name="nm_context_trimmed_turns">모델 창에 맞게 줄였습니다: 이전 메시지 %1$d개를 이번 요청에서 제외했습니다. 대화에서 삭제된 내용은 없습니다.</string>
+    <string name="nm_context_trimmed_tools">모델 창에 맞게 줄였습니다: 이전 도구 결과를 짧은 메모로 바꿨습니다. 대화에서 삭제된 내용은 없습니다.</string>
     <string name="nm_context_limit_reached">맥락이 모델 한도에 가까워졌고 줄이지 못했습니다. 다시 압축하거나 새 채팅을 시작하세요.</string>
     <string name="nm_context_compact_timeout">맥락 압축이 %1$d초 후 시간 초과되었습니다(모델 호출 %2$d회).</string>
     <string name="nm_context_compact_idle_timeout">%1$d초 동안 응답이 없어 컨텍스트 압축을 중지했습니다(모델 호출 %2$d회).</string>

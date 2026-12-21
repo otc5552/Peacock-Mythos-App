@@ -1244,6 +1244,8 @@
     <!-- Context maintenance -->
     <string name="nm_context_compacting">Preparing a shorter context (estimated %1$d / %2$d tokens).</string>
     <string name="nm_context_compact_deferred">The context could not be shortened. Continuing because it still fits the model window.</string>
+    <string name="nm_context_trimmed_turns">Shortened to fit the model window: %1$d older message(s) left out of this request. Nothing was deleted from this chat.</string>
+    <string name="nm_context_trimmed_tools">Shortened to fit the model window: older tool results were replaced by short notes in this request. Nothing was deleted from this chat.</string>
     <string name="nm_context_limit_reached">The context is near the model limit and could not be shortened. Try compacting again or start a new chat.</string>
     <string name="nm_context_compact_timeout">Compaction timed out after %1$d seconds (%2$d model calls).</string>
     <string name="nm_context_compact_idle_timeout">Compaction stopped after %1$d seconds without a response (%2$d model calls).</string>

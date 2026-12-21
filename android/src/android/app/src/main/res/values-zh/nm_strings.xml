@@ -1221,6 +1221,8 @@
     <!-- Context maintenance -->
     <string name="nm_context_compacting">正在整理对话上下文（估算 %1$d / %2$d token）。</string>
     <string name="nm_context_compact_deferred">暂时没能缩短上下文，仍在模型容量范围内，继续处理。</string>
+    <string name="nm_context_trimmed_turns">为适应模型窗口已缩短：本次请求未包含 %1$d 条较早消息。聊天记录未被删除。</string>
+    <string name="nm_context_trimmed_tools">为适应模型窗口已缩短：本次请求中的旧工具结果已替换为简短说明。聊天记录未被删除。</string>
     <string name="nm_context_limit_reached">上下文已接近模型容量上限，暂时无法缩短。请重试压缩，或新建对话。</string>
     <string name="nm_context_compact_timeout">整理上下文在 %1$d 秒后超时（调用模型 %2$d 次）。</string>
     <string name="nm_context_compact_idle_timeout">模型连续 %1$d 秒未返回数据，已停止整理上下文（调用模型 %2$d 次）。</string>

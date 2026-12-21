@@ -1246,6 +1246,8 @@
     <!-- Context maintenance -->
     <string name="nm_context_compacting">Skracanie kontekstu (szacunkowo %1$d / %2$d tokenów).</string>
     <string name="nm_context_compact_deferred">Nie udało się skrócić kontekstu. Przetwarzanie będzie kontynuowane, ponieważ kontekst nadal mieści się w oknie modelu.</string>
+    <string name="nm_context_trimmed_turns">Skrócono kontekst, aby zmieścił się w oknie modelu: %1$d starszych wiadomości pominięto w tym żądaniu. Nic nie usunięto z czatu.</string>
+    <string name="nm_context_trimmed_tools">Skrócono kontekst, aby zmieścił się w oknie modelu: starsze wyniki narzędzi zastąpiono krótkimi notatkami w tym żądaniu. Nic nie usunięto z czatu.</string>
     <string name="nm_context_limit_reached">Kontekst zbliża się do limitu modelu i nie udało się go skrócić. Spróbuj skrócić go ponownie lub rozpocznij nowy czat.</string>
     <string name="nm_context_compact_timeout">Skracanie kontekstu przekroczyło limit czasu po %1$d sekundach (%2$d wywołań modelu).</string>
     <string name="nm_context_compact_idle_timeout">Kompresja została zatrzymana po %1$d sekundach bez odpowiedzi (%2$d wywołań modelu).</string>

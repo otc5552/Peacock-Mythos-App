@@ -90,6 +90,28 @@ class ContextTrimmerTest {
         assertEquals(8, result.messages.size)
         assertEquals(2, result.steps)
         assertEquals("", result.verdict)
+        // what the chat line reports: four whole messages left out, nothing stubbed
+        assertEquals(4, result.leftOut)
+        assertEquals(0, result.stubbed)
+    }
+
+    @Test
+    fun `stubbing a tool result counts as a stub, not as a message left out`() {
+        val history = listOf(
+            user("q1"),
+            toolResult("y".repeat(400)),
+            assistant("a1"),
+            user("q2"), assistant("a2"),
+            user("q3"), assistant("a3"),
+            user("q4"), assistant("a4"),
+        )
+        // only one step fits before the tail is protected: the stub
+        val result = ContextTrimmer.reduceUntil(history) { candidate ->
+            candidate.none { it.contentParts.any { p -> p is AgentContentPart.ToolResult } }
+        }
+        assertTrue(result.fits)
+        assertEquals(1, result.stubbed)
+        assertEquals(0, result.leftOut)
     }
 
     @Test

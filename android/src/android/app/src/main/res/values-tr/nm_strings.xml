@@ -1238,6 +1238,8 @@
     <!-- Context maintenance -->
     <string name="nm_context_compacting">Bağlam kısaltılıyor (tahmini %1$d / %2$d token).</string>
     <string name="nm_context_compact_deferred">Bağlam kısaltılamadı. Hâlâ modelin bağlam penceresine sığdığı için işleme devam ediliyor.</string>
+    <string name="nm_context_trimmed_turns">Model penceresine sığması için kısaltıldı: bu istekte %1$d eski mesaj gönderilmedi. Sohbetten hiçbir şey silinmedi.</string>
+    <string name="nm_context_trimmed_tools">Model penceresine sığması için kısaltıldı: eski araç sonuçları bu istekte kısa notlarla değiştirildi. Sohbetten hiçbir şey silinmedi.</string>
     <string name="nm_context_limit_reached">Bağlam model sınırına yaklaştı ve kısaltılamadı. Kısaltmayı yeniden deneyin veya yeni bir sohbet başlatın.</string>
     <string name="nm_context_compact_timeout">Bağlamı kısaltma işlemi %1$d saniye sonra zaman aşımına uğradı (%2$d model çağrısı).</string>
     <string name="nm_context_compact_idle_timeout">Sıkıştırma, %1$d saniye yanıt alınamadığı için durduruldu (%2$d model çağrısı).</string>

@@ -3422,6 +3422,18 @@ class ChatViewModel(
             AppLogger.info(TAG, "[AutoCompact] trimmed ${result.steps} step(s) without a model call")
         }
         lastTrimVerdict = if (result.fits) "" else result.verdict
+        if (result.fits && result.steps > 0) {
+            // One line in the chat, not just a log: he should see that the request was shortened
+            // and that his conversation is intact. Only when a trim actually happened.
+            appendSystemInfo(
+                if (result.leftOut > 0) {
+                    context.getString(R.string.nm_context_trimmed_turns, result.leftOut)
+                } else {
+                    context.getString(R.string.nm_context_trimmed_tools)
+                },
+                "compact",
+            )
+        }
         return result.fits
     }
 

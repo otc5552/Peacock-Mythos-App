@@ -71,7 +71,16 @@ object ContextTrimmer {
      * Measuring the stale view is how a trim turns into a loop that empties the conversation
      * while reporting that nothing worked.
      */
-    data class Result(val messages: List<LLMMessage>, val steps: Int, val fits: Boolean, val verdict: String)
+    data class Result(
+        val messages: List<LLMMessage>,
+        val steps: Int,
+        val fits: Boolean,
+        val verdict: String,
+        /** Whole messages no longer sent in this request. */
+        val leftOut: Int = 0,
+        /** Old tool results replaced by a short note - still sent, so nothing is unpaired. */
+        val stubbed: Int = 0,
+    )
 
     fun reduceUntil(
         messages: List<LLMMessage>,
@@ -82,13 +91,18 @@ object ContextTrimmer {
         var current = messages
         if (fits(current)) return Result(current, 0, true, "")
         var steps = 0
+        var leftOut = 0
+        var stubbed = 0
         while (steps < maxSteps) {
             val next = reduceOnce(current, keepRecent) ?: break
+            val removed = current.size - next.messages.size
+            leftOut += removed
+            if (removed == 0) stubbed += 1
             current = next.messages
             steps += 1
-            if (fits(current)) return Result(current, steps, true, "")
+            if (fits(current)) return Result(current, steps, true, "", leftOut, stubbed)
         }
-        return Result(current, steps, false, describeLargest(current))
+        return Result(current, steps, false, describeLargest(current), leftOut, stubbed)
     }
 
     /** Which single thing is too large, when even an empty history would not fit. */
