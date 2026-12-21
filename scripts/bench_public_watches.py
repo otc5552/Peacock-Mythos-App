@@ -194,7 +194,9 @@ async def run_agent(tree: Path, endpoint: str, model: str, token: str, timeout_s
     settings.llm.api_key = token
     settings.llm.model = model
     settings.llm.max_tokens = 2048
-    settings.llm.stream = True
+    # GitHub Models ends a streamed response with no content for some models; ask for the
+    # whole message instead, so an empty stream cannot be mistaken for an empty answer.
+    settings.llm.stream = False
     settings.llm.timeout = 120.0
     settings.agent.workspace = Path(tree)
 
