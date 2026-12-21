@@ -461,6 +461,12 @@ class NanoMuseApp:
                 Forget(store=self.memory),
                 ProfileDoc(docs=self.docs),
             )
+        # The user's GitHub, with the token they saved in Connections. Registered when a token is
+        # present; the tool says so itself when it is missing.
+        if self.vault.get("GITHUB_TOKEN"):
+            from peacock_mythos.tools.github_tool import GitHub
+
+            tools.add(GitHub(vault=self.vault))
         if s.connectors.email.enabled:
             tools.add(
                 ReadEmails(settings=s.connectors.email, vault=self.vault),

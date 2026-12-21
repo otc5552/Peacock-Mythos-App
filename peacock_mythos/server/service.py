@@ -463,6 +463,11 @@ class MuseService:
         self.mail_watch_error = ""
         self._watch_triggers()
         self.connections = Connections(self)
+        # The user's own accounts (Gmail, GitHub): secrets go into the vault, and the only thing
+        # that comes back out is whether a real read worked.
+        from peacock_mythos.connections import AccountConnections
+
+        self.accounts = AccountConnections(self.app.settings, self.app.vault)
         # this computer on the hub: the Cloud account, the other devices, their side chats
         self.hub = HubService(self)
         # the same conversations on every device of the account (contract C7; docs/every-device.md)

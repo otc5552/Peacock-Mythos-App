@@ -1069,6 +1069,34 @@ def create_app(settings: Settings, service: MuseService | None = None) -> FastAP
         except ValueError as exc:
             raise HTTPException(400, str(exc)) from exc
 
+    @app.get("/api/accounts", dependencies=dep)
+    async def accounts_status() -> dict[str, Any]:
+        """Which of the user's own accounts are connected, and whether the browser has a profile.
+        Never a credential: only presence, a masked label and a detail line."""
+        return svc.accounts.status()
+
+    @app.post("/api/accounts/{name}/secrets", dependencies=dep)
+    async def accounts_set(name: str, body: dict[str, Any]) -> dict[str, Any]:
+        try:
+            return svc.accounts.set_secret(name, {str(k): str(v) for k, v in body.items()})
+        except ValueError as exc:
+            raise HTTPException(400, str(exc)) from exc
+
+    @app.post("/api/accounts/{name}/test", dependencies=dep)
+    async def accounts_test(name: str) -> dict[str, Any]:
+        """A real read, not a shape check. On failure it returns the provider's own message."""
+        try:
+            return await svc.accounts.test(name)
+        except ValueError as exc:
+            raise HTTPException(404, str(exc)) from exc
+
+    @app.delete("/api/accounts/{name}", dependencies=dep)
+    async def accounts_forget(name: str) -> dict[str, Any]:
+        try:
+            return svc.accounts.forget(name)
+        except ValueError as exc:
+            raise HTTPException(404, str(exc)) from exc
+
     @app.post("/api/connections/llm/test", dependencies=dep)
     async def test_llm() -> dict[str, Any]:
         return await conn.test_llm()
