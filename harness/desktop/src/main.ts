@@ -12,6 +12,7 @@ import { defaultHelperPath, HELPER_NAME, MacHelper } from "./mac-helper";
 import * as macPermissions from "./mac-permissions";
 import { Operator, SCREEN_PERMISSION_TEXT, type Marker } from "./operator";
 import { startOperatorServer, type OperatorServer } from "./operator-server";
+import { installBridge as installLaptopBridge, type BridgeController } from "./bridge-window";
 import { EXTERNAL_URL, navigationVerdict, sameOrigin } from "./navigation";
 import { editContextMenu, installWindowPermissions } from "./window-permissions";
 import { readPrivateJson, writePrivateJson } from "./private-json";
@@ -852,6 +853,7 @@ function applyMenuBar(): void {
       { label: T.open, click: () => void showWindow() },
       { label: T.newChat, accelerator: prefs.quickChat ? quickChatKey() : undefined, click: () => showWindow()?.webContents.send("peacock-mythos:quick-chat") },
       { type: "separator" },
+      { label: "Laptop bridge…", click: () => void laptopBridge?.openWindow() },
       { label: T.quit, click: () => protectedQuit() },
     ]),
   );
@@ -1209,6 +1211,7 @@ function glowStepBack(): void {
 
 let operator: Operator | null = null;
 let operatorServer: OperatorServer | null = null;
+let laptopBridge: BridgeController | null = null;
 let operatorStarting: Promise<OperatorServer | null> | null = null;
 
 /** The operator and its loopback server, started once; null when the server could not bind (the runtime then uses its own backends). */
@@ -1995,6 +1998,21 @@ if (!app.requestSingleInstanceLock({ version: app.getVersion() })) {
   });
   app.whenReady().then(async () => {
     registerBridge();
+    // The laptop bridge: with --bridge the app is a background tool server for
+    // the phone and shows no window of its own, which is the only mode the
+    // user is meant to live in. It starts with Windows once it is on.
+    const bridgeMode = process.argv.includes("--bridge");
+    laptopBridge = installLaptopBridge({
+      userDataDir: app.getPath("userData"),
+      version: app.getVersion(),
+      trayIcon: nativeImage.createFromPath(iconPath()),
+    });
+    if (bridgeMode) {
+      const status = await laptopBridge.start();
+      laptopBridge.applyLoginItem();
+      if (!status.pairedName) await laptopBridge.openWindow();
+      return;
+    }
     registerOverlays();
     buildMenu();
     prefs = readPrefs();

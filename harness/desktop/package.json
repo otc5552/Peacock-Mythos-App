@@ -23,6 +23,7 @@
   },
   "devDependencies": {
     "@types/node": "^22.20.4",
+    "@types/qrcode": "^1.5.6",
     "builder-util-runtime": "9.7.0",
     "electron": "44.11.6",
     "electron-builder": "^26.18.0",
@@ -34,7 +35,8 @@
   },
   "dependencies": {
     "@computer-use/nut-js": "4.2.0",
-    "electron-updater": "^6.8.11"
+    "electron-updater": "^6.8.11",
+    "qrcode": "^1.5.4"
   },
   "optionalDependencies": {
     "@computer-use/mac-screen-capture-permissions": "1.0.2",
