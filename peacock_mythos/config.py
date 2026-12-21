@@ -756,6 +756,13 @@ class ServerSettings(BaseModel):
     start_grace: float = 4.0
 
 
+class RepairSettings(BaseModel):
+    """The repair loop's own limits. Off by default: it may prepare a branch, not open a PR."""
+
+    allow_pr: bool = False
+    max_attempts: int = Field(default=3, ge=1, le=10)
+
+
 class Settings(BaseModel):
     data_dir: Path = DEFAULT_DATA_DIR
     log_level: str = "INFO"
@@ -777,6 +784,7 @@ class Settings(BaseModel):
     hub: HubSettings = Field(default_factory=HubSettings)
     mcp: MCPSettings = Field(default_factory=MCPSettings)
     server: ServerSettings = Field(default_factory=ServerSettings)
+    repair: RepairSettings = Field(default_factory=RepairSettings)
     # Where the settings came from (informational).
     source: str | None = None
 

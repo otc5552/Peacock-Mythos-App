@@ -371,6 +371,54 @@ def skills_match(
 
 
 @app.command()
+def repair(
+    repo: Annotated[Path, typer.Option(help="The checkout to repair (needs a clean tree)")] = Path(
+        "."
+    ),
+    signal_file: Annotated[
+        Path | None,
+        typer.Option("--from-log", help="A saved log or test output to read the failure from"),
+    ] = None,
+    signal_text: Annotated[
+        str | None, typer.Option("--signal", help="The failure text itself")
+    ] = None,
+    kind: Annotated[
+        str | None, typer.Option(help="Force a failure kind instead of detecting it")
+    ] = None,
+    max_attempts: Annotated[int | None, typer.Option(help="Override repair.max_attempts")] = None,
+    allow_pr: Annotated[
+        bool | None, typer.Option("--allow-pr/--no-allow-pr", help="Override repair.allow_pr")
+    ] = None,
+    config: ConfigOpt = None,
+) -> None:
+    """Read a failure, make the smallest change that fixes its cause, verify it, report.
+
+    Prepares a branch and, only when repair.allow_pr is on, a pull request. Never merges, never
+    force-pushes, never edits workflows or secrets. When it cannot fix the failure it says what it
+    saw and what it tried; a clear report is the outcome, not a failure.
+    """
+    from peacock_mythos.repair import RepairLoop
+
+    settings = _settings(config)
+    if signal_file is not None:
+        text = signal_file.read_text(encoding="utf-8", errors="replace")
+    elif signal_text is not None:
+        text = signal_text
+    else:
+        console.print("[red]give the failure:[/red] --from-log FILE or --signal TEXT")
+        raise typer.Exit(2)
+
+    loop = RepairLoop(
+        repo=repo,
+        max_attempts=max_attempts or settings.repair.max_attempts,
+        allow_pr=settings.repair.allow_pr if allow_pr is None else allow_pr,
+    )
+    report = loop.run(text, kind=kind)
+    console.print(report.render())
+    raise typer.Exit(0 if report.fixed else 1)
+
+
+@app.command()
 def daemon(
     config: ConfigOpt = None,
     interval: Annotated[int, typer.Option(help="Seconds between passes")] = 3600,
