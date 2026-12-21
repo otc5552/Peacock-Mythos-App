@@ -10,7 +10,6 @@ import { desktopBridge } from "./desktop";
 import { Sidebar } from "./components/Sidebar";
 import { ChatScreen } from "./screens/ChatScreen";
 import { FeedScreen } from "./screens/FeedScreen";
-import { SignInGate } from "./screens/SignInGate";
 import { signInDoorNeeded } from "./gate";
 import { useStore, type Tab } from "./store";
 import { useT } from "./i18n";
@@ -110,7 +109,13 @@ export default function App() {
   // and an invitation under Connections; someone who stepped past the setup for a key of their
   // own is not asked for an account again.
   if (signInDoorNeeded(state.hub, state.settings, state.signInSkipped || state.onboardingDismissed)) {
-    return <SignInGate />;
+    // no model and no account: the setup, where a key of one's own is the way in and the
+    // account is folded under it, never the sign-in form in front of everything.
+    return (
+      <Suspense fallback={<Loading />}>
+        <Onboarding />
+      </Suspense>
+    );
   }
   // First run: the server has not seen setup finish and nothing has been said yet.
   if (!state.lite && state.settings && !state.settings.onboarded && !state.onboardingDismissed && !state.threads.some((t) => t.events > 0)) {
