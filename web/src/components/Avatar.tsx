@@ -93,11 +93,15 @@ export function Avatar({
             }}
             className="h-full w-full object-cover"
           />
-        ) : dragon || studio ? (
+        ) : dragon && !still && !reducedMotion ? (
           <>
-            <img src={stillUrl} alt="" draggable={false} className={cx("h-full w-full object-cover", dragon && !still && !reducedMotion && "nm-peacock")} />
-            {dragon && !still && !reducedMotion && <span aria-hidden className="nm-peacock-sheen" />}
+            {/* the bird, in three pieces that move against each other: the body breathes, the head
+                and crest sway, the tail ripples, and a light runs down it */}
+            <img src={stillUrl} alt="" draggable={false} className="nm-peacock h-full w-full object-cover" />
+            <span aria-hidden className="nm-peacock-sheen" />
           </>
+        ) : dragon || studio ? (
+          <img src={stillUrl} alt="" draggable={false} className="h-full w-full object-cover" />
         ) : (
           <span className="flex h-full w-full items-center justify-center leading-none drop-shadow-sm" style={{ fontSize: size * 0.5 }}>
             {profile?.emoji ?? "✨"}

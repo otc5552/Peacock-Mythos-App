@@ -495,33 +495,111 @@ html.desktop[data-platform="darwin"] .titlebar-room {
   }
 }
 
-/* The peacock, alive: a still that breathes and a light that runs down the tail. CSS on one
-   16 KB webp, so it paints at once and never stalls a list; the phone plays the same idea. */
-.nm-peacock {
-  transform-origin: 50% 82%;
-  animation: nm-peacock-breathe 5.4s ease-in-out infinite;
+/* The peacock, alive: the bird cut into a puppet — head and crest, body, tail fan, legs — and
+   each piece moved against the others, so the motion has weight instead of a shearing photo.
+   Steps in place, the tail fanning open and closing, the head turning, a blink. CSS transforms
+   on ~46 KB of webp, composited on the GPU: no video, no GIF, and all of it off under
+   prefers-reduced-motion. */
+.nm-peacock,
+.nm-pk-head,
+.nm-pk-body,
+.nm-pk-tail,
+.nm-pk-legs {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+.nm-peacock { position: static; display: block; }
+
+/* the body: the slow weight shift everything else hangs off */
+.nm-pk-body {
+  transform-origin: 50% 92%;
+  animation: nm-pk-weight 6.4s ease-in-out infinite;
   will-change: transform;
 }
-@keyframes nm-peacock-breathe {
-  0%, 100% { transform: scale(1.03) translateY(0); }
-  50% { transform: scale(1.07) translateY(-1.2%); }
+@keyframes nm-pk-weight {
+  0%, 100% { transform: translateY(0.6%) rotate(-0.9deg); }
+  50% { transform: translateY(-1.4%) rotate(0.9deg); }
 }
+
+/* the tail: fans open and closes, the tips lagging behind the base */
+.nm-pk-tail {
+  transform-origin: 50% 8%;
+  animation: nm-pk-fan 6.4s ease-in-out infinite;
+  will-change: transform;
+}
+@keyframes nm-pk-fan {
+  0%, 100% { transform: scaleX(0.97) skewX(-2.4deg) translateY(0.6%); }
+  35% { transform: scaleX(1.12) skewX(1.8deg) translateY(-0.4%); }
+  65% { transform: scaleX(1.07) skewX(0.6deg) translateY(0); }
+}
+
+/* the legs: a step in place — up, forward, down — twice per cycle */
+.nm-pk-legs {
+  transform-origin: 50% 4%;
+  animation: nm-pk-step 3.2s steps(1, end) infinite;
+  will-change: transform;
+}
+@keyframes nm-pk-step {
+  0% { transform: translate(0, 0); }
+  12% { transform: translate(-0.8%, -1.4%); }
+  24% { transform: translate(0.6%, 0); }
+  36% { transform: translate(0.8%, -1.4%); }
+  48% { transform: translate(-0.6%, 0); }
+  60%, 100% { transform: translate(0, 0); }
+}
+
+/* the head: turns a little, with the crest following */
+.nm-pk-head {
+  transform-origin: 52% 96%;
+  animation: nm-pk-turn 8.2s ease-in-out infinite;
+  will-change: transform;
+}
+@keyframes nm-pk-turn {
+  0%, 100% { transform: rotate(-3.2deg) translate(-1.2%, 0.4%); }
+  22% { transform: rotate(3.2deg) translate(1.2%, -0.8%); }
+  40% { transform: rotate(2deg) translate(0.8%, 0.6%); }
+  70% { transform: rotate(-2deg) translate(-0.8%, -0.4%); }
+}
+
+/* the blink: a lid drawn over the eye, shut for a fifth of a second */
+.nm-pk-lid {
+  position: absolute;
+  left: 33%;
+  top: 17.5%;
+  width: 11%;
+  height: 4.5%;
+  border-radius: 999px;
+  background: rgba(38, 34, 24, 0.92);
+  transform: rotate(-8deg) scaleY(0.15);
+  opacity: 0;
+  pointer-events: none;
+  animation: nm-pk-blink 8.2s ease-in-out infinite;
+}
+@keyframes nm-pk-blink {
+  0%, 46% { opacity: 0; transform: rotate(-8deg) scaleY(0.15); }
+  47%, 48.5% { opacity: 1; transform: rotate(-8deg) scaleY(1); }
+  50%, 100% { opacity: 0; transform: rotate(-8deg) scaleY(0.15); }
+}
+
 .nm-peacock-sheen {
   position: absolute;
-  inset: -25% -10%;
+  inset: -20% -10%;
   pointer-events: none;
-  background: linear-gradient(180deg, rgba(255,255,255,0) 34%, rgba(255,246,198,0.55) 47%, rgba(255,255,255,0) 60%);
+  background: linear-gradient(180deg, rgba(255,255,255,0) 30%, rgba(255,246,190,0.7) 46%, rgba(255,255,255,0) 62%);
   mix-blend-mode: soft-light;
-  animation: nm-peacock-sheen 6.8s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+  animation: nm-peacock-sheen 6.4s cubic-bezier(0.4, 0, 0.6, 1) infinite;
   will-change: transform;
 }
 @keyframes nm-peacock-sheen {
-  0% { transform: translateY(-78%); opacity: 0; }
-  18% { opacity: 0.9; }
-  82% { opacity: 0.9; }
-  100% { transform: translateY(78%); opacity: 0; }
+  0% { transform: translateY(-85%); opacity: 0; }
+  15% { opacity: 0.95; }
+  85% { opacity: 0.95; }
+  100% { transform: translateY(85%); opacity: 0; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .nm-peacock, .nm-peacock-sheen { animation: none; }
-  .nm-peacock-sheen { display: none; }
+  .nm-pk-head, .nm-pk-body, .nm-pk-tail, .nm-pk-legs, .nm-pk-lid, .nm-peacock-sheen { animation: none; }
+  .nm-pk-lid, .nm-peacock-sheen { display: none; }
 }

@@ -582,7 +582,7 @@ export function ModelCard({
             <p className="text-[12px] text-muted">
               <span className="font-medium text-fg">{providerName(catalogueEntry, locale)}</span> · {coversLine(t, catalogueEntry.capabilities)}
               {". "}
-              {locale === "zh-CN" ? catalogueEntry.note_zh : catalogueEntry.note}
+              {locale === "zh-CN" ? catalogueEntry.note_zh : t(catalogueEntry.note)}
             </p>
           )}
           <div>
@@ -1450,7 +1450,7 @@ export function MediaSlotCard({
           <p className="mt-1.5 text-[12px] text-muted">
             <span className="font-medium text-fg">{providerName(entry, locale)}</span> · {coversLine(t, entry.capabilities)}
             {". "}
-            {locale === "zh-CN" ? entry.note_zh : entry.note}
+            {locale === "zh-CN" ? entry.note_zh : t(entry.note)}
           </p>
         )}
       </Field>

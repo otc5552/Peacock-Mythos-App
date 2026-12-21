@@ -310,6 +310,16 @@ const ar: Record<string, string> = {
   "Today": "النهارده",
   "Tomorrow": "بكره",
   "All time": "من البداية",
+  "OpenRouter is the easy way: one account, one key, pay as you go, for chat, the hands and pictures.": "OpenRouter أسهل طريق: حساب واحد، مفتاح واحد، ودفع حسب الاستخدام، للشات والإيدين والصور.",
+  "Chat Completions": "دردشة",
+  "one account, one key, pay as you go": "حساب واحد، مفتاح واحد، ودفع حسب الاستخدام",
+  "on this machine, no key": "على الجهاز ده، من غير مفتاح",
+  "DashScope · DeepSeek and Qwen, one key": "داش سكوب · ديب سيك وكوين بمفتاح واحد",
+  "vLLM, LM Studio, a gateway, anything with /v1": "vLLM أو LM Studio أو بوابة، أي حاجة فيها /v1",
+  "your account's model, with a free allowance": "موديل حسابك، ومعاه رصيد مجاني",
+  "deepseek-flash (DeepSeek-V4.1-Flash) reads pictures; deepseek-v4-pro is text only. No image or video models.": "deepseek-flash (DeepSeek-V4.1-Flash) بيشوف الصور؛ deepseek-v4-pro نص بس. مفيش موديلات صور أو فيديو.",
+  "One account, one key, pay as you go, international cards; models carry the maker's prefix. Pictures only through image-output models.": "حساب واحد، مفتاح واحد، ودفع حسب الاستخدام، بكروت دولية؛ وأسماء الموديلات بتبدأ باسم صاحبها. الصور بس من موديلات إخراج الصور.",
+  "With an API key: chat, hands and pictures. Signed in with a ChatGPT plan: chat and the hands.": "بمفتاح API: الشات والإيدين والصور. وبالدخول بحساب ChatGPT: الشات والإيدين.",
 };
 
 export default ar;
