@@ -39,7 +39,10 @@ class ContextMaintenance(private val maxCompactions: Int = 3) {
         if (tokens <= 0 || tokens < budget.compactThreshold) return Action.PROCEED
         val atHardLimit = tokens >= budget.hardLimit
         if (!atHardLimit && softDeferred) return Action.PROCEED
-        if (attempts >= maxCompactions || budget.window < 32_000) {
+        // Peacock Mythos: a window under 32K used to skip compaction entirely and stop instead.
+        // That is backwards - a small window is exactly where shortening is needed, and his
+        // local server runs 16,384. Only the attempt cap stops us now.
+        if (attempts >= maxCompactions) {
             softDeferred = true
             return capacityAction(budget, tokens, measureUncalibrated())
         }

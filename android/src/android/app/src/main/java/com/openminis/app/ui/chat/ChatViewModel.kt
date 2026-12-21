@@ -3377,6 +3377,14 @@ class ChatViewModel(
         val action = maintenance.check(budget, measureContextTokens, measureRawTokens) { tokens, attempt ->
             AppLogger.info(TAG, "[AutoCompact] attempt=$attempt estimated=$tokens " +
                 "window=${budget.window} hardLimit=${budget.hardLimit}")
+            // Peacock Mythos: the deterministic trim runs FIRST and needs no model call. A local
+            // server that refuses an oversized request cannot summarize the history that
+            // overflowed it, so a summary-only path dead-ends exactly when it is needed.
+            val trimmed = trimDeterministically(budget)
+            if (trimmed) {
+                AppLogger.info(TAG, "[AutoCompact] deterministic trim brought it under hardLimit")
+                return@check true
+            }
             appendSystemInfo(
                 context.getString(R.string.nm_context_compacting, tokens, budget.window), "compact",
             )
@@ -3392,6 +3400,34 @@ class ChatViewModel(
         }
         return action
     }
+
+    /**
+     * Peacock Mythos: shorten the history with no model call, and say what is still too large.
+     *
+     * Drops old tool results first, then the oldest whole rounds, keeping the system prompt and
+     * the last few turns. Returns true when the measured context now fits; false means the model
+     * summary is still worth trying, and if that cannot fit either, the notice names the part
+     * that is too large instead of the generic line.
+     */
+    private fun trimDeterministically(budget: ContextBudget.Plan): Boolean {
+        var guard = 0
+        while (measureContextTokens() >= budget.hardLimit && guard < 400) {
+            val next = io.github.peacockmythos.chat.ContextTrimmer
+                .reduceOnce(agentHistory.toList()) ?: break
+            if (!next.changed) break
+            agentHistory.clear()
+            agentHistory.addAll(next.messages)
+            guard += 1
+        }
+        if (measureContextTokens() < budget.hardLimit) return true
+        lastTrimVerdict = io.github.peacockmythos.chat.ContextTrimmer
+            .describeLargest(agentHistory.toList())
+        return false
+    }
+
+    /** What the trimmer found too large, when it could not get under the limit. */
+    @Volatile
+    private var lastTrimVerdict: String = ""
 
     /**
      * [T-android-auto-compact-inloop] Run [compactAll] with the in-loop flag and
@@ -8044,8 +8080,15 @@ class ChatViewModel(
                     // are not in scope. Everything from previous turns was
                     // already persisted by those turns.
                     appendSystemInfo(
-                        // Peacock Mythos: this path now means the actual capacity reserve was reached (#719).
-                        text = context.getString(R.string.nm_context_limit_reached),
+                        // Peacock Mythos: this path means the reserve was reached and the
+                        // deterministic trim could not get under it. Say which part is too
+                        // large instead of the generic line, or the person cannot act on it.
+                        text = if (lastTrimVerdict.isNotBlank()) {
+                            context.getString(R.string.nm_context_limit_reached) + " " +
+                                lastTrimVerdict
+                        } else {
+                            context.getString(R.string.nm_context_limit_reached)
+                        },
                         iconKind = "compact",
                     )
                     // [T-android-group-pause-badge-restamp] A LIVE interruption just
