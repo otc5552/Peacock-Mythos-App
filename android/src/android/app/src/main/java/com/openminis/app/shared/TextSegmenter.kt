@@ -24,30 +24,21 @@ import android.content.Context
  */
 class TextSegmenter private constructor(context: Context) {
 
-    private val jieba = JiebaEngine(context)
 
     /** Split [text] into word tokens using the best engine for its language. */
     fun segment(text: String): List<String> {
         if (text.isBlank()) return emptyList()
-        return if (isMajorityChinese(text)) {
-            val words = jieba.segment(text)
-            // Fall back to the system engine if Jieba was unavailable.
-            words.ifEmpty { SystemSegmentEngine.segment(text) }
-        } else {
-            SystemSegmentEngine.segment(text)
-        }
+        // Peacock Mythos: no Chinese tokenizer in this build. The platform ICU
+        // segmenter covers Arabic, English and the rest, and Chinese too at the
+        // coarser granularity BreakIterator gives.
+        return SystemSegmentEngine.segment(text)
     }
 
     /** Search-oriented segmentation (finer Chinese splits via Jieba's query
      *  mode). Non-Chinese text uses the same tokens as [segment]. */
     fun segmentForSearch(text: String): List<String> {
         if (text.isBlank()) return emptyList()
-        return if (isMajorityChinese(text)) {
-            val words = jieba.segmentForSearch(text)
-            words.ifEmpty { SystemSegmentEngine.segmentForSearch(text) }
-        } else {
-            SystemSegmentEngine.segmentForSearch(text)
-        }
+        return SystemSegmentEngine.segmentForSearch(text)
     }
 
     /**
@@ -62,8 +53,8 @@ class TextSegmenter private constructor(context: Context) {
      * the "did we get real tags?" question answerable.
      */
     fun posTag(text: String): List<Pair<String, String>> {
-        if (text.isBlank() || !isMajorityChinese(text)) return emptyList()
-        return jieba.posTag(text)
+        // No Chinese dictionary in this build, so no tag set to report.
+        return emptyList()
     }
 
     companion object {

@@ -16,7 +16,7 @@ add_library(minis_crash_handler SHARED crash_handler.cpp)
 # path. cppjieba is header-only (no static lib to build); this version vendors
 # limonp inline, so a single include root (cppjieba/include) is all it needs.
 # Headers are included as "cppjieba/<Name>.hpp", so we add the parent dir.
-add_library(jieba_jni SHARED jieba_jni.cpp)
+# Peacock Mythos: no Chinese tokenizer in this build (jieba_jni is not built).
 target_include_directories(jieba_jni PRIVATE
     ${CMAKE_CURRENT_SOURCE_DIR}/cppjieba/include
 )

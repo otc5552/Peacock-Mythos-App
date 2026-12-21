@@ -54,6 +54,20 @@ class RootfsManager private constructor(private val context: Context) {
      */
     private val imageVersionFile: File get() = File(rootfsDir, ".rootfs-image")
 
+    /** Whether this build ships the rootfs at all (it does not: the phone is a client). */
+    val isBundled: Boolean
+        get() = try {
+            context.assets.open(ROOTFS_ASSET).close()
+            true
+        } catch (_: java.io.IOException) {
+            try {
+                context.assets.open(ROOTFS_ASSET_TAR).close()
+                true
+            } catch (_: java.io.IOException) {
+                false
+            }
+        }
+
     val isInstalled: Boolean
         get() = rootfsDir.exists() && archFile.exists() &&
                 archFile.readText().trim() == ARCH
@@ -81,6 +95,13 @@ class RootfsManager private constructor(private val context: Context) {
     }
 
     private fun installOrRepair() {
+        // Peacock Mythos: this build carries no on-device runtime. The phone is a client of the
+        // laptop over the bridge, so there is no rootfs to unpack and nothing to repair: say that
+        // once, in the state the UI reads, instead of failing on a missing asset.
+        if (!isBundled) {
+            _installState.value = RootfsInstallState.Failed(NOT_BUNDLED)
+            return
+        }
         try {
             if (isInstalled) {
                 // Peacock Mythos: an upgrade keeps the rootfs, including a missing guest shell.
@@ -685,6 +706,9 @@ class RootfsManager private constructor(private val context: Context) {
          *   2 = Python 3 + the office libraries + Noto Naskh Arabic
          */
         internal const val ROOTFS_IMAGE_VERSION = 2
+        /** The state's error string when this build has no bundled rootfs. */
+        const val NOT_BUNDLED = "no-local-runtime"
+
         private const val ROOTFS_ASSET = "alpine-minirootfs.tar.gz"
         private const val ROOTFS_ASSET_TAR = "alpine-minirootfs.tar"
         private const val PROOT_ASSET = "proot-aarch64"
