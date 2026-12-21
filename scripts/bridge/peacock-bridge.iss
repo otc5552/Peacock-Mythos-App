@@ -20,7 +20,8 @@ PrivilegesRequired=lowest
 ArchitecturesInstallIn64BitMode=x64compatible
 
 [Files]
-Source: "dist\peacock-bridge.exe"; DestDir: "{app}"; Flags: ignoreversion
+; PyInstaller writes dist\ at the repo root; this file lives two folders down.
+Source: "..\..\dist\peacock-bridge.exe"; DestDir: "{app}"; Flags: ignoreversion
 
 [Icons]
 ; Starts with Windows: a shortcut in the user's own Startup folder, no service, no admin.
