@@ -45,6 +45,17 @@ jobs:
           python -m pip install --quiet --upgrade pip
           python -m pip install --quiet -e . pytest
 
+      - name: Probe the model endpoint
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: |
+          curl -sS -D /tmp/headers.txt -o /tmp/body.json -X POST "https://models.github.ai/inference/chat/completions" \
+            -H "Authorization: Bearer $GITHUB_TOKEN" -H "Content-Type: application/json" \
+            -H "Accept: application/json" \
+            -d '{"model":"openai/gpt-4o-mini","messages":[{"role":"user","content":"say ok"}],"max_tokens":8}' || true
+          echo "--- headers"; cat /tmp/headers.txt
+          echo "--- body"; head -c 400 /tmp/body.json; echo
+
       - name: Run the benchmark
         env:
           GITHUB_TOKEN: ${{ github.token }}
