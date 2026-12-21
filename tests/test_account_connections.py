@@ -60,18 +60,26 @@ def _conn(tmp_path, *, imap=None, http=None):
         ),
     )
     vault = CredentialVault(tmp_path / "vault.json", tmp_path / "vault.key")
-    return AccountConnections(
-        settings,
+    return (
+        AccountConnections(
+            settings,
+            vault,
+            imap_factory=(lambda host, port: imap)
+            if imap is not None
+            else (lambda h, p: FakeIMAP()),
+            http=http or (lambda method, url, headers: (200, json.dumps({"login": "octocat"}))),
+        ),
         vault,
-        imap_factory=(lambda host, port: imap) if imap is not None else (lambda h, p: FakeIMAP()),
-        http=http or (lambda method, url, headers: (200, json.dumps({"login": "octocat"}))),
-    ), vault, settings
+        settings,
+    )
 
 
 @pytest.mark.asyncio
 async def test_gmail_secret_is_stored_and_never_returned(tmp_path):
     conn, vault, settings = _conn(tmp_path)
-    view = conn.set_secret("gmail", {GMAIL_ADDRESS: "someone@gmail.com", GMAIL_PASSWORD: "abcd efgh ijkl mnop"})
+    view = conn.set_secret(
+        "gmail", {GMAIL_ADDRESS: "someone@gmail.com", GMAIL_PASSWORD: "abcd efgh ijkl mnop"}
+    )
     gmail = next(c for c in view["connections"] if c["name"] == "gmail")
     assert gmail["present"] is True
     assert gmail["label"] == "so***@gmail.com"
@@ -96,7 +104,9 @@ async def test_gmail_test_does_a_real_read(tmp_path):
 async def test_gmail_failure_returns_the_providers_words(tmp_path):
     conn, _, _ = _conn(
         tmp_path,
-        imap=FakeIMAP(ok=False, error="[AUTHENTICATIONFAILED] Application-specific password required"),
+        imap=FakeIMAP(
+            ok=False, error="[AUTHENTICATIONFAILED] Application-specific password required"
+        ),
     )
     conn.set_secret("gmail", {GMAIL_ADDRESS: "a@gmail.com", GMAIL_PASSWORD: "pw"})
     result = await conn.test("gmail")
@@ -156,6 +166,7 @@ def test_browser_profile_status(tmp_path):
 
 # ---- device flow: one tap, no paste -------------------------------------------------------
 
+
 @pytest.mark.asyncio
 async def test_device_start_asks_for_a_client_id_first(tmp_path):
     conn, _, _ = _conn(tmp_path)
@@ -193,7 +204,9 @@ async def test_device_flow_stores_the_token_github_returns(tmp_path):
     done = await conn.github_device_poll(started["device_code"])
     assert done["ok"] is True and done["label"] == "octocat"
     assert vault.get(GITHUB_TOKEN) == "gho_new_token"
-    assert posted["https://github.com/login/oauth/access_token"]["grant_type"].startswith("urn:ietf")
+    assert posted["https://github.com/login/oauth/access_token"]["grant_type"].startswith(
+        "urn:ietf"
+    )
 
 
 @pytest.mark.asyncio

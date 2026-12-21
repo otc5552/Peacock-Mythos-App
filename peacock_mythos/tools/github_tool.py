@@ -133,7 +133,15 @@ class GitHub(BaseTool):
             ]
             return ToolResult(output="\n".join(lines) or "no repositories")
 
-        if action in ("list_issues", "list_prs", "get_pr", "pr_files", "get_issue", "create_issue", "list_runs"):
+        if action in (
+            "list_issues",
+            "list_prs",
+            "get_pr",
+            "pr_files",
+            "get_issue",
+            "create_issue",
+            "list_runs",
+        ):
             missing = need((owner, "owner"), (repo, "repo"))
             if missing:
                 return ToolResult.fail(missing)
@@ -172,7 +180,9 @@ class GitHub(BaseTool):
             )
             if code not in (200, 201):
                 return ToolResult.fail(f"GitHub answered {code}: {data}")
-            return ToolResult(output=f"created #{data['number']}: {data['title']}\n{data['html_url']}")
+            return ToolResult(
+                output=f"created #{data['number']}: {data['title']}\n{data['html_url']}"
+            )
 
         if action == "list_prs":
             state = state or "open"
@@ -181,7 +191,10 @@ class GitHub(BaseTool):
             )
             if code != 200:
                 return ToolResult.fail(f"GitHub answered {code}: {data}")
-            lines = [f"- #{p['number']} {p['title']} [{p['state']}] {p['head']['ref']} → {p['base']['ref']}" for p in data]
+            lines = [
+                f"- #{p['number']} {p['title']} [{p['state']}] {p['head']['ref']} → {p['base']['ref']}"
+                for p in data
+            ]
             return ToolResult(output="\n".join(lines) or f"no {state} pull requests")
 
         if action == "get_pr":
@@ -202,7 +215,9 @@ class GitHub(BaseTool):
         if action == "pr_files":
             if number is None:
                 return ToolResult.fail("`number` is required")
-            code, data = self._call("GET", f"/repos/{owner}/{repo}/pulls/{number}/files?per_page=100")
+            code, data = self._call(
+                "GET", f"/repos/{owner}/{repo}/pulls/{number}/files?per_page=100"
+            )
             if code != 200:
                 return ToolResult.fail(f"GitHub answered {code}: {data}")
             lines = [

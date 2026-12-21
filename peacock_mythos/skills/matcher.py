@@ -38,7 +38,7 @@ def _bare(word: str) -> str:
     w = word.strip().lower()
     for prefix in ("وال", "بال", "كال", "فال", "لل", "ال"):
         if w.startswith(prefix) and len(w) > len(prefix) + 2:
-            return w[len(prefix):]
+            return w[len(prefix) :]
     return w
 
 
@@ -89,7 +89,7 @@ def score_skill(message: str, skill: Any) -> tuple[float, str]:
         else:
             target = _bare(bad)
             if any(_bare(w) == target or w.startswith(bad) for w in words):
-                return 0.0, f'مستبعدة: فيها "{bad}"' 
+                return 0.0, f'مستبعدة: فيها "{bad}"'
     score = 0.0
     why: list[str] = []
 
@@ -99,9 +99,7 @@ def score_skill(message: str, skill: Any) -> tuple[float, str]:
         if " " in trigger and trigger in text:
             score += 3.0
             why.append(f'عبارة "{trigger}"')
-        elif trigger in words or (
-            len(trigger) >= 4 and any(w.startswith(trigger) for w in words)
-        ):
+        elif trigger in words or (len(trigger) >= 4 and any(w.startswith(trigger) for w in words)):
             # Arabic carries its article and its endings on the same word: "ايميل" has to find
             # "الايميلات", and "سفرة" has to find "سفرة" inside a longer phrase.
             score += 2.5

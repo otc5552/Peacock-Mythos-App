@@ -365,7 +365,9 @@ def skills_match(
                 f"runner-up: {choice.runner_up} ({choice.runner_up_score:.1f}) "
                 f"- a gap under {1.0:.1f} would have loaded nothing"
             )
-    print(f"skills considered: {len(library.enabled())}  ·  matcher {matcher_ms:.2f} ms  ·  total {total_ms:.2f} ms")
+    print(
+        f"skills considered: {len(library.enabled())}  ·  matcher {matcher_ms:.2f} ms  ·  total {total_ms:.2f} ms"
+    )
 
 
 @app.command()

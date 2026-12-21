@@ -136,9 +136,13 @@ def test_unknown_route_is_refused(fake_runtime):
 
 
 def test_runtime_down_says_so_without_echoing(fake_runtime):
-    bridge = BridgeLite(runtime_url="http://127.0.0.1:9", port=0, token="t", log=lambda _: None).start()
+    bridge = BridgeLite(
+        runtime_url="http://127.0.0.1:9", port=0, token="t", log=lambda _: None
+    ).start()
     try:
-        status, body = _call(bridge, "POST", "/accounts/github/secrets", {"GITHUB_TOKEN": "ghp_secret"})
+        status, body = _call(
+            bridge, "POST", "/accounts/github/secrets", {"GITHUB_TOKEN": "ghp_secret"}
+        )
         assert status == 503
         assert "not answering" in body["error"]
         assert "ghp_secret" not in json.dumps(body)
@@ -153,6 +157,7 @@ def test_token_survives_a_restart(tmp_path):
 
 
 # ---- the supervisor: he should not have to start anything ---------------------------------
+
 
 def test_supervisor_starts_the_runtime_when_it_is_not_up(tmp_path):
     """A fake runtime that only answers after it is started by the supervisor."""
@@ -195,7 +200,9 @@ def test_supervisor_starts_the_runtime_when_it_is_not_up(tmp_path):
 def test_supervisor_gives_up_after_the_cap():
     from peacock_mythos.bridge_lite import RuntimeSupervisor
 
-    sup = RuntimeSupervisor("http://127.0.0.1:9", command=["definitely-not-a-command"], log=lambda _: None)
+    sup = RuntimeSupervisor(
+        "http://127.0.0.1:9", command=["definitely-not-a-command"], log=lambda _: None
+    )
     sup.restarts = sup.MAX_RESTARTS
     assert sup.ensure() is False
     assert "وقفت المحاولة" in sup.last_error
@@ -230,6 +237,7 @@ def test_the_runtime_it_starts_is_loopback_only_and_needs_no_token():
 
 
 # ---- chat: the phone's message runs in the laptop's runtime --------------------------------
+
 
 def test_chat_creates_a_thread_then_sends_and_reads_events():
     import json as _json

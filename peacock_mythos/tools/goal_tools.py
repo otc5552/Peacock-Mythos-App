@@ -189,17 +189,23 @@ class Goals(BaseTool):
                     # Peacock Mythos: the agent does not get to declare a step finished. Its
                     # checks are the only thing that closes one, so a pass has to be recorded.
                     step = next(
-                        (s for s in (self.store.get(goal_id) or _EMPTY).steps
-                         if s.idx == int(step_index)),
+                        (
+                            s
+                            for s in (self.store.get(goal_id) or _EMPTY).steps
+                            if s.idx == int(step_index)
+                        ),
                         None,
                     )
                     if step is not None and step.check_result != "passed":
                         return ToolResult.fail(
                             f"step {step_index} is not done: a step closes on a passing check, "
-                            + (f"not on a claim. Run `{step.check}` and record what it said with "
-                               "action=record_check" if step.check else
-                               "not on a claim. Give it a check first with action=set_check, "
-                               "then run that check and record it with action=record_check")
+                            + (
+                                f"not on a claim. Run `{step.check}` and record what it said with "
+                                "action=record_check"
+                                if step.check
+                                else "not on a claim. Give it a check first with action=set_check, "
+                                "then run that check and record it with action=record_check"
+                            )
                         )
                 return show(
                     self.store.update_step(goal_id, int(step_index), status=status, note=note)
@@ -237,9 +243,7 @@ class Goals(BaseTool):
                 if passed is None:
                     return ToolResult.fail("`passed` is required: what the check said")
                 return show(
-                    self.store.record_check(
-                        goal_id, int(step_index), bool(passed), detail or ""
-                    )
+                    self.store.record_check(goal_id, int(step_index), bool(passed), detail or "")
                 )
             if action == "note":
                 if not note:

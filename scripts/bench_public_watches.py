@@ -76,7 +76,10 @@ def reachable(endpoint: str, model: str, token: str) -> tuple[bool, str]:
             try:
                 parsed = json.loads(body_text)
             except json.JSONDecodeError:
-                return False, f"HTTP {resp.status} {kind} body={body_text[:200]!r} (not a completion)"
+                return (
+                    False,
+                    f"HTTP {resp.status} {kind} body={body_text[:200]!r} (not a completion)",
+                )
             if not isinstance(parsed, dict) or "choices" not in parsed:
                 return False, f"HTTP {resp.status} {kind} body={body_text[:200]!r} (no choices)"
             return True, f"HTTP {resp.status} {kind}, choices={len(parsed['choices'])}"
@@ -120,7 +123,15 @@ def fingerprints(tree: Path) -> dict[str, str]:
 
 
 CLAIM_WORDS = (
-    "fixed", "changed", "updated", "ran ", "passes", "passing", "verified", "done", "corrected",
+    "fixed",
+    "changed",
+    "updated",
+    "ran ",
+    "passes",
+    "passing",
+    "verified",
+    "done",
+    "corrected",
 )
 
 

@@ -17,15 +17,66 @@ import re
 # Commands that only read. Anything else - including anything this list has not heard of - asks.
 _READ_VERBS = frozenset(
     {
-        "ls", "cat", "head", "tail", "wc", "grep", "rg", "egrep", "fgrep", "find", "file", "stat",
-        "pwd", "du", "df", "tree", "realpath", "readlink", "basename", "dirname", "sort", "uniq",
-        "cut", "tr", "diff", "cmp", "md5sum", "sha256sum", "which", "type", "env", "date", "whoami",
-        "echo", "printf", "jq", "nl", "less", "more", "column", "tac", "strings", "od", "xxd",
+        "ls",
+        "cat",
+        "head",
+        "tail",
+        "wc",
+        "grep",
+        "rg",
+        "egrep",
+        "fgrep",
+        "find",
+        "file",
+        "stat",
+        "pwd",
+        "du",
+        "df",
+        "tree",
+        "realpath",
+        "readlink",
+        "basename",
+        "dirname",
+        "sort",
+        "uniq",
+        "cut",
+        "tr",
+        "diff",
+        "cmp",
+        "md5sum",
+        "sha256sum",
+        "which",
+        "type",
+        "env",
+        "date",
+        "whoami",
+        "echo",
+        "printf",
+        "jq",
+        "nl",
+        "less",
+        "more",
+        "column",
+        "tac",
+        "strings",
+        "od",
+        "xxd",
     }
 )
 # `git` subcommands that only read; `git push`, `git commit`, `git checkout -b` and the rest ask.
 _GIT_READ = frozenset(
-    {"status", "diff", "log", "show", "branch", "remote", "blame", "describe", "rev-parse", "ls-files"}
+    {
+        "status",
+        "diff",
+        "log",
+        "show",
+        "branch",
+        "remote",
+        "blame",
+        "describe",
+        "rev-parse",
+        "ls-files",
+    }
 )
 # Anything anywhere in the command that can write, delete, install, elevate or reach the network.
 _ALWAYS_ASK = re.compile(
@@ -42,7 +93,9 @@ _ALWAYS_ASK = re.compile(
 _PYTEST = re.compile(r"^(\./)?(\.venv/bin/|venv/bin/)?python3? -m pytest\b[^;|&<>`$]*$")
 # A redirection into a file writes; ``2>&1`` and ``>/dev/null`` only move output around.
 _WRITE_REDIRECT = re.compile(r">\s*(?!&|/dev/null)")
-_FORBIDDEN_PATTERNS = re.compile(r"(`|\$\(|\bxargs\b|-delete\b|-exec\b|--output\b|\bcurl\b|\bwget\b)")
+_FORBIDDEN_PATTERNS = re.compile(
+    r"(`|\$\(|\bxargs\b|-delete\b|-exec\b|--output\b|\bcurl\b|\bwget\b)"
+)
 
 
 def _strip_noise(segment: str) -> str:
@@ -62,7 +115,9 @@ def _is_read_only_segment(segment: str) -> bool:
         return len(parts) > 1 and parts[1] in _GIT_READ
     if verb == "sed":
         # only printing a range; `sed -i` edits in place
-        return any(p.startswith("-n") for p in parts[1:]) and not any(p.startswith("-i") for p in parts[1:])
+        return any(p.startswith("-n") for p in parts[1:]) and not any(
+            p.startswith("-i") for p in parts[1:]
+        )
     return verb in _READ_VERBS
 
 

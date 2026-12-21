@@ -38,7 +38,18 @@ async def test_no_token_says_what_to_do(tmp_path):
 async def test_list_repos_renders_what_github_returned(tmp_path):
     tool, vault, calls = _tool(
         tmp_path,
-        [(200, [{"full_name": "otc5552/Peacock-Mythos-App", "private": False, "updated_at": "2026-12-21T10:00:00Z"}])],
+        [
+            (
+                200,
+                [
+                    {
+                        "full_name": "otc5552/Peacock-Mythos-App",
+                        "private": False,
+                        "updated_at": "2026-12-21T10:00:00Z",
+                    }
+                ],
+            )
+        ],
     )
     vault.set("GITHUB_TOKEN", "ghp_x")
     result = await tool.execute(action="list_repos")
@@ -56,7 +67,9 @@ async def test_a_failed_call_keeps_githubs_own_words(tmp_path):
 
 def test_create_issue_is_moderate_and_names_the_target(tmp_path):
     tool, _, _ = _tool(tmp_path, [])
-    assessment = tool.assess({"action": "create_issue", "owner": "o", "repo": "r", "title": "Fix the icon"})
+    assessment = tool.assess(
+        {"action": "create_issue", "owner": "o", "repo": "r", "title": "Fix the icon"}
+    )
     assert assessment.risk is RiskLevel.MODERATE
     assert "o/r" in assessment.summary and "Fix the icon" in assessment.summary
 
@@ -79,7 +92,19 @@ async def test_missing_owner_is_refused_before_any_call(tmp_path):
 async def test_pr_files_lists_the_diff_shape(tmp_path):
     tool, vault, _ = _tool(
         tmp_path,
-        [(200, [{"filename": "app/Main.kt", "additions": 12, "deletions": 3, "status": "modified"}])],
+        [
+            (
+                200,
+                [
+                    {
+                        "filename": "app/Main.kt",
+                        "additions": 12,
+                        "deletions": 3,
+                        "status": "modified",
+                    }
+                ],
+            )
+        ],
     )
     vault.set("GITHUB_TOKEN", "ghp_x")
     result = await tool.execute(action="pr_files", owner="o", repo="r", number=7)

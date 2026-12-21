@@ -295,8 +295,15 @@ class GoalStore:
                 "INSERT INTO steps (id,goal_id,idx,title,status,note,updated_at,check_cmd,check_result)"
                 " VALUES (?,?,?,?,?,?,?,?,?)",
                 (
-                    "s_" + uuid.uuid4().hex[:6], gid, i, step.strip(), "pending", "", now,
-                    (checks[i - 1] if i - 1 < len(checks) else "").strip(), "",
+                    "s_" + uuid.uuid4().hex[:6],
+                    gid,
+                    i,
+                    step.strip(),
+                    "pending",
+                    "",
+                    now,
+                    (checks[i - 1] if i - 1 < len(checks) else "").strip(),
+                    "",
                 ),
             )
         self._conn.commit()
@@ -672,7 +679,9 @@ class GoalStore:
             raise ValueError(f"goal {goal_id} has no step {step_index}")
         if passed and not step.check:
             raise ValueError(f"step {step_index} has no check, so it cannot pass")
-        result = "passed" if passed else ("failed: " + detail.strip() if detail.strip() else "failed")
+        result = (
+            "passed" if passed else ("failed: " + detail.strip() if detail.strip() else "failed")
+        )
         if passed:
             self._conn.execute(
                 "UPDATE steps SET status = 'done', check_result = ?, updated_at = ? WHERE id = ?",
@@ -687,7 +696,11 @@ class GoalStore:
         self._conn.execute("UPDATE goals SET updated_at = ? WHERE id = ?", (_now(), goal_id))
         self._conn.commit()
         updated = self.get(goal_id)
-        if updated and updated.steps and all(s.status in ("done", "skipped") for s in updated.steps):
+        if (
+            updated
+            and updated.steps
+            and all(s.status in ("done", "skipped") for s in updated.steps)
+        ):
             updated = self.set_status(goal_id, "done")
         return updated
 

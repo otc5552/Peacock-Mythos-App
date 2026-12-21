@@ -63,7 +63,7 @@ EGYPTIAN_MESSAGES = [
     ("اعملي مراجعة أسبوعي", "weekly-review"),
     ("كلم ماما على الواتس", "phone-messages"),
     ("فين الشحنة بتاعتي", "kuaidi100"),
-    ("تذاكر قطر للدوحة", None),      # قطر is a country here, not a train
+    ("تذاكر قطر للدوحة", None),  # قطر is a country here, not a train
     ("hello, how are you", None),
     ("what is the weather tomorrow", None),
 ]

@@ -10,6 +10,7 @@ deliberate rather than broken.
 Writes the Android adaptive layers as bitmaps under the names the existing mipmap-anydpi-v26
 XMLs already point at, the legacy per-density launcher rasters, and the web app's icons.
 """
+
 from __future__ import annotations
 
 from pathlib import Path
@@ -86,7 +87,9 @@ def monochrome(size: int) -> Image.Image:
 def rounded(img: Image.Image, ratio: float = 0.22) -> Image.Image:
     mask = Image.new("L", (img.size[0] * 4, img.size[1] * 4), 0)
     ImageDraw.Draw(mask).rounded_rectangle(
-        (0, 0, img.size[0] * 4 - 1, img.size[1] * 4 - 1), radius=int(img.size[0] * 4 * ratio), fill=255
+        (0, 0, img.size[0] * 4 - 1, img.size[1] * 4 - 1),
+        radius=int(img.size[0] * 4 * ratio),
+        fill=255,
     )
     mask = mask.resize(img.size, Image.LANCZOS)
     out = img.convert("RGBA")
@@ -108,7 +111,11 @@ def main() -> None:
     fg.save(nodpi / "ic_launcher_foreground_nm_dark.png")
     monochrome(canvas).save(nodpi / "ic_launcher_monochrome.png")
 
-    for stale in ("ic_launcher_foreground_nm.xml", "ic_launcher_foreground_nm_dark.xml", "ic_launcher_monochrome.xml"):
+    for stale in (
+        "ic_launcher_foreground_nm.xml",
+        "ic_launcher_foreground_nm_dark.xml",
+        "ic_launcher_monochrome.xml",
+    ):
         p = RES / "drawable" / stale
         if p.exists():
             p.unlink()

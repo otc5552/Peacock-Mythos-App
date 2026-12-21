@@ -101,9 +101,7 @@ class AccountConnections:
                 label = _mask(self.vault.get(GMAIL_ADDRESS) or "")
             elif name == "github":
                 label = self.vault.get("GITHUB_LOGIN") or ""
-            out.append(
-                ConnectionState(name=name, present=present, label=label).view()
-            )
+            out.append(ConnectionState(name=name, present=present, label=label).view())
         return {"connections": out, "browser": self.browser_profile()}
 
     def browser_profile(self) -> dict[str, Any]:
@@ -234,10 +232,9 @@ class AccountConnections:
 
     def _client_id(self) -> str:
         """The public OAuth app id: what the person saved once, else the configured default."""
-        return (
-            (self.vault.get("GITHUB_CLIENT_ID") or "").strip()
-            or (getattr(self.settings, "github_client_id", "") or "").strip()
-        )
+        return (self.vault.get("GITHUB_CLIENT_ID") or "").strip() or (
+            getattr(self.settings, "github_client_id", "") or ""
+        ).strip()
 
     def _form(self, url: str, fields: dict[str, str]) -> tuple[int, str]:
         """POST a form the way GitHub's device flow wants it, and never log the answer."""
@@ -248,7 +245,10 @@ class AccountConnections:
             url,
             data=data,
             method="POST",
-            headers={"Accept": "application/json", "Content-Type": "application/x-www-form-urlencoded"},
+            headers={
+                "Accept": "application/json",
+                "Content-Type": "application/x-www-form-urlencoded",
+            },
         )
         try:
             with urllib.request.urlopen(request, timeout=20) as resp:
@@ -322,7 +322,9 @@ class AccountConnections:
 
 
 def _http_json(method: str, url: str, headers: dict[str, str]) -> tuple[int, str]:
-    request = urllib.request.Request(url, method=method, headers={**headers, "Accept": "application/vnd.github+json"})
+    request = urllib.request.Request(
+        url, method=method, headers={**headers, "Accept": "application/vnd.github+json"}
+    )
     try:
         with urllib.request.urlopen(request, timeout=20) as resp:
             return resp.status, resp.read().decode("utf-8", "replace")

@@ -179,7 +179,9 @@ class BridgeLite:
                         return
                     thread_id = str(body.get("thread_id") or "")
                     if not thread_id:
-                        status, created = bridge._proxy("POST", "", {"title": "phone"}, api="threads")
+                        status, created = bridge._proxy(
+                            "POST", "", {"title": "phone"}, api="threads"
+                        )
                         if status not in (200, 201):
                             self._send(status, created)
                             return
@@ -193,7 +195,7 @@ class BridgeLite:
                     self._send(status, {"thread_id": thread_id, **sent})
                     return
                 if method == "GET" and path.startswith("/chat/") and path.endswith("/events"):
-                    thread_id = path[len("/chat/"):-len("/events")].strip("/")
+                    thread_id = path[len("/chat/") : -len("/events")].strip("/")
                     if not thread_id:
                         self._send(400, {"error": "thread id is required"})
                         return
@@ -227,7 +229,7 @@ class BridgeLite:
                     )
                     return
                 if path == "/accounts" or path.startswith("/accounts/"):
-                    rest = path[len("/accounts"):]
+                    rest = path[len("/accounts") :]
                     import re
 
                     allowed = (
@@ -520,7 +522,9 @@ class RuntimeSupervisor:
 
 
 def pairing_file() -> Path:
-    return Path(os.environ.get("PEACOCK_BRIDGE_FILE", Path.home() / ".peacock-mythos" / "bridge.json"))
+    return Path(
+        os.environ.get("PEACOCK_BRIDGE_FILE", Path.home() / ".peacock-mythos" / "bridge.json")
+    )
 
 
 def load_or_create_token(path: Path | None = None) -> str:

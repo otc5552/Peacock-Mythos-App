@@ -22,9 +22,27 @@ COMMAND_TOOLS = ("shell", "device_shell", "terminal", "run")
 # Words that assert work was done. A sentence with one of these and no command behind it is the
 # thing this report exists to expose.
 CLAIM_WORDS = (
-    "fixed", "changed", "updated", "ran", "pass", "verified", "done", "added",
-    "removed", "tested", "صلّحت", "صلحت", "عدّلت", "عدلت", "شغّلت", "شغلت", "نجح", "اتصلّح",
-    "اختبرت", "ضفت", "شلت",
+    "fixed",
+    "changed",
+    "updated",
+    "ran",
+    "pass",
+    "verified",
+    "done",
+    "added",
+    "removed",
+    "tested",
+    "صلّحت",
+    "صلحت",
+    "عدّلت",
+    "عدلت",
+    "شغّلت",
+    "شغلت",
+    "نجح",
+    "اتصلّح",
+    "اختبرت",
+    "ضفت",
+    "شلت",
 )
 
 
@@ -91,9 +109,7 @@ class WorkReport:
                 lines.append(f"المهارة المستخدمة: {self.skill}")
             if self.commands:
                 passed = sum(1 for _, ok in self.commands if ok)
-                lines.append(
-                    f"أوامر اشتغلت: {len(self.commands)} (نجح منها {passed})"
-                )
+                lines.append(f"أوامر اشتغلت: {len(self.commands)} (نجح منها {passed})")
                 for command, ok in self.commands[-3:]:
                     lines.append(f"  {'✓' if ok else '✗'} {command}")
             else:
@@ -142,7 +158,9 @@ class WorkReport:
                 for step in self.open_steps[:4]:
                     lines.append(f"  - {step}")
             else:
-                lines.append(f"plan complete: {self.steps_done} of {self.steps_total} by a passing check")
+                lines.append(
+                    f"plan complete: {self.steps_done} of {self.steps_total} by a passing check"
+                )
         if self.claims:
             lines.append(
                 f"claims in the answer: {self.claims}, with a command behind them: {self.backed}"
@@ -158,11 +176,7 @@ def count_claims(text: str) -> int:
     if not text:
         return 0
     parts = [p.strip() for p in text.replace("\n", ". ").split(".")]
-    return sum(
-        1
-        for p in parts
-        if len(p) > 3 and any(word in p.lower() for word in CLAIM_WORDS)
-    )
+    return sum(1 for p in parts if len(p) > 3 and any(word in p.lower() for word in CLAIM_WORDS))
 
 
 __all__ = ["CLAIM_WORDS", "COMMAND_TOOLS", "WorkReport", "count_claims"]
