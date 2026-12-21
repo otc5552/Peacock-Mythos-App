@@ -546,12 +546,14 @@ class ProviderRepository(private val context: Context) {
                     }
                 }.toMutableList(),
                 modelEntries = loaded.modelEntries.map { entry ->
-                    if (entry.baseModel.id == "peacock-mythos-4.4" &&
-                        entry.baseModel.displayName == "Peacock Mythos 4.4"
-                    ) {
+                    if (entry.baseModel.id == "peacock-mythos-4.4") {
+                        // Local Gemma window is 16384; declaring more makes
+                        // compaction trigger too late and fail on the bridge.
                         entry.copy(
                             baseModel = entry.baseModel.copy(
                                 displayName = "Peacock Mythos 4.5",
+                                contextWindow = 16384,
+                                maxOutputTokens = 2048,
                             ),
                         )
                     } else {
