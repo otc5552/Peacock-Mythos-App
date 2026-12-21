@@ -5,11 +5,25 @@ channel: web
 metadata:
   author: Peacock Mythos
   version: "1"
-triggers:
   - مقارنة
   - compare
   - أيهما
   - which one
+triggers:
+  - مقارنة
+  - مقارنه
+  - قارن
+  - قارنلي
+  - أفضل من
+  - افضل من
+  - أيهما
+  - ايهما
+  - الفرق بين
+  - اختار ايه
+  - which one
+  - compare
+  - versus
+  - vs
 ---
 
 # Compare options

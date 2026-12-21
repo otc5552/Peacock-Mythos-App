@@ -33,6 +33,15 @@ _STOP = frozenset(
 )
 
 
+def _bare(word: str) -> str:
+    """A word without the Arabic article or a leading preposition: للدوحة ~ الدوحة ~ دوحة."""
+    w = word.strip().lower()
+    for prefix in ("وال", "بال", "كال", "فال", "لل", "ال"):
+        if w.startswith(prefix) and len(w) > len(prefix) + 2:
+            return w[len(prefix):]
+    return w
+
+
 def _words(text: str) -> list[str]:
     return [w for w in _WORD.findall((text or "").lower()) if len(w) > 1 and w not in _STOP]
 
@@ -70,6 +79,17 @@ def score_skill(message: str, skill: Any) -> tuple[float, str]:
     """How well one skill fits one message, and the words that made it fit."""
     text = (message or "").lower()
     words = set(_words(message))
+    for bad in getattr(skill, "avoid", None) or []:
+        bad = str(bad).strip().lower()
+        if not bad:
+            continue
+        if " " in bad:
+            if bad in text:
+                return 0.0, f'مستبعدة: فيها "{bad}"'
+        else:
+            target = _bare(bad)
+            if any(_bare(w) == target or w.startswith(bad) for w in words):
+                return 0.0, f'مستبعدة: فيها "{bad}"' 
     score = 0.0
     why: list[str] = []
 
@@ -79,7 +99,11 @@ def score_skill(message: str, skill: Any) -> tuple[float, str]:
         if " " in trigger and trigger in text:
             score += 3.0
             why.append(f'عبارة "{trigger}"')
-        elif trigger in words:
+        elif trigger in words or (
+            len(trigger) >= 4 and any(w.startswith(trigger) for w in words)
+        ):
+            # Arabic carries its article and its endings on the same word: "ايميل" has to find
+            # "الايميلات", and "سفرة" has to find "سفرة" inside a longer phrase.
             score += 2.5
             why.append(f'كلمة "{trigger}"')
 

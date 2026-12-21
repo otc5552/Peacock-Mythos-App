@@ -5,12 +5,27 @@ channel: api
 metadata:
   author: Peacock Mythos
   version: "1"
-triggers:
   - بريدي
   - inbox
   - ايميلات
   - unread
   - الرسايل
+triggers:
+  - ايميل
+  - إيميل
+  - ايميلات
+  - إيميلات
+  - الايميلات
+  - بريدي
+  - الرسايل
+  - رسايل
+  - انبوكس
+  - لخصلي
+  - صندوق الوارد
+  - inbox
+  - email
+  - emails
+  - unread
 ---
 
 # Inbox triage

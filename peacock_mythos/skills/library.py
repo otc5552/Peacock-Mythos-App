@@ -62,6 +62,8 @@ class Skill:
     allowed_tools: list[str] = field(default_factory=list)
     # phrases this skill answers to, from the front matter: the matcher's strongest signal
     triggers: list[str] = field(default_factory=list)
+    # phrases that mean this skill is NOT the one: "قطر" is a train and also a country
+    avoid: list[str] = field(default_factory=list)
     metadata: dict[str, str] = field(default_factory=dict)
     channel: str = ""  # one of CHANNELS, or "" when the skill does not say
     enabled: bool = True
@@ -268,6 +270,9 @@ def load_skill(folder: Path, source: str = YOURS) -> Skill:
     triggers = meta.get("triggers") or meta.get("trigger") or []
     if isinstance(triggers, str):
         triggers = _yaml_list(triggers)
+    avoid = meta.get("avoid") or meta.get("not") or []
+    if isinstance(avoid, str):
+        avoid = _yaml_list(avoid)
     raw_meta = meta.get("metadata")
     metadata = {str(k): str(v) for k, v in raw_meta.items()} if isinstance(raw_meta, dict) else {}
     return Skill(
@@ -279,6 +284,7 @@ def load_skill(folder: Path, source: str = YOURS) -> Skill:
         license=str(meta.get("license") or ""),
         allowed_tools=[str(t) for t in tools],
         triggers=[str(t) for t in triggers],
+        avoid=[str(t) for t in avoid],
         metadata=metadata,
         channel=normalise_channel(meta.get("channel") or metadata.get("channel")),
         updated_at=file.stat().st_mtime,

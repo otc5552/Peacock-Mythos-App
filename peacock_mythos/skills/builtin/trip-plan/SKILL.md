@@ -5,12 +5,31 @@ channel: mixed
 metadata:
   author: Peacock Mythos
   version: "1"
-triggers:
   - trip
   - رحلة
   - itinerary
   - خطة سفر
   - packing list
+triggers:
+  - رحلة
+  - رحله
+  - سفرة
+  - سفره
+  - خطة رحلة
+  - خططلي
+  - خطة سفر
+  - مسافر
+  - مسافرة
+  - اجازة
+  - إجازة
+  - فنادق
+  - حجز فندق
+  - itinerary
+  - trip
+  - travel
+  - vacation
+  - packing list
+  - شنطة السفر
 ---
 
 # Trip plan

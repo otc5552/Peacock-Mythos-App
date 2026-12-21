@@ -227,3 +227,78 @@ def test_the_runtime_it_starts_is_loopback_only_and_needs_no_token():
     assert "--no-auth" in command
     assert "127.0.0.1" in command
     assert "--port" in command
+
+
+# ---- chat: the phone's message runs in the laptop's runtime --------------------------------
+
+def test_chat_creates_a_thread_then_sends_and_reads_events():
+    import json as _json
+    import threading
+    import urllib.request
+    from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+
+    from peacock_mythos.bridge_lite import BridgeLite
+
+    seen = []
+
+    class Handler(BaseHTTPRequestHandler):
+        def log_message(self, *args):  # noqa: A003
+            pass
+
+        def _reply(self, payload, status=200):
+            raw = _json.dumps(payload).encode()
+            self.send_response(status)
+            self.send_header("Content-Type", "application/json")
+            self.send_header("Content-Length", str(len(raw)))
+            self.end_headers()
+            self.wfile.write(raw)
+
+        def do_POST(self):  # noqa: N802
+            length = int(self.headers.get("Content-Length") or 0)
+            body = self.rfile.read(length) if length else b"{}"
+            seen.append(("POST", self.path, body.decode(), self.headers.get("Authorization")))
+            if self.path == "/api/threads":
+                self._reply({"id": "t_1", "title": "phone"})
+            else:
+                self._reply({"event": {"type": "user", "text": _json.loads(body).get("text")}})
+
+        def do_GET(self):  # noqa: N802
+            seen.append(("GET", self.path, "", self.headers.get("Authorization")))
+            self._reply({"events": [{"type": "assistant", "text": "done: 3 repos"}]})
+
+    runtime = ThreadingHTTPServer(("127.0.0.1", 0), Handler)
+    threading.Thread(target=runtime.serve_forever, daemon=True).start()
+    logged = []
+    bridge = BridgeLite(
+        runtime_url=f"http://127.0.0.1:{runtime.server_address[1]}",
+        port=0,
+        token="pair-token",
+        runtime_token="runtime-secret",
+        log=logged.append,
+    ).start()
+    try:
+        status, body = _call(bridge, "POST", "/chat", {"text": "scan my repo"})
+        assert status == 200 and body["thread_id"] == "t_1"
+        # the runtime's own token travelled with the request, the phone's did not
+        posts = [c for c in seen if c[0] == "POST"]
+        assert posts[0][1] == "/api/threads"
+        assert posts[1][1] == "/api/threads/t_1/send"
+        assert posts[1][3] == "Bearer runtime-secret"
+        # and the phone's message is nowhere in the bridge's log
+        assert not any("scan my repo" in line for line in logged)
+
+        status, events = _call(bridge, "GET", "/chat/t_1/events")
+        assert status == 200 and events["events"][0]["type"] == "assistant"
+    finally:
+        bridge.stop()
+        runtime.shutdown()
+
+
+def test_chat_refuses_an_empty_message(fake_runtime):
+    runtime_url, _ = fake_runtime
+    bridge = BridgeLite(runtime_url=runtime_url, port=0, token="t", log=lambda _: None).start()
+    try:
+        status, body = _call(bridge, "POST", "/chat", {"text": "   "})
+        assert status == 400 and "text is required" in body["error"]
+    finally:
+        bridge.stop()

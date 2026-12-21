@@ -5,9 +5,18 @@ channel: gui
 metadata:
   author: Peacock Mythos
   version: "1"
-triggers:
   - واتساب
   - whatsapp
+triggers:
+  - واتس
+  - واتساب
+  - الواتس
+  - whatsapp
+  - كلم
+  - ابعت رسالة
+  - رسالة واتس
+  - كلم ماما
+  - كلم بابا
 ---
 
 # Messages on the phone

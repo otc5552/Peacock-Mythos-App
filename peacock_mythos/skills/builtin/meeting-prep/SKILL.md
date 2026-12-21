@@ -5,9 +5,19 @@ channel: mixed
 metadata:
   author: Peacock Mythos
   version: "1"
-triggers:
   - تحضير اجتماع
   - meeting prep
+triggers:
+  - اجتماع
+  - اجتماعات
+  - ميتنج
+  - مقابلة
+  - جهزلي ملخص
+  - تحضير اجتماع
+  - أجندة
+  - agenda
+  - meeting prep
+  - meeting
 ---
 
 # Meeting prep

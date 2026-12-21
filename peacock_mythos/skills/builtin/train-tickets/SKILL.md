@@ -5,10 +5,38 @@ channel: mixed
 metadata:
   author: Peacock Mythos
   version: "2"
-triggers:
   - قطر
   - train tickets
   - تذكرة قطر
+  - قطار
+  - القطار
+  - محطة القطر
+  - سكة حديد
+  - تذكرة قطار
+  - تذاكر قطار
+  - train ticket
+  - train tickets
+  - railway
+triggers:
+  - قطر
+  - القطر
+  - قطار
+  - القطار
+  - محطة القطر
+  - سكة حديد
+  - تذكرة قطر
+  - تذاكر القطر
+  - train ticket
+  - train tickets
+  - railway
+avoid:
+  - الدوحة
+  - دوحه
+  - طيران
+  - فلاي
+  - doha
+  - flight
+  - airline
 ---
 
 # Train tickets (12306)

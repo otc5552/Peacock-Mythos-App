@@ -5,6 +5,17 @@ channel: api
 metadata:
   author: Peacock Mythos
   version: "1"
+triggers:
+  - شحنة
+  - الشحنة
+  - شحنتي
+  - تتبع الشحنة
+  - باكدج
+  - طرود
+  - tracking
+  - parcel
+  - shipment
+  - courier
 ---
 
 # 快递100 through MCP

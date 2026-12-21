@@ -35,7 +35,7 @@ from pathlib import Path
 from typing import Any
 
 APP = "peacock-mythos-bridge"
-CAPABILITIES = ["accounts"]
+CAPABILITIES = ["accounts", "chat"]
 MAX_BODY = 64 * 1024
 
 
@@ -75,7 +75,9 @@ class BridgeLite:
     runtime_url: str = "http://127.0.0.1:8765"
     port: int = 0
     token: str = field(default_factory=new_token)
-    version: str = "0.1.1"
+    version: str = "0.1.2"
+    # the runtime's own token, when it uses one. It stays here; the phone never sees it.
+    runtime_token: str = ""
     log: Callable[[str], None] = print
 
     supervisor: RuntimeSupervisor | None = None
@@ -94,15 +96,15 @@ class BridgeLite:
         return f"peacock://pair?url={self.address}&token={self.token}"
 
     # ------------------------------------------------------------------ proxy
-    def _proxy(self, method: str, rest: str, body: dict[str, Any] | None) -> tuple[int, dict[str, Any]]:
-        url = self.runtime_url.rstrip("/") + "/api/accounts" + rest
+    def _proxy(
+        self, method: str, rest: str, body: dict[str, Any] | None, *, api: str = "accounts"
+    ) -> tuple[int, dict[str, Any]]:
+        url = self.runtime_url.rstrip("/") + f"/api/{api}" + rest
         data = json.dumps(body).encode() if body is not None else None
-        request = urllib.request.Request(
-            url,
-            method=method,
-            data=data,
-            headers={"Content-Type": "application/json", "Accept": "application/json"},
-        )
+        headers = {"Content-Type": "application/json", "Accept": "application/json"}
+        if self.runtime_token:
+            headers["Authorization"] = f"Bearer {self.runtime_token}"
+        request = urllib.request.Request(url, method=method, data=data, headers=headers)
         try:
             with urllib.request.urlopen(request, timeout=60) as resp:
                 return resp.status, json.loads(resp.read().decode("utf-8", "replace") or "{}")
@@ -156,6 +158,52 @@ class BridgeLite:
             def do_DELETE(self) -> None:  # noqa: N802
                 self._route("DELETE")
 
+            def _chat(self, method: str, path: str) -> None:
+                """The phone's chat, answered by the laptop's runtime.
+
+                `POST /chat` with {text, thread_id?} starts or continues a conversation there;
+                `GET /chat/{thread_id}/events` reads its timeline. The runtime's own token stays
+                in the bridge: the phone only ever holds the pairing token.
+                """
+                if method == "POST" and path == "/chat":
+                    length = int(self.headers.get("Content-Length") or 0)
+                    raw = self.rfile.read(length) if length else b"{}"
+                    try:
+                        body = json.loads(raw or b"{}")
+                    except json.JSONDecodeError:
+                        self._send(400, {"error": "body is not JSON"})
+                        return
+                    text = str(body.get("text") or "").strip()
+                    if not text:
+                        self._send(400, {"error": "text is required"})
+                        return
+                    thread_id = str(body.get("thread_id") or "")
+                    if not thread_id:
+                        status, created = bridge._proxy("POST", "", {"title": "phone"}, api="threads")
+                        if status not in (200, 201):
+                            self._send(status, created)
+                            return
+                        thread_id = str(created.get("id") or "")
+                        if not thread_id:
+                            self._send(502, {"error": "the runtime created no thread"})
+                            return
+                    status, sent = bridge._proxy(
+                        "POST", f"/{thread_id}/send", {"text": text}, api="threads"
+                    )
+                    self._send(status, {"thread_id": thread_id, **sent})
+                    return
+                if method == "GET" and path.startswith("/chat/") and path.endswith("/events"):
+                    thread_id = path[len("/chat/"):-len("/events")].strip("/")
+                    if not thread_id:
+                        self._send(400, {"error": "thread id is required"})
+                        return
+                    status, events = bridge._proxy(
+                        "GET", f"/{thread_id}/events?limit=200", None, api="threads"
+                    )
+                    self._send(status, events)
+                    return
+                self._send(404, {"error": f"no chat route {method} {path}"})
+
             def _route(self, method: str) -> None:
                 if not self._peer_ok():
                     self._send(403, {"error": "only a device on the same network may use this"})
@@ -208,6 +256,9 @@ class BridgeLite:
                             return
                     status, payload = bridge._proxy(method, rest, body)
                     self._send(status, payload)
+                    return
+                if path.startswith("/chat"):
+                    self._chat(method, path)
                     return
                 self._send(404, {"error": f"no route {method} {path}"})
 

@@ -52,6 +52,44 @@ def test_a_false_friend_is_not_a_match():
     assert select("I watched a documentary about trains", skills) is None
 
 
+EGYPTIAN_MESSAGES = [
+    ("عايز خطة رحلة للقاهرة ثلاثة أيام", "trip-plan"),
+    ("خططلي سفرة اسكندرية يومين", "trip-plan"),
+    ("اشتري تذكرة قطر بكرة", "train-tickets"),
+    ("اكتبلي مستند عرض", "documents"),
+    ("عندي اجتماع مع العميل بكرة جهزلي ملخص", "meeting-prep"),
+    ("لخصلي الايميلات اللي جت النهاردة", "inbox-triage"),
+    ("قارنلي بين ايفون وسامسونج", "compare-options"),
+    ("اعملي مراجعة أسبوعي", "weekly-review"),
+    ("كلم ماما على الواتس", "phone-messages"),
+    ("فين الشحنة بتاعتي", "kuaidi100"),
+    ("تذاكر قطر للدوحة", None),      # قطر is a country here, not a train
+    ("hello, how are you", None),
+    ("what is the weather tomorrow", None),
+]
+
+
+def test_thirteen_real_egyptian_messages(settings):
+    """The messages a person actually types, against the skills that ship in this repo."""
+    from peacock_mythos.skills import SkillLibrary
+
+    library = SkillLibrary(settings.skills, own_dir=settings.skills_dir)
+    misses = []
+    for message, want in EGYPTIAN_MESSAGES:
+        choice = select(message, library.enabled())
+        got = choice.name if choice else None
+        if got != want:
+            misses.append(f"{message!r}: got {got}, wanted {want}")
+    assert not misses, "\n".join(misses)
+
+
+def test_an_avoid_phrase_vetoes_a_skill():
+    skills = [FakeSkill("train-tickets", "trains", triggers=["قطر"], allowed_tools=[])]
+    skills[0].avoid = ["الدوحة"]
+    assert select("تذاكر قطر للدوحة", skills) is None
+    assert select("تذاكر قطر بكرة", skills) is not None
+
+
 def test_the_matcher_is_cheap():
     skills = [FakeSkill(f"skill-{i}", "some job " * 20, triggers=[f"word{i}"]) for i in range(200)]
     choice, ms = select_timed("word7 please", skills)

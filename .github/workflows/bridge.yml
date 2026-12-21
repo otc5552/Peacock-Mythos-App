@@ -91,6 +91,12 @@ jobs:
             throw "the bridge did not bring the runtime up: /accounts never answered"
           }
           Write-Host "accounts: $($accounts.StatusCode) $($accounts.Content.Substring(0, [Math]::Min(160, $accounts.Content.Length)))"
+          # Chat: a message sent the way the phone sends it must reach the runtime and come back.
+          $chatBody = @{ text = "say ok" } | ConvertTo-Json
+          $chat = Invoke-WebRequest -UseBasicParsing -Uri "http://127.0.0.1:49322/chat" -Method POST `
+                    -Headers @{ Authorization = "Bearer $token" } -ContentType "application/json" -Body $chatBody
+          Write-Host "chat: $($chat.StatusCode) $($chat.Content.Substring(0, [Math]::Min(200, $chat.Content.Length)))"
+          if ($chat.StatusCode -ne 200) { throw "POST /chat did not reach the runtime" }
           Stop-Process -Id $p.Id -Force
           Get-Process peacock-bridge -ErrorAction SilentlyContinue | Stop-Process -Force
 
