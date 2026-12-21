@@ -355,7 +355,11 @@ class RuntimeSupervisor:
         port = "8765"
         if ":" in self.runtime_url.rsplit("/", 1)[-1]:
             port = self.runtime_url.rsplit(":", 1)[-1].split("/")[0]
-        return [sys.executable, "--runtime", "--port", port]
+        # Loopback only, and no token: the bridge is the only client, and it is the thing that
+        # authenticates the phone. Without --no-auth the runtime demands a token the bridge does
+        # not have, and every account route comes back 401 - which is exactly how the first 0.1.1
+        # smoke run failed while /api/health answered happily.
+        return [sys.executable, "--runtime", "--port", port, "--host", "127.0.0.1", "--no-auth"]
 
     def start_once(self) -> bool:
         if self.command is None:

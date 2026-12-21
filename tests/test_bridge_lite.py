@@ -215,3 +215,15 @@ def test_supervisor_reports_an_unconfigured_model_in_its_own_words(tmp_path):
     )
     assert sup.start_once() is False
     assert "الموديل مش متظبط" in sup.last_error
+
+
+def test_the_runtime_it_starts_is_loopback_only_and_needs_no_token():
+    """The bridge is the only client of its own runtime, and it is the one authenticating the
+    phone. A runtime that demands its own token makes every account route a 401."""
+    from peacock_mythos.bridge_lite import RuntimeSupervisor
+
+    sup = RuntimeSupervisor("http://127.0.0.1:8765", log=lambda _: None)
+    command = sup._default_command()
+    assert "--no-auth" in command
+    assert "127.0.0.1" in command
+    assert "--port" in command
