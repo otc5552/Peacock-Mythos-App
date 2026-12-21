@@ -66,7 +66,22 @@ jobs:
             Invoke-WebRequest -UseBasicParsing -Uri "http://127.0.0.1:49322/info" -ErrorAction Stop | Out-Null
           } catch { $bad = $_.Exception.Response.StatusCode.value__ }
           if ($bad -ne 401) { throw "an unpaired request was not refused (got $bad)" }
+          # The runtime must come up by itself, so /accounts answers with nothing else started.
+          $deadline = (Get-Date).AddSeconds(90)
+          $accounts = $null
+          while ((Get-Date) -lt $deadline) {
+            try {
+              $accounts = Invoke-WebRequest -UseBasicParsing -Uri "http://127.0.0.1:49322/accounts" `
+                -Headers @{ Authorization = "Bearer $token" } -ErrorAction Stop
+              if ($accounts.StatusCode -eq 200) { break }
+            } catch { Start-Sleep -Seconds 5 }
+          }
+          if ($null -eq $accounts -or $accounts.StatusCode -ne 200) {
+            throw "the bridge did not bring the runtime up: /accounts never answered"
+          }
+          Write-Host "accounts: $($accounts.StatusCode) $($accounts.Content.Substring(0, [Math]::Min(160, $accounts.Content.Length)))"
           Stop-Process -Id $p.Id -Force
+          Get-Process peacock-bridge -ErrorAction SilentlyContinue | Stop-Process -Force
 
       - name: Installer
         run: |

@@ -150,3 +150,68 @@ def test_token_survives_a_restart(tmp_path):
     path = tmp_path / "bridge.json"
     first = load_or_create_token(path)
     assert first and load_or_create_token(path) == first
+
+
+# ---- the supervisor: he should not have to start anything ---------------------------------
+
+def test_supervisor_starts_the_runtime_when_it_is_not_up(tmp_path):
+    """A fake runtime that only answers after it is started by the supervisor."""
+    import sys
+    import time
+
+    from peacock_mythos.bridge_lite import RuntimeSupervisor
+
+    port = 4899
+    script = (
+        "import json, http.server\n"
+        f"class H(http.server.BaseHTTPRequestHandler):\n"
+        "    def log_message(self,*a): pass\n"
+        "    def do_GET(self):\n"
+        "        b=json.dumps({'ok':True}).encode()\n"
+        "        self.send_response(200); self.send_header('Content-Length',str(len(b))); self.end_headers()\n"
+        "        self.wfile.write(b)\n"
+        f"http.server.HTTPServer(('127.0.0.1',{port}),H).serve_forever()\n"
+    )
+    sup = RuntimeSupervisor(
+        f"http://127.0.0.1:{port}",
+        command=[sys.executable, "-c", script],
+        log=lambda _: None,
+    )
+    try:
+        assert sup.healthy() is False
+        assert sup.ensure() is True
+        assert sup.healthy() is True
+        assert sup.state()["up"] is True
+        # kill it: the supervisor brings it back
+        sup.stop_runtime()
+        time.sleep(0.5)
+        assert sup.healthy() is False
+        assert sup.ensure() is True
+        assert sup.restarts >= 1
+    finally:
+        sup.stop()
+
+
+def test_supervisor_gives_up_after_the_cap():
+    from peacock_mythos.bridge_lite import RuntimeSupervisor
+
+    sup = RuntimeSupervisor("http://127.0.0.1:9", command=["definitely-not-a-command"], log=lambda _: None)
+    sup.restarts = sup.MAX_RESTARTS
+    assert sup.ensure() is False
+    assert "وقفت المحاولة" in sup.last_error
+
+
+def test_supervisor_reports_an_unconfigured_model_in_its_own_words(tmp_path):
+    import sys
+
+    from peacock_mythos.bridge_lite import RuntimeSupervisor
+
+    # a process that prints a provider error and exits: the message must reach the tray
+    script = "import sys; print('provider error: no api key configured'); sys.exit(1)"
+    sup = RuntimeSupervisor(
+        "http://127.0.0.1:9",
+        command=[sys.executable, "-c", script],
+        log=lambda _: None,
+    )
+    assert sup.start_once() is False
+    assert "الموديل مش متظبط" in sup.last_error

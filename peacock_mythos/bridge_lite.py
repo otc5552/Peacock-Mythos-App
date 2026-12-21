@@ -75,9 +75,10 @@ class BridgeLite:
     runtime_url: str = "http://127.0.0.1:8765"
     port: int = 0
     token: str = field(default_factory=new_token)
-    version: str = "0.1.0"
+    version: str = "0.1.1"
     log: Callable[[str], None] = print
 
+    supervisor: RuntimeSupervisor | None = None
     _server: ThreadingHTTPServer | None = None
     _thread: threading.Thread | None = None
     started_at: str = ""
@@ -173,6 +174,7 @@ class BridgeLite:
                             "platform": sys.platform,
                             "capabilities": CAPABILITIES,
                             "started_at": bridge.started_at,
+                            "runtime": bridge.supervisor.state() if bridge.supervisor else None,
                         },
                     )
                     return
@@ -257,13 +259,165 @@ class BridgeLite:
             except Exception:  # noqa: BLE001
                 self.log("copy: " + self.address)
 
+        def runtime_line(item) -> str:  # noqa: ANN001, ARG001
+            sup = self.supervisor
+            if sup is None:
+                return "الـ runtime: مش متظبط"
+            state = sup.state()
+            if state["up"]:
+                return "الـ runtime: شغال"
+            return "الـ runtime: واقف" + (f" ({state['error']})" if state["error"] else "")
+
+        def restart_runtime(icon, item) -> None:  # noqa: ANN001, ARG001
+            if self.supervisor is not None:
+                self.supervisor.restart()
+
+        def quit_all(icon, item) -> None:  # noqa: ANN001, ARG001
+            if self.supervisor is not None:
+                self.supervisor.stop()
+            self.stop()
+            icon.stop()
+
         menu = pystray.Menu(
-            pystray.MenuItem(lambda item: f"Listening: {self.address}", None, enabled=False),
-            pystray.MenuItem("Copy address", copy_address),
-            pystray.MenuItem("Quit", lambda icon, item: (self.stop(), icon.stop())),  # noqa: ARG005
+            pystray.MenuItem(lambda item: f"بيسمع على: {self.address}", None, enabled=False),
+            pystray.MenuItem(runtime_line, None, enabled=False),
+            pystray.MenuItem("انسخ العنوان", copy_address),
+            pystray.MenuItem("Restart runtime", restart_runtime),
+            pystray.MenuItem("Quit", quit_all),
         )
         icon = pystray.Icon(APP, image, "Peacock Mythos bridge", menu)
         icon.run()
+
+
+class RuntimeSupervisor:
+    """Keeps the local runtime alive, so the person does not have to start it by hand.
+
+    On launch it asks the runtime whether it is up; if not, it starts it, waits for it to answer,
+    and restarts it if it dies - with a growing delay and a cap, so a broken install cannot spin.
+    When the runtime refuses to start because the model endpoint is not configured, that reason is
+    what the tray and the account screen say, not a generic failure.
+    """
+
+    MAX_RESTARTS = 5
+    BACKOFF_S = (5, 10, 20, 40, 60)
+
+    def __init__(
+        self,
+        runtime_url: str,
+        command: list[str] | None = None,
+        log: Callable[[str], None] = print,
+    ) -> None:
+        self.runtime_url = runtime_url.rstrip("/")
+        self.command = command
+        self.log = log
+        self.process: Any = None
+        self.restarts = 0
+        self.last_error = ""
+        self._stop = threading.Event()
+        self._thread: threading.Thread | None = None
+
+    # ------------------------------------------------------------------ probing
+    def healthy(self, timeout: float = 3.0) -> bool:
+        try:
+            with urllib.request.urlopen(self.runtime_url + "/api/health", timeout=timeout) as resp:
+                data = json.loads(resp.read().decode("utf-8", "replace") or "{}")
+                return bool(data.get("ok"))
+        except Exception:  # noqa: BLE001
+            return False
+
+    def state(self) -> dict[str, Any]:
+        up = self.healthy()
+        return {
+            "up": up,
+            "restarts": self.restarts,
+            "error": "" if up else (self.last_error or "بيحاول يشغّله…"),
+        }
+
+    # ------------------------------------------------------------------ starting
+    def _default_command(self) -> list[str]:
+        port = "8765"
+        if ":" in self.runtime_url.rsplit("/", 1)[-1]:
+            port = self.runtime_url.rsplit(":", 1)[-1].split("/")[0]
+        return [sys.executable, "--runtime", "--port", port]
+
+    def start_once(self) -> bool:
+        if self.command is None:
+            self.command = self._default_command()
+        try:
+            self.process = __import__("subprocess").Popen(  # noqa: S603
+                self.command,
+                stdout=__import__("subprocess").PIPE,
+                stderr=__import__("subprocess").STDOUT,
+                text=True,
+            )
+        except Exception as exc:  # noqa: BLE001
+            self.last_error = f"مش قادر أشغّل الـ runtime: {exc}"
+            return False
+        # wait for it to answer: a cold runtime takes ~30s to open its port
+        for _ in range(30):
+            if self.healthy(timeout=2.0):
+                self.last_error = ""
+                return True
+            time.sleep(2)
+        tail = ""
+        try:
+            if self.process is not None and self.process.stdout is not None:
+                tail = (self.process.stdout.read() or "")[-400:]
+        except Exception:  # noqa: BLE001
+            tail = ""
+        if "provider" in tail.lower() or "api key" in tail.lower() or "model" in tail.lower():
+            self.last_error = "الـ runtime اشتغل بس الموديل مش متظبط: " + tail.strip()[-160:]
+        else:
+            self.last_error = "الـ runtime ما ردّش" + ((": " + tail.strip()[-160:]) if tail else "")
+        return False
+
+    def ensure(self) -> bool:
+        """Bring it up if it is not up. Returns whether it is answering now."""
+        if self.healthy():
+            return True
+        if self.restarts >= self.MAX_RESTARTS:
+            self.last_error = "الـ runtime وقع كتير، وقفت المحاولة. من القائمة: Restart runtime."
+            return False
+        delay = self.BACKOFF_S[min(self.restarts, len(self.BACKOFF_S) - 1)]
+        if self.restarts:
+            self.log(f"runtime down; restart {self.restarts} after {delay}s")
+            time.sleep(delay)
+        self.restarts += 1
+        return self.start_once()
+
+    def watch(self, every_s: float = 10.0) -> None:
+        """The background loop: keep it up while the bridge is running."""
+        while not self._stop.wait(every_s):
+            if self._stop.is_set():
+                return
+            if not self.healthy():
+                self.ensure()
+
+    def start(self) -> None:
+        self.ensure()
+        self._thread = threading.Thread(target=self.watch, daemon=True)
+        self._thread.start()
+
+    def restart(self) -> bool:
+        self.stop_runtime()
+        self.restarts = 0
+        return self.ensure()
+
+    def stop_runtime(self) -> None:
+        if self.process is not None:
+            try:
+                self.process.terminate()
+                self.process.wait(timeout=10)
+            except Exception:  # noqa: BLE001
+                try:
+                    self.process.kill()
+                except Exception:  # noqa: BLE001
+                    pass
+            self.process = None
+
+    def stop(self) -> None:
+        self._stop.set()
+        self.stop_runtime()
 
 
 def pairing_file() -> Path:
@@ -291,10 +445,19 @@ def load_or_create_token(path: Path | None = None) -> str:
 
 
 def main() -> int:
+    if "--runtime" in sys.argv:
+        # The bridge starts the runtime from the same installed executable.
+        argv = [arg for arg in sys.argv[1:] if arg != "--runtime"]
+        from peacock_mythos.cli import app as cli_app
+
+        cli_app(["serve", "--no-qr", *argv])
+        return 0
     token = load_or_create_token()
     port = int(os.environ.get("PEACOCK_BRIDGE_PORT", "49321"))
     runtime = os.environ.get("PEACOCK_RUNTIME_URL", "http://127.0.0.1:8765")
     bridge = BridgeLite(runtime_url=runtime, port=port, token=token)
+    bridge.supervisor = RuntimeSupervisor(runtime, log=print)
+    bridge.supervisor.start()
     bridge.start()
     print("pairing:", bridge.pairing, flush=True)
     bridge.run_with_tray()

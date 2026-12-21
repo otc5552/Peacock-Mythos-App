@@ -1,7 +1,7 @@
 ; Inno Setup: the standalone laptop bridge, and nothing else.
 ; No Codex UI, no Electron shell - a tray icon, a listener, and a Quit.
 #define AppName "Peacock Mythos Bridge"
-#define AppVersion "0.1.0"
+#define AppVersion "0.1.1"
 #define AppPublisher "Peacock Mythos"
 
 [Setup]
