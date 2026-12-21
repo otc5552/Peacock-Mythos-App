@@ -13,8 +13,8 @@ on:
       rag:
         description: "Run with the RAG on or off (on fails until the RAG code is in the repo)"
         type: choice
-        options: [off, on]
-        default: off
+        options: ["off", "on"]
+        default: "off"
       model:
         description: "Model on GitHub Models"
         type: string
