@@ -3,7 +3,7 @@
     <background android:drawable="@color/ic_launcher_background" />
     <foreground>
         <inset
-            android:drawable="@mipmap/ic_launcher_foreground"
+            android:drawable="@drawable/ic_launcher_foreground_nm"
             android:inset="15%" />
     </foreground>
     <!-- T-android-themed-icons: monochrome layer (see day variant). -->

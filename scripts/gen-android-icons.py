@@ -3,7 +3,7 @@
 
 Idempotent; re-run after every upstream pull (CONTRIBUTING.md). Writes:
 
-- drawable/ic_launcher_foreground_nm.xml       the one-stroke N, gradient fill, 108dp canvas
+- drawable/ic_launcher_foreground_nm.xml       (legacy) the one-stroke N, gradient fill
 - drawable/ic_launcher_foreground_nm_dark.xml  the same path, white (the "Dark" icon skin)
 - drawable/ic_launcher_monochrome.xml          the same path, flat (Android 13+ themed icons)
 - drawable/ic_stat_nanomuse.xml                24dp flat mark for notification small icons
@@ -23,6 +23,9 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
+
+# Off by default: the launcher foreground is the peacock art, not the one-stroke N.
+RENDER_LEGACY_N_FOREGROUNDS = False
 BRAND = ROOT / "assets" / "brand"
 RES = ROOT / "android" / "src" / "android" / "app" / "src" / "main" / "res"
 
@@ -215,13 +218,19 @@ def rasters(d: str) -> None:
                 continue
             if (folder / "ic_launcher.png").exists():
                 jobs.append((folder / "ic_launcher.png", tile, round(48 * k)))
-            for fg_name, fill in (
-                ("ic_launcher_foreground.png", "url(#g)"),
-                ("ic_launcher_foreground_light.png", "url(#g)"),
-                ("ic_launcher_foreground_dark.png", "#FFFFFF"),
-            ):
-                if (folder / fg_name).exists():
-                    jobs.append((folder / fg_name, foreground(fill), round(108 * k)))
+            # Peacock Mythos: the adaptive icons now take their foreground from the peacock
+            # PNGs in drawable-nodpi (ic_launcher_foreground_nm[_dark].png). The old
+            # per-density N foregrounds are gone on purpose: while the -night copies pointed
+            # at them, a phone in dark mode showed the upstream nanoMuse mark instead of the
+            # peacock. Do not render them again.
+            if RENDER_LEGACY_N_FOREGROUNDS:
+                for fg_name, fill in (
+                    ("ic_launcher_foreground.png", "url(#g)"),
+                    ("ic_launcher_foreground_light.png", "url(#g)"),
+                    ("ic_launcher_foreground_dark.png", "#FFFFFF"),
+                ):
+                    if (folder / fg_name).exists():
+                        jobs.append((folder / fg_name, foreground(fill), round(108 * k)))
     with sync_playwright() as p:
         browser = p.chromium.launch()
         page = browser.new_page()
