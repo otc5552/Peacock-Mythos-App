@@ -86,7 +86,21 @@ object GeminiModelsApi {
                         }
                     } == true
                 if (supportsGen) {
-                    result.add(LLMModel(name, displayName, "Google"))
+                    // Peacock Mythos: Gemini's own model list publishes the window, so the budget
+                    // and the trim use the truth for this model instead of a guess from its name.
+                    // inputTokenLimit is the whole context; outputTokenLimit is what a reply may
+                    // use, and it is the figure the request's output reserve is computed from.
+                    val inputLimit = obj.optInt("inputTokenLimit", 0).takeIf { it > 0 }
+                    val outputLimit = obj.optInt("outputTokenLimit", 0).takeIf { it > 0 }
+                    result.add(
+                        LLMModel(
+                            id = name,
+                            displayName = displayName,
+                            provider = "Google",
+                            contextWindow = inputLimit,
+                            maxOutputTokens = outputLimit,
+                        ),
+                    )
                 }
             }
             if (result.isEmpty()) return@withContext LLMModel.allGemini
