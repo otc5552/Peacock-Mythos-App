@@ -241,7 +241,7 @@ class SettingsTool(BaseTool):
         door = f": {link}" if link else ""
         where = f"من الإعدادات ← {name}" if link else "من إعدادات المستودع على GitHub"
         return (
-            f"'{key}' is not mine to change: {reason}. غيّرها بنفسك {where}{door} — "
+            f"'{key}' is not mine to change: {reason}. غيّرها بنفسك {where}{door}. "
             "ومفيش أي حاجة اتغيرت."
         )
 
