@@ -1705,10 +1705,15 @@ class ChatViewModel(
             }?.model ?: provider.model
         } else provider.model
 
+    // Peacock Mythos: a window a server named in its own refusal. It outranks the seed for this
+    // session, because it is the only number that came from the machine that refused the request.
+    @Volatile
+    private var learnedContextWindow: Int? = null
+
     private fun effectiveContextWindowTokens(provider: LLMProvider? = currentProvider): Int? {
         val config = providerRepository.config.value
         val liveModel = provider?.let { nmResolvedModel(it) } ?: currentModel ?: return null
-        val window = liveModel.contextWindowTokens
+        val window = minOf(liveModel.contextWindowTokens, learnedContextWindow ?: Int.MAX_VALUE)
         val groupLimit = _selectedGroupId.value
             ?.let { gid -> config.modelGroups.find { it.id == gid }?.contextLimitTokens }
             ?.takeIf { it > 0 }
@@ -8663,6 +8668,11 @@ class ChatViewModel(
                     var recoveredContext = false
                     if (!contextOverflowRetried && isContextTooLargeError(actual)) {
                         contextOverflowRetried = true
+                        val named = io.github.peacockmythos.chat.ContextErrors.windowFrom(actual.message)
+                        if (named != null) {
+                            learnedContextWindow = named
+                            Log.w(TAG, "📏 Server named its window: $named tokens (was ${effectiveContextWindowTokens()}); retrying inside it")
+                        }
                         val before = measureRawTokens()
                         prepareContext(force = true)
                         recoveredContext = measureRawTokens() < before

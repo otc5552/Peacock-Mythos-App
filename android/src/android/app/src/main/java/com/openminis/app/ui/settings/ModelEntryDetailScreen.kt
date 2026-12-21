@@ -194,6 +194,32 @@ fun ModelEntryDetailScreen(
                     singleLine = true,
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
                 )
+                // Peacock Mythos: say out loud when this number is a guess. A server that reports
+                // its window (llama.cpp /props, Ollama /api/ps or /api/show) makes it a fact; when
+                // none of them answered, the field is the app's guess and the screen should not
+                // present it as the model's real limit.
+                val localBase = instance?.effectiveBaseURL
+                val probeAnswered = localBase != null &&
+                    com.openminis.app.provider.LocalContextProbe.answeredFor(localBase)
+                if (probeAnswered && baseModel.contextWindow != null) {
+                    Spacer(Modifier.height(6.dp))
+                    Text(
+                        text = "مكتشفة من السيرفر نفسه: ${baseModel.contextWindow} توكن. " +
+                            "دي النافذة اللي الموديل شغال بيها فعلاً، والتطبيق بيحسب الميزانية عليها.",
+                        fontSize = 12.sp,
+                        lineHeight = 17.sp,
+                        color = MaterialTheme.colorScheme.primary,
+                    )
+                } else if (localBase != null && !probeAnswered) {
+                    Spacer(Modifier.height(6.dp))
+                    Text(
+                        text = "غير مؤكد: السيرفر ما قالش النافذة الحقيقية. الرقم اللي تحت تخمين من التطبيق، " +
+                            "ولو السيرفر رفض الطلب، التطبيق هياخد الرقم من رسالة الرفض ويحاول تاني مرة واحدة.",
+                        fontSize = 12.sp,
+                        lineHeight = 17.sp,
+                        color = MaterialTheme.colorScheme.tertiary,
+                    )
+                }
                 // Peacock Mythos: the number has to be the window the model is actually running
                 // with. Too big and the server refuses the request; too small and it forgets sooner
                 // than it has to. On a laptop, a bigger window is paid for in RAM.

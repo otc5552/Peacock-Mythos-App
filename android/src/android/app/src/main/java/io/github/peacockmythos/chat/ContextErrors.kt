@@ -32,6 +32,28 @@ object ContextErrors {
         (PARAMETER_NAMES.any(text::contains) && VALUE_REJECTIONS.any(text::contains))
 
     private fun normalize(detail: String?): String = detail.orEmpty().lowercase(Locale.ROOT)
+
+    /**
+     * Peacock Mythos: a length refusal usually names the real window ("...exceeds the 16384-token
+     * context window", "maximum context length is 16384"). When it does, that number is the truth
+     * about the server in front of us, and the next attempt should fit it instead of guessing.
+     */
+    fun windowFrom(detail: String?): Int? {
+        val text = normalize(detail)
+        if (text.isEmpty()) return null
+        for (pattern in WINDOW_PATTERNS) {
+            val match = pattern.find(text) ?: continue
+            val n = match.groupValues.getOrNull(1)?.replace(",", "")?.toIntOrNull() ?: continue
+            if (n in 256..4_000_000) return n
+        }
+        return null
+    }
+
+    private val WINDOW_PATTERNS = listOf(
+        Regex("exceeds the (\\d[\\d,]*)-token"),
+        Regex("maximum context length is (\\d[\\d,]*)"),
+        Regex("context (?:window|length|limit)[^0-9]{0,24}(\\d[\\d,]{2,})"),
+    )
         .replace(Regex("\\s+"), " ")
 
     private val OVERFLOW_MARKERS = listOf(

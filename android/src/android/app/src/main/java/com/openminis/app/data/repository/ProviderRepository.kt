@@ -2233,6 +2233,25 @@ class ProviderRepository(private val context: Context) {
     }
 
 
+    /** True for an address on the user's own machine or network, where the server is the truth. */
+    private fun isLocalEndpoint(url: String): Boolean {
+        val host = runCatching { java.net.URI(url).host ?: "" }.getOrNull()?.lowercase() ?: return false
+        if (host.isEmpty()) return false
+        if (host == "localhost" || host == "127.0.0.1" || host == "::1") return true
+        if (!host.contains('.')) return true
+        if (host.endsWith(".local") || host.endsWith(".internal") || host.endsWith(".home.arpa")) return true
+        val parts = host.split('.').mapNotNull { it.toIntOrNull() }
+        if (parts.size == 4) {
+            val (a, b) = parts
+            if (a == 10) return true
+            if (a == 192 && b == 168) return true
+            if (a == 172 && b in 16..31) return true
+            // Tailscale hands out 100.64.0.0/10
+            if (a == 100 && b in 64..127) return true
+        }
+        return false
+    }
+
     suspend fun refreshModels(instance: ProviderInstance) {
         // [T-android-refresh-models-empty-key] usableApiKey, NOT loadApiKey.
         //
@@ -2387,7 +2406,27 @@ class ProviderRepository(private val context: Context) {
 
             // Step 2: If API returned results, use them
             if (models.isNotEmpty()) {
-                replaceEntries(instance.id, models)
+                // Peacock Mythos: a model on the user's own machine runs with a window its server
+                // chose, and that is the truth - not the seed, not a guess from the id. Ask it.
+                val base = baseURL ?: instance.effectiveBaseURL
+                val probed = if (base != null && isLocalEndpoint(base)) {
+                    com.openminis.app.provider.LocalContextProbe.probe(
+                        base,
+                        models.firstOrNull()?.id,
+                    )
+                } else {
+                    null
+                }
+                android.util.Log.i(
+                    "ProviderRepo",
+                    "refreshModels: local window probe=" + (probed ?: "no answer"),
+                )
+                val resolved = if (probed != null) {
+                    models.map { it.copy(contextWindow = probed) }
+                } else {
+                    models
+                }
+                replaceEntries(instance.id, resolved)
                 return
             }
         }
