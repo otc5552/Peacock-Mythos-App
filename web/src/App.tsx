@@ -106,7 +106,10 @@ export default function App() {
   // The account comes first when nothing else could answer: this runtime asks for one
   // (cloud.required), none is signed in, no model of one's own is ready, and the person has not
   // stepped past the door for a key of their own. The sign-in stays an invitation under Connections.
-  if (signInDoorNeeded(state.hub, state.settings, state.signInSkipped)) {
+  // The sign-in never opens the app. It is a door inside the setup (a key of one's own first)
+  // and an invitation under Connections; someone who stepped past the setup for a key of their
+  // own is not asked for an account again.
+  if (signInDoorNeeded(state.hub, state.settings, state.signInSkipped || state.onboardingDismissed)) {
     return <SignInGate />;
   }
   // First run: the server has not seen setup finish and nothing has been said yet.

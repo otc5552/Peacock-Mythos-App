@@ -112,9 +112,8 @@ fun AllowanceWaysCard(
         }
     }
     var starred by remember { mutableStateOf(io.github.peacockmythos.community.StarPrompt.starred(context)) }
-    val link = info.inviteUrl.ifBlank { account?.inviteUrl.orEmpty() }.ifBlank {
-        "https://nanomuse.cn/web/?invite=" + account?.inviteCode.orEmpty()
-    }
+    // a link the relay did not send is not made up here: no link, no invitation card
+    val link = info.inviteUrl.ifBlank { account?.inviteUrl.orEmpty() }
     // the ways as the relay lists them (`guidance`, contract C11) first — the one sent with the
     // refusal, else the one kept from /v1/me — and the bundled catalogue only when it sent none
     val mainland = remember { Region.mainland(context) }
@@ -244,23 +243,25 @@ fun AllowanceWaysCard(
                 }
             }
 
-            // ⑤ an invitation: both sides gain
-            Way(Icons.Outlined.PersonAdd, Color(0xFF7C5CFF), stringResource(R.string.nm_ways_invite_title, money(inviteBonus), money(inviteeBonus)), null) {
-                TextButton(onClick = {
-                    val text = context.getString(R.string.nm_cloud_invite_share_text, account?.inviteCode.orEmpty(), link)
-                    val send = Intent(Intent.ACTION_SEND).apply { type = "text/plain"; putExtra(Intent.EXTRA_TEXT, text) }
-                    runCatching {
-                        context.startActivity(Intent.createChooser(send, context.getString(R.string.nm_cloud_invite_share)).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+            if (link.isNotBlank()) {
+                // ⑤ an invitation: both sides gain
+                Way(Icons.Outlined.PersonAdd, Color(0xFF7C5CFF), stringResource(R.string.nm_ways_invite_title, money(inviteBonus), money(inviteeBonus)), null) {
+                    TextButton(onClick = {
+                        val text = context.getString(R.string.nm_cloud_invite_share_text, account?.inviteCode.orEmpty(), link)
+                        val send = Intent(Intent.ACTION_SEND).apply { type = "text/plain"; putExtra(Intent.EXTRA_TEXT, text) }
+                        runCatching {
+                            context.startActivity(Intent.createChooser(send, context.getString(R.string.nm_cloud_invite_share)).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+                        }
+                    }) {
+                        Icon(Icons.Outlined.Share, contentDescription = null, modifier = Modifier.size(15.dp), tint = MuseTones.action)
+                        Spacer(Modifier.width(5.dp))
+                        Text(stringResource(R.string.nm_ways_invite_share), fontSize = 13.sp, color = MuseTones.action)
                     }
-                }) {
-                    Icon(Icons.Outlined.Share, contentDescription = null, modifier = Modifier.size(15.dp), tint = MuseTones.action)
-                    Spacer(Modifier.width(5.dp))
-                    Text(stringResource(R.string.nm_ways_invite_share), fontSize = 13.sp, color = MuseTones.action)
-                }
-                TextButton(onClick = { clipboard.setPlainText("Peacock Mythos", link); copied = true }) {
-                    Icon(Icons.Outlined.ContentCopy, contentDescription = null, modifier = Modifier.size(15.dp), tint = MuseTones.action)
-                    Spacer(Modifier.width(5.dp))
-                    Text(stringResource(if (copied) R.string.nm_cloud_invite_copied else R.string.nm_ways_invite_copy), fontSize = 13.sp, color = MuseTones.action)
+                    TextButton(onClick = { clipboard.setPlainText("Peacock Mythos", link); copied = true }) {
+                        Icon(Icons.Outlined.ContentCopy, contentDescription = null, modifier = Modifier.size(15.dp), tint = MuseTones.action)
+                        Spacer(Modifier.width(5.dp))
+                        Text(stringResource(if (copied) R.string.nm_cloud_invite_copied else R.string.nm_ways_invite_copy), fontSize = 13.sp, color = MuseTones.action)
+                    }
                 }
             }
 

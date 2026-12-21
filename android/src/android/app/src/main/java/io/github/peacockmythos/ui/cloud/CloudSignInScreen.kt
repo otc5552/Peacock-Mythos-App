@@ -92,9 +92,6 @@ fun CloudSignInScreen(
     var identifier by remember { mutableStateOf("") }
     var code by remember { mutableStateOf("") }
     var codeSent by remember { mutableStateOf(false) }
-    // A friend's invite code: counts for a new account only, so it sits behind a small link.
-    var invite by remember { mutableStateOf("") }
-    var inviteOpen by remember { mutableStateOf(false) }
     var sending by remember { mutableStateOf(false) }
     var verifying by remember { mutableStateOf(false) }
     var byPassword by remember { mutableStateOf(false) }
@@ -141,7 +138,7 @@ fun CloudSignInScreen(
         verifying = true
         scope.launch {
             try {
-                NanoMuseCloud.verify(context, identifier, code, invite)
+                NanoMuseCloud.verify(context, identifier, code, "")
                 onSignedIn()
             } catch (e: CancellationException) {
                 throw e
@@ -357,31 +354,6 @@ fun CloudSignInScreen(
                             fontSize = 14.sp,
                         )
                     }
-                }
-            }
-
-            if (!byPassword) {
-                Spacer(Modifier.height(6.dp))
-                if (!inviteOpen) {
-                    TextButton(onClick = { inviteOpen = true }, modifier = Modifier.align(Alignment.End)) {
-                        Text(stringResource(R.string.nm_cloud_invite_have), color = MuseTones.action, fontSize = 13.sp)
-                    }
-                } else {
-                    OutlinedTextField(
-                        value = invite,
-                        onValueChange = { v -> invite = v.uppercase().filter { it.isLetterOrDigit() }.take(8) },
-                        label = { Text(stringResource(R.string.nm_cloud_invite_field)) },
-                        singleLine = true,
-                        enabled = !verifying,
-                        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Ascii, imeAction = ImeAction.Done),
-                        shape = RoundedCornerShape(14.dp),
-                        colors = OutlinedTextFieldDefaults.colors(
-                            focusedBorderColor = MuseTones.action,
-                            cursorColor = MuseTones.action,
-                            focusedLabelColor = MuseTones.action,
-                        ),
-                        modifier = Modifier.fillMaxWidth(),
-                    )
                 }
             }
 

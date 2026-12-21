@@ -110,7 +110,7 @@ export function ChannelsScreen() {
     <div className="flex h-full flex-col">
       <PageBar
         title={t("Chat apps")}
-        description={t("Talk to your Muse from the chat apps you already use. Nothing needs a public address: each app keeps a long connection open.")}
+        description={t("Talk to your agent from the chat apps you already use. Nothing needs a public address: each app keeps a long connection open.")}
       />
       <div className="flex-1 overflow-y-auto pb-8">
         {view === null && loadError && <LoadError message={loadError} onRetry={() => void reload()} />}
@@ -152,7 +152,7 @@ function PendingRow({ p, label, onApprove, onDeny }: { p: PendingPairing; label:
   return (
     <div className="flex items-center gap-3 px-4 py-3">
       <div className="min-w-0 flex-1">
-        <p className="truncate text-[15px]">{t("{name} wrote to the bot. Approve to let them talk to your Muse.", { name: `${who} · ${label}` })}</p>
+        <p className="truncate text-[15px]">{t("{name} wrote to the bot. Approve to let them talk to your agent.", { name: `${who} · ${label}` })}</p>
         <p className="text-[13px] text-muted">{t("Code {code}", { code: p.code })}</p>
       </div>
       <button type="button" className={cx(primaryBtn, "px-3 py-2")} onClick={onApprove} aria-label={t("Approve")}>
@@ -435,7 +435,7 @@ function ChannelCard({
       </MuseCard>
       {(open || c.enabled) && c.paired.length > 0 && (
         <MuseCaption>
-          {t("Chats with “deliver here” on also get what the Muse does on its own: check-ins, reminders, the results of background work, and the questions it needs answered.")}
+          {t("Chats with “deliver here” on also get what your agent does on its own: check-ins, reminders, the results of background work, and the questions it needs answered.")}
         </MuseCaption>
       )}
     </>

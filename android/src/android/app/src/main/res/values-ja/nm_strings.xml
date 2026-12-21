@@ -7,7 +7,6 @@
     <string name="nm_about_upstream">OpenMinis 1.13 をベースにしています</string>
     <string name="nm_about_upstream_detail">GPL-3.0 · 2026-09-24 以降に改変 · ソースは GitHub にあります</string>
     <string name="nm_about_trademark">Meta とは関係ありません</string>
-    <string name="nm_about_trademark_detail">Muse は Meta Platforms, Inc. の商標です。Peacock Mythos は独立した自由ソフトウェアのプロジェクトです。</string>
 
     <!-- Chat header -->
     <string name="nm_avatar_content_description">あなたのエージェントです。タップして名前、アイコン、スタイルを変更できます。</string>
@@ -414,7 +413,6 @@
     <string name="nm_version_failed">確認できませんでした。タップして再試行</string>
     <string name="nm_appearance_section_home">ホーム</string>
     <string name="nm_appearance_header_model_title">名前の下にモデルを表示</string>
-    <string name="nm_appearance_header_model_footer">Muse は名前だけを表示します。これをオンにすると、その下にモデルグループと「プロバイダ · モデル」が表示され、タップして切り替えられます。オフのときは、モデルは ••• → モデルと設定にあります。</string>
     <string name="nm_appearance_section_chat">会話</string>
     <string name="nm_appearance_steps_title">エージェントのステップを表示</string>
     <string name="nm_appearance_steps_footer">オフのときは、チャットには返信だけが残り、顔の下の一行がエージェントの今の作業を示します。オンのときは、すべてのステップがチャットに表示されます：使った各ツール、推論、そして入力欄の上にステップの詳細を開くバーが出ます。</string>
@@ -434,7 +432,6 @@
     <string name="nm_avatar_size_large">大</string>
     <string name="nm_avatar_size_extra_large">特大</string>
     <string name="nm_avatar_size_hidden">非表示</string>
-    <string name="nm_avatar_style_muse">3D トイ（Muse）</string>
 
     <!-- The agent's page -->
     <string name="nm_profile_online">オンライン</string>
@@ -485,7 +482,6 @@
     <string name="nm_avatar_share_subtitle">カードを選んでください。システムの共有シートから送られます。</string>
     <string name="nm_avatar_share_system">共有</string>
     <string name="nm_avatar_share_bubble">こんにちは、%1$s です。パーソナル AI エージェントです。Peacock Mythos をどうぞ：オープンソースで、スマートフォンの上で動きます。</string>
-    <string name="nm_avatar_share_tagline">あなたのパーソナル AI エージェント、オープンソース · github.com/nano-muse/nanoMuse</string>
 
     <!-- 0.1.10 · Motion -->
     <string name="nm_media_title">画像・動画モデル</string>
@@ -679,7 +675,6 @@
     <!-- Peacock Mythos: the first-run pages -->
     <string name="nm_welcome_tagline">あなたのすべてのデバイスのための、オープンソースのパーソナルエージェント。</string>
     <string name="nm_welcome_email">サインイン（無料）</string>
-    <string name="nm_welcome_fine_print">1 つのアカウントでデバイスがつながり、無料のモデル利用も付いてきます。料金はかかりません。自分の API キーはすぐあとで追加できます。</string>
     <string name="nm_setup_source_title">どのモデルが答えますか？</string>
     <string name="nm_setup_source_sub">アカウントにはすでにモデルが付いています。自分の API キーも追加でき、いつでも切り替えられます。</string>
     <string name="nm_setup_source_cloud">Peacock Mythos Cloud のモデルを使う</string>
@@ -709,7 +704,6 @@
     <string name="nm_cloud_mode_password">パスワードで</string>
     <string name="nm_cloud_password">パスワード</string>
     <string name="nm_cloud_forgot_password">パスワードを忘れた場合はコードでサインイン</string>
-    <string name="nm_cloud_identifier">中国本土の電話番号またはメールアドレス</string>
     <string name="nm_cloud_identifier_hint">you@example.com</string>
     <string name="nm_cloud_code">コード</string>
     <string name="nm_cloud_send_code">コードを送信</string>
@@ -734,7 +728,6 @@
     <string name="nm_cloud_server_change_confirm">この端末のキーは今のサーバーのものです。まずここでサインアウトし、サインイン画面から別のサーバーにサインインしてください。</string>
 
     <!-- Text-message codes: said on the sign-in screen before asking, and for the relay's phone_region answer -->
-    <string name="nm_cloud_sms_region">SMS の確認コードは中国本土の電話番号にしか届きません。代わりにメールアドレスを使ってください。</string>
     <string name="nm_cloud_fine_print">リレーが保持するのはアカウント ID、マスクした識別子、利用回数、そしてエージェントの名前と見た目です。ほかに何を保持し、何をオフにできるかはプライバシーポリシーにあります。</string>
     <string name="nm_cloud_not_signed_in">サインインしていません</string>
     <string name="nm_cloud_not_signed_in_sub">電話番号かメールアドレスでサインインすると無料枠が使えます。自分のプロバイダはそのまま残ります。</string>
@@ -767,9 +760,6 @@
     <string name="nm_cloud_err_account_deleted">このアカウントは削除されました。もう一度サインインすると新しいアカウントが作られます。</string>
     <string name="nm_cloud_err_out_of_tokens">無料枠を使い切りました。</string>
     <string name="nm_cloud_err_daily_cap">今日のトークン枠を使い切りました。明日戻ります。</string>
-    <string name="nm_cloud_err_allowance">無料枠を使い切りました。友だちを招待する（お互いに +¥%1$s）か、設定 → プロバイダで自分のキーを追加してください。Alibaba Cloud 百煉が手早い方法です。</string>
-    <string name="nm_cloud_err_allowance_abroad">無料枠を使い切りました。友だちを招待する（お互いに +¥%1$s）か、設定 → プロバイダで自分のキーを追加してください。OpenRouter が手早い方法です: 1 つのアカウント、1 つのキー、従量課金。</string>
-    <string name="nm_cloud_warn_line">無料枠が残りわずかです: ¥%2$s 中 ¥%1$s が残っています。友だちを招待する（お互いに +¥%3$s）か、自分のキーを追加してください、どちらもアカウントにあります。</string>
     <string name="nm_cloud_err_rate_limited">一度に多くのリクエストが集中しています。少しお待ちください。</string>
     <string name="nm_cloud_err_unreachable">Peacock Mythos Cloud に接続できません。接続を確認してください。</string>
     <string name="nm_cloud_err_generic">問題が起きました。</string>
@@ -822,7 +812,6 @@
     <string name="nm_face_cost_what_clips">新しい顔は画像 %1$d 枚と短いクリップ %2$d 本です</string>
     <string name="nm_face_cost_about">%1$s：無料枠から約 ¥%2$s を使います。</string>
     <string name="nm_face_cost_left">無料枠の残りは ¥%1$s です。</string>
-    <string name="nm_face_cost_short">残りを超えています。友だちを招待する（お互いに +¥%1$s）か、設定 → プロバイダで自分のキーを追加してください。</string>
     <string name="nm_face_cost_unknown">%1$s。今日の無料枠を今は確認できませんでした。</string>
     <string name="nm_face_cost_go">描く</string>
     <string name="nm_face_cost_anyway">それでも試す</string>
@@ -848,7 +837,6 @@
     <string name="nm_ways_sub">続ける方法は 2 つ。どちらでもサインインとデバイスはそのまま使えます。</string>
     <string name="nm_ways_key_title">自分のモデルキーを使う</string>
     <string name="nm_ways_key_guide">手順ガイド</string>
-    <string name="nm_ways_region_cn">まず Alibaba Cloud 百煉（Bailian）：1 つのキーでチャット、画面、画像、クリップをカバーし、中国本土のアカウントを登録できます。下の各プロバイダには対応範囲が書いてあります。</string>
     <string name="nm_ways_region_global">まず OpenRouter か OpenAI：1 つのキーでほとんどのモデルが使え、従量課金です。下の各プロバイダには対応範囲が書いてあります。</string>
     <string name="nm_ways_add">追加</string>
     <string name="nm_ways_add_named">%1$s を追加</string>
@@ -969,7 +957,6 @@
     <string name="nm_cloud_allowance_used">使用 ¥%1$s · $%2$s</string>
     <string name="nm_cloud_allowance_of">/ ¥%1$s · $%2$s、期限なし</string>
     <string name="nm_cloud_allowance_left">残り ¥%1$s · $%2$s</string>
-    <string name="nm_cloud_allowance_why">最初に ¥%1$s、招待した友だち 1 人ごとに +¥%2$s、相手にも +¥%2$s。その後は自分のキーでモデルを使い続けます。</string>
     <string name="nm_cloud_tokens_line">累計 %1$s トークン · 今日 %2$s</string>
     <string name="nm_cloud_notice_title">無料、オープンソース、非営利</string>
     <string name="nm_cloud_notice_closing">バグを見つけた、機能がほしい、パッチがある？GitHub のリポジトリへどうぞ。</string>
@@ -1162,9 +1149,7 @@
     <string name="nm_models_hands_title">画面の操作</string>
     <string name="nm_models_hands_sub">画面を見てあなたの代わりに操作します。画像を見られるモデルが必要です。</string>
     <string name="nm_models_image_title">画像の生成</string>
-    <string name="nm_models_image_sub">ミューズの肖像と、あなたが頼んだ画像。</string>
     <string name="nm_models_video_title">動画の生成</string>
-    <string name="nm_models_video_sub">ミューズの短い動画。</string>
     <string name="nm_models_chat_applies">メインチャットと新しいチャットに適用されます。サイドチャットは各自のモデルを保ちます。</string>
     <string name="nm_models_media_more">画像と動画のその他のオプション</string>
     <string name="nm_models_media_more_sub">モデル名を入力する、各モデルがないと何が止まるかを見る、キーで使える動画モデルを再確認する。</string>
@@ -1174,7 +1159,6 @@
     <string name="nm_models_cloud_off_refused">先に自分のプロバイダーを追加してください。Peacock Mythos Cloud をオフにすると、ほかに答えられるものがありません。</string>
     <string name="nm_chat_no_model">いま答えられるモデルがありません。設定 › モデルで一つ選んでください。</string>
     <string name="nm_cloud_provider_no_delete">このプロバイダーは Peacock Mythos Cloud のアカウントそのものです。モデルを使わないようにするには上のスイッチをオフにし、サインアウトするには「設定 › Peacock Mythos Cloud」を開いてください。</string>
-    <string name="nm_welcome_own_key">自分の API キーを使う</string>
     <string name="nm_useit_title">何に使うか</string>
     <string name="nm_useit_body_signed_out">このキーに任せることを選んでください。</string>
     <string name="nm_useit_use">使う</string>

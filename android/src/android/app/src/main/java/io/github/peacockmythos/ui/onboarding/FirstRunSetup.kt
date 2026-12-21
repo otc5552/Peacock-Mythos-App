@@ -252,8 +252,9 @@ fun FirstRunSetupScreen(
 // ── the pages ──────────────────────────────────────────────────────────────
 
 /**
- * The first page: the app's icon, one line on what it is, the notice, and two doors: the
- * account, or a key of one's own (the provider screen; the sign-in can come later).
+ * The first page: the app's icon, one line on what it is, the notice, and two doors: a key of
+ * one's own first (the provider screen), the account under it (sync, the devices, a small
+ * allowance) — the sign-in can come later.
  */
 @Composable
 private fun WelcomePage(onSignIn: () -> Unit, onOwnKey: () -> Unit) {
@@ -262,10 +263,11 @@ private fun WelcomePage(onSignIn: () -> Unit, onOwnKey: () -> Unit) {
         hero = { io.github.peacockmythos.ui.muse.NmBrandMark(size = 104.dp) }, // the face comes with the conversation, on the last page
         title = stringResource(R.string.nm_setup_title),
         subtitle = stringResource(R.string.nm_welcome_tagline),
-        primaryLabel = stringResource(R.string.nm_welcome_email),
-        onPrimary = onSignIn,
-        secondaryLabel = stringResource(R.string.nm_welcome_own_key),
-        onSecondary = onOwnKey,
+        // a key of one's own is the first door; the account is offered under it, never in front
+        primaryLabel = stringResource(R.string.nm_welcome_own_key),
+        onPrimary = onOwnKey,
+        secondaryLabel = stringResource(R.string.nm_welcome_email),
+        onSecondary = onSignIn,
         finePrint = stringResource(R.string.nm_welcome_fine_print),
         onLearnMore = { runCatching { context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(PRIVACY_URL))) } },
     ) {

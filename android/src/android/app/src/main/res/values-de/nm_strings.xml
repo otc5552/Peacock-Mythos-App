@@ -7,7 +7,6 @@
     <string name="nm_about_upstream">Basiert auf OpenMinis 1.13</string>
     <string name="nm_about_upstream_detail">GPL-3.0 · geändert seit 2026-09-24 · Quellcode auf GitHub</string>
     <string name="nm_about_trademark">Nicht mit Meta verbunden</string>
-    <string name="nm_about_trademark_detail">Muse ist eine Marke von Meta Platforms, Inc. Peacock Mythos ist ein unabhängiges Freie-Software-Projekt.</string>
 
     <!-- Chat header -->
     <string name="nm_avatar_content_description">Dein Agent. Tippe, um Name, Bild oder Stil zu ändern.</string>
@@ -417,7 +416,6 @@
     <string name="nm_version_failed">Prüfung fehlgeschlagen, tippen zum Wiederholen</string>
     <string name="nm_appearance_section_home">Start</string>
     <string name="nm_appearance_header_model_title">Modell unter dem Namen zeigen</string>
-    <string name="nm_appearance_header_model_footer">Muse zeigt nur den Namen. Schalte das ein, um darunter Modellgruppe und Anbieter · Modell zu sehen; tippe darauf, um zu wechseln. Aus: Das Modell steht unter ••• → Modell und in den Einstellungen.</string>
     <string name="nm_appearance_section_chat">Gespräch</string>
     <string name="nm_appearance_steps_title">Schritte des Agenten zeigen</string>
     <string name="nm_appearance_steps_footer">Aus: Der Chat behält nur die Antworten, und die Zeile unter dem Gesicht sagt, was der Agent gerade tut. An: Jeder Schritt erscheint im Chat: jedes Werkzeug, seine Überlegungen und eine Leiste über dem Eingabefeld, die die Details des Schritts öffnet.</string>
@@ -437,7 +435,6 @@
     <string name="nm_avatar_size_large">Groß</string>
     <string name="nm_avatar_size_extra_large">Sehr groß</string>
     <string name="nm_avatar_size_hidden">Ausgeblendet</string>
-    <string name="nm_avatar_style_muse">3D-Spielzeug (Muse)</string>
 
     <!-- The agent's page -->
     <string name="nm_profile_online">online</string>
@@ -488,7 +485,6 @@
     <string name="nm_avatar_share_subtitle">Wähle eine Karte. Sie geht über das Teilen-Menü des Systems hinaus.</string>
     <string name="nm_avatar_share_system">Teilen</string>
     <string name="nm_avatar_share_bubble">Hallo, ich bin %1$s, ein persönlicher KI-Agent. Das ist Peacock Mythos: quelloffen, läuft auf deinem Telefon.</string>
-    <string name="nm_avatar_share_tagline">Dein persönlicher KI-Agent, quelloffen · github.com/nano-muse/nanoMuse</string>
 
     <!-- 0.1.10 · Motion -->
     <string name="nm_media_title">Bild- und Videomodelle</string>
@@ -682,7 +678,6 @@
     <!-- Peacock Mythos: the first-run pages -->
     <string name="nm_welcome_tagline">Ein quelloffener persönlicher Agent für jedes Gerät, das dir gehört.</string>
     <string name="nm_welcome_email">Anmelden (kostenlos)</string>
-    <string name="nm_welcome_fine_print">Ein Konto hält deine Geräte zusammen und trägt die kostenlose Modellnutzung; nichts wird berechnet. Dein eigener API-Schlüssel kann gleich danach dazu.</string>
     <string name="nm_setup_source_title">Welches Modell antwortet?</string>
     <string name="nm_setup_source_sub">Dein Konto bringt schon eins mit. Du kannst zusätzlich deinen eigenen API-Schlüssel hinzufügen und jederzeit wechseln.</string>
     <string name="nm_setup_source_cloud">Das Modell von Peacock Mythos Cloud verwenden</string>
@@ -712,7 +707,6 @@
     <string name="nm_cloud_mode_password">Mit einem Passwort</string>
     <string name="nm_cloud_password">Passwort</string>
     <string name="nm_cloud_forgot_password">Passwort vergessen? Mit einem Code anmelden</string>
-    <string name="nm_cloud_identifier">Telefonnummer aus Festlandchina oder E-Mail</string>
     <string name="nm_cloud_identifier_hint">du@example.com</string>
     <string name="nm_cloud_code">Code</string>
     <string name="nm_cloud_send_code">Code senden</string>
@@ -737,7 +731,6 @@
     <string name="nm_cloud_server_change_confirm">Der Schlüssel dieses Telefons gehört zum aktuellen Server. Melde dich hier zuerst ab und dann auf der Anmeldeseite beim anderen Server an.</string>
 
     <!-- Text-message codes: said on the sign-in screen before asking, and for the relay's phone_region answer -->
-    <string name="nm_cloud_sms_region">SMS-Codes erreichen nur Nummern aus Festlandchina. Verwende stattdessen eine E-Mail-Adresse.</string>
     <string name="nm_cloud_fine_print">Das Relay behält eine Konto-ID, eine maskierte Kennung, Nutzungszahlen sowie Name und Aussehen deines Agenten; was sonst noch, und was du abschalten kannst, steht in der Datenschutzerklärung.</string>
     <string name="nm_cloud_not_signed_in">Nicht angemeldet</string>
     <string name="nm_cloud_not_signed_in_sub">Melde dich mit einer Telefonnummer oder E-Mail an und erhalte ein kostenloses Guthaben. Deine eigenen Anbieter bleiben, wie sie sind.</string>
@@ -770,9 +763,6 @@
     <string name="nm_cloud_err_account_deleted">Dieses Konto wurde gelöscht. Melde dich erneut an, um ein neues zu beginnen.</string>
     <string name="nm_cloud_err_out_of_tokens">Das Guthaben ist aufgebraucht.</string>
     <string name="nm_cloud_err_daily_cap">Das Token-Kontingent für heute ist aufgebraucht; morgen gibt es wieder welches.</string>
-    <string name="nm_cloud_err_allowance">Das kostenlose Guthaben ist aufgebraucht. Lade jemanden ein (+¥%1$s für euch beide) oder füge unter Einstellungen → Anbieter deinen eigenen Schlüssel hinzu; Alibaba Cloud Bailian geht am schnellsten.</string>
-    <string name="nm_cloud_err_allowance_abroad">Das kostenlose Guthaben ist aufgebraucht. Lade jemanden ein (+¥%1$s für euch beide) oder füge unter Einstellungen → Anbieter deinen eigenen Schlüssel hinzu; OpenRouter geht am schnellsten: ein Konto, ein Schlüssel, Bezahlung nach Verbrauch.</string>
-    <string name="nm_cloud_warn_line">Das kostenlose Guthaben ist fast aufgebraucht: ¥%1$s von ¥%2$s übrig. Lade jemanden ein (+¥%3$s für euch beide) oder füge deinen eigenen Schlüssel hinzu, beides unter Konto.</string>
     <string name="nm_cloud_err_rate_limited">Zu viele Anfragen auf einmal. Einen Moment bitte.</string>
     <string name="nm_cloud_err_unreachable">Peacock Mythos Cloud ist nicht erreichbar. Prüfe die Verbindung.</string>
     <string name="nm_cloud_err_generic">Etwas ist schiefgegangen.</string>
@@ -825,7 +815,6 @@
     <string name="nm_face_cost_what_clips">Ein neues Gesicht sind %1$d Bilder und %2$d kurze Clips</string>
     <string name="nm_face_cost_about">%1$s: etwa ¥%2$s von deinem Guthaben.</string>
     <string name="nm_face_cost_left">Du hast noch ¥%1$s Guthaben übrig.</string>
-    <string name="nm_face_cost_short">Das ist mehr, als übrig ist. Lade jemanden ein (+¥%1$s für euch beide) oder füge unter Einstellungen → Anbieter deinen eigenen Schlüssel hinzu.</string>
     <string name="nm_face_cost_unknown">%1$s. Das Guthaben für heute konnte gerade nicht geprüft werden.</string>
     <string name="nm_face_cost_go">Zeichnen</string>
     <string name="nm_face_cost_anyway">Trotzdem versuchen</string>
@@ -851,7 +840,6 @@
     <string name="nm_ways_sub">Zwei Wege weiter; deine Anmeldung und deine Geräte funktionieren so oder so.</string>
     <string name="nm_ways_key_title">Eigenen Modellschlüssel verwenden</string>
     <string name="nm_ways_key_guide">Schritt-für-Schritt-Anleitung</string>
-    <string name="nm_ways_region_cn">Zuerst Alibaba Cloud Bailian: ein Schlüssel für Chat, Bildschirm, Bilder und Clips; registriert Konten aus Festlandchina. Jeder Anbieter unten sagt, was er abdeckt.</string>
     <string name="nm_ways_region_global">Zuerst OpenRouter oder OpenAI: ein Schlüssel, die meisten Modelle, Bezahlung nach Verbrauch. Jeder Anbieter unten sagt, was er abdeckt.</string>
     <string name="nm_ways_add">Hinzufügen</string>
     <string name="nm_ways_add_named">%1$s hinzufügen</string>
@@ -972,7 +960,6 @@
     <string name="nm_cloud_allowance_used">Genutzt ¥%1$s · $%2$s</string>
     <string name="nm_cloud_allowance_of">von ¥%1$s · $%2$s, dauerhaft</string>
     <string name="nm_cloud_allowance_left">¥%1$s · $%2$s übrig</string>
-    <string name="nm_cloud_allowance_why">¥%1$s zum Start, +¥%2$s für jede Person, die du einlädst, und +¥%2$s für sie; danach hält dein eigener Schlüssel das Modell am Laufen.</string>
     <string name="nm_cloud_tokens_line">%1$s Tokens insgesamt · %2$s heute</string>
     <string name="nm_cloud_notice_title">Kostenlos, quelloffen, gemeinnützig</string>
     <string name="nm_cloud_notice_closing">Einen Fehler gefunden, eine Funktion gewünscht, einen Patch parat? Das GitHub-Repository ist der richtige Ort.</string>
@@ -1166,9 +1153,7 @@
     <string name="nm_models_hands_title">Den Bildschirm bedienen</string>
     <string name="nm_models_hands_sub">Sieht sich den Bildschirm an und handelt für dich. Braucht ein Modell, das Bilder sehen kann.</string>
     <string name="nm_models_image_title">Bilder erzeugen</string>
-    <string name="nm_models_image_sub">Porträts deiner Muse und die Bilder, um die du bittest.</string>
     <string name="nm_models_video_title">Clips erzeugen</string>
-    <string name="nm_models_video_sub">Kurze Clips deiner Muse.</string>
     <string name="nm_models_chat_applies">Gilt für den Hauptchat und für neue Chats; ein Nebenchat behält sein Modell.</string>
     <string name="nm_models_media_more">Weitere Optionen für Bilder und Clips</string>
     <string name="nm_models_media_more_sub">Einen Modellnamen eingeben, sehen, was ohne welches Modell nicht geht, oder erneut prüfen, welche Videomodelle ein Schlüssel nutzen kann.</string>
@@ -1178,7 +1163,6 @@
     <string name="nm_models_cloud_off_refused">Füge zuerst einen eigenen Anbieter hinzu; mit ausgeschalteter Peacock Mythos Cloud könnte sonst nichts antworten.</string>
     <string name="nm_chat_no_model">Gerade kann kein Modell antworten. Wähle eines unter Einstellungen › Modelle.</string>
     <string name="nm_cloud_provider_no_delete">Dieser Anbieter ist dein Peacock Mythos-Cloud-Konto. Schalte ihn oben aus, um seine Modelle nicht mehr zu verwenden; zum Abmelden öffne Einstellungen › Peacock Mythos Cloud.</string>
-    <string name="nm_welcome_own_key">Stattdessen eigenen API-Schlüssel verwenden</string>
     <string name="nm_useit_title">Wofür verwenden</string>
     <string name="nm_useit_body_signed_out">Wähle, was dieser Schlüssel übernehmen soll.</string>
     <string name="nm_useit_use">Verwenden</string>

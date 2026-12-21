@@ -7,7 +7,6 @@
     <string name="nm_about_upstream">Batay sa OpenMinis 1.13</string>
     <string name="nm_about_upstream_detail">GPL-3.0 · binago mula 2026-09-24 · source sa GitHub</string>
     <string name="nm_about_trademark">Walang kaugnayan sa Meta</string>
-    <string name="nm_about_trademark_detail">Ang Muse ay trademark ng Meta Platforms, Inc. Ang Peacock Mythos ay isang independiyenteng proyektong libreng software.</string>
 
     <!-- Chat header -->
     <string name="nm_avatar_content_description">Ang agent mo. I-tap para palitan ang pangalan, icon o istilo nito.</string>
@@ -417,7 +416,6 @@
     <string name="nm_version_failed">Hindi masuri, i-tap para subukan ulit</string>
     <string name="nm_appearance_section_home">Home</string>
     <string name="nm_appearance_header_model_title">Ipakita ang modelo sa ilalim ng pangalan</string>
-    <string name="nm_appearance_header_model_footer">Pangalan lang ang ipinapakita ng Muse. I-on ito para makita ang grupo ng modelo at provider · modelo sa ilalim nito; i-tap ang mga ito para lumipat. Kapag naka-off, nasa ••• → Modelo at sa Mga setting ang modelo.</string>
     <string name="nm_appearance_section_chat">Usapan</string>
     <string name="nm_appearance_steps_title">Ipakita ang mga hakbang ng agent</string>
     <string name="nm_appearance_steps_footer">Kapag naka-off, mga sagot lang ang pinapanatili ng chat, at sinasabi ng linya sa ilalim ng mukha kung ano ang ginagawa ng agent ngayon. Kapag naka-on, lumalabas sa chat ang bawat hakbang: bawat tool na ginagamit nito, ang pangangatwiran nito, at isang bar sa ibabaw ng composer na nagbubukas ng mga detalye ng hakbang.</string>
@@ -437,7 +435,6 @@
     <string name="nm_avatar_size_large">Malaki</string>
     <string name="nm_avatar_size_extra_large">Napakalaki</string>
     <string name="nm_avatar_size_hidden">Nakatago</string>
-    <string name="nm_avatar_style_muse">3D na laruan (Muse)</string>
 
     <!-- The agent's page -->
     <string name="nm_profile_online">online</string>
@@ -488,7 +485,6 @@
     <string name="nm_avatar_share_subtitle">Pumili ng card. Ipapadala ito sa pamamagitan ng share sheet ng system.</string>
     <string name="nm_avatar_share_system">Ibahagi</string>
     <string name="nm_avatar_share_bubble">Hi, ako si %1$s, isang personal na AI agent. Kilalanin ang Peacock Mythos: open source, tumatakbo sa telepono mo.</string>
-    <string name="nm_avatar_share_tagline">Ang personal mong AI agent, open source · github.com/nano-muse/nanoMuse</string>
 
     <!-- 0.1.10 · Motion -->
     <string name="nm_media_title">Mga image at video model</string>
@@ -682,7 +678,6 @@
     <!-- Peacock Mythos: the first-run pages -->
     <string name="nm_welcome_tagline">Isang open-source na personal na agent para sa bawat device na pag-aari mo.</string>
     <string name="nm_welcome_email">Mag-sign in (libre)</string>
-    <string name="nm_welcome_fine_print">Isang account ang nagsasama-sama sa mga device mo at nagdadala ng libreng paggamit ng modelo; walang sinisingil. Maidaragdag ang sarili mong API key kaagad pagkatapos.</string>
     <string name="nm_setup_source_title">Aling modelo ang sasagot?</string>
     <string name="nm_setup_source_sub">May dala nang isa ang account mo. Maaari ka ring magdagdag ng sarili mong API key at lumipat anumang oras.</string>
     <string name="nm_setup_source_cloud">Gamitin ang modelo ng Peacock Mythos Cloud</string>
@@ -712,7 +707,6 @@
     <string name="nm_cloud_mode_password">Gamit ang password</string>
     <string name="nm_cloud_password">Password</string>
     <string name="nm_cloud_forgot_password">Nakalimutan ang password? Mag-sign in gamit ang code</string>
-    <string name="nm_cloud_identifier">Numero ng telepono sa mainland China o e-mail</string>
     <string name="nm_cloud_identifier_hint">you@example.com</string>
     <string name="nm_cloud_code">Code</string>
     <string name="nm_cloud_send_code">Ipadala ang code</string>
@@ -737,7 +731,6 @@
     <string name="nm_cloud_server_change_confirm">Ang key ng teleponong ito ay para sa kasalukuyang server. Mag-sign out muna rito, saka mag-sign in sa ibang server mula sa sign-in screen.</string>
 
     <!-- Text-message codes: said on the sign-in screen before asking, and for the relay's phone_region answer -->
-    <string name="nm_cloud_sms_region">Ang mga code sa text message ay umaabot lang sa mga numero sa mainland China. Gumamit na lang ng e-mail address.</string>
     <string name="nm_cloud_fine_print">Itinatago ng relay ang isang account id, isang naka-mask na identifier, mga bilang ng paggamit at ang pangalan at itsura ng agent mo; kung ano pa, at ano ang maaari mong i-off, ay nasa patakaran sa privacy.</string>
     <string name="nm_cloud_not_signed_in">Hindi naka-sign in</string>
     <string name="nm_cloud_not_signed_in_sub">Mag-sign in gamit ang numero ng telepono o e-mail para sa libreng allowance. Mananatili kung ano ang mga sarili mong provider.</string>
@@ -770,9 +763,6 @@
     <string name="nm_cloud_err_account_deleted">Binura na ang account na ito. Mag-sign in ulit para magsimula ng bago.</string>
     <string name="nm_cloud_err_out_of_tokens">Naubos na ang allowance.</string>
     <string name="nm_cloud_err_daily_cap">Naubos na ang token quota ngayong araw; babalik ito bukas.</string>
-    <string name="nm_cloud_err_allowance">Naubos na ang libreng allowance. Mag-imbita ng kaibigan (+¥%1$s para sa inyong dalawa) o magdagdag ng sarili mong key sa ilalim ng Mga setting → Mga provider; ang Alibaba Cloud Bailian ang mabilis na paraan.</string>
-    <string name="nm_cloud_err_allowance_abroad">Naubos na ang libreng allowance. Mag-imbita ng kaibigan (+¥%1$s para sa inyong dalawa) o magdagdag ng sarili mong key sa ilalim ng Mga setting → Mga provider; ang OpenRouter ang mabilis na paraan: isang account, isang key, bayad ayon sa gamit.</string>
-    <string name="nm_cloud_warn_line">Malapit nang maubos ang libreng allowance: ¥%1$s sa ¥%2$s ang natitira. Mag-imbita ng kaibigan (+¥%3$s para sa inyong dalawa) o magdagdag ng sarili mong key, pareho sa ilalim ng Account.</string>
     <string name="nm_cloud_err_rate_limited">Masyadong maraming request nang sabay-sabay. Sandali lang.</string>
     <string name="nm_cloud_err_unreachable">Hindi maabot ang Peacock Mythos Cloud. Suriin ang koneksyon.</string>
     <string name="nm_cloud_err_generic">May nagkamali.</string>
@@ -825,7 +815,6 @@
     <string name="nm_face_cost_what_clips">Ang bagong mukha ay %1$d larawan at %2$d maiikling clip</string>
     <string name="nm_face_cost_about">%1$s: mga ¥%2$s mula sa allowance mo.</string>
     <string name="nm_face_cost_left">May ¥%1$s ka pang natitira sa allowance.</string>
-    <string name="nm_face_cost_short">Higit iyan sa natitira. Mag-imbita ng kaibigan (+¥%1$s para sa inyong dalawa) o magdagdag ng sarili mong key sa ilalim ng Mga setting → Mga provider.</string>
     <string name="nm_face_cost_unknown">%1$s. Hindi masuri ngayon ang allowance ngayong araw.</string>
     <string name="nm_face_cost_go">Iguhit</string>
     <string name="nm_face_cost_anyway">Subukan pa rin</string>
@@ -851,7 +840,6 @@
     <string name="nm_ways_sub">Dalawang paraan para magpatuloy; gumagana pa rin ang sign-in at mga device mo alinman ang piliin.</string>
     <string name="nm_ways_key_title">Gamitin ang sarili mong model key</string>
     <string name="nm_ways_key_guide">Gabay nang sunod-sunod</string>
-    <string name="nm_ways_region_cn">Alibaba Cloud Bailian muna: isang key para sa chat, screen, mga larawan at mga clip, at tumatanggap ito ng mga account mula sa mainland China. Sinasabi ng bawat provider sa ibaba kung ano ang sakop nito.</string>
     <string name="nm_ways_region_global">OpenRouter o OpenAI muna: isang key, pinakamaraming modelo, bayad ayon sa gamit. Sinasabi ng bawat provider sa ibaba kung ano ang sakop nito.</string>
     <string name="nm_ways_add">Idagdag</string>
     <string name="nm_ways_add_named">Idagdag ang %1$s</string>
@@ -972,7 +960,6 @@
     <string name="nm_cloud_allowance_used">Nagamit ¥%1$s · $%2$s</string>
     <string name="nm_cloud_allowance_of">sa ¥%1$s · $%2$s, habang-buhay</string>
     <string name="nm_cloud_allowance_left">¥%1$s · $%2$s ang natitira</string>
-    <string name="nm_cloud_allowance_why">¥%1$s sa simula, +¥%2$s para sa bawat kaibigang iimbitahin mo, at +¥%2$s para sa kanila; pagkatapos niyon, ang sarili mong key ang magpapatuloy sa modelo.</string>
     <string name="nm_cloud_tokens_line">%1$s token sa kabuuan · %2$s ngayong araw</string>
     <string name="nm_cloud_notice_title">Libre, open source, non-profit</string>
     <string name="nm_cloud_notice_closing">May nakitang bug, gustong feature, may patch? Ang GitHub repository ang lugar para doon.</string>
@@ -1166,9 +1153,7 @@
     <string name="nm_models_hands_title">Paggamit ng screen</string>
     <string name="nm_models_hands_sub">Tumitingin sa screen at kumikilos para sa iyo. Kailangan ng modelong nakakakita ng larawan.</string>
     <string name="nm_models_image_title">Paggawa ng larawan</string>
-    <string name="nm_models_image_sub">Mga larawan ng iyong Muse at ang mga larawang hinihingi mo.</string>
     <string name="nm_models_video_title">Paggawa ng clip</string>
-    <string name="nm_models_video_sub">Maiikling clip ng iyong Muse.</string>
     <string name="nm_models_chat_applies">Para sa pangunahing chat at sa mga bagong chat; pinapanatili ng side chat ang sarili nitong model.</string>
     <string name="nm_models_media_more">Higit pang opsyon sa larawan at clip</string>
     <string name="nm_models_media_more_sub">Mag-type ng pangalan ng modelo, tingnan kung ano ang hihinto kung wala ang bawat modelo, o suriin muli kung aling mga video model ang magagamit ng isang key.</string>
@@ -1178,7 +1163,6 @@
     <string name="nm_models_cloud_off_refused">Magdagdag muna ng sarili mong provider; kapag naka-off ang Peacock Mythos Cloud, wala nang ibang makakasagot.</string>
     <string name="nm_chat_no_model">Walang modelong makakasagot ngayon. Pumili ng isa sa Mga Setting › Mga Modelo.</string>
     <string name="nm_cloud_provider_no_delete">Ang provider na ito ay ang iyong Peacock Mythos Cloud account. I-off ito sa itaas para hindi na gamitin ang mga modelo nito; para mag-sign out, buksan ang Mga Setting › Peacock Mythos Cloud.</string>
-    <string name="nm_welcome_own_key">Gamitin na lang ang sariling API key</string>
     <string name="nm_useit_title">Gamitin ito para sa</string>
     <string name="nm_useit_body_signed_out">Piliin kung ano ang dapat asikasuhin ng key na ito.</string>
     <string name="nm_useit_use">Gamitin</string>

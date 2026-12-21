@@ -7,7 +7,6 @@
     <string name="nm_about_upstream">OpenMinis 1.13 기반</string>
     <string name="nm_about_upstream_detail">GPL-3.0 · 2026-09-24 이후 수정 · 소스는 GitHub에</string>
     <string name="nm_about_trademark">Meta와 무관합니다</string>
-    <string name="nm_about_trademark_detail">Muse는 Meta Platforms, Inc.의 상표입니다. Peacock Mythos는 독립된 자유 소프트웨어 프로젝트입니다.</string>
 
     <!-- Chat header -->
     <string name="nm_avatar_content_description">내 에이전트. 탭해서 이름, 아이콘, 스타일을 바꿉니다.</string>
@@ -414,7 +413,6 @@
     <string name="nm_version_failed">확인하지 못했습니다. 탭해서 다시 시도</string>
     <string name="nm_appearance_section_home">홈</string>
     <string name="nm_appearance_header_model_title">이름 아래에 모델 표시</string>
-    <string name="nm_appearance_header_model_footer">Muse는 이름만 표시합니다. 켜면 그 아래에 모델 그룹과 제공자 · 모델이 보이고, 탭해서 바꿀 수 있습니다. 끄면 모델은 ••• → 모델과 설정에 있습니다.</string>
     <string name="nm_appearance_section_chat">대화</string>
     <string name="nm_appearance_steps_title">에이전트의 단계 표시</string>
     <string name="nm_appearance_steps_footer">끄면 채팅에는 답장만 남고, 얼굴 아래 줄이 에이전트가 지금 하는 일을 알려 줍니다. 켜면 모든 단계가 채팅에 보입니다. 사용하는 각 도구, 추론, 그리고 단계 세부 정보를 여는 입력창 위의 막대.</string>
@@ -434,7 +432,6 @@
     <string name="nm_avatar_size_large">크게</string>
     <string name="nm_avatar_size_extra_large">아주 크게</string>
     <string name="nm_avatar_size_hidden">숨김</string>
-    <string name="nm_avatar_style_muse">3D 장난감(Muse)</string>
 
     <!-- The agent's page -->
     <string name="nm_profile_online">온라인</string>
@@ -485,7 +482,6 @@
     <string name="nm_avatar_share_subtitle">카드를 고르세요. 시스템 공유 시트로 내보냅니다.</string>
     <string name="nm_avatar_share_system">공유</string>
     <string name="nm_avatar_share_bubble">안녕하세요, 저는 개인 AI 에이전트 %1$s예요. Peacock Mythos를 만나 보세요: 오픈 소스이고, 휴대전화에서 실행돼요.</string>
-    <string name="nm_avatar_share_tagline">나만의 AI 에이전트, 오픈 소스 · github.com/nano-muse/nanoMuse</string>
 
     <!-- 0.1.10 · Motion -->
     <string name="nm_media_title">이미지 및 동영상 모델</string>
@@ -679,7 +675,6 @@
     <!-- Peacock Mythos: the first-run pages -->
     <string name="nm_welcome_tagline">내가 가진 모든 기기를 위한 오픈 소스 개인 에이전트.</string>
     <string name="nm_welcome_email">로그인(무료)</string>
-    <string name="nm_welcome_fine_print">계정 하나가 기기들을 묶어 주고 무료 모델 사용량을 담습니다. 요금은 없습니다. 내 API 키는 바로 다음에 추가할 수 있습니다.</string>
     <string name="nm_setup_source_title">어떤 모델이 답할까요?</string>
     <string name="nm_setup_source_sub">계정에 이미 하나가 딸려 있습니다. 내 API 키도 추가하고 언제든 바꿀 수 있습니다.</string>
     <string name="nm_setup_source_cloud">Peacock Mythos Cloud 모델 사용</string>
@@ -709,7 +704,6 @@
     <string name="nm_cloud_mode_password">비밀번호로</string>
     <string name="nm_cloud_password">비밀번호</string>
     <string name="nm_cloud_forgot_password">비밀번호를 잊으셨나요? 코드로 로그인</string>
-    <string name="nm_cloud_identifier">중국 본토 휴대전화 번호 또는 이메일</string>
     <string name="nm_cloud_identifier_hint">you@example.com</string>
     <string name="nm_cloud_code">코드</string>
     <string name="nm_cloud_send_code">코드 보내기</string>
@@ -734,7 +728,6 @@
     <string name="nm_cloud_server_change_confirm">이 휴대전화의 키는 현재 서버의 것입니다. 먼저 여기서 로그아웃한 뒤, 로그인 화면에서 다른 서버에 로그인하세요.</string>
 
     <!-- Text-message codes: said on the sign-in screen before asking, and for the relay's phone_region answer -->
-    <string name="nm_cloud_sms_region">문자 인증 코드는 중국 본토 번호로만 전송됩니다. 대신 이메일 주소를 사용하세요.</string>
     <string name="nm_cloud_fine_print">릴레이는 계정 ID, 가려진 식별자, 사용량 집계, 에이전트의 이름과 모습을 보관합니다. 그 밖의 것과 직접 끌 수 있는 것은 개인정보 처리방침에 있습니다.</string>
     <string name="nm_cloud_not_signed_in">로그인하지 않음</string>
     <string name="nm_cloud_not_signed_in_sub">휴대전화 번호나 이메일로 로그인하면 무료 사용량을 받습니다. 내 제공자는 그대로 유지됩니다.</string>
@@ -767,9 +760,6 @@
     <string name="nm_cloud_err_account_deleted">이 계정은 삭제되었습니다. 다시 로그인하면 새 계정이 만들어집니다.</string>
     <string name="nm_cloud_err_out_of_tokens">사용량을 다 썼습니다.</string>
     <string name="nm_cloud_err_daily_cap">오늘의 토큰 한도를 다 썼습니다. 내일 다시 돌아옵니다.</string>
-    <string name="nm_cloud_err_allowance">무료 사용량을 다 썼습니다. 친구를 초대하거나(각자 +¥%1$s) 설정 → 제공자에서 내 키를 추가하세요. Alibaba Cloud 바이롄(Bailian)이 빠른 길입니다.</string>
-    <string name="nm_cloud_err_allowance_abroad">무료 사용량을 다 썼습니다. 친구를 초대하거나(각자 +¥%1$s) 설정 → 제공자에서 내 키를 추가하세요. OpenRouter가 빠른 길입니다. 계정 하나, 키 하나, 쓴 만큼 냅니다.</string>
-    <string name="nm_cloud_warn_line">무료 사용량이 거의 다 떨어졌습니다. ¥%2$s 중 ¥%1$s 남음. 친구를 초대하거나(각자 +¥%3$s) 내 키를 추가하세요. 둘 다 계정에 있습니다.</string>
     <string name="nm_cloud_err_rate_limited">한꺼번에 요청이 너무 많습니다. 잠시만 기다려 주세요.</string>
     <string name="nm_cloud_err_unreachable">Peacock Mythos Cloud에 연결할 수 없습니다. 연결을 확인하세요.</string>
     <string name="nm_cloud_err_generic">문제가 생겼습니다.</string>
@@ -822,7 +812,6 @@
     <string name="nm_face_cost_what_clips">새 얼굴에는 그림 %1$d장과 짧은 클립 %2$d개가 듭니다</string>
     <string name="nm_face_cost_about">%1$s: 사용량에서 약 ¥%2$s.</string>
     <string name="nm_face_cost_left">사용량이 ¥%1$s 남아 있습니다.</string>
-    <string name="nm_face_cost_short">남은 것보다 많습니다. 친구를 초대하거나(각자 +¥%1$s) 설정 → 제공자에서 내 키를 추가하세요.</string>
     <string name="nm_face_cost_unknown">%1$s. 지금은 오늘의 사용량을 확인할 수 없습니다.</string>
     <string name="nm_face_cost_go">그리기</string>
     <string name="nm_face_cost_anyway">그래도 시도</string>
@@ -848,7 +837,6 @@
     <string name="nm_ways_sub">계속하는 두 가지 방법. 어느 쪽이든 로그인과 기기는 그대로 작동합니다.</string>
     <string name="nm_ways_key_title">내 모델 키 사용</string>
     <string name="nm_ways_key_guide">단계별 안내</string>
-    <string name="nm_ways_region_cn">먼저 Alibaba Cloud 바이롄(Bailian): 키 하나로 채팅, 화면, 그림, 클립을 모두 쓸 수 있고 중국 본토 계정을 가입받습니다. 아래 각 제공자에 지원 범위가 적혀 있습니다.</string>
     <string name="nm_ways_region_global">먼저 OpenRouter 또는 OpenAI: 키 하나로 대부분의 모델을 쓰고 사용한 만큼 냅니다. 아래 각 제공자에 지원 범위가 적혀 있습니다.</string>
     <string name="nm_ways_add">추가</string>
     <string name="nm_ways_add_named">%1$s 추가</string>
@@ -969,7 +957,6 @@
     <string name="nm_cloud_allowance_used">사용 ¥%1$s · $%2$s</string>
     <string name="nm_cloud_allowance_of">총 ¥%1$s · $%2$s, 만료 없음</string>
     <string name="nm_cloud_allowance_left">¥%1$s · $%2$s 남음</string>
-    <string name="nm_cloud_allowance_why">시작할 때 ¥%1$s, 초대한 친구마다 +¥%2$s, 그 친구에게도 +¥%2$s. 그다음은 내 키로 모델을 계속 씁니다.</string>
     <string name="nm_cloud_tokens_line">토큰 총 %1$s개 · 오늘 %2$s개</string>
     <string name="nm_cloud_notice_title">무료, 오픈 소스, 비영리</string>
     <string name="nm_cloud_notice_closing">버그를 찾았거나, 원하는 기능이 있거나, 패치가 있나요? GitHub 저장소가 그 자리입니다.</string>
@@ -1162,9 +1149,7 @@
     <string name="nm_models_hands_title">화면 조작</string>
     <string name="nm_models_hands_sub">화면을 보고 나 대신 조작합니다. 이미지를 볼 수 있는 모델이 필요합니다.</string>
     <string name="nm_models_image_title">이미지 만들기</string>
-    <string name="nm_models_image_sub">뮤즈의 초상과 내가 요청한 이미지.</string>
     <string name="nm_models_video_title">영상 만들기</string>
-    <string name="nm_models_video_sub">뮤즈의 짧은 영상.</string>
     <string name="nm_models_chat_applies">메인 채팅과 새 채팅에 적용됩니다. 사이드 채팅은 각자의 모델을 유지합니다.</string>
     <string name="nm_models_media_more">이미지와 영상 옵션 더 보기</string>
     <string name="nm_models_media_more_sub">모델 이름을 직접 입력하거나, 각 모델이 없으면 무엇이 멈추는지 보거나, 키로 쓸 수 있는 영상 모델을 다시 확인합니다.</string>
@@ -1174,7 +1159,6 @@
     <string name="nm_models_cloud_off_refused">먼저 자신의 제공자를 추가하세요. Peacock Mythos Cloud를 끄면 답할 수 있는 모델이 없습니다.</string>
     <string name="nm_chat_no_model">지금 답할 수 있는 모델이 없습니다. 설정 › 모델에서 하나를 고르세요.</string>
     <string name="nm_cloud_provider_no_delete">이 제공자는 Peacock Mythos Cloud 계정 자체입니다. 모델 사용을 멈추려면 위 스위치를 끄고, 로그아웃하려면 설정 › Peacock Mythos Cloud를 여세요.</string>
-    <string name="nm_welcome_own_key">내 API 키 사용</string>
     <string name="nm_useit_title">어디에 쓸지</string>
     <string name="nm_useit_body_signed_out">이 키가 맡을 일을 고르세요.</string>
     <string name="nm_useit_use">쓰기</string>

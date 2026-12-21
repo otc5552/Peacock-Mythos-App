@@ -7,7 +7,7 @@
     <string name="nm_about_upstream">Based on OpenMinis 1.13</string>
     <string name="nm_about_upstream_detail">GPL-3.0 · modified since 2026-09-24 · source on GitHub</string>
     <string name="nm_about_trademark">Not affiliated with Meta</string>
-    <string name="nm_about_trademark_detail">Muse is a trademark of Meta Platforms, Inc. Peacock Mythos is an independent free-software project.</string>
+    <string name="nm_about_trademark_detail">Peacock Mythos is an independent free-software project, built on open-source work by many people.</string>
 
     <!-- Chat header -->
     <string name="nm_avatar_content_description">Your agent. Tap to change its name, icon or style.</string>
@@ -411,7 +411,7 @@
     <string name="nm_version_failed">Could not check, tap to try again</string>
     <string name="nm_appearance_section_home">Home</string>
     <string name="nm_appearance_header_model_title">Show the model under the name</string>
-    <string name="nm_appearance_header_model_footer">Muse shows only the name. Turn this on to see the model group and provider · model under it; tap them to switch. Off, the model is under ••• → Model and in Settings.</string>
+    <string name="nm_appearance_header_model_footer">The app shows only the name. Turn this on to see the model group and provider · model under it; tap them to switch. Off, the model is under ••• → Model and in Settings.</string>
     <string name="nm_appearance_section_chat">Conversation</string>
     <string name="nm_appearance_steps_title">Show the agent\'s steps</string>
     <string name="nm_appearance_steps_footer">Off, the chat keeps only the replies, and the line under the face says what the agent is doing right now. On, every step shows in the chat: each tool it uses, its reasoning, and a bar over the composer that opens the step\'s details.</string>
@@ -431,7 +431,7 @@
     <string name="nm_avatar_size_large">Large</string>
     <string name="nm_avatar_size_extra_large">Extra large</string>
     <string name="nm_avatar_size_hidden">Hidden</string>
-    <string name="nm_avatar_style_muse">3D toy (Muse)</string>
+    <string name="nm_avatar_style_muse">3D toy</string>
     <!-- The agent's page -->
     <string name="nm_profile_online">online</string>
     <string name="nm_profile_edit">Edit</string>
@@ -480,7 +480,7 @@
     <string name="nm_avatar_share_subtitle">Pick a card. It goes out through the system share sheet.</string>
     <string name="nm_avatar_share_system">Share</string>
     <string name="nm_avatar_share_bubble">Hi, I\'m %1$s, a personal AI agent. Meet Peacock Mythos: open source, runs on your phone.</string>
-    <string name="nm_avatar_share_tagline">Your personal AI agent, open source · github.com/nano-muse/nanoMuse</string>
+    <string name="nm_avatar_share_tagline">Your personal AI agent, open source · github.com/otc5552/Peacock-Mythos-App</string>
     <!-- 0.1.10 · Motion -->
     <string name="nm_media_title">Image &amp; video models</string>
     <string name="nm_media_intro">Three models, each chosen on its own: the chat model you talk to, an image model for the avatar and pictures, a video model that makes the avatar move. One Alibaba Cloud Model Studio key covers all three.</string>
@@ -668,7 +668,7 @@
     <!-- Peacock Mythos: the first-run pages -->
     <string name="nm_welcome_tagline">An open-source personal agent for every device you own.</string>
     <string name="nm_welcome_email">Sign in (free)</string>
-    <string name="nm_welcome_fine_print">One account keeps your devices together and carries the free model use; nothing is charged. Your own API key can be added right after.</string>
+    <string name="nm_welcome_fine_print">Your own API key is all it needs. An account is optional: it keeps your devices together and carries a small free allowance; nothing is charged.</string>
     <string name="nm_setup_source_title">Which model answers?</string>
     <string name="nm_setup_source_sub">Your account already brings one. You can add your own API key as well and switch at any time.</string>
     <string name="nm_setup_source_cloud">Use the Peacock Mythos Cloud model</string>
@@ -699,7 +699,7 @@
     <string name="nm_cloud_mode_password">With a password</string>
     <string name="nm_cloud_password">Password</string>
     <string name="nm_cloud_forgot_password">Forgot the password? Sign in with a code</string>
-    <string name="nm_cloud_identifier">Mainland China phone number or e-mail</string>
+    <string name="nm_cloud_identifier">E-mail address</string>
     <string name="nm_cloud_identifier_hint">you@example.com</string>
     <string name="nm_cloud_code">Code</string>
     <string name="nm_cloud_send_code">Send code</string>
@@ -723,7 +723,7 @@
     <string name="nm_cloud_server_change">Change</string>
     <string name="nm_cloud_server_change_confirm">This phone\'s key belongs to the current server. Sign out here first, then sign in to the other server from the sign-in screen.</string>
     <!-- Text-message codes: said on the sign-in screen before asking, and for the relay's phone_region answer -->
-    <string name="nm_cloud_sms_region">Text-message codes reach mainland-China numbers only. Use an e-mail address instead.</string>
+    <string name="nm_cloud_sms_region">Codes go to an e-mail address: text-message codes only reach numbers in one region.</string>
     <string name="nm_cloud_fine_print">The relay keeps an account id, a masked identifier, usage counts and your agent\'s name and look; what else, and what is yours to switch off, is in the privacy policy.</string>
     <string name="nm_cloud_not_signed_in">Not signed in</string>
     <string name="nm_cloud_not_signed_in_sub">Sign in with a phone number or an e-mail for a free allowance. Your own providers stay as they are.</string>
@@ -756,9 +756,9 @@
     <string name="nm_cloud_err_account_deleted">This account was deleted. Sign in again to start a new one.</string>
     <string name="nm_cloud_err_out_of_tokens">The allowance is used up.</string>
     <string name="nm_cloud_err_daily_cap">Today\'s token quota is used up; it comes back tomorrow.</string>
-    <string name="nm_cloud_err_allowance">The free allowance is used up. Invite a friend (+¥%1$s for each of you) or add your own key under Settings → Providers; Alibaba Cloud Bailian is the quick one.</string>
-    <string name="nm_cloud_err_allowance_abroad">The free allowance is used up. Invite a friend (+¥%1$s for each of you) or add your own key under Settings → Providers; OpenRouter is the quick one: one account, one key, pay as you go.</string>
-    <string name="nm_cloud_warn_line">The free allowance is nearly used up: ¥%1$s of ¥%2$s left. Invite a friend (+¥%3$s for each of you) or add your own key, both under Account.</string>
+    <string name="nm_cloud_err_allowance">The free allowance is used up. Add your own key under Settings → Providers; Alibaba Cloud Bailian is the quick one.</string>
+    <string name="nm_cloud_err_allowance_abroad">The free allowance is used up. Add your own key under Settings → Providers; OpenRouter is the quick one: one account, one key, pay as you go.</string>
+    <string name="nm_cloud_warn_line">The free allowance is nearly used up: ¥%1$s of ¥%2$s left. Add your own key under Account.</string>
     <string name="nm_cloud_err_rate_limited">Too many requests at once. A moment, please.</string>
     <string name="nm_cloud_err_unreachable">Could not reach Peacock Mythos Cloud. Check the connection.</string>
     <string name="nm_cloud_err_generic">Something went wrong.</string>
@@ -810,7 +810,7 @@
     <string name="nm_face_cost_what_clips">A new face is %1$d pictures and %2$d short clips</string>
     <string name="nm_face_cost_about">%1$s: about ¥%2$s from your allowance.</string>
     <string name="nm_face_cost_left">You have ¥%1$s of the allowance left.</string>
-    <string name="nm_face_cost_short">That is more than what is left. Invite a friend (+¥%1$s for each of you) or add your own key under Settings → Providers.</string>
+    <string name="nm_face_cost_short">That is more than what is left. Add your own key under Settings → Providers.</string>
     <string name="nm_face_cost_unknown">%1$s. Today\'s allowance could not be checked right now.</string>
     <string name="nm_face_cost_go">Draw it</string>
     <string name="nm_face_cost_anyway">Try anyway</string>
@@ -836,7 +836,7 @@
     <string name="nm_ways_sub">Two ways on; your sign-in and your devices keep working either way.</string>
     <string name="nm_ways_key_title">Use your own model key</string>
     <string name="nm_ways_key_guide">Step-by-step guide</string>
-    <string name="nm_ways_region_cn">Alibaba Cloud Bailian first: one key covers chat, the screen, pictures and clips, and it signs up accounts from mainland China. Each provider below says what it covers.</string>
+    <string name="nm_ways_region_cn">Alibaba Cloud Bailian: one key covers chat, the screen, pictures and clips. Each provider below says what it covers.</string>
     <string name="nm_ways_region_global">OpenRouter or OpenAI first: one key, most models, pay as you go. Each provider below says what it covers.</string>
     <string name="nm_ways_add">Add</string>
     <string name="nm_ways_add_named">Add %1$s</string>
@@ -960,7 +960,7 @@
     <string name="nm_cloud_allowance_used">Used ¥%1$s · $%2$s</string>
     <string name="nm_cloud_allowance_of">of ¥%1$s · $%2$s, for good</string>
     <string name="nm_cloud_allowance_left">¥%1$s · $%2$s left</string>
-    <string name="nm_cloud_allowance_why">¥%1$s to start, +¥%2$s for each friend you invite, and +¥%2$s for them; after that, your own key keeps the model going.</string>
+    <string name="nm_cloud_allowance_why">¥%1$s to start; after that, your own key keeps the model going.</string>
     <string name="nm_cloud_tokens_line">%1$s tokens in all · %2$s today</string>
     <string name="nm_cloud_notice_title">Free, open source, non-profit</string>
     <string name="nm_cloud_notice_closing">Found a bug, want a feature, have a patch? The GitHub repository is the place.</string>
@@ -1152,9 +1152,9 @@
     <string name="nm_models_hands_title">Operating the screen</string>
     <string name="nm_models_hands_sub">Looks at the screen and acts for you. Needs a model that can see images.</string>
     <string name="nm_models_image_title">Making pictures</string>
-    <string name="nm_models_image_sub">Portraits of your Muse and the pictures you ask for.</string>
+    <string name="nm_models_image_sub">Portraits of your agent and the pictures you ask for.</string>
     <string name="nm_models_video_title">Making clips</string>
-    <string name="nm_models_video_sub">Short clips of your Muse.</string>
+    <string name="nm_models_video_sub">Short clips of your agent.</string>
     <string name="nm_models_chat_applies">Applies to the main chat and to new chats; a side chat keeps its model.</string>
     <string name="nm_models_media_more">More picture and clip options</string>
     <string name="nm_models_media_more_sub">Type a model name, see what stops without each model, or check again which video models a key can use.</string>
@@ -1164,7 +1164,7 @@
     <string name="nm_models_cloud_off_refused">Add a provider of your own first; with Peacock Mythos Cloud off, nothing else could answer.</string>
     <string name="nm_chat_no_model">No model can answer right now. Choose one under Settings › Models.</string>
     <string name="nm_cloud_provider_no_delete">This provider is your Peacock Mythos Cloud account. Switch it off above to stop using its models; to sign out, open Settings › Peacock Mythos Cloud.</string>
-    <string name="nm_welcome_own_key">Use your own API key instead</string>
+    <string name="nm_welcome_own_key">Use your own API key</string>
     <string name="nm_useit_title">Use it for</string>
     <string name="nm_useit_body_signed_out">Pick what this key should handle.</string>
     <string name="nm_useit_use">Use it</string>

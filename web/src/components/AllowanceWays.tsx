@@ -1,4 +1,4 @@
-import { ChevronDown, ChevronUp, Copy, ExternalLink, KeyRound, LogIn, Share2, Sparkles, Star, Users, X } from "lucide-react";
+import { ChevronDown, ChevronUp, ExternalLink, KeyRound, LogIn, Sparkles, Star, X } from "lucide-react";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { api } from "../api";
 import { getLocale, useT } from "../i18n";
@@ -80,14 +80,12 @@ export function AllowanceWays({
   onChanged?: () => void;
 }) {
   const t = useT();
-  const { toast, setTab, state } = useStore();
+  const { setTab, state } = useStore();
   const account = state.hub?.account;
   const way = ownKeyWay(account);
   const region = regionOf(account);
   const locale = getLocale();
-  const inviteBonus = info.invite_bonus_cny ?? 5;
   const docs = info.own_key_docs || info.guidance?.docs || OWN_KEY_DOCS;
-  const link = info.invite_url || "";
   const [more, setMore] = useState(false);
   const [signIn, setSignIn] = useState(false);
   // the other providers with a key: the relay's list for the region when it sent one, else the catalogue's
@@ -99,27 +97,6 @@ export function AllowanceWays({
   }));
   const planNames = plans().map((p) => p.name);
 
-  const copy = async (text: string) => {
-    try {
-      await navigator.clipboard.writeText(text);
-      toast(t("Copied"));
-    } catch {
-      toast(text);
-    }
-  };
-  const share = async () => {
-    const text = t("Try Peacock Mythos with me, a fully open-source personal agent, free to use. Sign up with my link: {link}", { link });
-    const nav = navigator as Navigator & { share?: (data: { text: string }) => Promise<void> };
-    if (nav.share) {
-      try {
-        await nav.share({ text });
-        return;
-      } catch {
-        /* cancelled — fall through to the clipboard */
-      }
-    }
-    await copy(text);
-  };
   const cfg = useCloudConfig();
   // the ask for a star among the ways on — when the policy allows it (contract C1)
   const [starAsk, setStarAsk] = useStarAsk("exhausted", exhausted);
@@ -185,23 +162,6 @@ export function AllowanceWays({
         ) : (
           <button type="button" onClick={() => setSignIn(true)} className={cx(secondaryBtn, "inline-flex items-center gap-1.5")}>
             <LogIn size={14} /> {t("Sign in with ChatGPT")}
-          </button>
-        )}
-      </Way>
-
-      <Way icon={<Users size={16} />} tone="bg-violet-500/12 text-violet-600 dark:text-violet-300" title={t("Invite a friend: +¥{bonus} for you and +¥{bonus} for them, once a new person who signed up with your link makes their first request.", { bonus: inviteBonus.toFixed(0) })}>
-        {link ? (
-          <div className="flex flex-wrap gap-2">
-            <button type="button" onClick={() => void share()} className={cx(secondaryBtn, "inline-flex items-center gap-1.5")}>
-              <Share2 size={14} /> {t("Share the link")}
-            </button>
-            <button type="button" onClick={() => void copy(link)} className={cx(secondaryBtn, "inline-flex items-center gap-1.5")}>
-              <Copy size={14} /> {t("Copy the link")}
-            </button>
-          </div>
-        ) : (
-          <button type="button" onClick={() => setTab("account")} className={cx(secondaryBtn, "inline-flex items-center gap-1.5")}>
-            <Share2 size={14} /> {t("Your invite link is under Account")}
           </button>
         )}
       </Way>
@@ -310,9 +270,7 @@ export function AllowanceHeadsUp() {
       <Sparkles size={14} className="mt-0.5 shrink-0" />
       <div className="min-w-0 flex-1">
         {t("Nearly used up: ¥{left} of ¥{grant} left.", { left: (info.left ?? 0).toFixed(2), grant: (info.grant ?? 0).toFixed(0) })}{" "}
-        {t("Invite a friend (+¥{invite} for each of you) or bring your own key; your sign-in keeps working either way.", {
-          invite: (info.invite_bonus_cny ?? 5).toFixed(0),
-        })}{" "}
+        {t("Bring your own key, or top the allowance up; your sign-in keeps working either way.")}{" "}
         <button
           type="button"
           onClick={() => {

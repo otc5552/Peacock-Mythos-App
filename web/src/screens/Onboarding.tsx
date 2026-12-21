@@ -30,6 +30,8 @@ export function Onboarding() {
   const [conn, setConn] = useState<ConnectionsData | null>(null);
   const [starting, setStarting] = useState(false);
   const [cloudBusy, setCloudBusy] = useState(false);
+  // the account is the second way in here: folded away until asked for
+  const [cloudOpen, setCloudOpen] = useState(false);
   const t = useT();
 
   const pickCloudModel = async () => {
@@ -174,7 +176,7 @@ export function Onboarding() {
                       ? `Peacock Mythos Cloud · ${conn.llm.model}`
                       : `${conn?.llm.model} · ${hostOf(conn?.llm.base_url ?? "")}`
                     : state.hub?.account.signed_in
-                      ? t("Your account's model, or a key of your own.")
+                      ? t("A key of your own, or your account's model.")
                       : t("Pick a provider and paste a key. Yours, stored in the vault.")
                 }
                 onClick={() => setStep("model")}
@@ -194,39 +196,53 @@ export function Onboarding() {
                   ? conn?.llm.cloud
                     ? t("Your account's model, with its free allowance. Keep it, or switch to a key of your own here.")
                     : t("A model is already set up on the server. Keep it, or switch here.")
-                  : t("Your account brings a model with a free allowance, nothing to set up. Or paste a key of your own; it is stored encrypted in the vault on the server, never shown to the model, and nothing you say passes through the relay.")}
+                  : t("Paste a key from a provider you already use. It is stored encrypted in the vault on the server, never shown to the model, and nothing you say passes through a relay. A Peacock Mythos Cloud account is the other way in, with a model of its own.")}
               </p>
             </div>
             {conn ? (
               <>
+                {!modelReady && (
+                  <p className="px-1 text-[12.5px] text-muted">
+                    <span className="font-medium">{t("Your own key")}</span> · {ownKeyLine(t, state.hub?.account)}
+                  </p>
+                )}
+                <ModelCard data={conn} onChange={() => void loadConn()} compact />
                 {!modelReady && state.hub?.account.signed_in && (
                   <button
                     type="button"
                     disabled={cloudBusy}
                     onClick={() => void pickCloudModel()}
-                    className="flex w-full items-center gap-3 rounded-3xl border border-accent/30 bg-accent/5 px-4 py-3.5 text-left"
+                    className="flex w-full items-center gap-3 rounded-3xl border border-border/70 bg-surface px-4 py-3.5 text-left"
                   >
-                    <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-accent text-white">
+                    <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-surface-2 text-muted">
                       {cloudBusy ? <Loader2 size={18} className="animate-spin" /> : <Cloud size={18} />}
                     </span>
                     <span className="min-w-0 flex-1">
-                      <span className="block text-[15px] font-medium">{t("Use the Peacock Mythos Cloud model")}</span>
-                      <span className="block text-[12.5px] text-muted">{t("Signed in as {hint}. A free allowance, nothing to paste. Recommended to start.", { hint: state.hub.account.hint })}</span>
+                      <span className="block text-[15px] font-medium">{t("Or use the Peacock Mythos Cloud model")}</span>
+                      <span className="block text-[12.5px] text-muted">{t("Signed in as {hint}. Comes with a small free allowance.", { hint: state.hub.account.hint })}</span>
                     </span>
                     <ChevronRight size={16} className="shrink-0 text-muted" />
                   </button>
                 )}
                 {!modelReady && !state.hub?.account.signed_in && (
-                  <div className="rounded-3xl border border-border/70 bg-surface p-4">
-                    <SignIn onSignedIn={() => void loadConn()} useAsModel />
+                  <div className="rounded-3xl border border-border/70 bg-surface">
+                    <button type="button" onClick={() => setCloudOpen((v) => !v)} className="flex w-full items-center gap-3 px-4 py-3.5 text-left">
+                      <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-surface-2 text-muted">
+                        <Cloud size={18} />
+                      </span>
+                      <span className="min-w-0 flex-1">
+                        <span className="block text-[15px] font-medium">{t("Have a Peacock Mythos Cloud account?")}</span>
+                        <span className="block text-[12.5px] text-muted">{t("Optional. Sign in for sync and your devices, and a small free allowance.")}</span>
+                      </span>
+                      <ChevronRight size={16} className={cx("shrink-0 text-muted transition-transform", cloudOpen && "rotate-90")} />
+                    </button>
+                    {cloudOpen && (
+                      <div className="border-t border-border/70 p-4">
+                        <SignIn onSignedIn={() => void loadConn()} useAsModel />
+                      </div>
+                    )}
                   </div>
                 )}
-                {!modelReady && (
-                  <p className="px-1 text-[12.5px] text-muted">
-                    <span className="font-medium">{t("Or bring your own key")}</span> · {ownKeyLine(t, state.hub?.account)}
-                  </p>
-                )}
-                <ModelCard data={conn} onChange={() => void loadConn()} compact />
               </>
             ) : connError ? (
               <div className="rounded-3xl border border-border/70 bg-surface p-4 text-center">

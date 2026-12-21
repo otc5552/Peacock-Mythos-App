@@ -7,7 +7,6 @@
     <string name="nm_about_upstream">Berbasis OpenMinis 1.13</string>
     <string name="nm_about_upstream_detail">GPL-3.0 · dimodifikasi sejak 2026-09-24 · sumber di GitHub</string>
     <string name="nm_about_trademark">Tidak berafiliasi dengan Meta</string>
-    <string name="nm_about_trademark_detail">Muse adalah merek dagang Meta Platforms, Inc. Peacock Mythos adalah proyek perangkat lunak bebas yang independen.</string>
 
     <!-- Chat header -->
     <string name="nm_avatar_content_description">Agenmu. Ketuk untuk mengganti nama, ikon atau gayanya.</string>
@@ -414,7 +413,6 @@
     <string name="nm_version_failed">Tidak bisa memeriksa, ketuk untuk mencoba lagi</string>
     <string name="nm_appearance_section_home">Beranda</string>
     <string name="nm_appearance_header_model_title">Tampilkan model di bawah nama</string>
-    <string name="nm_appearance_header_model_footer">Muse hanya menampilkan nama. Nyalakan untuk melihat grup model dan penyedia · model di bawahnya; ketuk untuk berpindah. Saat mati, model ada di ••• → Model dan di Pengaturan.</string>
     <string name="nm_appearance_section_chat">Percakapan</string>
     <string name="nm_appearance_steps_title">Tampilkan langkah-langkah agen</string>
     <string name="nm_appearance_steps_footer">Saat mati, chat hanya menyimpan balasan, dan baris di bawah wajah menyebutkan apa yang sedang dilakukan agen. Saat nyala, setiap langkah tampil di chat: setiap alat yang dipakainya, penalarannya, dan bilah di atas kotak tulis yang membuka detail langkah itu.</string>
@@ -434,7 +432,6 @@
     <string name="nm_avatar_size_large">Besar</string>
     <string name="nm_avatar_size_extra_large">Sangat besar</string>
     <string name="nm_avatar_size_hidden">Tersembunyi</string>
-    <string name="nm_avatar_style_muse">Mainan 3D (Muse)</string>
 
     <!-- The agent's page -->
     <string name="nm_profile_online">online</string>
@@ -485,7 +482,6 @@
     <string name="nm_avatar_share_subtitle">Pilih kartu. Dibagikan lewat lembar berbagi sistem.</string>
     <string name="nm_avatar_share_system">Bagikan</string>
     <string name="nm_avatar_share_bubble">Hai, aku %1$s, agen AI pribadi. Kenalan dengan Peacock Mythos: open source, berjalan di ponselmu.</string>
-    <string name="nm_avatar_share_tagline">Agen AI pribadimu, open source · github.com/nano-muse/nanoMuse</string>
 
     <!-- 0.1.10 · Motion -->
     <string name="nm_media_title">Model gambar &amp; video</string>
@@ -679,7 +675,6 @@
     <!-- Peacock Mythos: the first-run pages -->
     <string name="nm_welcome_tagline">Agen pribadi open source untuk setiap perangkat yang kamu miliki.</string>
     <string name="nm_welcome_email">Masuk (gratis)</string>
-    <string name="nm_welcome_fine_print">Satu akun menyatukan perangkatmu dan membawa pemakaian model gratis; tidak ada tagihan. Kunci API-mu sendiri bisa ditambahkan setelahnya.</string>
     <string name="nm_setup_source_title">Model mana yang menjawab?</string>
     <string name="nm_setup_source_sub">Akunmu sudah membawa satu. Kamu juga bisa menambahkan kunci API sendiri dan berpindah kapan saja.</string>
     <string name="nm_setup_source_cloud">Pakai model Peacock Mythos Cloud</string>
@@ -709,7 +704,6 @@
     <string name="nm_cloud_mode_password">Dengan kata sandi</string>
     <string name="nm_cloud_password">Kata sandi</string>
     <string name="nm_cloud_forgot_password">Lupa kata sandi? Masuk dengan kode</string>
-    <string name="nm_cloud_identifier">Nomor ponsel Tiongkok daratan atau e-mail</string>
     <string name="nm_cloud_identifier_hint">kamu@example.com</string>
     <string name="nm_cloud_code">Kode</string>
     <string name="nm_cloud_send_code">Kirim kode</string>
@@ -734,7 +728,6 @@
     <string name="nm_cloud_server_change_confirm">Kunci ponsel ini milik server saat ini. Keluar dulu di sini, lalu masuk ke server lain dari layar masuk.</string>
 
     <!-- Text-message codes: said on the sign-in screen before asking, and for the relay's phone_region answer -->
-    <string name="nm_cloud_sms_region">Kode SMS hanya sampai ke nomor Tiongkok daratan. Gunakan alamat e-mail saja.</string>
     <string name="nm_cloud_fine_print">Relay menyimpan id akun, pengenal yang disamarkan, jumlah pemakaian serta nama dan tampilan agenmu; selebihnya, dan apa yang bisa kamu matikan, ada di kebijakan privasi.</string>
     <string name="nm_cloud_not_signed_in">Belum masuk</string>
     <string name="nm_cloud_not_signed_in_sub">Masuk dengan nomor ponsel atau e-mail untuk kuota gratis. Penyediamu sendiri tetap seperti semula.</string>
@@ -767,9 +760,6 @@
     <string name="nm_cloud_err_account_deleted">Akun ini telah dihapus. Masuk lagi untuk memulai akun baru.</string>
     <string name="nm_cloud_err_out_of_tokens">Kuota sudah habis.</string>
     <string name="nm_cloud_err_daily_cap">Jatah token hari ini sudah habis; kembali lagi besok.</string>
-    <string name="nm_cloud_err_allowance">Kuota gratis sudah habis. Undang teman (+¥%1$s untuk kalian masing-masing) atau tambahkan kuncimu sendiri di Pengaturan → Penyedia; Alibaba Cloud Bailian yang paling cepat.</string>
-    <string name="nm_cloud_err_allowance_abroad">Kuota gratis sudah habis. Undang teman (+¥%1$s untuk kalian masing-masing) atau tambahkan kuncimu sendiri di Pengaturan → Penyedia; OpenRouter yang paling cepat: satu akun, satu kunci, bayar sesuai pemakaian.</string>
-    <string name="nm_cloud_warn_line">Kuota gratis hampir habis: tersisa ¥%1$s dari ¥%2$s. Undang teman (+¥%3$s untuk kalian masing-masing) atau tambahkan kuncimu sendiri, keduanya di Akun.</string>
     <string name="nm_cloud_err_rate_limited">Terlalu banyak permintaan sekaligus. Tunggu sebentar.</string>
     <string name="nm_cloud_err_unreachable">Tidak bisa menjangkau Peacock Mythos Cloud. Periksa koneksi.</string>
     <string name="nm_cloud_err_generic">Ada yang salah.</string>
@@ -822,7 +812,6 @@
     <string name="nm_face_cost_what_clips">Wajah baru memakai %1$d gambar dan %2$d klip pendek</string>
     <string name="nm_face_cost_about">%1$s: sekitar ¥%2$s dari kuotamu.</string>
     <string name="nm_face_cost_left">Kuotamu tersisa ¥%1$s.</string>
-    <string name="nm_face_cost_short">Itu lebih dari yang tersisa. Undang teman (+¥%1$s untuk kalian masing-masing) atau tambahkan kuncimu sendiri di Pengaturan → Penyedia.</string>
     <string name="nm_face_cost_unknown">%1$s. Kuota hari ini tidak bisa diperiksa saat ini.</string>
     <string name="nm_face_cost_go">Gambar</string>
     <string name="nm_face_cost_anyway">Tetap coba</string>
@@ -848,7 +837,6 @@
     <string name="nm_ways_sub">Dua cara untuk lanjut; login dan perangkatmu tetap berfungsi apa pun pilihannya.</string>
     <string name="nm_ways_key_title">Pakai kunci modelmu sendiri</string>
     <string name="nm_ways_key_guide">Panduan langkah demi langkah</string>
-    <string name="nm_ways_region_cn">Alibaba Cloud Bailian dulu: satu kunci mencakup chat, layar, gambar dan klip, dan ia mendaftarkan akun dari Tiongkok daratan. Setiap penyedia di bawah menyebutkan apa yang dicakupnya.</string>
     <string name="nm_ways_region_global">OpenRouter atau OpenAI dulu: satu kunci, paling banyak model, bayar sesuai pemakaian. Setiap penyedia di bawah menyebutkan apa yang dicakupnya.</string>
     <string name="nm_ways_add">Tambah</string>
     <string name="nm_ways_add_named">Tambah %1$s</string>
@@ -969,7 +957,6 @@
     <string name="nm_cloud_allowance_used">Terpakai ¥%1$s · $%2$s</string>
     <string name="nm_cloud_allowance_of">dari ¥%1$s · $%2$s, tanpa kedaluwarsa</string>
     <string name="nm_cloud_allowance_left">Tersisa ¥%1$s · $%2$s</string>
-    <string name="nm_cloud_allowance_why">¥%1$s untuk memulai, +¥%2$s untuk setiap teman yang kamu undang, dan +¥%2$s untuk mereka; setelah itu, kuncimu sendiri yang menjaga model tetap berjalan.</string>
     <string name="nm_cloud_tokens_line">%1$s token seluruhnya · %2$s hari ini</string>
     <string name="nm_cloud_notice_title">Gratis, open source, nirlaba</string>
     <string name="nm_cloud_notice_closing">Menemukan bug, ingin fitur, punya patch? Repositori GitHub tempatnya.</string>
@@ -1162,9 +1149,7 @@
     <string name="nm_models_hands_title">Mengoperasikan layar</string>
     <string name="nm_models_hands_sub">Melihat layar dan bertindak untukmu. Perlu model yang bisa melihat gambar.</string>
     <string name="nm_models_image_title">Membuat gambar</string>
-    <string name="nm_models_image_sub">Potret Muse-mu dan gambar yang kamu minta.</string>
     <string name="nm_models_video_title">Membuat klip</string>
-    <string name="nm_models_video_sub">Klip pendek Muse-mu.</string>
     <string name="nm_models_chat_applies">Berlaku untuk chat utama dan chat baru; chat sampingan tetap memakai modelnya sendiri.</string>
     <string name="nm_models_media_more">Opsi gambar dan klip lainnya</string>
     <string name="nm_models_media_more_sub">Ketik nama model, lihat apa yang berhenti tanpa tiap model, atau periksa lagi model video mana yang bisa dipakai sebuah kunci.</string>
@@ -1174,7 +1159,6 @@
     <string name="nm_models_cloud_off_refused">Tambahkan penyedia Anda sendiri lebih dulu; dengan Peacock Mythos Cloud mati, tidak ada lagi yang bisa menjawab.</string>
     <string name="nm_chat_no_model">Saat ini tidak ada model yang bisa menjawab. Pilih satu di Setelan › Model.</string>
     <string name="nm_cloud_provider_no_delete">Penyedia ini adalah akun Peacock Mythos Cloud Anda. Matikan di atas untuk berhenti memakai modelnya; untuk keluar, buka Pengaturan › Peacock Mythos Cloud.</string>
-    <string name="nm_welcome_own_key">Pakai kunci API sendiri saja</string>
     <string name="nm_useit_title">Pakai untuk</string>
     <string name="nm_useit_body_signed_out">Pilih apa yang ditangani kunci ini.</string>
     <string name="nm_useit_use">Pakai</string>

@@ -19,7 +19,7 @@ import { cx, relativeTime } from "../util";
  * with *Forget*. Only this device: a card on how to add one. On a computer the card for its
  * own hands follows, as before. There is no "cloud computer" section — we have none.
  */
-const DOWNLOAD_URL = "https://nanomuse.cn/dl/";
+const DOWNLOAD_URL = "https://github.com/otc5552/Peacock-Mythos-App/releases/latest";
 
 export function DevicesScreen() {
   const { state, dispatch, openThread, setTab, toast } = useStore();
@@ -82,7 +82,7 @@ export function DevicesScreen() {
       <div className="@container flex-1 overflow-y-auto pb-8">
         {/* the header: what devices are for, and how many there are */}
         <div className="px-5 pb-4 pt-1">
-          <p className="text-[14px] leading-[20px] text-muted">{t("Every device signed in to your account is a Muse of its own, on the same conversations. Type @ and a device's name in the chat to hand it work; a computer lends its hands.")}</p>
+          <p className="text-[14px] leading-[20px] text-muted">{t("Every device you add works on the same conversations. Type @ and a device's name in the chat to hand it work; a computer lends its hands.")}</p>
           {hub && signedIn && total > 0 && (
             <p className="mt-1.5 text-[12.5px] font-medium uppercase tracking-wide text-muted">
               {total === 1 ? t("1 device") : t("{n} devices", { n: total })} · {t("{n} online", { n: online })}

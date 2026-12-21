@@ -6,7 +6,6 @@
     <string name="nm_about_upstream">基於 OpenMinis 1.13</string>
     <string name="nm_about_upstream_detail">GPL-3.0 · 自 2026-09-24 起修改 · 原始碼在 GitHub</string>
     <string name="nm_about_trademark">與 Meta 無關</string>
-    <string name="nm_about_trademark_detail">Muse 是 Meta Platforms, Inc. 的商標。Peacock Mythos 是獨立的自由軟體專案。</string>
 
     <!-- 聊天頁頭部 -->
     <string name="nm_avatar_content_description">你的助理。點一下可以改名字、圖示和風格。</string>
@@ -402,7 +401,6 @@
     <string name="nm_version_failed">沒查到，點一下再試</string>
     <string name="nm_appearance_section_home">首頁</string>
     <string name="nm_appearance_header_model_title">在名字下方顯示模型</string>
-    <string name="nm_appearance_header_model_footer">Muse 只顯示名字。開啟後名字下方會顯示模型群組和服務商 · 模型，點它可以切換。關閉時模型在 ••• → 模型和設定裡。</string>
     <string name="nm_appearance_section_chat">對話</string>
     <string name="nm_appearance_steps_title">顯示執行步驟</string>
     <string name="nm_appearance_steps_footer">關閉時，聊天裡只保留回覆，頭像下面那一行說明它正在做什麼。開啟後每一步都會出現在聊天裡：用到的每個工具、它的推理，以及輸入框上方一條可以打開步驟詳情的狀態列。</string>
@@ -422,7 +420,6 @@
     <string name="nm_avatar_size_large">大</string>
     <string name="nm_avatar_size_extra_large">超大型</string>
     <string name="nm_avatar_size_hidden">已隱藏</string>
-    <string name="nm_avatar_style_muse">3D 玩偶（Muse）</string>
     <!-- 智慧體主頁 -->
     <string name="nm_profile_online">online</string>
     <string name="nm_profile_edit">編輯</string>
@@ -471,7 +468,6 @@
     <string name="nm_avatar_share_subtitle">選一張卡片，用系統分享送出。</string>
     <string name="nm_avatar_share_system">分享</string>
     <string name="nm_avatar_share_bubble">你好，我是你的個人 AI 智慧體%1$s。Peacock Mythos：開源、在手機上本地執行。</string>
-    <string name="nm_avatar_share_tagline">你的個人 AI 智慧體，開源 · github.com/nano-muse/nanoMuse</string>
     <!-- 0.1.10 · Motion -->
     <string name="nm_media_title">圖像與影片模型</string>
     <string name="nm_media_intro">三個模型，各自單獨選擇：和你對話的對話模型、畫形象和圖片的圖像模型、讓形象動起來的影片模型。一把阿里雲百煉的 key 三個全包。</string>
@@ -659,7 +655,6 @@
     <!-- Peacock Mythos: the first-run pages -->
     <string name="nm_welcome_tagline">一個開源的個人智慧體，裝在你的每一台裝置上。</string>
     <string name="nm_welcome_email">登入，免費開始</string>
-    <string name="nm_welcome_fine_print">一個帳號連起你的幾台裝置，也承載免費的模型額度；不收費。登入之後隨時可以改用自己的 API key。</string>
     <string name="nm_setup_source_title">讓哪個模型來回答？</string>
     <string name="nm_setup_source_sub">你的帳號已經自帶了一個。也可以加上自己的 API key，隨時切換。</string>
     <string name="nm_setup_source_cloud">用 Peacock Mythos Cloud 的模型</string>
@@ -689,7 +684,6 @@
     <string name="nm_cloud_mode_password">密碼登入</string>
     <string name="nm_cloud_password">密碼</string>
     <string name="nm_cloud_forgot_password">忘了密碼？用驗證碼登入</string>
-    <string name="nm_cloud_identifier">中國大陸手機號或信箱</string>
     <string name="nm_cloud_identifier_hint">you@example.com</string>
     <string name="nm_cloud_code">驗證碼</string>
     <string name="nm_cloud_send_code">發送驗證碼</string>
@@ -712,7 +706,6 @@
     <string name="nm_cloud_server_change">更換</string>
     <string name="nm_cloud_server_change_confirm">這支手機的金鑰屬於目前的伺服器。請先在這裡登出，再到登入頁登入另一個伺服器。</string>
     <!-- 簡訊驗證碼：登入頁在送出前就說明；中繼服務回傳 phone_region 時也用這一句 -->
-    <string name="nm_cloud_sms_region">簡訊驗證碼只能送到中國大陸手機號。請改用電子信箱。</string>
     <string name="nm_cloud_fine_print">伺服器保存帳號 id、打碼後的手機號或信箱、用量，以及你的智慧體的名字和形象；其餘保存什麼、哪些由你決定，見隱私政策。</string>
     <string name="nm_cloud_not_signed_in">尚未登入</string>
     <string name="nm_cloud_not_signed_in_sub">用手機號或信箱登入，送一份免費額度。你自己新增的服務商不受影響。</string>
@@ -745,9 +738,6 @@
     <string name="nm_cloud_err_account_deleted">這個帳號已刪除。重新登入會建立一個新帳號。</string>
     <string name="nm_cloud_err_out_of_tokens">額度用完了。</string>
     <string name="nm_cloud_err_daily_cap">今天的 token 配額用完了，明天恢復。</string>
-    <string name="nm_cloud_err_allowance">免費額度已用完。邀請一位新用戶（你和對方各 +¥%1$s），或在 設定 → 服務商 裡新增自己的 key，推薦阿里雲百煉。</string>
-    <string name="nm_cloud_err_allowance_abroad">免費額度已用完。邀請一位新用戶（你和對方各 +¥%1$s），或在 設定 → 服務商 裡新增自己的 key，海外推薦 OpenRouter：一個帳號一把 key，按量付費。</string>
-    <string name="nm_cloud_warn_line">免費額度快用完了：還剩 ¥%1$s（共 ¥%2$s）。邀請一位新用戶（你和對方各 +¥%3$s），或換成自己的 key，都在「帳號」裡。</string>
     <string name="nm_cloud_err_rate_limited">請求太快了，稍等一下。</string>
     <string name="nm_cloud_err_unreachable">連不上 Peacock Mythos Cloud，請檢查網路。</string>
     <string name="nm_cloud_err_generic">出了點問題。</string>
@@ -799,7 +789,6 @@
     <string name="nm_face_cost_what_clips">換一個形象要畫 %1$d 張圖和 %2$d 段短影片</string>
     <string name="nm_face_cost_about">%1$s，大約用掉 ¥%2$s 額度。</string>
     <string name="nm_face_cost_left">額度還剩 ¥%1$s。</string>
-    <string name="nm_face_cost_short">剩餘額度不夠這一次了。邀請一位新用戶（你和對方各 +¥%1$s），或在 設定 → 服務商 裡新增自己的 key。</string>
     <string name="nm_face_cost_unknown">%1$s。暫時查不到今天的額度。</string>
     <string name="nm_face_cost_go">開始畫</string>
     <string name="nm_face_cost_anyway">仍然試試</string>
@@ -825,7 +814,6 @@
     <string name="nm_ways_sub">兩個辦法繼續用；無論選哪個，登入和多裝置功能都不受影響。</string>
     <string name="nm_ways_key_title">換成自己的 key</string>
     <string name="nm_ways_key_guide">圖文教學</string>
-    <string name="nm_ways_region_cn">先看阿里雲百煉：一把 key 涵蓋對話、螢幕、繪圖和影片，面向中國大陸身分註冊。下面每一家都寫明了能做什麼。</string>
     <string name="nm_ways_region_global">先看 OpenRouter 或 OpenAI：一把 key，模型最全，按量付費。下面每一家都寫明了能做什麼。</string>
     <string name="nm_ways_add">新增</string>
     <string name="nm_ways_add_named">新增 %1$s</string>
@@ -944,7 +932,6 @@
     <string name="nm_cloud_allowance_used">已用 ¥%1$s · $%2$s</string>
     <string name="nm_cloud_allowance_of">共 ¥%1$s · $%2$s，不按天重置</string>
     <string name="nm_cloud_allowance_left">剩餘 ¥%1$s · $%2$s</string>
-    <string name="nm_cloud_allowance_why">起始 ¥%1$s，每邀請一位新用戶你 +¥%2$s、對方也 +¥%2$s；用完後換自己的 key 繼續。</string>
     <string name="nm_cloud_tokens_line">累計 %1$s tokens · 今天 %2$s</string>
     <string name="nm_cloud_notice_title">免費 · 開源 · 非營利</string>
     <string name="nm_cloud_notice_closing">發現問題、想要新功能、願意改程式碼，都歡迎到 GitHub 上提。</string>
@@ -1132,9 +1119,7 @@
     <string name="nm_models_hands_title">操作螢幕</string>
     <string name="nm_models_hands_sub">看著螢幕替你操作，需要能看圖的模型。</string>
     <string name="nm_models_image_title">產生圖片</string>
-    <string name="nm_models_image_sub">形象的肖像，以及你要的圖片。</string>
     <string name="nm_models_video_title">產生影片</string>
-    <string name="nm_models_video_sub">形象的短影片。</string>
     <string name="nm_models_chat_applies">對主要聊天和新對話生效；旁聊保留自己的模型。</string>
     <string name="nm_models_media_more">更多圖片和影片選項</string>
     <string name="nm_models_media_more_sub">手動輸入模型名稱、查看缺了哪個模型會停下什麼，或重新檢查一把 key 能用哪些影片模型。</string>
@@ -1144,7 +1129,6 @@
     <string name="nm_models_cloud_off_refused">先新增一個自己的服務商；關掉 Peacock Mythos Cloud 後沒有別的模型能回答。</string>
     <string name="nm_chat_no_model">現在沒有能回答的模型。請在「設定 › 模型」裡選一個。</string>
     <string name="nm_cloud_provider_no_delete">這個服務商就是你的 Peacock Mythos Cloud 帳號。要停用它的模型，請在上面關閉開關；要登出，請開啟「設定 › Peacock Mythos Cloud」。</string>
-    <string name="nm_welcome_own_key">改用自己的 API key</string>
     <string name="nm_useit_title">用它來做什麼</string>
     <string name="nm_useit_body_signed_out">選這把 key 負責哪些事。</string>
     <string name="nm_useit_use">就這樣</string>

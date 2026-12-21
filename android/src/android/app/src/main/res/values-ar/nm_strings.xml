@@ -5,7 +5,6 @@
         <string name="nm_about_upstream">مبني على OpenMinis 1.13</string>
         <string name="nm_about_upstream_detail">GPL-3.0 · معدّل منذ 2026-09-24 · المصدر على GitHub</string>
         <string name="nm_about_trademark">غير مرتبط بشركة Meta</string>
-        <string name="nm_about_trademark_detail">Muse علامة تجارية لشركة Meta Platforms, Inc. وبيكوك ميثوس مشروع برمجيات حرة مستقل.</string>
 
     <!-- Chat header -->
         <string name="nm_avatar_content_description">وكيلك. اضغط لتغيير اسمه أو أيقونته أو أسلوبه.</string>
@@ -433,7 +432,6 @@
         <string name="nm_version_failed">تعذر التحقق، اضغط لإعادة المحاولة</string>
         <string name="nm_appearance_section_home">الرئيسية</string>
         <string name="nm_appearance_header_model_title">إظهار النموذج تحت الاسم</string>
-        <string name="nm_appearance_header_model_footer">يعرض بيكوك ميثوس الاسم فقط. فعّل هذا لترى مجموعة النماذج والمزود · النموذج تحته؛ اضغطها للتبديل. وعند الإيقاف يكون النموذج في ••• ← النموذج وفي الإعدادات.</string>
         <string name="nm_appearance_section_chat">المحادثة</string>
         <string name="nm_appearance_steps_title">إظهار خطوات الوكيل</string>
         <string name="nm_appearance_steps_footer">عند الإيقاف تحفظ المحادثة الردود فقط، ويقول السطر تحت الوجه ما يفعله الوكيل الآن. وعند التفعيل تظهر كل خطوة في المحادثة: كل أداة يستخدمها، واستنتاجه، وشريط فوق حقل الإدخال يفتح تفاصيل الخطوة.</string>
@@ -453,7 +451,6 @@
         <string name="nm_avatar_size_large">كبير</string>
         <string name="nm_avatar_size_extra_large">كبير جدًا</string>
         <string name="nm_avatar_size_hidden">مخفي</string>
-        <string name="nm_avatar_style_muse">لعبة ثلاثية الأبعاد (Muse)</string>
     <!-- The agent's page -->
         <string name="nm_profile_online">متصل</string>
         <string name="nm_profile_edit">تعديل</string>
@@ -502,7 +499,6 @@
         <string name="nm_avatar_share_subtitle">اختر بطاقة. تُرسل عبر ورقة المشاركة في النظام.</string>
         <string name="nm_avatar_share_system">مشاركة</string>
         <string name="nm_avatar_share_bubble">مرحبًا، أنا %1$s، وكيل ذكاء اصطناعي شخصي. تعرّف على بيكوك ميثوس: مفتوح المصدر، ويعمل على هاتفك.</string>
-        <string name="nm_avatar_share_tagline">وكيلك الشخصي للذكاء الاصطناعي، مفتوح المصدر · github.com/nano-muse/nanoMuse</string>
     <!-- 0.1.10 · Motion -->
         <string name="nm_media_title">نماذج الصور والفيديو</string>
         <string name="nm_media_intro">ثلاثة نماذج، كل واحد يُختار وحده: نموذج المحادثة الذي تكلمه، ونموذج صور للصورة الرمزية والصور، ونموذج فيديو يحرّك الصورة الرمزية. مفتاح واحد من Alibaba Cloud Model Studio يغطي الثلاثة.</string>
@@ -690,7 +686,6 @@
     <!-- Peacock Mythos: the first-run pages -->
         <string name="nm_welcome_tagline">وكيل شخصي مفتوح المصدر لكل جهاز تملكه.</string>
         <string name="nm_welcome_email">تسجيل الدخول (مجانًا)</string>
-        <string name="nm_welcome_fine_print">حساب واحد يجمع أجهزتك ويحمل استخدام النموذج المجاني؛ ولا يُحصَّل أي مبلغ. ويمكنك إضافة مفتاح API الخاص بك بعده مباشرة.</string>
         <string name="nm_setup_source_title">أي نموذج يجيب؟</string>
         <string name="nm_setup_source_sub">حسابك يأتي بنموذج بالفعل. ويمكنك إضافة مفتاح API الخاص بك أيضًا والتبديل في أي وقت.</string>
         <string name="nm_setup_source_cloud">استخدام نموذج Peacock Mythos Cloud</string>
@@ -720,7 +715,6 @@
         <string name="nm_cloud_mode_password">بكلمة مرور</string>
         <string name="nm_cloud_password">كلمة المرور</string>
         <string name="nm_cloud_forgot_password">نسيت كلمة المرور؟ سجّل الدخول برمز</string>
-        <string name="nm_cloud_identifier">رقم هاتف صيني أو بريد إلكتروني</string>
         <string name="nm_cloud_identifier_hint">you@example.com</string>
         <string name="nm_cloud_code">الرمز</string>
         <string name="nm_cloud_send_code">إرسال الرمز</string>
@@ -743,7 +737,6 @@
         <string name="nm_cloud_server_change">تغيير</string>
         <string name="nm_cloud_server_change_confirm">مفتاح هذا الهاتف يخص الخادم الحالي. سجّل الخروج هنا أولًا، ثم سجّل الدخول إلى الخادم الآخر من شاشة الدخول.</string>
     <!-- Text-message codes: said on the sign-in screen before asking, and for the relay's phone_region answer -->
-        <string name="nm_cloud_sms_region">رموز الرسائل النصية تصل إلى أرقام الصين القارية فقط. استخدم بريدًا إلكترونيًا بدلًا من ذلك.</string>
         <string name="nm_cloud_fine_print">يحتفظ المرحّل بمعرّف حساب ومعرّف مقنّع وأعداد الاستخدام واسم وكيلك ومظهره؛ وما عدا ذلك وما يمكنك إيقافه مذكور في سياسة الخصوصية.</string>
         <string name="nm_cloud_not_signed_in">لم تسجّل الدخول</string>
         <string name="nm_cloud_not_signed_in_sub">سجّل الدخول برقم هاتف أو بريد إلكتروني لحصة مجانية. ويبقى مزودوك كما هم.</string>
@@ -776,9 +769,6 @@
         <string name="nm_cloud_err_account_deleted">حُذف هذا الحساب. سجّل الدخول مرة أخرى لبدء حساب جديد.</string>
         <string name="nm_cloud_err_out_of_tokens">انتهت الحصة.</string>
         <string name="nm_cloud_err_daily_cap">انتهت حصة رموز اليوم؛ تعود غدًا.</string>
-        <string name="nm_cloud_err_allowance">انتهت الحصة المجانية. ادعُ صديقًا (+¥%1$s لكل منكما) أو أضف مفتاحك من الإعدادات ← المزودون؛ وAlibaba Cloud Bailian هو الأسرع.</string>
-        <string name="nm_cloud_err_allowance_abroad">انتهت الحصة المجانية. ادعُ صديقًا (+¥%1$s لكل منكما) أو أضف مفتاحك من الإعدادات ← المزودون؛ وOpenRouter هو الأسرع: حساب واحد ومفتاح واحد ودفع حسب الاستخدام.</string>
-        <string name="nm_cloud_warn_line">الحصة المجانية على وشك الانتهاء: بقي ¥%1$s من ¥%2$s. ادعُ صديقًا (+¥%3$s لكل منكما) أو أضف مفتاحك، وكلاهما من الحساب.</string>
         <string name="nm_cloud_err_rate_limited">طلبات كثيرة في وقت واحد. لحظة من فضلك.</string>
         <string name="nm_cloud_err_unreachable">تعذر الوصول إلى Peacock Mythos Cloud. تحقق من الاتصال.</string>
         <string name="nm_cloud_err_generic">حدث خطأ.</string>
@@ -830,7 +820,6 @@
         <string name="nm_face_cost_what_clips">الوجه الجديد %1$d صور و%2$d مقاطع قصيرة</string>
         <string name="nm_face_cost_about">%1$s: نحو ¥%2$s من حصتك.</string>
         <string name="nm_face_cost_left">بقي لك ¥%1$s من الحصة.</string>
-        <string name="nm_face_cost_short">هذا أكثر مما تبقى. ادعُ صديقًا (+¥%1$s لكل منكما) أو أضف مفتاحك من الإعدادات ← المزودون.</string>
         <string name="nm_face_cost_unknown">%1$s. تعذر التحقق من حصة اليوم الآن.</string>
         <string name="nm_face_cost_go">ارسمه</string>
         <string name="nm_face_cost_anyway">المحاولة على أي حال</string>
@@ -856,7 +845,6 @@
         <string name="nm_ways_sub">طريقتان مفعّلتان؛ وتسجيلتك وأجهزتك تستمران في الحالتين.</string>
         <string name="nm_ways_key_title">استخدم مفتاح نموذجك الخاص</string>
         <string name="nm_ways_key_guide">دليل خطوة بخطوة</string>
-        <string name="nm_ways_region_cn">Alibaba Cloud Bailian أولًا: مفتاح واحد يغطي المحادثة والشاشة والصور والمقاطع، ويسجّل حسابات من الصين القارية. وكل مزود أدناه يوضح ما يغطيه.</string>
         <string name="nm_ways_region_global">OpenRouter أو OpenAI أولًا: مفتاح واحد ومعظم النماذج ودفع حسب الاستخدام. وكل مزود أدناه يوضح ما يغطيه.</string>
         <string name="nm_ways_add">إضافة</string>
         <string name="nm_ways_add_named">إضافة %1$s</string>
@@ -980,7 +968,6 @@
         <string name="nm_cloud_allowance_used">استُخدم ¥%1$s · $%2$s</string>
         <string name="nm_cloud_allowance_of">من ¥%1$s · $%2$s، نهائيًا</string>
         <string name="nm_cloud_allowance_left">بقي ¥%1$s · $%2$s</string>
-        <string name="nm_cloud_allowance_why">¥%1$s للبداية، و+¥%2$s لكل صديق تدعوه، و+¥%2$s له؛ وبعد ذلك يبقي مفتاحك النموذج يعمل.</string>
         <string name="nm_cloud_tokens_line">%1$s رمزًا في الإجمالي · %2$s اليوم</string>
         <string name="nm_cloud_notice_title">مجاني ومفتوح المصدر وغير ربحي</string>
         <string name="nm_cloud_notice_closing">وجدت خطأ، أو تريد ميزة، أو لديك تعديل؟ مستودع GitHub هو المكان.</string>
@@ -1175,9 +1162,7 @@
         <string name="nm_models_hands_title">تشغيل الشاشة</string>
         <string name="nm_models_hands_sub">ينظر إلى الشاشة ويتصرف عنك. يحتاج نموذجًا يرى الصور.</string>
         <string name="nm_models_image_title">صنع الصور</string>
-        <string name="nm_models_image_sub">صور Muse الخاصة بك والصور التي تطلبها.</string>
         <string name="nm_models_video_title">صنع المقاطع</string>
-        <string name="nm_models_video_sub">مقاطع قصيرة لـ Muse.</string>
         <string name="nm_models_chat_applies">ينطبق على المحادثة الرئيسية والمحادثات الجديدة؛ والمحادثة الجانبية تحتفظ بنموذجها.</string>
         <string name="nm_models_media_more">خيارات صور ومقاطع أكثر</string>
         <string name="nm_models_media_more_sub">اكتب اسم نموذج، أو اعرف ما يتوقف بدون كل نموذج، أو تحقق مرة أخرى من نماذج الفيديو التي يستطيع مفتاح استخدامها.</string>
@@ -1187,7 +1172,6 @@
         <string name="nm_models_cloud_off_refused">أضف مزودًا خاصًا بك أولًا؛ فمع إيقاف Peacock Mythos Cloud لن يستطيع شيء آخر الإجابة.</string>
         <string name="nm_chat_no_model">لا نموذج يستطيع الإجابة الآن. اختر واحدًا من الإعدادات › النماذج.</string>
         <string name="nm_cloud_provider_no_delete">هذا المزود هو حساب Peacock Mythos Cloud. أوقفه من الأعلى للتوقف عن استخدام نماذجه؛ ولتسجيل الخروج افتح الإعدادات › Peacock Mythos Cloud.</string>
-        <string name="nm_welcome_own_key">استخدم مفتاح API الخاص بك بدلًا من ذلك</string>
         <string name="nm_useit_title">استخدامه لـ</string>
         <string name="nm_useit_body_signed_out">اختر ما يتولاه هذا المفتاح.</string>
         <string name="nm_useit_use">استخدامه</string>

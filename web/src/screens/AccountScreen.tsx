@@ -231,7 +231,7 @@ function DataControlsLink({ me }: { me: CloudMe }) {
 function Invite({ invite: inv }: { invite: NonNullable<CloudMe["invite"]> }) {
   const t = useT();
   const { toast } = useStore();
-  const link = inv.url || `https://nanomuse.cn/web/?invite=${inv.code}`;
+  const link = inv.url || "";
   const earned = inv.earned_cny ?? inv.invites * inv.bonus_cny;
   const copy = async (text: string) => {
     try {
@@ -242,7 +242,9 @@ function Invite({ invite: inv }: { invite: NonNullable<CloudMe["invite"]> }) {
     }
   };
   const share = async () => {
-    const text = t("Try Peacock Mythos with me, a fully open-source personal agent, free to use. Sign up with my code {code}: {link}", { code: inv.code, link });
+    const text = link
+      ? t("Try Peacock Mythos with me, a fully open-source personal agent, free to use. Sign up with my code {code}: {link}", { code: inv.code, link })
+      : t("Try Peacock Mythos with me, a fully open-source personal agent, free to use. Sign up with my code {code}.", { code: inv.code });
     const nav = navigator as Navigator & { share?: (data: { text: string }) => Promise<void> };
     if (nav.share) {
       try {

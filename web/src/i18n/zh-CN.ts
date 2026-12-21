@@ -4,6 +4,22 @@
  * Run `npm test` — the i18n test lists the strings that still lack a translation.
  */
 const zhCN: Record<string, string> = {
+  "OpenRouter is the easy way: one account, one key, pay as you go, for chat, the hands and pictures.": "OpenRouter 最省事：一个账号、一把密钥、按量付费，聊天、动手操作和图片都能用。",
+  "Chats with “deliver here” on also get what your agent does on its own: check-ins, reminders, the results of background work, and the questions it needs answered.": "打开「送到这里」的聊天还会收到助手自己做的事：问候、提醒、后台工作的结果，以及需要你回答的问题。",
+  "Every device you add works on the same conversations. Type @ and a device's name in the chat to hand it work; a computer lends its hands.": "你添加的每台设备都在同一批对话上工作。在聊天里输入 @ 和设备名即可把活交给它；电脑还能借出它的手。",
+  "Paste a key from a provider you already use. It is stored encrypted in the vault on the server, never shown to the model, and nothing you say passes through a relay. A Peacock Mythos Cloud account is the other way in, with a model of its own.": "粘贴你已有服务商的密钥。它加密保存在服务器上的保险库里，从不给模型看，你说的话也不经过任何中转。孔雀神话云账号是另一种入口，自带模型。",
+  "Peacock Mythos is a free, open-source personal agent, and it runs on your own model key. Signing in to a Peacock Mythos Cloud account is optional: it keeps your devices together and comes with a small free allowance paid by the developer. Nothing is sold; what a relay keeps is in the privacy policy, and Settings → Data controls is yours. Delete the account whenever you like.": "孔雀神话是一个免费、开源的个人助手，用你自己的模型密钥运行。登录孔雀神话云账号是可选的：它把你的设备连在一起，并附带一小份额度，由开发者支付。这里不出售任何东西；中转保存什么写在隐私政策里，设置 → 数据控制由你决定。账号随时可以删除。",
+  "Signed in as {hint}. Comes with a small free allowance.": "已登录为 {hint}。附带一小份免费额度。",
+  "Talk to your agent from the chat apps you already use. Nothing needs a public address: each app keeps a long connection open.": "用你现有的聊天软件和你的助手说话。不需要公网地址：每个应用都保持一条长连接。",
+  "Try Peacock Mythos with me, a fully open-source personal agent, free to use. Sign up with my code {code}.": "来和我一起用孔雀神话，一个完全开源的个人助手，免费用。用我的邀请码 {code} 注册。",
+  "Your own key": "你自己的密钥",
+  "{name} wrote to the bot. Approve to let them talk to your agent.": "{name} 给机器人发了消息。同意后即可和你的助手对话。",
+  "E-mail address": "电子邮箱",
+  "Have a Peacock Mythos Cloud account?": "已有孔雀神话云账号？",
+  "Optional. Sign in for sync and your devices, and a small free allowance.": "可选。登录后可同步、连接你的设备，并附带一小份免费额度。",
+  "Or use the Peacock Mythos Cloud model": "或使用孔雀神话云模型",
+  "A key of your own, or your account's model.": "你自己的密钥，或你账号的模型。",
+  "Bring your own key, or top the allowance up; your sign-in keeps working either way.": "带上你自己的密钥，或补充额度；两种方式都不影响你的登录。",
   "Invalid watch target": "请检查关注来源的地址或标识。",
   "Expected a public HTTPS URL": "请输入公开的 HTTPS 地址。",
   "Expected a public feed URL": "请输入公开的网站或订阅源地址，地址中不能包含登录信息、查询参数或片段。",

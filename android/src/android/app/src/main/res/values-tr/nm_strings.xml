@@ -7,7 +7,6 @@
     <string name="nm_about_upstream">OpenMinis 1.13 tabanlı</string>
     <string name="nm_about_upstream_detail">GPL-3.0 · 2026-09-24’ten beri değiştirildi · kaynak GitHub’da</string>
     <string name="nm_about_trademark">Meta ile bağlantılı değildir</string>
-    <string name="nm_about_trademark_detail">Muse, Meta Platforms, Inc.’in tescilli markasıdır. Peacock Mythos bağımsız bir özgür yazılım projesidir.</string>
 
     <!-- Chat header -->
     <string name="nm_avatar_content_description">Ajanın. Adını, simgesini veya tarzını değiştirmek için dokun.</string>
@@ -417,7 +416,6 @@
     <string name="nm_version_failed">Denetlenemedi, yeniden denemek için dokun</string>
     <string name="nm_appearance_section_home">Ana ekran</string>
     <string name="nm_appearance_header_model_title">Modeli adın altında göster</string>
-    <string name="nm_appearance_header_model_footer">Muse yalnızca adı gösterir. Model grubunu ve sağlayıcı · model bilgisini adın altında görmek için bunu aç; değiştirmek için üzerine dokun. Kapalıyken model ••• → Model altında ve Ayarlar’dadır.</string>
     <string name="nm_appearance_section_chat">Konuşma</string>
     <string name="nm_appearance_steps_title">Ajanın adımlarını göster</string>
     <string name="nm_appearance_steps_footer">Kapalıyken sohbette yalnızca yanıtlar kalır ve yüzün altındaki satır ajanın şu anda ne yaptığını söyler. Açıkken her adım sohbette görünür: kullandığı her araç, akıl yürütmesi ve adımın ayrıntılarını açan, yazma alanının üstündeki bir çubuk.</string>
@@ -437,7 +435,6 @@
     <string name="nm_avatar_size_large">Büyük</string>
     <string name="nm_avatar_size_extra_large">Çok büyük</string>
     <string name="nm_avatar_size_hidden">Gizli</string>
-    <string name="nm_avatar_style_muse">3D oyuncak (Muse)</string>
 
     <!-- The agent's page -->
     <string name="nm_profile_online">çevrimiçi</string>
@@ -488,7 +485,6 @@
     <string name="nm_avatar_share_subtitle">Bir kart seç. Sistemin paylaşım sayfasıyla gönderilir.</string>
     <string name="nm_avatar_share_system">Paylaş</string>
     <string name="nm_avatar_share_bubble">Merhaba, ben %1$s, kişisel bir yapay zekâ ajanıyım. Peacock Mythos ile tanış: açık kaynak, telefonunda çalışır.</string>
-    <string name="nm_avatar_share_tagline">Kişisel yapay zekâ ajanın, açık kaynak · github.com/nano-muse/nanoMuse</string>
 
     <!-- 0.1.10 · Motion -->
     <string name="nm_media_title">Görsel ve video modelleri</string>
@@ -682,7 +678,6 @@
     <!-- Peacock Mythos: the first-run pages -->
     <string name="nm_welcome_tagline">Sahip olduğun her cihaz için açık kaynaklı bir kişisel ajan.</string>
     <string name="nm_welcome_email">Oturum aç (ücretsiz)</string>
-    <string name="nm_welcome_fine_print">Tek hesap cihazlarını bir arada tutar ve ücretsiz model kullanımını taşır; hiçbir ücret alınmaz. Kendi API anahtarını hemen ardından ekleyebilirsin.</string>
     <string name="nm_setup_source_title">Hangi model yanıtlasın?</string>
     <string name="nm_setup_source_sub">Hesabın zaten bir tane getiriyor. Kendi API anahtarını da ekleyebilir ve istediğin zaman geçiş yapabilirsin.</string>
     <string name="nm_setup_source_cloud">Peacock Mythos Cloud modelini kullan</string>
@@ -712,7 +707,6 @@
     <string name="nm_cloud_mode_password">Parolayla</string>
     <string name="nm_cloud_password">Parola</string>
     <string name="nm_cloud_forgot_password">Parolayı mı unuttun? Kodla oturum aç</string>
-    <string name="nm_cloud_identifier">Çin anakarası telefon numarası ya da e-posta</string>
     <string name="nm_cloud_identifier_hint">sen@example.com</string>
     <string name="nm_cloud_code">Kod</string>
     <string name="nm_cloud_send_code">Kod gönder</string>
@@ -737,7 +731,6 @@
     <string name="nm_cloud_server_change_confirm">Bu telefonun anahtarı şu anki sunucuya ait. Önce burada oturumu kapat, sonra giriş ekranından diğer sunucuya giriş yap.</string>
 
     <!-- Text-message codes: said on the sign-in screen before asking, and for the relay's phone_region answer -->
-    <string name="nm_cloud_sms_region">SMS kodları yalnızca Çin anakarası numaralarına ulaşır. Bunun yerine bir e-posta adresi kullan.</string>
     <string name="nm_cloud_fine_print">Relay bir hesap kimliği, maskelenmiş bir tanımlayıcı, kullanım sayıları ve ajanının adıyla görünümünü tutar; başka neyi tuttuğu ve neyi kapatabileceğin gizlilik politikasında yazar.</string>
     <string name="nm_cloud_not_signed_in">Oturum açılmadı</string>
     <string name="nm_cloud_not_signed_in_sub">Ücretsiz bir kota için telefon numarası ya da e-postayla oturum aç. Kendi sağlayıcıların olduğu gibi kalır.</string>
@@ -770,9 +763,6 @@
     <string name="nm_cloud_err_account_deleted">Bu hesap silindi. Yeni bir hesap başlatmak için yeniden oturum aç.</string>
     <string name="nm_cloud_err_out_of_tokens">Kota bitti.</string>
     <string name="nm_cloud_err_daily_cap">Bugünün token kotası bitti; yarın yenilenir.</string>
-    <string name="nm_cloud_err_allowance">Ücretsiz kota bitti. Bir arkadaşını davet et (ikinize de +¥%1$s) ya da Ayarlar → Sağlayıcılar altından kendi anahtarını ekle; Alibaba Cloud Bailian en hızlısı.</string>
-    <string name="nm_cloud_err_allowance_abroad">Ücretsiz kota bitti. Bir arkadaşını davet et (ikinize de +¥%1$s) ya da Ayarlar → Sağlayıcılar altından kendi anahtarını ekle; OpenRouter en hızlısı: tek hesap, tek anahtar, kullandıkça öde.</string>
-    <string name="nm_cloud_warn_line">Ücretsiz kota bitmek üzere: ¥%2$s içinden ¥%1$s kaldı. Bir arkadaşını davet et (ikinize de +¥%3$s) ya da kendi anahtarını ekle, ikisi de Hesap altında.</string>
     <string name="nm_cloud_err_rate_limited">Aynı anda çok fazla istek. Bir dakika lütfen.</string>
     <string name="nm_cloud_err_unreachable">Peacock Mythos Cloud’a ulaşılamadı. Bağlantıyı kontrol et.</string>
     <string name="nm_cloud_err_generic">Bir şeyler ters gitti.</string>
@@ -825,7 +815,6 @@
     <string name="nm_face_cost_what_clips">Yeni bir yüz %1$d resim ve %2$d kısa klip demek</string>
     <string name="nm_face_cost_about">%1$s: kotandan yaklaşık ¥%2$s.</string>
     <string name="nm_face_cost_left">Kotanda ¥%1$s kaldı.</string>
-    <string name="nm_face_cost_short">Bu, kalandan daha fazla. Bir arkadaşını davet et (ikinize de +¥%1$s) ya da Ayarlar → Sağlayıcılar altından kendi anahtarını ekle.</string>
     <string name="nm_face_cost_unknown">%1$s. Bugünün kotası şu anda denetlenemedi.</string>
     <string name="nm_face_cost_go">Çiz</string>
     <string name="nm_face_cost_anyway">Yine de dene</string>
@@ -851,7 +840,6 @@
     <string name="nm_ways_sub">Devam etmenin iki yolu var; oturumun ve cihazların her durumda çalışmaya devam eder.</string>
     <string name="nm_ways_key_title">Kendi model anahtarını kullan</string>
     <string name="nm_ways_key_guide">Adım adım kılavuz</string>
-    <string name="nm_ways_region_cn">Önce Alibaba Cloud Bailian: tek anahtar sohbeti, ekranı, resimleri ve klipleri kapsar ve Çin anakarasından hesap açar. Aşağıdaki her sağlayıcı neyi kapsadığını söyler.</string>
     <string name="nm_ways_region_global">Önce OpenRouter veya OpenAI: tek anahtar, çoğu model, kullandıkça öde. Aşağıdaki her sağlayıcı neyi kapsadığını söyler.</string>
     <string name="nm_ways_add">Ekle</string>
     <string name="nm_ways_add_named">%1$s ekle</string>
@@ -972,7 +960,6 @@
     <string name="nm_cloud_allowance_used">Kullanılan ¥%1$s · $%2$s</string>
     <string name="nm_cloud_allowance_of">¥%1$s · $%2$s içinden, kalıcı</string>
     <string name="nm_cloud_allowance_left">¥%1$s · $%2$s kaldı</string>
-    <string name="nm_cloud_allowance_why">Başlangıç için ¥%1$s, davet ettiğin her arkadaş için +¥%2$s, ve ona da +¥%2$s; sonrasında modeli kendi anahtarın çalıştırır.</string>
     <string name="nm_cloud_tokens_line">toplam %1$s token · bugün %2$s</string>
     <string name="nm_cloud_notice_title">Ücretsiz, açık kaynak, kâr amacı gütmeyen</string>
     <string name="nm_cloud_notice_closing">Bir hata mı buldun, bir özellik mi istiyorsun, bir yaman mı var? Yeri GitHub deposu.</string>
@@ -1166,9 +1153,7 @@
     <string name="nm_models_hands_title">Ekranı kullanma</string>
     <string name="nm_models_hands_sub">Ekrana bakar ve senin yerine işlem yapar. Görsel görebilen bir model gerekir.</string>
     <string name="nm_models_image_title">Görsel oluşturma</string>
-    <string name="nm_models_image_sub">Muse’unun portreleri ve istediğin görseller.</string>
     <string name="nm_models_video_title">Klip oluşturma</string>
-    <string name="nm_models_video_sub">Muse’unun kısa klipleri.</string>
     <string name="nm_models_chat_applies">Ana sohbet ve yeni sohbetler için geçerlidir; yan sohbet kendi modelini korur.</string>
     <string name="nm_models_media_more">Daha fazla görsel ve klip seçeneği</string>
     <string name="nm_models_media_more_sub">Bir model adı yaz, hangi model olmadan neyin durduğunu gör ya da bir anahtarın hangi video modellerini kullanabildiğini yeniden denetle.</string>
@@ -1178,7 +1163,6 @@
     <string name="nm_models_cloud_off_refused">Önce kendi sağlayıcını ekle; Peacock Mythos Cloud kapalıyken başka hiçbir şey yanıt veremez.</string>
     <string name="nm_chat_no_model">Şu anda yanıt verebilecek bir model yok. Ayarlar › Modeller altında birini seç.</string>
     <string name="nm_cloud_provider_no_delete">Bu sağlayıcı Peacock Mythos Cloud hesabınızın kendisidir. Modellerini kullanmayı bırakmak için yukarıdan kapatın; oturumu kapatmak için Ayarlar › Peacock Mythos Cloud bölümünü açın.</string>
-    <string name="nm_welcome_own_key">Bunun yerine kendi API anahtarımı kullan</string>
     <string name="nm_useit_title">Ne için kullanılsın</string>
     <string name="nm_useit_body_signed_out">Bu anahtarın neleri üstleneceğini seç.</string>
     <string name="nm_useit_use">Kullan</string>

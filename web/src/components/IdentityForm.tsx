@@ -13,7 +13,7 @@ export const NAME_MAX = 20;
 export const TAGLINE_MAX = 60;
 
 /** Names people give a helper: short, sayable, none of them a brand. Six at a time, shuffled. */
-const SUGGESTED_NAMES = ["Muse", "Veda", "Nova", "Pip", "Sage", "Juno", "Kit", "Wren", "Iris", "Milo", "Echo", "Remy", "Otto", "Luna", "Ari", "Bea", "Nico", "Zed", "小墨", "阿柒", "小满", "知了", "豆豆", "小竹"];
+const SUGGESTED_NAMES = ["Veda", "Nova", "Pip", "Sage", "Juno", "Kit", "Wren", "Iris", "Milo", "Echo", "Remy", "Otto", "Luna", "Ari", "Bea", "Nico", "Zed", "小墨", "阿柒", "小满", "知了", "豆豆", "小竹"];
 
 export const TONES = ["formal", "casual", "playful", "concise"] as const;
 export const COMMUNICATION = ["short", "detailed", "bullets"] as const;

@@ -7,7 +7,6 @@
     <string name="nm_about_upstream">Bazat pe OpenMinis 1.13</string>
     <string name="nm_about_upstream_detail">GPL-3.0 · modificat de la 2026-09-24 · sursa pe GitHub</string>
     <string name="nm_about_trademark">Fără legătură cu Meta</string>
-    <string name="nm_about_trademark_detail">Muse este o marcă înregistrată a Meta Platforms, Inc. Peacock Mythos este un proiect independent de software liber.</string>
 
     <!-- Chat header -->
     <string name="nm_avatar_content_description">Agentul tău. Atinge pentru a-i schimba numele, pictograma sau stilul.</string>
@@ -420,7 +419,6 @@
     <string name="nm_version_failed">Nu s-a putut verifica, atinge pentru a reîncerca</string>
     <string name="nm_appearance_section_home">Acasă</string>
     <string name="nm_appearance_header_model_title">Arată modelul sub nume</string>
-    <string name="nm_appearance_header_model_footer">Muse arată doar numele. Pornește asta ca să vezi grupul de modele și furnizor · model dedesubt; atinge-le pentru a comuta. Oprit, modelul e sub ••• → Model și în Setări.</string>
     <string name="nm_appearance_section_chat">Conversație</string>
     <string name="nm_appearance_steps_title">Arată pașii agentului</string>
     <string name="nm_appearance_steps_footer">Oprit, chatul păstrează doar răspunsurile, iar rândul de sub față spune ce face agentul chiar acum. Pornit, fiecare pas apare în chat: fiecare unealtă folosită, raționamentul lui și o bară deasupra câmpului de scris care deschide detaliile pasului.</string>
@@ -440,7 +438,6 @@
     <string name="nm_avatar_size_large">Mare</string>
     <string name="nm_avatar_size_extra_large">Foarte mare</string>
     <string name="nm_avatar_size_hidden">Ascuns</string>
-    <string name="nm_avatar_style_muse">Jucărie 3D (Muse)</string>
 
     <!-- The agent's page -->
     <string name="nm_profile_online">online</string>
@@ -491,7 +488,6 @@
     <string name="nm_avatar_share_subtitle">Alege un card. Pleacă prin fereastra de partajare a sistemului.</string>
     <string name="nm_avatar_share_system">Partajează</string>
     <string name="nm_avatar_share_bubble">Bună, sunt %1$s, un agent AI personal. Fă cunoștință cu Peacock Mythos: open source, rulează pe telefonul tău.</string>
-    <string name="nm_avatar_share_tagline">Agentul tău AI personal, open source · github.com/nano-muse/nanoMuse</string>
 
     <!-- 0.1.10 · Motion -->
     <string name="nm_media_title">Modele de imagine și video</string>
@@ -685,7 +681,6 @@
     <!-- Peacock Mythos: the first-run pages -->
     <string name="nm_welcome_tagline">Un agent personal open source pentru fiecare dispozitiv pe care îl ai.</string>
     <string name="nm_welcome_email">Conectează-te (gratuit)</string>
-    <string name="nm_welcome_fine_print">Un singur cont îți ține dispozitivele împreună și poartă utilizarea gratuită a modelului; nu se percepe nimic. Propria cheie API poate fi adăugată imediat după.</string>
     <string name="nm_setup_source_title">Care model răspunde?</string>
     <string name="nm_setup_source_sub">Contul tău aduce deja unul. Poți adăuga și propria cheie API și poți comuta oricând.</string>
     <string name="nm_setup_source_cloud">Folosește modelul Peacock Mythos Cloud</string>
@@ -715,7 +710,6 @@
     <string name="nm_cloud_mode_password">Cu o parolă</string>
     <string name="nm_cloud_password">Parolă</string>
     <string name="nm_cloud_forgot_password">Ai uitat parola? Conectează-te cu un cod</string>
-    <string name="nm_cloud_identifier">Număr de telefon din China continentală sau e-mail</string>
     <string name="nm_cloud_identifier_hint">tu@example.com</string>
     <string name="nm_cloud_code">Cod</string>
     <string name="nm_cloud_send_code">Trimite codul</string>
@@ -740,7 +734,6 @@
     <string name="nm_cloud_server_change_confirm">Cheia acestui telefon aparține serverului actual. Deconectează-te mai întâi aici, apoi conectează-te la celălalt server din ecranul de conectare.</string>
 
     <!-- Text-message codes: said on the sign-in screen before asking, and for the relay's phone_region answer -->
-    <string name="nm_cloud_sms_region">Codurile prin SMS ajung doar la numere din China continentală. Folosește în schimb o adresă de e-mail.</string>
     <string name="nm_cloud_fine_print">Relay-ul păstrează un id de cont, un identificator mascat, contoare de utilizare și numele și aspectul agentului tău; ce altceva, și ce poți opri tu, e în politica de confidențialitate.</string>
     <string name="nm_cloud_not_signed_in">Neconectat</string>
     <string name="nm_cloud_not_signed_in_sub">Conectează-te cu un număr de telefon sau un e-mail pentru un credit gratuit. Furnizorii tăi rămân așa cum sunt.</string>
@@ -773,9 +766,6 @@
     <string name="nm_cloud_err_account_deleted">Acest cont a fost șters. Conectează-te din nou ca să începi unul nou.</string>
     <string name="nm_cloud_err_out_of_tokens">Creditul s-a epuizat.</string>
     <string name="nm_cloud_err_daily_cap">Cota de tokenuri de azi s-a epuizat; revine mâine.</string>
-    <string name="nm_cloud_err_allowance">Creditul gratuit s-a epuizat. Invită un prieten (+¥%1$s pentru fiecare dintre voi) sau adaugă propria cheie sub Setări → Furnizori; Alibaba Cloud Bailian e varianta rapidă.</string>
-    <string name="nm_cloud_err_allowance_abroad">Creditul gratuit s-a epuizat. Invită un prieten (+¥%1$s pentru fiecare dintre voi) sau adaugă propria cheie sub Setări → Furnizori; OpenRouter e varianta rapidă: un cont, o cheie, plată după consum.</string>
-    <string name="nm_cloud_warn_line">Creditul gratuit e aproape epuizat: ¥%1$s din ¥%2$s rămași. Invită un prieten (+¥%3$s pentru fiecare dintre voi) sau adaugă propria cheie, ambele sub Cont.</string>
     <string name="nm_cloud_err_rate_limited">Prea multe cereri deodată. O clipă, te rog.</string>
     <string name="nm_cloud_err_unreachable">Nu s-a putut contacta Peacock Mythos Cloud. Verifică conexiunea.</string>
     <string name="nm_cloud_err_generic">Ceva n-a mers.</string>
@@ -828,7 +818,6 @@
     <string name="nm_face_cost_what_clips">O față nouă înseamnă %1$d imagini și %2$d clipuri scurte</string>
     <string name="nm_face_cost_about">%1$s: aproximativ ¥%2$s din creditul tău.</string>
     <string name="nm_face_cost_left">Mai ai ¥%1$s din credit.</string>
-    <string name="nm_face_cost_short">E mai mult decât a rămas. Invită un prieten (+¥%1$s pentru fiecare dintre voi) sau adaugă propria cheie sub Setări → Furnizori.</string>
     <string name="nm_face_cost_unknown">%1$s. Creditul de azi nu a putut fi verificat acum.</string>
     <string name="nm_face_cost_go">Desenează</string>
     <string name="nm_face_cost_anyway">Încearcă oricum</string>
@@ -854,7 +843,6 @@
     <string name="nm_ways_sub">Două căi mai departe; conectarea și dispozitivele tale merg oricum.</string>
     <string name="nm_ways_key_title">Folosește propria cheie de model</string>
     <string name="nm_ways_key_guide">Ghid pas cu pas</string>
-    <string name="nm_ways_region_cn">Întâi Alibaba Cloud Bailian: o cheie acoperă chatul, ecranul, imaginile și clipurile și înregistrează conturi din China continentală. Fiecare furnizor de mai jos spune ce acoperă.</string>
     <string name="nm_ways_region_global">Întâi OpenRouter sau OpenAI: o cheie, cele mai multe modele, plată după consum. Fiecare furnizor de mai jos spune ce acoperă.</string>
     <string name="nm_ways_add">Adaugă</string>
     <string name="nm_ways_add_named">Adaugă %1$s</string>
@@ -975,7 +963,6 @@
     <string name="nm_cloud_allowance_used">Folosit ¥%1$s · $%2$s</string>
     <string name="nm_cloud_allowance_of">din ¥%1$s · $%2$s, fără expirare</string>
     <string name="nm_cloud_allowance_left">¥%1$s · $%2$s rămași</string>
-    <string name="nm_cloud_allowance_why">¥%1$s la început, +¥%2$s pentru fiecare prieten invitat, și +¥%2$s pentru el; după aceea, propria ta cheie ține modelul în funcțiune.</string>
     <string name="nm_cloud_tokens_line">%1$s tokenuri în total · %2$s azi</string>
     <string name="nm_cloud_notice_title">Gratuit, open source, nonprofit</string>
     <string name="nm_cloud_notice_closing">Ai găsit o eroare, vrei o funcție, ai un patch? Depozitul GitHub e locul potrivit.</string>
@@ -1170,9 +1157,7 @@
     <string name="nm_models_hands_title">Operarea ecranului</string>
     <string name="nm_models_hands_sub">Se uită la ecran și acționează în locul tău. Are nevoie de un model care vede imagini.</string>
     <string name="nm_models_image_title">Crearea de imagini</string>
-    <string name="nm_models_image_sub">Portrete ale Muzei tale și imaginile pe care le ceri.</string>
     <string name="nm_models_video_title">Crearea de clipuri</string>
-    <string name="nm_models_video_sub">Clipuri scurte cu Muza ta.</string>
     <string name="nm_models_chat_applies">Se aplică la chatul principal și la chaturile noi; un chat secundar își păstrează modelul.</string>
     <string name="nm_models_media_more">Mai multe opțiuni pentru imagini și clipuri</string>
     <string name="nm_models_media_more_sub">Scrie numele unui model, vezi ce se oprește fără fiecare model sau verifică din nou ce modele video poate folosi o cheie.</string>
@@ -1182,7 +1167,6 @@
     <string name="nm_models_cloud_off_refused">Adaugă mai întâi un furnizor al tău; cu Peacock Mythos Cloud oprit, nimic altceva nu ar putea răspunde.</string>
     <string name="nm_chat_no_model">Niciun model nu poate răspunde acum. Alege unul în Setări › Modele.</string>
     <string name="nm_cloud_provider_no_delete">Acest furnizor este contul tău Peacock Mythos Cloud. Oprește-l mai sus ca să nu-i mai folosești modelele; pentru deconectare, deschide Setări › Peacock Mythos Cloud.</string>
-    <string name="nm_welcome_own_key">Folosește propria cheie API</string>
     <string name="nm_useit_title">La ce să o folosești</string>
     <string name="nm_useit_body_signed_out">Alege de ce să se ocupe această cheie.</string>
     <string name="nm_useit_use">Folosește</string>
