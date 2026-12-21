@@ -1524,4 +1524,20 @@
     <string name="nm_wait_relay_retrying">Model zajęty, automatyczna ponowna próba (%1$d s)…</string>
     <string name="nm_wait_retrying">Model zajęty, automatyczna ponowna próba (%1$d/%2$d)…</string>
     <string name="nm_wait_retrying_countdown">Model zajęty, ponowna próba za %3$d s (%1$d/%2$d)…</string>
+    <string name="nm_about_trademark_detail">Peacock Mythos is an independent free-software project, built on open-source work by many people.</string>
+    <string name="nm_avatar_style_muse">3D toy</string>
+    <string name="nm_avatar_share_tagline">Your personal AI agent, open source · github.com/otc5552/Peacock-Mythos-App</string>
+    <string name="nm_cloud_identifier">E-mail address</string>
+    <string name="nm_cloud_sms_region">Codes go to an e-mail address: text-message codes only reach numbers in one region.</string>
+    <string name="nm_ways_region_cn">Alibaba Cloud Bailian: one key covers chat, the screen, pictures and clips. Each provider below says what it covers.</string>
+    <string name="nm_models_image_sub">Portraits of your agent and the pictures you ask for.</string>
+    <string name="nm_models_video_sub">Short clips of your agent.</string>
+    <string name="nm_appearance_header_model_footer">The app shows only the name. Turn this on to see the model group and provider · model under it; tap them to switch. Off, the model is under ••• → Model and in Settings.</string>
+    <string name="nm_welcome_own_key">Use your own API key</string>
+    <string name="nm_welcome_fine_print">Your own API key is all it needs. An account is optional: it keeps your devices together and carries a small free allowance; nothing is charged.</string>
+    <string name="nm_cloud_err_allowance">The free allowance is used up. Add your own key under Settings → Providers; Alibaba Cloud Bailian is the quick one.</string>
+    <string name="nm_cloud_err_allowance_abroad">The free allowance is used up. Add your own key under Settings → Providers; OpenRouter is the quick one: one account, one key, pay as you go.</string>
+    <string name="nm_cloud_warn_line">The free allowance is nearly used up: ¥%1$s of ¥%2$s left. Add your own key under Account.</string>
+    <string name="nm_face_cost_short">That is more than what is left. Add your own key under Settings → Providers.</string>
+    <string name="nm_cloud_allowance_why">¥%1$s to start; after that, your own key keeps the model going.</string>
 </resources>

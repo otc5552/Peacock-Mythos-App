@@ -1523,4 +1523,20 @@
         <string name="nm_psync_delete_sub">يزيل نسخ مزودي API المشفرة من Peacock Mythos Cloud. ويحتفظ كل جهاز بما لديه؛ وتبقى المزامنة مفعّلة.</string>
         <string name="nm_psync_delete_confirm">تُزال مزودو API المزامنون والمفاتيح المشفرة من Peacock Mythos Cloud. وتبقى المزودون المضبوطون على أجهزتك كما هم.</string>
         <string name="nm_psync_deleted">حُذف مزودو API المزامنون.</string>
+    <string name="nm_about_trademark_detail">بيكوك ميثوس مشروع برمجيات حرة مستقل، مبني على شغل مفتوح المصدر لناس كتير.</string>
+    <string name="nm_avatar_style_muse">لعبة ثلاثية الأبعاد</string>
+    <string name="nm_avatar_share_tagline">وكيلك الشخصي، مفتوح المصدر · github.com/otc5552/Peacock-Mythos-App</string>
+    <string name="nm_cloud_identifier">الإيميل</string>
+    <string name="nm_cloud_sms_region">الأكواد بتيجي على الإيميل: أكواد الرسايل بتوصل لأرقام في منطقة واحدة بس.</string>
+    <string name="nm_ways_region_cn">علي بابا كلاود بَيليان: مفتاح واحد يكفي للشات والشاشة والصور والفيديوهات. كل مزوّد تحت بيقول بيغطي إيه.</string>
+    <string name="nm_models_image_sub">صور وكيلك والصور اللي تطلبها.</string>
+    <string name="nm_models_video_sub">مقاطع قصيرة لوكيلك.</string>
+    <string name="nm_appearance_header_model_footer">التطبيق بيعرض الاسم بس. شغّل ده عشان تشوف مجموعة الموديل والمزوّد تحته، ودوس عليهم تغيّر. وهو مقفول، الموديل في ••• → الموديل وفي الإعدادات.</string>
+    <string name="nm_welcome_own_key">استخدم مفتاح API بتاعك</string>
+    <string name="nm_welcome_fine_print">مفتاح API بتاعك هو كل اللي محتاجه. الحساب اختياري: بيجمع أجهزتك ومعه رصيد مجاني صغير، ومفيش أي مبلغ بيتخصم.</string>
+    <string name="nm_cloud_err_allowance">الرصيد المجاني خلص. ضيف مفتاحك من الإعدادات → المزوّدين؛ علي بابا كلاود بَيليان أسرع طريق.</string>
+    <string name="nm_cloud_err_allowance_abroad">الرصيد المجاني خلص. ضيف مفتاحك من الإعدادات → المزوّدين؛ OpenRouter أسهل طريق: حساب واحد، مفتاح واحد، ودفع حسب الاستخدام.</string>
+    <string name="nm_cloud_warn_line">الرصيد المجاني قرب يخلص: فاضل ¥%1$s من ¥%2$s. ضيف مفتاحك من «الحساب».</string>
+    <string name="nm_face_cost_short">ده أكتر من اللي فاضل. ضيف مفتاحك من الإعدادات → المزوّدين.</string>
+    <string name="nm_cloud_allowance_why">¥%1$s في الأول؛ وبعد كده مفتاحك هو اللي بيمشّي الموديل.</string>
 </resources>
