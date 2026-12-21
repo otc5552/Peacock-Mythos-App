@@ -17,11 +17,7 @@ add_library(minis_crash_handler SHARED crash_handler.cpp)
 # limonp inline, so a single include root (cppjieba/include) is all it needs.
 # Headers are included as "cppjieba/<Name>.hpp", so we add the parent dir.
 # Peacock Mythos: no Chinese tokenizer in this build (jieba_jni is not built).
-target_include_directories(jieba_jni PRIVATE
-    ${CMAKE_CURRENT_SOURCE_DIR}/cppjieba/include
-)
 
 find_library(log-lib log)
 target_link_libraries(pty_bridge ${log-lib})
 target_link_libraries(minis_crash_handler ${log-lib})
-target_link_libraries(jieba_jni ${log-lib})
