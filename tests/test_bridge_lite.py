@@ -234,7 +234,6 @@ def test_the_runtime_it_starts_is_loopback_only_and_needs_no_token():
 def test_chat_creates_a_thread_then_sends_and_reads_events():
     import json as _json
     import threading
-    import urllib.request
     from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
     from peacock_mythos.bridge_lite import BridgeLite
