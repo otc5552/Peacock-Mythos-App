@@ -138,9 +138,11 @@ class RiskGateEventsTest {
             RiskGate.decide(req.id, RiskDecision.ALLOW_ONCE)
             runCurrent()
             assertTrue(local.await() is GateOutcome.Allowed)
-            val recorded = events().map { it.getJSONObject("data") }
-            assertEquals("ask", recorded.first().getString("decision"))
-            assertTrue(recorded.all { it.getString("policy") == "ask" })
+            val recorded = events()
+            assertEquals(listOf("sentinel.decision", "approval.result"), recorded.map { it.getString("kind") })
+            val asked = recorded.first().getJSONObject("data")
+            assertEquals("ask", asked.getString("decision"))
+            assertEquals("ask", asked.getString("policy"))
         } finally {
             SafetyLevels.select(SafetyLevel.BALANCED)
         }
