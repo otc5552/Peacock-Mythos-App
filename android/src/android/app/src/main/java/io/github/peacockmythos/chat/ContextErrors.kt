@@ -31,7 +31,8 @@ object ContextErrors {
     private fun parameterHint(text: String): Boolean = PARAMETER_MARKERS.any(text::contains) ||
         (PARAMETER_NAMES.any(text::contains) && VALUE_REJECTIONS.any(text::contains))
 
-    private fun normalize(detail: String?): String = detail.orEmpty().lowercase(Locale.ROOT)
+    private fun normalize(detail: String?): String =
+        detail.orEmpty().lowercase(Locale.ROOT).replace(Regex("\\s+"), " ")
 
     /**
      * Peacock Mythos: a length refusal usually names the real window ("...exceeds the 16384-token
@@ -54,7 +55,6 @@ object ContextErrors {
         Regex("maximum context length is (\\d[\\d,]*)"),
         Regex("context (?:window|length|limit)[^0-9]{0,24}(\\d[\\d,]{2,})"),
     )
-        .replace(Regex("\\s+"), " ")
 
     private val OVERFLOW_MARKERS = listOf(
         "context_length_exceeded",
