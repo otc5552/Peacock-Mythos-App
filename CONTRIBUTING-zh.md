@@ -51,7 +51,7 @@ python scripts/rebrand.py && python scripts/gen-android-icons.py && python scrip
 ## 在运行时、中继和网页控制台中工作
 
 ```bash
-git clone https://github.com/nano-muse/nanoMuse.git && cd Peacock Mythos
+git clone https://github.com/otc5552/Peacock-Mythos-App.git && cd Peacock Mythos
 uv venv && source .venv/bin/activate
 uv pip install -e ".[dev]"            # add ",browser" for the Playwright tool
 peacock-mythos config init                  # config/config.toml is git-ignored

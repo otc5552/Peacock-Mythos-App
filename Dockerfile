@@ -9,7 +9,7 @@
 #
 FROM python:3.12-slim
 LABEL org.opencontainers.image.licenses="GPL-3.0-or-later" \
-      org.opencontainers.image.source="https://github.com/nano-muse/nanoMuse"
+      org.opencontainers.image.source="https://github.com/otc5552/Peacock-Mythos-App"
 
 # Override for a regional PyPI mirror, e.g.
 #   docker build --build-arg PIP_INDEX_URL=https://pypi.tuna.tsinghua.edu.cn/simple .
