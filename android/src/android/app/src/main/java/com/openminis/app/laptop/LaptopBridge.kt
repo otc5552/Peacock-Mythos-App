@@ -165,6 +165,26 @@ class LaptopClient(private val pairing: LaptopPairing) {
     suspend fun forgetAccount(name: String): LaptopResult =
         call("DELETE", "/accounts/$name", readTimeoutMs = 30_000)
 
+    // The phone's chat, answered by the laptop's runtime: the turn runs where the tools are.
+    // `POST /chat` starts or continues a thread; `GET /chat/{id}/events` reads its timeline.
+    suspend fun chat(text: String, threadId: String?): LaptopResult =
+        call(
+            "POST",
+            "/chat",
+            JSONObject().apply {
+                put("text", text)
+                if (!threadId.isNullOrBlank()) put("thread_id", threadId)
+            },
+            readTimeoutMs = 120_000,
+        )
+
+    suspend fun chatEvents(threadId: String): LaptopResult =
+        call(
+            "GET",
+            "/chat/${java.net.URLEncoder.encode(threadId, "UTF-8")}/events",
+            readTimeoutMs = 60_000,
+        )
+
     suspend fun navigate(url: String): LaptopResult =
         call("POST", "/browser/navigate", JSONObject().apply { put("url", url) }, readTimeoutMs = 60_000)
 
