@@ -7,15 +7,9 @@ import org.junit.Test
  * [T-android-auto-compact-inloop] Pins the ContextPolicy behaviour the in-loop
  * guard in ChatViewModel.runAgentLoop depends on (iOS f70ac173).
  *
- * The guard itself needs a live ViewModel (Context + DB + provider), so these
- * cover the decision inputs rather than the coroutine plumbing: which tiers can
- * auto-compact, and which can only ever report exhaustion.
- *
- * This distinction is load-bearing. `check()` returns NEEDS_COMPACT first
- * whenever compactThreshold > 0, so EXHAUSTED can ONLY come from an
- * `exhaustedOnly` tier — one where compactThreshold is deliberately 0 because
- * the window is too small for compaction to pay for itself. The guard must
- * therefore STOP on EXHAUSTED rather than attempt a "rescue" compaction.
+ * Peacock Mythos: under 32K is the local model. It neither compacts nor reports
+ * exhaustion: history is trimmed deterministically in the app and capped by the
+ * bridge guard, so the chat proceeds instead of looping on context-limit notices.
  */
 class InLoopContextPolicyTest {
 
@@ -23,7 +17,6 @@ class InLoopContextPolicyTest {
     fun `large windows can auto-compact`() {
         val window = 200_000
         val p = ContextPolicy.forContextWindow(window)
-        // Just past the compact threshold.
         assertEquals(
             ContextPolicy.CheckResult.NEEDS_COMPACT,
             p.check(p.compactThreshold, window),
@@ -46,8 +39,6 @@ class InLoopContextPolicyTest {
         val window = 40_000
         val p = ContextPolicy.forContextWindow(window)
         assertEquals(0, p.compactThreshold)
-        // Well past the exhaust line — must be EXHAUSTED, never NEEDS_COMPACT,
-        // which is why the in-loop guard stops instead of compacting here.
         assertEquals(
             ContextPolicy.CheckResult.EXHAUSTED,
             p.check(window - 1_000, window),
@@ -55,13 +46,17 @@ class InLoopContextPolicyTest {
     }
 
     @Test
-    fun `tiny windows never ask for compaction - only exhaustion`() {
-        val window = 16_000
+    fun `tiny local windows bypass compaction and exhaustion`() {
+        val window = 16_384
         val p = ContextPolicy.forContextWindow(window)
         assertEquals(0, p.compactThreshold)
         assertEquals(
-            ContextPolicy.CheckResult.EXHAUSTED,
+            ContextPolicy.CheckResult.OK,
             p.check(window - 100, window),
+        )
+        assertEquals(
+            ContextPolicy.CheckResult.OK,
+            p.check(window * 4, window),
         )
     }
 
@@ -76,8 +71,6 @@ class InLoopContextPolicyTest {
     fun `compaction is only requested at or above the threshold`() {
         val window = 200_000
         val p = ContextPolicy.forContextWindow(window)
-        // One token below the line must NOT trigger a compaction — otherwise the
-        // in-loop guard would compact on every iteration near the boundary.
         assertEquals(
             ContextPolicy.CheckResult.OK,
             p.check(p.compactThreshold - 1, window),
