@@ -276,7 +276,19 @@ private fun WelcomePage(onSignIn: () -> Unit, onOwnKey: () -> Unit) {
         FeatureRow(Icons.Outlined.TouchApp, stringResource(R.string.nm_welcome_feat_hands), stringResource(R.string.nm_welcome_feat_hands_sub))
         Spacer(Modifier.height(10.dp))
         FeatureRow(Icons.Outlined.Computer, stringResource(R.string.nm_welcome_feat_reach), stringResource(R.string.nm_welcome_feat_reach_sub))
-        Spacer(Modifier.height(18.dp))
+        Spacer(Modifier.height(14.dp))
+        // Peacock Mythos: say what the app is now, on the first screen. The phone carries no
+        // Linux runtime of its own: it is the interface, and the work happens on the laptop.
+        Text(
+            text = "التليفون هو الواجهة. الشغل كله بيحصل على اللاب بتاعك، فلازم اللاب يكون مفتوح " +
+                "ومتوصّل بنفس الواي فاي. تربطه من الإعدادات ← الكمبيوتر، أو من صفحة التيرمنال.",
+            fontSize = 12.5.sp,
+            lineHeight = 18.sp,
+            textAlign = TextAlign.Center,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            modifier = Modifier.fillMaxWidth(),
+        )
+        Spacer(Modifier.height(14.dp))
         NoticeCard(title = stringResource(R.string.nm_cloud_notice_title), body = stringResource(R.string.nm_welcome_notice))
     }
 }

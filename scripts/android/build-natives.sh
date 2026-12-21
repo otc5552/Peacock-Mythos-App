@@ -1,10 +1,10 @@
 #!/usr/bin/env bash
 # Build everything the Gradle build needs but does not build itself:
-#   proot (our fork, submodule android/deps/proot)  -> assets/proot-aarch64 + jniLibs
-#   the Alpine root file system                      -> assets/alpine-minirootfs.tar.gz
 #   rclone.aar (gomobile, deps/rclone-mobile)        -> app/libs/rclone.aar
-# All three are git-ignored build artifacts. Each step is skipped when its
-# output exists; pass --force to rebuild.
+# Peacock Mythos: the proot binary and the Alpine root file system are gone. The
+# phone is a client of the laptop over the bridge and carries no Linux runtime of
+# its own, so there is nothing to build for one. rclone.aar stays: it is the
+# account's backup and public-watch sync.
 #
 #   bash scripts/android/build-natives.sh [--force]
 set -euo pipefail
@@ -23,36 +23,6 @@ JNI="$NM_APP_MAIN/jniLibs/arm64-v8a"
 LIBS="$NM_GRADLE_DIR/app/libs"
 ALIGNMENT_CHECK="$NM_ROOT/scripts/android/native_alignment.py"
 
-# The fork builds both copies of PRoot. Its loaders are vendored files
-# which deps/build_proot.sh verifies but cannot generate.
-for loader in libproot-loader.so libproot-loader32.so; do
-  if [ ! -e "$JNI/$loader" ]; then
-    git -C "$NM_ROOT" checkout-index -- "${JNI#"$NM_ROOT"/}/$loader"
-  fi
-done
-
-if [ $force = 1 ] || [ ! -s "$ASSETS/proot-aarch64" ] \
-  || ! cmp -s "$ASSETS/proot-aarch64" "$JNI/libproot.so" \
-  || ! python3 "$ALIGNMENT_CHECK" "$ASSETS/proot-aarch64" >/dev/null 2>&1; then
-  if [ ! -f "$NM_ANDROID/deps/proot/src/GNUmakefile" ]; then
-    echo "== proot submodule"
-    (cd "$NM_ROOT" && git submodule update --init android/deps/proot)
-  fi
-  echo "== proot (NDK: ${ANDROID_NDK_HOME:-unset})"
-  # Existing object files otherwise keep the old link even after linker flags change.
-  (cd "$NM_ANDROID" && bash deps/build_proot.sh clean)
-else
-  echo "== proot: present"
-fi
-
-if [ $force = 1 ] || [ ! -f "$ASSETS/alpine-minirootfs.tar.gz" ]; then
-  echo "== alpine root file system"
-  # proot-aarch64 already exists, so the script only downloads the rootfs.
-  (cd "$NM_ANDROID" && bash scripts/prepare_android_sandbox.sh)
-else
-  echo "== rootfs: present"
-fi
-
 if [ $force = 1 ] || [ ! -f "$LIBS/rclone.aar" ] || [ -n "$(find "$NM_ANDROID/deps/rclone-mobile" \
   -type f \( -name '*.go' -o -name go.mod -o -name go.sum \) ! -name '*_test.go' -newer "$LIBS/rclone.aar" -print -quit)" ] \
   || ! python3 "$ALIGNMENT_CHECK" "$LIBS/rclone.aar" >/dev/null 2>&1; then
@@ -67,6 +37,5 @@ else
   echo "== rclone.aar: present"
 fi
 
-python3 "$ALIGNMENT_CHECK" "$ASSETS/proot-aarch64"
 python3 "$ALIGNMENT_CHECK" "$LIBS/rclone.aar"
-ls -la "$ASSETS/proot-aarch64" "$ASSETS/alpine-minirootfs.tar.gz" "$JNI"/*.so "$LIBS/rclone.aar"
+ls -la "$LIBS/rclone.aar"

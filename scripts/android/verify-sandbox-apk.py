@@ -1,4 +1,9 @@
-"""Verify the PRoot executables and Alpine shell shipped in an arm64 APK."""
+"""Verify the PRoot executables and Alpine shell shipped in an arm64 APK.
+
+Peacock Mythos: this build carries no on-device sandbox - the phone is a client of the
+laptop over the bridge - so an APK with no sandbox in it passes: there is nothing to
+verify. An APK with part of one still fails, because that is a broken package.
+"""
 
 import argparse
 import sys
@@ -19,8 +24,22 @@ def check_elf(data: bytes, name: str, *, arm32: bool = False) -> None:
         raise ValueError(f"{name}: expected an {'ARM' if arm32 else 'AArch64'} ELF executable")
 
 
+SANDBOX_ENTRIES = (
+    "lib/arm64-v8a/libproot.so",
+    "lib/arm64-v8a/libproot-loader.so",
+    "lib/arm64-v8a/libproot-loader32.so",
+    "assets/proot-aarch64",
+    "assets/alpine-minirootfs.tar.gz",
+    "assets/alpine-minirootfs.tar",
+)
+
+
 def verify_sandbox(apk: Path) -> None:
     with ZipFile(apk) as archive:
+        present = [name for name in SANDBOX_ENTRIES if name in archive.namelist()]
+        if not present:
+            print(f"{apk}: no on-device sandbox in this build (client-only)")
+            return
         for name in (
             "lib/arm64-v8a/libproot.so",
             "lib/arm64-v8a/libproot-loader.so",

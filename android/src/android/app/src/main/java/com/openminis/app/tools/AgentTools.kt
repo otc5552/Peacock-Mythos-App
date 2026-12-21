@@ -28,10 +28,15 @@ object AgentTools {
         // AIChatViewModel.makeAgentTools(memoryEnabled:).
         memoryEnabled: Boolean = true,
     ): List<AgentToolDefinition> = buildList {
-        add(shellExecuteDefinition())
-        add(FileReadTool.definition())
-        add(FileWriteTool.definition())
-        add(FileEditTool.definition())
+        // Peacock Mythos: no on-device Linux runtime in this build, so the sandbox tools are not
+        // offered. The laptop's shell and files (LaptopTools) are, and they say whose machine
+        // they run on.
+        if (com.openminis.app.sandbox.LocalRuntime.BUNDLED) {
+            add(shellExecuteDefinition())
+            add(FileReadTool.definition())
+            add(FileWriteTool.definition())
+            add(FileEditTool.definition())
+        }
         if (supportsImageInput || visionGroupConfigured) {
             add(ReadImageTool.definition())
         }
