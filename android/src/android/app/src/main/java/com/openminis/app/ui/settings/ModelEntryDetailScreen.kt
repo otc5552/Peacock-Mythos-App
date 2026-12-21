@@ -21,6 +21,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.compose.ui.res.stringResource
 import com.openminis.app.data.model.ModelOverrides
 import com.openminis.app.data.model.normalizeModalityName
@@ -192,6 +193,17 @@ fun ModelEntryDetailScreen(
                         ?: stringResource(R.string.modeldetail_provider_default),
                     singleLine = true,
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+                )
+                // Peacock Mythos: the number has to be the window the model is actually running
+                // with. Too big and the server refuses the request; too small and it forgets sooner
+                // than it has to. On a laptop, a bigger window is paid for in RAM.
+                Spacer(Modifier.height(6.dp))
+                Text(
+                    text = "الرقم ده لازم يطابق النافذة اللي الموديل شغال بيها فعلاً على اللاب. " +
+                        "لو أكبر من الحقيقي، السيرفر هيرفض الطلب؛ وكل ما تكبّرها، الرام على اللاب بتزيد.",
+                    fontSize = 12.sp,
+                    lineHeight = 17.sp,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
                 Spacer(Modifier.height(12.dp))
                 RowLabel(text = stringResource(R.string.model_entry_max_output_tokens))
