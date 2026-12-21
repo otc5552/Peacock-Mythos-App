@@ -197,6 +197,9 @@ async def run_agent(tree: Path, endpoint: str, model: str, token: str, timeout_s
     # GitHub Models ends a streamed response with no content for some models; ask for the
     # whole message instead, so an empty stream cannot be mistaken for an empty answer.
     settings.llm.stream = False
+    # GitHub Models answers text/plain unless it is asked for JSON, and the SDK then hands back
+    # a string instead of a completion.
+    settings.llm.extra_headers = {"Accept": "application/json"}
     settings.llm.timeout = 120.0
     settings.agent.workspace = Path(tree)
 
