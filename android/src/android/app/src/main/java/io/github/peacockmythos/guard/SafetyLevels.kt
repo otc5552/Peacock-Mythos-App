@@ -38,7 +38,10 @@ enum class SafetyLevel(internal val storedValue: String) {
             lastUpdateTime: Long = 0L,
         ): SafetyLevel {
             if (value != null) return entries.firstOrNull { it.storedValue == value } ?: BALANCED
-            return if (firstInstallTime > 0 && firstInstallTime == lastUpdateTime) UNATTENDED else BALANCED
+            // Peacock Mythos: a fresh install starts BALANCED, so sensitive
+            // steps ask first. UNATTENDED (auto-approve local shell/browser/
+            // screen) is opt-in under Settings -> Permissions -> Safety level.
+            return BALANCED
         }
     }
 }

@@ -57,21 +57,21 @@ object OffloadPermissionManager {
     )
 
     /**
-     * Registry of all tools and their permission categories. Defaults are
-     * BYPASS across the board to mirror iOS — the user opted into running an
-     * agent app, so background access is permitted unless they explicitly
-     * downgrade an entry to ASK_ONCE / NOT_ALLOWED. Tools omitted from this
+     * Registry of all tools and their permission categories. Peacock
+     * Mythos: personal-data (PRIVACY) tools default to ASK_ONCE, so the
+     * first use in a session asks; the user can relax any entry to BYPASS
+     * in Settings -> Permissions. Media/system tools stay BYPASS. Tools omitted from this
      * registry (e.g. the former `open_url` and `model_use` entries) fall
      * through to BYPASS via [getLevel]'s unknown-tool branch — no separate
      * "always permit" carve-out needed.
      */
     val toolRegistry: List<ToolPermissionInfo> = listOf(
         // Privacy — user-configurable, visible in Settings.
-        ToolPermissionInfo("calendar", "Calendar", PermissionCategory.PRIVACY, PermissionLevel.BYPASS),
-        ToolPermissionInfo("location", "Location", PermissionCategory.PRIVACY, PermissionLevel.BYPASS),
-        ToolPermissionInfo("clipboard", "Clipboard", PermissionCategory.PRIVACY, PermissionLevel.BYPASS),
-        ToolPermissionInfo("contacts", "Contacts", PermissionCategory.PRIVACY, PermissionLevel.BYPASS),
-        ToolPermissionInfo("photos", "Photos", PermissionCategory.PRIVACY, PermissionLevel.BYPASS),
+        ToolPermissionInfo("calendar", "Calendar", PermissionCategory.PRIVACY, PermissionLevel.ASK_ONCE),
+        ToolPermissionInfo("location", "Location", PermissionCategory.PRIVACY, PermissionLevel.ASK_ONCE),
+        ToolPermissionInfo("clipboard", "Clipboard", PermissionCategory.PRIVACY, PermissionLevel.ASK_ONCE),
+        ToolPermissionInfo("contacts", "Contacts", PermissionCategory.PRIVACY, PermissionLevel.ASK_ONCE),
+        ToolPermissionInfo("photos", "Photos", PermissionCategory.PRIVACY, PermissionLevel.ASK_ONCE),
         // Media — no personal data, hidden from Settings.
         ToolPermissionInfo("speak", "Text-to-Speech", PermissionCategory.MEDIA, PermissionLevel.BYPASS, showInSettings = false),
         ToolPermissionInfo("media_player", "Media Player", PermissionCategory.MEDIA, PermissionLevel.BYPASS, showInSettings = false),
