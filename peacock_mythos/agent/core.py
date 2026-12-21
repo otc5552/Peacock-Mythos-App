@@ -13,10 +13,10 @@ from typing import Any
 
 from peacock_mythos import prompts
 from peacock_mythos.agent.context import fit_context
+from peacock_mythos.agent.report import WorkReport
 from peacock_mythos.calendar import CalendarFeeds
 from peacock_mythos.config import Settings
 from peacock_mythos.contacts import ContactBook
-from peacock_mythos.agent.report import WorkReport
 from peacock_mythos.goals import GoalStore
 from peacock_mythos.llm import budget as task_budget
 from peacock_mythos.llm import session as llm_session

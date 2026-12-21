@@ -122,7 +122,8 @@ class GitHub(BaseTool):
             return ToolResult.fail(missing)
 
         if action == "list_repos":
-            code, data = self._call("GET", "/user/repos?sort=updated&per_page=%d" % min(limit or 20, 50))
+            per_page = min(limit or 20, 50)
+            code, data = self._call("GET", f"/user/repos?sort=updated&per_page={per_page}")
             if code != 200:
                 return ToolResult.fail(f"GitHub answered {code}: {data}")
             lines = [

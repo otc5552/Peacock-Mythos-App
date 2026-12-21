@@ -14,14 +14,13 @@ its REST API with a token. Both read their secret from the vault at the moment o
 
 from __future__ import annotations
 
-import base64
 import imaplib
 import json
-import socket
 import urllib.error
 import urllib.request
+from collections.abc import Callable
 from dataclasses import dataclass
-from typing import Any, Callable
+from typing import Any
 
 from peacock_mythos.vault.vault import CredentialVault
 
@@ -185,7 +184,7 @@ class AccountConnections:
             return {"ok": False, "error": "مفيش بيانات محفوظة لسه"}
         try:
             box = self._imap_factory("imap.gmail.com", 993)
-        except (imaplib.IMAP4.error, OSError, socket.error) as exc:
+        except (imaplib.IMAP4.error, OSError) as exc:
             return {"ok": False, "error": f"مش قادر أوصل لجيميل: {exc}"}
         try:
             box.login(address, password)

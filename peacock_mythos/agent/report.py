@@ -12,8 +12,9 @@ writes it after the model has stopped talking.
 
 from __future__ import annotations
 
+from collections.abc import Iterable
 from dataclasses import dataclass, field
-from typing import Any, Iterable
+from typing import Any
 
 # Tools whose run is a command a person could repeat. Only these can back a claim.
 COMMAND_TOOLS = ("shell", "device_shell", "terminal", "run")
