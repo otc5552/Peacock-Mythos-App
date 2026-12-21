@@ -69,7 +69,17 @@ def reachable(endpoint: str, model: str, token: str) -> tuple[bool, str]:
     )
     try:
         with urllib.request.urlopen(req, timeout=60) as resp:
-            return True, f"HTTP {resp.status}"
+            body_text = resp.read().decode("utf-8", "replace")
+            kind = resp.headers.get("content-type", "?")
+            # A gateway that answers 200 text/plain "OK" is not a model. Only a JSON completion
+            # counts as reachable, so the benchmark can never score a run it did not make.
+            try:
+                parsed = json.loads(body_text)
+            except json.JSONDecodeError:
+                return False, f"HTTP {resp.status} {kind} body={body_text[:200]!r} (not a completion)"
+            if not isinstance(parsed, dict) or "choices" not in parsed:
+                return False, f"HTTP {resp.status} {kind} body={body_text[:200]!r} (no choices)"
+            return True, f"HTTP {resp.status} {kind}, choices={len(parsed['choices'])}"
     except urllib.error.HTTPError as exc:
         return False, f"HTTP {exc.code} {exc.read().decode('utf-8', 'replace')[:400]}"
     except Exception as exc:  # noqa: BLE001
