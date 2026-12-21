@@ -7,28 +7,38 @@
  * in Settings: "auto" follows the browser, otherwise English or 简体中文.
  */
 import { useSyncExternalStore } from "react";
+import ar from "./ar";
 import zhCN from "./zh-CN";
 
-export type Locale = "en" | "zh-CN";
+export type Locale = "en" | "zh-CN" | "ar";
 export type LocaleSetting = Locale | "auto";
 
 export const LOCALES: Array<{ value: LocaleSetting; label: string }> = [
-  { value: "auto", label: "Auto" },
+  { value: "ar", label: "العربية" },
   { value: "en", label: "English" },
   { value: "zh-CN", label: "简体中文" },
+  { value: "auto", label: "Auto" },
 ];
 
+/** The right-to-left locales: the page is laid out from the right in these. */
+export const RTL: ReadonlySet<Locale> = new Set<Locale>(["ar"]);
+
+export function isRtl(locale: Locale = getLocale()): boolean {
+  return RTL.has(locale);
+}
+
 const STORAGE_KEY = "peacock-mythos_locale";
-const DICTS: Record<Locale, Record<string, string>> = { en: {}, "zh-CN": zhCN };
+const DICTS: Record<Locale, Record<string, string>> = { en: {}, "zh-CN": zhCN, ar };
 
 function load(): LocaleSetting {
   try {
     const v = localStorage.getItem(STORAGE_KEY);
-    if (v === "en" || v === "zh-CN" || v === "auto") return v;
+    if (v === "en" || v === "zh-CN" || v === "ar" || v === "auto") return v;
   } catch {
-    // private mode / no storage: stay on auto
+    // private mode / no storage: the default below
   }
-  return "auto";
+  // Arabic is the default: this app was built for one person, and he reads Arabic.
+  return "ar";
 }
 
 let setting: LocaleSetting = load();
@@ -37,6 +47,7 @@ const listeners = new Set<() => void>();
 /** What the browser is set to, reduced to a locale we have. */
 export function detectLocale(): Locale {
   const langs = typeof navigator === "undefined" ? [] : [navigator.language, ...(navigator.languages ?? [])];
+  if (langs.some((l) => /^ar\b/i.test(l ?? ""))) return "ar";
   return langs.some((l) => /^zh\b/i.test(l ?? "")) ? "zh-CN" : "en";
 }
 
@@ -61,7 +72,10 @@ export function setLocaleSetting(next: LocaleSetting): void {
 
 /** `<html lang>` follows the locale so fonts, hyphenation and screen readers agree with the text. */
 export function applyLang(): void {
-  if (typeof document !== "undefined") document.documentElement.lang = getLocale();
+  if (typeof document === "undefined") return;
+  const locale = getLocale();
+  document.documentElement.lang = locale;
+  document.documentElement.dir = isRtl(locale) ? "rtl" : "ltr";
 }
 
 function subscribe(fn: () => void): () => void {
@@ -154,10 +168,14 @@ export function useT(): typeof t {
 
 /** Locale tag for Intl / toLocale*String, so dates and numbers follow the UI language. */
 export function intlLocale(): string {
-  return getLocale() === "zh-CN" ? "zh-CN" : "en-US";
+  const locale = getLocale();
+  return locale === "zh-CN" ? "zh-CN" : locale === "ar" ? "ar-EG" : "en-US";
 }
 
 /** Names of translated keys, for tests and for spotting strings that lack a translation. */
 export function dictionaryKeys(locale: Locale): string[] {
   return Object.keys(DICTS[locale]);
 }
+
+// the page's lang and dir are set before the first paint
+applyLang();

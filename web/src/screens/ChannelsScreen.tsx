@@ -359,7 +359,7 @@ function ChannelCard({
               {c.name === "feishu" && !login && (
                 <label className="flex items-center gap-2 text-[13px] text-muted">
                   <input type="checkbox" checked={lark} onChange={(e) => setLark(e.target.checked)} />
-                  {t("Lark (international) instead of 飞书")}
+                  {t("Lark (international)")}
                 </label>
               )}
               {login && (

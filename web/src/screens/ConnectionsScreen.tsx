@@ -1621,7 +1621,7 @@ export function RecallCard({
     >
       <p className="text-[12.5px] text-muted leading-snug">
         {t(
-          "Memories are embedded once and a message finds the ones that mean the same thing, in any language: “写邮件给房东” finds “the landlord is Bob Li”. Keyword recall stays; the two are fused.",
+          "Memories are embedded once and a message finds the ones that mean the same thing, in any language: “ابعث إيميل للمالك” finds “the landlord is Bob Li”. Keyword recall stays; the two are fused.",
         )}
       </p>
       <Field

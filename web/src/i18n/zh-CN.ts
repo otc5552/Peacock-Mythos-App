@@ -4,6 +4,8 @@
  * Run `npm test` — the i18n test lists the strings that still lack a translation.
  */
 const zhCN: Record<string, string> = {
+  "Lark (international)": "飞书（国际版）",
+  "Memories are embedded once and a message finds the ones that mean the same thing, in any language: “ابعث إيميل للمالك” finds “the landlord is Bob Li”. Keyword recall stays; the two are fused.": "记忆只嵌入一次，一条消息就能找到意思相同的那些，任何语言都行：“ابعث إيميل للمالك” 能找到 “the landlord is Bob Li”。关键词检索仍然保留，两者融合使用。",
   "OpenRouter is the easy way: one account, one key, pay as you go, for chat, the hands and pictures.": "OpenRouter 最省事：一个账号、一把密钥、按量付费，聊天、动手操作和图片都能用。",
   "Chats with “deliver here” on also get what your agent does on its own: check-ins, reminders, the results of background work, and the questions it needs answered.": "打开「送到这里」的聊天还会收到助手自己做的事：问候、提醒、后台工作的结果，以及需要你回答的问题。",
   "Every device you add works on the same conversations. Type @ and a device's name in the chat to hand it work; a computer lends its hands.": "你添加的每台设备都在同一批对话上工作。在聊天里输入 @ 和设备名即可把活交给它；电脑还能借出它的手。",
