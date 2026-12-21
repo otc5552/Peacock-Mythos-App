@@ -5,6 +5,9 @@ channel: mixed
 metadata:
   author: Peacock Mythos
   version: "1"
+triggers:
+  - مراجعة الأسبوع
+  - weekly review
 ---
 
 # Weekly review

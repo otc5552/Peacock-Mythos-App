@@ -60,6 +60,8 @@ class Skill:
     source: str = YOURS  # BUILT_IN or YOURS
     license: str = ""
     allowed_tools: list[str] = field(default_factory=list)
+    # phrases this skill answers to, from the front matter: the matcher's strongest signal
+    triggers: list[str] = field(default_factory=list)
     metadata: dict[str, str] = field(default_factory=dict)
     channel: str = ""  # one of CHANNELS, or "" when the skill does not say
     enabled: bool = True
@@ -263,6 +265,9 @@ def load_skill(folder: Path, source: str = YOURS) -> Skill:
     tools = meta.get("allowed-tools") or meta.get("allowed_tools") or []
     if isinstance(tools, str):
         tools = _yaml_list(tools)
+    triggers = meta.get("triggers") or meta.get("trigger") or []
+    if isinstance(triggers, str):
+        triggers = _yaml_list(triggers)
     raw_meta = meta.get("metadata")
     metadata = {str(k): str(v) for k, v in raw_meta.items()} if isinstance(raw_meta, dict) else {}
     return Skill(
@@ -273,6 +278,7 @@ def load_skill(folder: Path, source: str = YOURS) -> Skill:
         source=source,
         license=str(meta.get("license") or ""),
         allowed_tools=[str(t) for t in tools],
+        triggers=[str(t) for t in triggers],
         metadata=metadata,
         channel=normalise_channel(meta.get("channel") or metadata.get("channel")),
         updated_at=file.stat().st_mtime,

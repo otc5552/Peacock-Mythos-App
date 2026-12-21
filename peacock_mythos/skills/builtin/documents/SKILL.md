@@ -5,6 +5,11 @@ channel: mixed
 metadata:
   author: PeacockAI
   version: "1"
+triggers:
+  - مستند
+  - document
+  - pdf
+  - spreadsheet
 ---
 
 # Documents

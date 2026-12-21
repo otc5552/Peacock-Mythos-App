@@ -131,6 +131,9 @@ class MuseAgent:
         self.last_turn_calls: list[dict[str, Any]] = []
         # the goal this turn touched, so the work report can say whether its plan is finished
         self._turn_goal_id: str = ""
+        # The skill this turn is running under, chosen by the matcher or by the tool. While it is
+        # set and declares allowed-tools, the agent may not call anything outside that list.
+        self.active_skill: Any = None
         # Optional queue of user messages that arrive *while* a run is in progress (the app
         # lets you interrupt or pile on requests). They are folded into the conversation
         # before the next model call instead of waiting for the current run to finish.
@@ -176,6 +179,44 @@ class MuseAgent:
             self.audit.record("user_message", content=text, interjected=True)
             count += 1
         return count
+
+    def _choose_skill(self, text: str, run: str) -> None:
+        """Pick the one skill that clearly fits this message, before the model sees it.
+
+        Deterministic and cheap: no model call, no network. A message that fits two skills, or
+        none clearly, loads nothing - a wrong skill is worse than no skill, because it narrows
+        what the agent may do. ``/name`` and the model's own `skills` action stay available.
+        """
+        self.active_skill = None
+        if self.skills is None or "skills" not in self.tools or run != "person":
+            return
+        try:
+            from peacock_mythos.skills.matcher import select
+
+            choice = select(text, self.skills.enabled())
+        except Exception:  # noqa: BLE001 - a matcher must never break a turn
+            logger.warning("skill matcher failed", exc_info=True)
+            return
+        if choice is None:
+            return
+        skill = self.skills.get(choice.name)
+        if skill is None:
+            return
+        self.active_skill = skill
+        logger.info("skill selected: {} ({})", choice.name, choice.reason)
+
+    def _skill_refusal(self, tool_name: str) -> str | None:
+        """Why this tool is not allowed under the loaded skill, or None when it is."""
+        skill = self.active_skill
+        if skill is None:
+            return None
+        allowed = [str(t) for t in getattr(skill, "allowed_tools", []) if str(t)]
+        if not allowed or tool_name in allowed or tool_name == "skills":
+            return None
+        return (
+            f"the skill `{skill.name}` allows only: {', '.join(sorted(allowed))}. "
+            f"`{tool_name}` is outside it, so it was not run."
+        )
 
     def _expand_skill(self, text: str) -> str:
         """A message that opens with a skill's slash command (``/weekly-review …``) gets
@@ -512,6 +553,7 @@ class MuseAgent:
         self.last_stop_reason = ""
         self.last_turn_calls = []
         self._turn_goal_id = ""
+        self.active_skill = None
         token = task_budget.begin(self.settings.agent.budget, inherit=False)
         budget = task_budget.current()
         assert budget is not None
@@ -665,6 +707,7 @@ class MuseAgent:
         if self.state == AgentState.RUNNING:
             raise RuntimeError("agent is already running")
         self.state = AgentState.RUNNING
+        self._choose_skill(user_input, run)
         self.turns += 1
         final: str | None = None
         turn_retries: list[dict[str, Any]] = []
@@ -799,10 +842,13 @@ class MuseAgent:
                     self.last_turn_calls.append(call_entry)
                     if call.name == "goals" and call.arguments.get("goal_id"):
                         self._turn_goal_id = str(call.arguments["goal_id"])
+                    refusal = self._skill_refusal(call.name)
                     if tool is None:
                         result = ToolResult.fail(
                             f"unknown tool '{call.name}'. Available tools: {', '.join(t.name for t in self.tools)}"
                         )
+                    elif refusal is not None:
+                        result = ToolResult.fail(refusal)
                     else:
                         result, retry_info = await self._execute_with_bounded_retry(
                             call, tool, assessment, summary
@@ -885,6 +931,7 @@ class MuseAgent:
                     self.last_turn_calls,
                     final_text=text,
                     goal=goal,
+                    skill=getattr(self.active_skill, "name", ""),
                 )
                 if self.state == AgentState.FINISHED and (
                     report.commands or report.claims or report.steps_total

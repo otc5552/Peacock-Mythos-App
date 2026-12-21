@@ -5,6 +5,11 @@ channel: web
 metadata:
   author: Peacock Mythos
   version: "1"
+triggers:
+  - مقارنة
+  - compare
+  - أيهما
+  - which one
 ---
 
 # Compare options

@@ -5,6 +5,10 @@ channel: mixed
 metadata:
   author: Peacock Mythos
   version: "2"
+triggers:
+  - قطر
+  - train tickets
+  - تذكرة قطر
 ---
 
 # Train tickets (12306)

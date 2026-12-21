@@ -39,6 +39,8 @@ class WorkReport:
     steps_total: int = 0
     open_steps: list[str] = field(default_factory=list)
     claims: int = 0
+    # the skill this turn ran under, when one was loaded
+    skill: str = ""
 
     @property
     def backed(self) -> int:
@@ -59,8 +61,9 @@ class WorkReport:
         calls: Iterable[dict[str, Any]],
         final_text: str = "",
         goal: Any = None,
+        skill: str = "",
     ) -> WorkReport:
-        report = cls()
+        report = cls(skill=skill or "")
         for entry in calls:
             tool = str(entry.get("tool") or "")
             ok = entry.get("ok")
@@ -84,6 +87,8 @@ class WorkReport:
         """A few plain lines. Nothing here is an opinion: each line came from a recorded fact."""
         if language.startswith("ar"):
             lines = ["— تقرير الشغل —"]
+            if self.skill:
+                lines.append(f"المهارة المستخدمة: {self.skill}")
             if self.commands:
                 passed = sum(1 for _, ok in self.commands if ok)
                 lines.append(
@@ -116,6 +121,8 @@ class WorkReport:
             return "\n".join(lines)
 
         lines = ["- Work report -"]
+        if self.skill:
+            lines.append(f"skill used: {self.skill}")
         if self.commands:
             passed = sum(1 for _, ok in self.commands if ok)
             lines.append(f"commands run: {len(self.commands)} ({passed} succeeded)")

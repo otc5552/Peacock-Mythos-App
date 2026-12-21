@@ -5,6 +5,9 @@ channel: gui
 metadata:
   author: Peacock Mythos
   version: "1"
+triggers:
+  - واتساب
+  - whatsapp
 ---
 
 # Messages on the phone

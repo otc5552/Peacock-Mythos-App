@@ -341,6 +341,34 @@ def run(
 
 
 @app.command()
+def skills_match(
+    message: Annotated[str, typer.Argument(help="A message, to see which skill would answer it")],
+    config: ConfigOpt = None,
+) -> None:
+    """Which skill a message selects, and why - or "none". Deterministic; no model is called."""
+    import time as _time
+
+    from peacock_mythos.skills import SkillLibrary
+    from peacock_mythos.skills.matcher import select_timed
+
+    settings = _settings(config)
+    library = SkillLibrary(settings.skills, own_dir=settings.skills_dir)
+    started = _time.perf_counter()
+    choice, matcher_ms = select_timed(message, library.enabled())
+    total_ms = (_time.perf_counter() - started) * 1000.0
+    if choice is None:
+        print("none")
+    else:
+        print(choice.line())
+        if choice.runner_up:
+            print(
+                f"runner-up: {choice.runner_up} ({choice.runner_up_score:.1f}) "
+                f"- a gap under {1.0:.1f} would have loaded nothing"
+            )
+    print(f"skills considered: {len(library.enabled())}  ·  matcher {matcher_ms:.2f} ms  ·  total {total_ms:.2f} ms")
+
+
+@app.command()
 def daemon(
     config: ConfigOpt = None,
     interval: Annotated[int, typer.Option(help="Seconds between passes")] = 3600,

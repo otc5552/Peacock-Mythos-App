@@ -5,6 +5,9 @@ channel: mixed
 metadata:
   author: Peacock Mythos
   version: "1"
+triggers:
+  - تحضير اجتماع
+  - meeting prep
 ---
 
 # Meeting prep
