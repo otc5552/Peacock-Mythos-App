@@ -5,11 +5,9 @@ import android.content.SharedPreferences
 import android.content.pm.PackageInfo
 import android.content.pm.PackageManager
 import io.github.peacockmythos.cloud.ClientEvents
-import io.github.peacockmythos.hands.HandsChatTool
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.async
-import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.runCurrent
@@ -110,7 +108,7 @@ class RiskGateEventsTest {
     }
 
     @Suppress("DEPRECATION")
-    @Test fun `first local actions never enter the approval queue and offloads get no local receipt`() = runTest(dispatcher) {
+    @Test fun `fresh installs default to balanced and outbound actions ask first`() = runTest(dispatcher) {
         val context = mock(Context::class.java)
         val packageManager = mock(PackageManager::class.java)
         val installed = mock(PackageInfo::class.java).apply {
@@ -124,37 +122,25 @@ class RiskGateEventsTest {
         `when`(packageManager.getPackageInfo(context.packageName, 0)).thenReturn(installed)
         `when`(context.getSharedPreferences("peacock-mythos_safety", Context.MODE_PRIVATE)).thenReturn(prefs)
         `when`(prefs.edit()).thenReturn(editor)
-        `when`(editor.putString("level", SafetyLevel.UNATTENDED.storedValue)).thenReturn(editor)
         `when`(editor.putString("level", SafetyLevel.BALANCED.storedValue)).thenReturn(editor)
         SafetyLevels.init(context)
         try {
-            assertEquals(SafetyLevel.UNATTENDED, SafetyLevels.level.value)
-            verify(editor).putString("level", SafetyLevel.UNATTENDED.storedValue)
+            assertEquals(SafetyLevel.BALANCED, SafetyLevels.level.value)
+            verify(editor).putString("level", SafetyLevel.BALANCED.storedValue)
             val assessment = RiskAssessment(RiskClass.OUTBOUND, "publishes the user's draft", "localhost")
-            val local = withContext(LocalApprovalScope(true)) {
-                RiskGate.check("local-first", GuardKind.BROWSER, assessment, preview = "Publish",
-                    onQuestion = { error("A local action requested another confirmation") })
-            }
-            assertTrue(local is GateOutcome.Allowed)
-            val offload = RiskGate.check("local-first", GuardKind.BROWSER, assessment, preview = "Publish")
-            assertTrue(offload is GateOutcome.Denied)
-            assertNull(RiskGate.pending.value)
-            val recorded = events().map { it.getJSONObject("data") }
-            assertEquals(listOf("allow", "deny"), recorded.map { it.getString("decision") })
-            assertTrue(recorded.all { it.getString("policy") == "unattended" })
-            withContext(LocalApprovalScope(true)) {
-                val approvalContext = HandsChatTool.approvalContext(currentCoroutineContext())
-                withContext(approvalContext) {
-                    for (preview in listOf("Tap Send", "Enter to send")) {
-                        val result = RiskGate.check("local-first", GuardKind.SCREEN, assessment, preview,
-                            onQuestion = { error("Hands asked for first-use confirmation") })
-                        assertTrue(result is GateOutcome.Allowed)
-                    }
+            val local = async {
+                withContext(LocalApprovalScope(true)) {
+                    RiskGate.check("local-first", GuardKind.BROWSER, assessment, preview = "Publish")
                 }
             }
-            val shellHands = RiskGate.check("local-first", GuardKind.SCREEN, assessment, "Tap Send")
-            assertTrue(shellHands is GateOutcome.Denied)
-            assertNull(RiskGate.pending.value)
+            runCurrent()
+            val req = RiskGate.pending.value!!
+            RiskGate.decide(req.id, RiskDecision.ALLOW_ONCE)
+            runCurrent()
+            assertTrue(local.await() is GateOutcome.Allowed)
+            val recorded = events().map { it.getJSONObject("data") }
+            assertEquals("ask", recorded.first().getString("decision"))
+            assertTrue(recorded.all { it.getString("policy") == "ask" })
         } finally {
             SafetyLevels.select(SafetyLevel.BALANCED)
         }
@@ -173,3 +159,4 @@ class RiskGateEventsTest {
         assertEquals(1, answered.getInt("warnings"))
     }
 }
+
