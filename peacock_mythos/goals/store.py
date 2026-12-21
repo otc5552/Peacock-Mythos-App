@@ -111,6 +111,11 @@ class Step:
     title: str
     status: str = "pending"
     note: str = ""
+    # The command (or file to read) that proves this step is done. A step without one is a step
+    # whose completion is an opinion, so the plan carries it from the start.
+    check: str = ""
+    # What the last run of that check said: "" until it has run, then "passed" or "failed: ...".
+    check_result: str = ""
     updated_at: str = field(default_factory=_now)
 
 
@@ -171,7 +176,12 @@ class Goal:
             lines.append(f"  {self.description}")
         for s in self.steps:
             extra = f"  · {s.note}" if s.note else ""
-            lines.append(f"  {icons.get(s.status, '[ ]')} {s.idx}. {s.title}{extra}")
+            check = ""
+            if s.check:
+                check = f"  · check: {s.check}"
+                if s.check_result:
+                    check += f" ({s.check_result})"
+            lines.append(f"  {icons.get(s.status, '[ ]')} {s.idx}. {s.title}{extra}{check}")
         if self.proposal:
             lines.append(
                 f"  proposal awaiting the user's answer: {self.proposal.get('reason', '')} → "
@@ -205,7 +215,9 @@ class GoalStore:
                 title TEXT NOT NULL,
                 status TEXT NOT NULL DEFAULT 'pending',
                 note TEXT NOT NULL DEFAULT '',
-                updated_at TEXT NOT NULL
+                updated_at TEXT NOT NULL,
+                check_cmd TEXT NOT NULL DEFAULT '',
+                check_result TEXT NOT NULL DEFAULT ''
             );
             CREATE TABLE IF NOT EXISTS goal_contracts (
                 goal_id TEXT PRIMARY KEY REFERENCES goals(id) ON DELETE CASCADE,
@@ -226,6 +238,14 @@ class GoalStore:
         ):
             if column not in have:
                 self._conn.execute(f"ALTER TABLE goals ADD COLUMN {column} {decl}")
+        # the same for steps: a plan made before checks existed still opens, with empty checks
+        step_have = {r["name"] for r in self._conn.execute("PRAGMA table_info(steps)")}
+        for column, decl in (
+            ("check_cmd", "TEXT NOT NULL DEFAULT ''"),
+            ("check_result", "TEXT NOT NULL DEFAULT ''"),
+        ):
+            if column not in step_have:
+                self._conn.execute(f"ALTER TABLE steps ADD COLUMN {column} {decl}")
         self._conn.commit()
 
     def close(self) -> None:
@@ -237,6 +257,7 @@ class GoalStore:
         title: str,
         description: str = "",
         steps: list[str] | None = None,
+        checks: builtins.list[str] | None = None,
         category: str = "",
         due: str = "",
         check_in: str = "",
@@ -268,10 +289,15 @@ class GoalStore:
                 "",
             ),
         )
+        checks = list(checks or [])
         for i, step in enumerate(steps or [], start=1):
             self._conn.execute(
-                "INSERT INTO steps (id,goal_id,idx,title,status,note,updated_at) VALUES (?,?,?,?,?,?,?)",
-                ("s_" + uuid.uuid4().hex[:6], gid, i, step.strip(), "pending", "", now),
+                "INSERT INTO steps (id,goal_id,idx,title,status,note,updated_at,check_cmd,check_result)"
+                " VALUES (?,?,?,?,?,?,?,?,?)",
+                (
+                    "s_" + uuid.uuid4().hex[:6], gid, i, step.strip(), "pending", "", now,
+                    (checks[i - 1] if i - 1 < len(checks) else "").strip(), "",
+                ),
             )
         self._conn.commit()
         return self.get(gid)  # type: ignore[return-value]
@@ -288,6 +314,8 @@ class GoalStore:
                 title=r["title"],
                 status=r["status"],
                 note=r["note"],
+                check=r["check_cmd"] if "check_cmd" in r.keys() else "",
+                check_result=r["check_result"] if "check_result" in r.keys() else "",
                 updated_at=r["updated_at"],
             )
             for r in self._conn.execute(
@@ -611,6 +639,57 @@ class GoalStore:
         )
         self._conn.commit()
         return self.get(goal_id)
+
+    def set_step_check(self, goal_id: str, step_index: int, check: str) -> Goal | None:
+        """Name the command that proves a step. A step is not done because someone said so."""
+        goal = self.get(goal_id)
+        if not goal:
+            return None
+        step = next((s for s in goal.steps if s.idx == step_index), None)
+        if step is None:
+            raise ValueError(f"goal {goal_id} has no step {step_index}")
+        self._conn.execute(
+            "UPDATE steps SET check_cmd = ?, updated_at = ? WHERE id = ?",
+            (check.strip(), _now(), step.id),
+        )
+        self._conn.commit()
+        return self.get(goal_id)
+
+    def record_check(
+        self, goal_id: str, step_index: int, passed: bool, detail: str = ""
+    ) -> Goal | None:
+        """Record what a step's check said. Passing is the only thing that closes a step.
+
+        A failure keeps the step open and stores the reason, so the next turn fixes that step
+        instead of moving on and hoping. A step with no check cannot pass: there is nothing to
+        have run, and an unverified step is not a finished one.
+        """
+        goal = self.get(goal_id)
+        if not goal:
+            return None
+        step = next((s for s in goal.steps if s.idx == step_index), None)
+        if step is None:
+            raise ValueError(f"goal {goal_id} has no step {step_index}")
+        if passed and not step.check:
+            raise ValueError(f"step {step_index} has no check, so it cannot pass")
+        result = "passed" if passed else ("failed: " + detail.strip() if detail.strip() else "failed")
+        if passed:
+            self._conn.execute(
+                "UPDATE steps SET status = 'done', check_result = ?, updated_at = ? WHERE id = ?",
+                (result, _now(), step.id),
+            )
+        else:
+            self._conn.execute(
+                "UPDATE steps SET status = 'in_progress', check_result = ?, note = ?, updated_at = ?"
+                " WHERE id = ?",
+                (result, detail.strip() or step.note, _now(), step.id),
+            )
+        self._conn.execute("UPDATE goals SET updated_at = ? WHERE id = ?", (_now(), goal_id))
+        self._conn.commit()
+        updated = self.get(goal_id)
+        if updated and updated.steps and all(s.status in ("done", "skipped") for s in updated.steps):
+            updated = self.set_status(goal_id, "done")
+        return updated
 
     def update_step(
         self, goal_id: str, step_index: int, status: str | None = None, note: str | None = None
