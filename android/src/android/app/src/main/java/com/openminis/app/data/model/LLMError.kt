@@ -56,11 +56,8 @@ sealed class LLMError(message: String, cause: Throwable? = null) : Exception(mes
                 "هقصّر الأجزاء القديمة وأكمّل من غير ما تضيع، ولو حصل تاني افتح محادثة جديدة " +
                 "أو اختار موديل بنافذة أكبر."
 
-        private val OVERFLOW = Regex(
-            "(?i)(message too long|context (window|length)|too many tokens|" +
-                "maximum context|exceeds the [0-9,]* ?token|prompt is too long)",
-        )
-
-        fun looksLikeContextOverflow(detail: String): Boolean = OVERFLOW.containsMatchIn(detail)
+        /** One detector for this refusal, shared with the retry path that already looks for it. */
+        fun looksLikeContextOverflow(detail: String): Boolean =
+            io.github.peacockmythos.chat.ContextErrors.isContextOverflow(detail)
     }
 }
