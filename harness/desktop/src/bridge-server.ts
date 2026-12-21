@@ -16,6 +16,10 @@ import type { BridgeBrowser } from "./bridge-browser";
  *   GET  /fs/list?path=…           → { path, entries: [{name, type, size, mtime}] }
  *   POST /fs/read {path, encoding?, max_bytes?}
  *                                  → { path, size, truncated, text?|base64? }
+ *   GET  /accounts                 → proxied to the runtime: which accounts are connected
+ *   POST /accounts/{name}/secrets  → proxied: the person's own credential, written once
+ *   POST /accounts/{name}/test     → proxied: a real read, or the provider's own error
+ *   DELETE /accounts/{name}        → proxied: forget it
  *   POST /fs/write {path, text?|base64?, mkdirs?}
  *                                  → { path, size }
  *
@@ -59,6 +63,8 @@ export interface BridgeOptions {
   token?: string;
   /** The Chromium the phone drives, when this build has one. */
   browser?: BridgeBrowser;
+  /** The local Peacock runtime that holds the user's accounts (default 127.0.0.1:8765). */
+  runtimeUrl?: string;
 }
 
 /** A fresh pairing token. 32 bytes of base64url: ~43 characters, no spaces. */
@@ -207,6 +213,7 @@ export async function startBridgeServer(options: BridgeOptions): Promise<BridgeS
   const token = options.token ?? newBridgeToken();
   const startedAt = new Date().toISOString();
   const capabilities = options.capabilities ?? (options.browser ? ["shell", "files", "browser"] : ["shell", "files"]);
+  const runtimeUrl = (options.runtimeUrl ?? process.env.PEACOCK_RUNTIME_URL ?? "http://127.0.0.1:8765").replace(/\/$/, "");
 
   const server: Server = createServer((req, res) => {
     void handle(req, res).catch((error: Error) => {
@@ -292,6 +299,46 @@ export async function startBridgeServer(options: BridgeOptions): Promise<BridgeS
           : Buffer.from(str(body.text), "utf8");
       await fs.writeFile(target, bytes);
       send(res, 200, { path: target, size: bytes.length });
+      return;
+    }
+
+    // The user's own accounts live in the vault on this machine. The phone only posts what the
+    // person typed and reads back presence and a masked label; the secret never goes the other
+    // way. Request bodies on these routes are never logged, by design: a secret in a log is the
+    // same as a secret in the repo.
+    if (url.pathname === "/accounts" || url.pathname.startsWith("/accounts/")) {
+      const method = req.method ?? "GET";
+      const rest = url.pathname.slice("/accounts".length);
+      const allowed =
+        (method === "GET" && rest === "") ||
+        (method === "DELETE" && /^\/[a-z]+$/.test(rest)) ||
+        (method === "POST" && /^\/[a-z]+\/(secrets|test)$/.test(rest));
+      if (!allowed) {
+        send(res, 404, { error: `no accounts route ${method} ${url.pathname}` });
+        return;
+      }
+      const body = method === "POST" ? await readJson(req) : undefined;
+      try {
+        const upstream = await fetch(runtimeUrl + "/api/accounts" + rest, {
+          method,
+          headers: { "Content-Type": "application/json" },
+          body: body === undefined ? undefined : JSON.stringify(body),
+          signal: AbortSignal.timeout(60_000),
+        });
+        const text = await upstream.text();
+        let parsed: unknown;
+        try {
+          parsed = JSON.parse(text || "{}");
+        } catch {
+          parsed = { error: text.slice(0, 400) };
+        }
+        send(res, upstream.status, parsed);
+      } catch (error) {
+        // The runtime is not running: say so, and say nothing about what was in the body.
+        send(res, 503, {
+          error: `the Peacock runtime is not answering at ${runtimeUrl} (${(error as Error).message})`,
+        });
+      }
       return;
     }
 

@@ -127,6 +127,24 @@ class LaptopClient(private val pairing: LaptopPairing) {
     suspend fun read(path: String, maxBytes: Int = 256 * 1024): LaptopResult =
         call("POST", "/fs/read", JSONObject().apply { put("path", path); put("max_bytes", maxBytes) })
 
+    // The user's own accounts. The secret is posted once and never comes back: the answer is
+    // presence, a masked label and whether a real read worked.
+    suspend fun accounts(): LaptopResult = call("GET", "/accounts", readTimeoutMs = 30_000)
+
+    suspend fun saveAccount(name: String, values: Map<String, String>): LaptopResult =
+        call(
+            "POST",
+            "/accounts/$name/secrets",
+            JSONObject().apply { values.forEach { (k, v) -> put(k, v) } },
+            readTimeoutMs = 30_000,
+        )
+
+    suspend fun testAccount(name: String): LaptopResult =
+        call("POST", "/accounts/$name/test", JSONObject(), readTimeoutMs = 60_000)
+
+    suspend fun forgetAccount(name: String): LaptopResult =
+        call("DELETE", "/accounts/$name", readTimeoutMs = 30_000)
+
     suspend fun navigate(url: String): LaptopResult =
         call("POST", "/browser/navigate", JSONObject().apply { put("url", url) }, readTimeoutMs = 60_000)
 

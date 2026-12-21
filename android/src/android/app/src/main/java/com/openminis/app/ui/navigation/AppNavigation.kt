@@ -850,6 +850,7 @@ fun AppNavigation(
                 onBackgroundClick = { navController.safeNavigate(Routes.BACKGROUND) },
                 onLogsClick = { navController.safeNavigate(Routes.LOGS) },
                 onAboutClick = { navController.safeNavigate(Routes.ABOUT) },
+                onAccountsClick = { navController.safeNavigate(io.github.peacockmythos.ui.accounts.AccountsRoute.ROUTE) }, // Peacock Mythos
                 onAnnouncementsClick = { navController.safeNavigate(io.github.peacockmythos.ui.community.ROUTE_ANNOUNCEMENTS) }, // Peacock Mythos: official notices.
                 onMountedFoldersClick = { navController.safeNavigate(Routes.MOUNTED_FOLDERS) },
                 onSharedFoldersClick = { navController.safeNavigate(Routes.SHARED_FOLDERS) },
@@ -1613,6 +1614,12 @@ fun AppNavigation(
 
         composable(Routes.ABOUT) {
             AboutScreen(onBack = { navController.safePopBackStack() })
+        }
+
+        composable(io.github.peacockmythos.ui.accounts.AccountsRoute.ROUTE) {
+            io.github.peacockmythos.ui.accounts.AccountsScreen(
+                onBack = { navController.safePopBackStack() },
+            )
         }
 
         composable(Routes.LOGS) {

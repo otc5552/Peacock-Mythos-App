@@ -185,3 +185,80 @@ test("without a browser the route says so instead of pretending", async () => {
     await bridge.close();
   }
 });
+
+// ---- accounts: the phone posts a secret, the laptop keeps it ------------------------------
+
+test("accounts are proxied to the local runtime, and the body is not logged", async () => {
+  const { createServer } = await import("node:http");
+  const seen = [];
+  const runtime = createServer((req, res) => {
+    seen.push({ method: req.method, url: req.url, auth: req.headers.authorization });
+    res.setHeader("Content-Type", "application/json");
+    if (req.method === "GET") {
+      res.end(JSON.stringify({ connections: [{ name: "gmail", present: true, label: "so***@gmail.com" }] }));
+      return;
+    }
+    res.end(JSON.stringify({ ok: true, detail: "read the inbox" }));
+  });
+  await new Promise((resolve) => runtime.listen(0, "127.0.0.1", resolve));
+  const port = runtime.address().port;
+  const logged = [];
+  const bridge = await startBridgeServer({
+    version: "test",
+    port: 0,
+    runtimeUrl: `http://127.0.0.1:${port}`,
+    onRequest: (line) => logged.push(line),
+  });
+  try {
+    const status = await call(bridge, "GET", "/accounts");
+    assert.equal(status.status, 200);
+    assert.equal(status.body.connections[0].name, "gmail");
+
+    const saved = await call(bridge, "POST", "/accounts/gmail/secrets", {
+      GMAIL_ADDRESS: "someone@gmail.com",
+      GMAIL_PASSWORD: "abcd efgh ijkl mnop",
+    });
+    assert.equal(saved.status, 200);
+    assert.equal(saved.body.ok, true);
+
+    // the secret went to the runtime, and nowhere into the log
+    assert.ok(seen.some((r) => r.url === "/api/accounts/gmail/secrets"));
+    assert.ok(!logged.join("\n").includes("abcd efgh ijkl mnop"));
+    assert.ok(!JSON.stringify(logged).includes("someone@gmail.com"));
+
+    const forgotten = await call(bridge, "DELETE", "/accounts/github");
+    assert.equal(forgotten.status, 200);
+    assert.ok(seen.some((r) => r.method === "DELETE" && r.url === "/api/accounts/github"));
+  } finally {
+    await bridge.close();
+    await new Promise((resolve) => runtime.close(resolve));
+  }
+});
+
+test("an accounts route that does not exist is refused", async () => {
+  const bridge = await startBridgeServer({ version: "test", port: 0 });
+  try {
+    const { status } = await call(bridge, "POST", "/accounts/gmail/anything", {});
+    assert.equal(status, 404);
+  } finally {
+    await bridge.close();
+  }
+});
+
+test("when the runtime is down the bridge says so and not what was typed", async () => {
+  const bridge = await startBridgeServer({
+    version: "test",
+    port: 0,
+    runtimeUrl: "http://127.0.0.1:9", // nothing listens here
+  });
+  try {
+    const { status, body } = await call(bridge, "POST", "/accounts/github/secrets", {
+      GITHUB_TOKEN: "ghp_do_not_leak_me",
+    });
+    assert.equal(status, 503);
+    assert.match(body.error, /runtime is not answering/);
+    assert.ok(!JSON.stringify(body).includes("ghp_do_not_leak_me"));
+  } finally {
+    await bridge.close();
+  }
+});

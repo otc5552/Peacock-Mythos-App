@@ -40,6 +40,7 @@ import androidx.compose.material.icons.outlined.Backup
 import androidx.compose.material.icons.outlined.Folder
 import androidx.compose.material.icons.outlined.FolderShared
 import androidx.compose.material.icons.outlined.FrontHand
+import androidx.compose.material.icons.outlined.AccountCircle
 import androidx.compose.material.icons.outlined.Info
 import androidx.compose.material.icons.outlined.Inventory2
 import androidx.compose.material.icons.outlined.Lock
@@ -126,6 +127,7 @@ fun SettingsScreen(
     // About row below still has a TODO onClick in HEAD; future settings-bucket
     // work will wire this through.
     onAboutClick: () -> Unit = {},
+    onAccountsClick: () -> Unit = {}, // Peacock Mythos: the user's own Gmail and GitHub
     onLockSettingsClick: () -> Unit, // Peacock Mythos: device-local app and chat locks
 ) {
     val context = LocalContext.current
@@ -322,6 +324,13 @@ fun SettingsScreen(
                 io.github.peacockmythos.ui.muse.MuseRow(title = stringResource(R.string.nm_announcements_title), icon = Icons.Outlined.Info, onClick = onAnnouncementsClick)
                 io.github.peacockmythos.ui.muse.MuseRowDivider()
                 io.github.peacockmythos.ui.muse.MuseRow(title = stringResource(R.string.settings_about_minis), icon = Icons.Outlined.Info, onClick = onAboutClick)
+                io.github.peacockmythos.ui.muse.MuseRowDivider()
+                // Peacock Mythos: his own accounts, set by him, kept encrypted on his laptop.
+                io.github.peacockmythos.ui.muse.MuseRow(
+                    title = "حساباتك",
+                    icon = Icons.Outlined.AccountCircle,
+                    onClick = onAccountsClick,
+                )
                 io.github.peacockmythos.ui.muse.MuseRowDivider()
                 io.github.peacockmythos.ui.muse.MuseRow(
                     title = stringResource(R.string.settings_privacy_policy),
