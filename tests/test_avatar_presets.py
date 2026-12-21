@@ -98,7 +98,30 @@ def test_avatar_preset_copy_is_localized_in_every_mobile_locale() -> None:
     keys.add("nm_avatar_preset_a11y")
     keys.add("nm_avatar_preset_ai")
     locale_files = sorted(android_res.glob("values*/nm_strings.xml"))
-    assert len(locale_files) == 17
+    # Name the locales instead of counting them: the count went stale when the rebrand added the
+    # last one, and a number here fails for the wrong reason (a new locale) while a missing one
+    # still has to fail.
+    expected = {
+        "values",
+        "values-ar",
+        "values-de",
+        "values-es",
+        "values-fil",
+        "values-fr",
+        "values-in",
+        "values-ja",
+        "values-ko",
+        "values-ms",
+        "values-pl",
+        "values-pt-rBR",
+        "values-ro",
+        "values-ru",
+        "values-th",
+        "values-tr",
+        "values-zh",
+        "values-zh-rTW",
+    }
+    assert {path.parent.name for path in locale_files} == expected
     for path in locale_files:
         present = {node.attrib["name"] for node in ElementTree.parse(path).getroot()}
         assert keys <= present, path

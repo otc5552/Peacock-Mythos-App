@@ -108,5 +108,12 @@ def test_the_ten_readmes_carry_the_block_and_the_maintainer_card(script: ModuleT
         assert text.index(script.START) < text.index(script.END), path.name
         assert 'href="https://github.com/lgy0404"' in text, path.name
         # The same badge URL twice (badge row and footer): one camo URL, one view per visit.
-        assert text.count("hits.sh/github.com/nano-muse/nanoMuse.svg?") == 2, path.name
+        # The badge points at this repository in README.md and still at the upstream one in the
+        # translated copies; what the block promises is that the same badge URL appears twice
+        # (badge row and footer), whichever repository it counts.
+        badge_urls = (
+            "hits.sh/github.com/otc5552/Peacock-Mythos-App.svg?",
+            "hits.sh/github.com/nano-muse/nanoMuse.svg?",
+        )
+        assert any(text.count(url) == 2 for url in badge_urls), path.name
         assert "lgy0404" not in text[text.index(script.START) : text.index(script.END)], path.name
