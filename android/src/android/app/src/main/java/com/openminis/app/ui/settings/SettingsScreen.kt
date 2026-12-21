@@ -289,8 +289,8 @@ fun SettingsScreen(
                 io.github.peacockmythos.ui.muse.MuseRowDivider()
                 io.github.peacockmythos.ui.muse.MuseRow(title = stringResource(R.string.bg_section_header), icon = Icons.Outlined.BatteryFull, onClick = onBackgroundClick)
                 io.github.peacockmythos.ui.muse.MuseRowDivider()
-                io.github.peacockmythos.ui.muse.MuseRow(title = stringResource(R.string.settings_section_storage), icon = Icons.Outlined.Inventory2, onClick = onRootfsClick)
-                io.github.peacockmythos.ui.muse.MuseRowDivider()
+                // Peacock Mythos: no Storage row. It opened the on-device Linux runtime's
+                // manager, and this build has no on-device runtime - the phone is a client.
                 io.github.peacockmythos.ui.muse.MuseRow(title = stringResource(R.string.settings_shared_folders), icon = Icons.Outlined.Folder, onClick = onSharedFoldersClick)
                 io.github.peacockmythos.ui.muse.MuseRowDivider()
                 io.github.peacockmythos.ui.muse.MuseRow(title = stringResource(R.string.settings_mount_external_folders), icon = Icons.Outlined.FolderShared, onClick = onMountedFoldersClick)
