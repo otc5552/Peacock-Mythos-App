@@ -1386,6 +1386,14 @@
     <string name="backup_encrypt_footer_off">Without encryption the backup is not protected — anyone with the file can read its contents.</string>
     <!-- Actions -->
     <string name="backup_start">Start Backup</string>
+    <!-- [T-android-backup-export-file] Taking the package off the phone when there is no destination. -->
+    <string name="backup_export_ready_title">Backup file is ready</string>
+    <string name="backup_export_ready_footer">This file is the whole backup. It stays on this phone until you send or save it, and it is deleted with the app.</string>
+    <string name="backup_export_share">Export</string>
+    <string name="backup_export_save">Save</string>
+    <string name="backup_export_saved">Saved</string>
+    <string name="backup_export_save_failed">Could not save the file</string>
+    <string name="backup_no_destination_note">No destination yet, so the file stays on this phone. Send it out with Export or Save below.</string>
     <string name="backup_working">Working…</string>
     <string name="backup_manage_destinations">Manage Destinations…</string>
     <string name="backup_section_destinations">Destinations</string>

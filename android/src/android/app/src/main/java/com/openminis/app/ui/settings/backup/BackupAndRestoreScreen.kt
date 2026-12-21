@@ -45,6 +45,8 @@ import androidx.compose.material.icons.outlined.Link
 import androidx.compose.material.icons.outlined.Lock
 import androidx.compose.material.icons.outlined.Psychology
 import androidx.compose.material.icons.outlined.RecordVoiceOver
+import androidx.compose.material.icons.outlined.SaveAlt
+import androidx.compose.material.icons.outlined.Share
 import androidx.compose.material.icons.outlined.Terminal
 import androidx.compose.material.icons.outlined.UnfoldMore
 import androidx.compose.material3.AlertDialog
@@ -230,6 +232,29 @@ private fun BackupTab(
     val destinations by vm.destinations.collectAsState()
     val historyRecords by vm.historyRecords.collectAsState()
     val lastResult by vm.lastResult.collectAsState()
+    // [T-android-backup-export-file] The package the last run produced, while it
+    // is still on disk. The ViewModel has published this since the backup page
+    // existed and nothing ever read it — which is why a phone with no backup
+    // destination could not produce a file at all (#562).
+    val exportReady by vm.exportReady.collectAsState()
+    val saveLauncher = rememberLauncherForActivityResult(
+        ActivityResultContracts.CreateDocument("application/octet-stream")
+    ) { uri: android.net.Uri? ->
+        val pkg = exportReady?.packageFile
+        if (uri == null || pkg == null || !pkg.exists()) return@rememberLauncherForActivityResult
+        val ok = runCatching {
+            context.contentResolver.openOutputStream(uri)?.use { out ->
+                pkg.inputStream().use { it.copyTo(out) }
+            } ?: error("no output stream")
+        }.isSuccess
+        android.widget.Toast.makeText(
+            context,
+            context.getString(
+                if (ok) R.string.backup_export_saved else R.string.backup_export_save_failed
+            ),
+            android.widget.Toast.LENGTH_SHORT,
+        ).show()
+    }
 
     // Re-read destinations every time this tab appears: the user may have just
     // added one via "Manage Destinations…" and navigated back, and a stale
@@ -423,9 +448,13 @@ private fun BackupTab(
             // A package with no destination reaches only our own sandbox and
             // dies with the app it protects — that is not a backup, so the
             // button refuses rather than producing one (iOS parity).
-            enabled = running || (
-                selected.isNotEmpty() && passphraseValid && destinations.isNotEmpty()
-                ),
+            // A destination is no longer required (#562): with none, the
+            // package stays on the phone and the export row below moves it out.
+            enabled = io.github.peacockmythos.backup.BackupStartRule.enabled(
+                running = running,
+                selectedCategories = selected.size,
+                passphraseValid = passphraseValid,
+            ),
             colors = if (running) {
                 androidx.compose.material3.ButtonDefaults.buttonColors(
                     containerColor = MaterialTheme.colorScheme.error,
@@ -463,8 +492,11 @@ private fun BackupTab(
         // a new user is most likely to be missing, since the categories arrive
         // already selected (same ordering and rationale as iOS).
         if (!running) {
+            // A missing destination is no longer a reason the button will not
+            // run: it only changes where the package ends up, and the export row
+            // below is what takes it off the phone.
             val hint = when {
-                destinations.isEmpty() -> stringResource(R.string.backup_needs_destination)
+                destinations.isEmpty() -> stringResource(R.string.backup_no_destination_note)
                 selected.isEmpty() -> stringResource(R.string.backup_needs_category)
                 encrypt && passphrase.isEmpty() -> stringResource(R.string.backup_needs_passphrase)
                 else -> null
@@ -481,6 +513,47 @@ private fun BackupTab(
         }
     }
 
+
+    // -- Take the package off this phone --
+    // A run with no destination leaves the package in filesDir/Backups, which
+    // no file manager can reach and which dies with the app. This row is the
+    // only way out, so it appears whenever a package exists and is not running.
+    exportReady?.let { r ->
+        if (!running && r.packageFile.exists()) {
+            SettingsSection(
+                header = stringResource(R.string.backup_export_ready_title),
+                footer = stringResource(R.string.backup_export_ready_footer),
+            ) {
+                DetailValueRow(
+                    label = r.packageFile.name,
+                    value = humanBytes(r.totalBytes),
+                    showDivider = true,
+                )
+                Row(
+                    modifier = Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 12.dp),
+                    horizontalArrangement = Arrangement.spacedBy(12.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    MinisButton(
+                        onClick = { shareBackupPackage(context, r.packageFile) },
+                        modifier = Modifier.weight(1f),
+                    ) {
+                        Icon(Icons.Outlined.Share, contentDescription = null, modifier = Modifier.size(18.dp))
+                        Spacer(Modifier.width(8.dp))
+                        Text(stringResource(R.string.backup_export_share))
+                    }
+                    MinisOutlinedButton(
+                        onClick = { saveLauncher.launch(r.packageFile.name) },
+                        modifier = Modifier.weight(1f),
+                    ) {
+                        Icon(Icons.Outlined.SaveAlt, contentDescription = null, modifier = Modifier.size(18.dp))
+                        Spacer(Modifier.width(8.dp))
+                        Text(stringResource(R.string.backup_export_save))
+                    }
+                }
+            }
+        }
+    }
 
     // -- Just finished --
     // Under the button, as on iOS: a transient report of the run the user just
@@ -1617,3 +1690,41 @@ internal fun humanBytes(bytes: Long): String = when {
 // Max Per-File Size sentinel tags, matching iOS noFilesTag / unlimitedTag.
 internal const val MAX_FILE_NO_FILES = -1
 internal const val MAX_FILE_UNLIMITED = 0
+
+/**
+ * [T-android-backup-export-file] Hand a finished `.minisbak` to the share sheet.
+ *
+ * Same pattern the file preview and the log screens use: the package lives in
+ * `filesDir/Backups`, which FileProvider exposes through its `backups` path, so
+ * the chooser gets a content:// URI and the receiving app gets read permission
+ * for it alone. A FileProvider failure falls back to a file:// URI rather than
+ * dropping the action, which is what a person needs most when the share is the
+ * only way their chats leave the phone.
+ */
+private fun shareBackupPackage(context: android.content.Context, file: java.io.File) {
+    val authority = context.packageName + ".fileprovider"
+    val uri = try {
+        androidx.core.content.FileProvider.getUriForFile(context, authority, file)
+    } catch (t: Throwable) {
+        com.openminis.app.logging.AppLogger.warning(
+            "BackupExport", "FileProvider failed for ${file.name}: ${t.message} — falling back to file://"
+        )
+        android.net.Uri.fromFile(file)
+    }
+    val intent = android.content.Intent(android.content.Intent.ACTION_SEND).apply {
+        type = "application/octet-stream"
+        putExtra(android.content.Intent.EXTRA_STREAM, uri)
+        putExtra(android.content.Intent.EXTRA_SUBJECT, file.name)
+        addFlags(android.content.Intent.FLAG_GRANT_READ_URI_PERMISSION)
+    }
+    val chooser = android.content.Intent.createChooser(
+        intent, context.getString(R.string.backup_export_share)
+    ).apply { addFlags(android.content.Intent.FLAG_GRANT_READ_URI_PERMISSION) }
+    try {
+        context.startActivity(chooser)
+    } catch (t: Throwable) {
+        com.openminis.app.logging.AppLogger.warning(
+            "BackupExport", "no handler for ${file.name}: ${t.message}"
+        )
+    }
+}

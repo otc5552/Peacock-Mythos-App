@@ -1397,6 +1397,14 @@
         <string name="backup_encrypt_footer_off">بدون تشفير لا تكون النسخة الاحتياطية محمية — أي شخص يملك الملف يستطيع قراءة محتواها.</string>
     <!-- Actions -->
         <string name="backup_start">بدء النسخ الاحتياطي</string>
+        <!-- [T-android-backup-export-file] إخراج الملف من الهاتف عندما لا توجد وجهة. -->
+        <string name="backup_export_ready_title">ملف النسخة جاهز</string>
+        <string name="backup_export_ready_footer">هذا الملف هو النسخة كاملة. يبقى على هذا الهاتف حتى ترسله أو تحفظه، ويُحذف مع التطبيق.</string>
+        <string name="backup_export_share">تصدير</string>
+        <string name="backup_export_save">حفظ</string>
+        <string name="backup_export_saved">تم الحفظ</string>
+        <string name="backup_export_save_failed">تعذّر حفظ الملف</string>
+        <string name="backup_no_destination_note">لا وجهة بعد، فيبقى الملف على هذا الهاتف. أخرجه بـ«تصدير» أو «حفظ» بالأسفل.</string>
         <string name="backup_working">جارٍ العمل…</string>
         <string name="backup_manage_destinations">إدارة الوجهات…</string>
         <string name="backup_section_destinations">الوجهات</string>

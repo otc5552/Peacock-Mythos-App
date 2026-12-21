@@ -127,11 +127,25 @@ jobs:
       # classes are warm.
       - name: Unit tests
         working-directory: android/src/android
+        env:
+          # #562: BackupPackageExportTest keeps the package it produced here, so
+          # the artifact below can be opened without a device.
+          PEACOCK_BACKUP_PROOF_DIR: ${{ github.workspace }}/backup-proof
         run: |
           export ANDROID_NDK_HOME="$ANDROID_HOME/ndk/$NDK_VERSION"
           ./gradlew :app:testDebugUnitTest --tests 'io.github.peacockmythos.*' \
             --tests 'com.openminis.app.provider.*' --tests 'com.openminis.app.sandbox.*' \
             --console=plain --no-daemon
+
+      # #562: the backup package the export test wrote, uploaded so its contents
+      # can be inspected after the run instead of being taken on trust.
+      - name: Upload the backup package proof
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: backup-package-proof
+          path: backup-proof/*.minisbak
+          if-no-files-found: ignore
 
       # The on-device tests cannot run here (no emulator), but the source set must keep
       # compiling or io.github.peacockmythos.reach.ReachHubInstrumentedTest never runs anywhere (#332).

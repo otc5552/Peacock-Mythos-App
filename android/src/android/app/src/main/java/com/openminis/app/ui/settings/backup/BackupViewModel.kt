@@ -241,16 +241,15 @@ class BackupViewModel(app: Application) : AndroidViewModel(app) {
         if (_isRunning.value) return
         val cats = _selected.value
         if (cats.isEmpty()) { _errorText.value = "Choose at least one thing to include."; return }
-        // [T-android-backup-destination-gate] Refuse to produce a package that
-        // can only land in our own sandbox. Re-read here rather than trusting
-        // the cached list: the user may have removed the last destination in
-        // another screen since this one was composed.
+        // [T-android-backup-destination-gate] A package with no destination used
+        // to be refused here, because one that stays in our own sandbox dies with
+        // the app it protects. That left the phone unable to produce a file at
+        // all — the one case where it matters most is a person about to uninstall
+        // and take their chats with them (#562). The run is now allowed; the
+        // package is offered to the share sheet / save-as on this screen, and the
+        // destination warning stays visible. Re-read the destinations anyway, so
+        // the delivery attempt below uses the live list.
         refreshDestinations()
-        if (!hasDestination) {
-            _errorText.value = getApplication<Application>()
-                .getString(com.openminis.app.R.string.backup_needs_destination)
-            return
-        }
         val encrypting = _encrypt.value
         if (encrypting && passphrase.isNullOrEmpty()) {
             _errorText.value = "Set a passphrase to encrypt this backup."
@@ -352,11 +351,16 @@ class BackupViewModel(app: Application) : AndroidViewModel(app) {
                     )
                 }
 
-                _exportReady.value = ExportResult(
-                    packageFile = summary.packageFile,
-                    totalBytes = summary.totalBytes,
-                    skippedFiles = summary.skippedFiles,
-                )
+                // Only when the package is still on disk: a run that delivered to
+                // every destination deletes the local copy, and a share/save row
+                // pointing at a deleted file is worse than no row at all.
+                if (summary.packageFile.exists()) {
+                    _exportReady.value = ExportResult(
+                        packageFile = summary.packageFile,
+                        totalBytes = summary.totalBytes,
+                        skippedFiles = summary.skippedFiles,
+                    )
+                }
                 _lastResult.value = RunResult(
                     totalBytes = summary.totalBytes,
                     skippedFiles = summary.skippedFiles,
