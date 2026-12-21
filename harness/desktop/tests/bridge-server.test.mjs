@@ -122,3 +122,66 @@ test("tokens are long, random and url-safe", () => {
   assert.ok(a.length >= 40);
   assert.match(a, /^[A-Za-z0-9_-]+$/);
 });
+
+function fakeBrowser() {
+  const calls = [];
+  let url = "about:blank";
+  return {
+    calls,
+    async navigate(target) { calls.push(["navigate", target]); url = target; return { url: target, title: "Example" }; },
+    async text() { calls.push(["text"]); return { url, title: "Example", text: "hello from the laptop" }; },
+    async click(selector) { calls.push(["click", selector]); return { url, title: "Example" }; },
+    async type(selector, value, submit) { calls.push(["type", selector, value, submit]); return { url, title: "Example" }; },
+    async screenshot() { calls.push(["screenshot"]); return { base64: "aGk=", mime: "image/png", width: 1280, height: 900 }; },
+    async show(visible, note) { calls.push(["show", visible, note]); return { visible }; },
+    async close() { calls.push(["close"]); },
+  };
+}
+
+test("the browser routes are behind the same token and the same server", async () => {
+  const browser = fakeBrowser();
+  const bridge = await startBridgeServer({ version: "test", port: 0, browser });
+  try {
+    const info = await call(bridge, "GET", "/info");
+    assert.deepEqual(info.body.capabilities, ["shell", "files", "browser"]);
+    const anonymous = await call(bridge, "POST", "/browser/navigate", { url: "https://example.com" }, null);
+    assert.equal(anonymous.status, 401);
+    assert.equal(browser.calls.length, 0);
+    const navigated = await call(bridge, "POST", "/browser/navigate", { url: "https://example.com" });
+    assert.equal(navigated.status, 200);
+    const text = await call(bridge, "GET", "/browser/text");
+    assert.match(text.body.text, /hello from the laptop/);
+    await call(bridge, "POST", "/browser/click", { selector: "#go" });
+    await call(bridge, "POST", "/browser/type", { selector: "#q", text: "peacock", submit: true });
+    const shot = await call(bridge, "GET", "/browser/screenshot");
+    assert.equal(shot.body.mime, "image/png");
+    const shown = await call(bridge, "POST", "/browser/show", { visible: true, note: "log in" });
+    assert.equal(shown.body.visible, true);
+    assert.deepEqual(browser.calls.at(-1), ["show", true, "log in"]);
+  } finally {
+    await bridge.close();
+  }
+});
+
+test("a non-http url is refused before it reaches the browser", async () => {
+  const browser = fakeBrowser();
+  const bridge = await startBridgeServer({ version: "test", port: 0, browser });
+  try {
+    const bad = await call(bridge, "POST", "/browser/navigate", { url: "file:///etc/passwd" });
+    assert.equal(bad.status, 400);
+    assert.equal(browser.calls.length, 0);
+  } finally {
+    await bridge.close();
+  }
+});
+
+test("without a browser the route says so instead of pretending", async () => {
+  const bridge = await startBridgeServer({ version: "test", port: 0 });
+  try {
+    const response = await call(bridge, "GET", "/browser/text");
+    assert.equal(response.status, 503);
+    assert.match(response.body.error, /no browser bridge/);
+  } finally {
+    await bridge.close();
+  }
+});

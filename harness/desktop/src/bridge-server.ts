@@ -4,6 +4,7 @@ import { exec } from "node:child_process";
 import { networkInterfaces, hostname as osHostname } from "node:os";
 import { promises as fs } from "node:fs";
 import path from "node:path";
+import type { BridgeBrowser } from "./bridge-browser";
 
 /**
  * The laptop bridge: a LAN-only tool server the phone's agent drives, so the
@@ -56,6 +57,8 @@ export interface BridgeOptions {
   onRequest?: (line: string) => void;
   /** Reuse a token across launches so a paired phone keeps working. */
   token?: string;
+  /** The Chromium the phone drives, when this build has one. */
+  browser?: BridgeBrowser;
 }
 
 /** A fresh pairing token. 32 bytes of base64url: ~43 characters, no spaces. */
@@ -203,7 +206,7 @@ function resolveUserPath(raw: string): string {
 export async function startBridgeServer(options: BridgeOptions): Promise<BridgeServer> {
   const token = options.token ?? newBridgeToken();
   const startedAt = new Date().toISOString();
-  const capabilities = options.capabilities ?? ["shell", "files"];
+  const capabilities = options.capabilities ?? (options.browser ? ["shell", "files", "browser"] : ["shell", "files"]);
 
   const server: Server = createServer((req, res) => {
     void handle(req, res).catch((error: Error) => {
@@ -289,6 +292,50 @@ export async function startBridgeServer(options: BridgeOptions): Promise<BridgeS
           : Buffer.from(str(body.text), "utf8");
       await fs.writeFile(target, bytes);
       send(res, 200, { path: target, size: bytes.length });
+      return;
+    }
+
+    if (url.pathname.startsWith("/browser/")) {
+      const browser = options.browser;
+      if (!browser) {
+        send(res, 503, { error: "this laptop has no browser bridge" });
+        return;
+      }
+      const route = url.pathname.slice("/browser/".length);
+      if (method === "POST" && route === "navigate") {
+        const body = await readJson(req);
+        const target = str(body.url);
+        if (!/^https?:\/\//i.test(target)) {
+          send(res, 400, { error: "url must start with http:// or https://" });
+          return;
+        }
+        send(res, 200, await browser.navigate(target));
+        return;
+      }
+      if (method === "GET" && route === "text") {
+        send(res, 200, await browser.text());
+        return;
+      }
+      if (method === "POST" && route === "click") {
+        const body = await readJson(req);
+        send(res, 200, await browser.click(str(body.selector)));
+        return;
+      }
+      if (method === "POST" && route === "type") {
+        const body = await readJson(req);
+        send(res, 200, await browser.type(str(body.selector), str(body.text), body.submit === true));
+        return;
+      }
+      if (method === "GET" && route === "screenshot") {
+        send(res, 200, await browser.screenshot());
+        return;
+      }
+      if (method === "POST" && route === "show") {
+        const body = await readJson(req);
+        send(res, 200, await browser.show(body.visible === true, typeof body.note === "string" ? body.note : undefined));
+        return;
+      }
+      send(res, 404, { error: `no browser route ${method} ${url.pathname}` });
       return;
     }
 

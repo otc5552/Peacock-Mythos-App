@@ -4,6 +4,7 @@ import path from "node:path";
 import os from "node:os";
 import QRCode from "qrcode";
 import { startBridgeServer, pairingUri, type BridgeServer } from "./bridge-server";
+import { ElectronBrowser, clearBrowserData } from "./bridge-browser";
 
 /**
  * The laptop side of the phone-first design: a bridge that runs in the
@@ -44,6 +45,7 @@ const DEFAULT_PORT = 0;
 export class BridgeController {
   private state: BridgeState;
   private server: BridgeServer | null = null;
+  private browser: ElectronBrowser | null = null;
   private lastError: string | undefined;
   private startedAt: string | undefined;
   private tray: Tray | null = null;
@@ -99,12 +101,13 @@ export class BridgeController {
   async start(): Promise<BridgeStatus> {
     if (this.server) return this.status();
     try {
+      this.browser = new ElectronBrowser();
       this.server = await startBridgeServer({
         version: this.version,
         token: this.state.token || undefined,
         port: this.state.port,
         onRequest: this.onRequest,
-        capabilities: ["shell", "files"],
+        browser: this.browser,
       });
       this.state = { ...this.state, enabled: true, token: this.server.token, port: this.server.port };
       this.save();
@@ -123,6 +126,11 @@ export class BridgeController {
     if (this.server) {
       await this.server.close();
       this.server = null;
+    }
+    if (this.browser) {
+      await this.browser.close();
+      this.browser = null;
+      await clearBrowserData();
     }
     this.state = { enabled: false, token: "", port: this.state.port, pairedName: undefined, pairedAt: undefined };
     this.save();
@@ -227,6 +235,7 @@ export class BridgeController {
       <ul class="caps">
         <li>تشغيل أوامر على اللاب — shell commands</li>
         <li>قراءة وكتابة ملفات على اللاب — read and write files</li>
+        <li>متصفح حقيقي على اللاب — a real Chromium, with a desktop user agent</li>
       </ul>
       <p class="note">الباقي على التليفون. السيرفر ده شغال على الشبكة المحلية بس، ومحتاج التوكن في كل طلب.</p>
       ${status.pairedName ? `<p class="ok">متوصل بـ ${esc(status.pairedName)}</p>` : `<p class="note">لسه مستني التليفون يتوصل…</p>`}
