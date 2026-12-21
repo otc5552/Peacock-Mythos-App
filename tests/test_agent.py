@@ -94,7 +94,7 @@ async def test_tool_loop_then_terminate(settings: Settings):
 
 async def test_plain_answer_ends_turn(settings: Settings):
     agent, llm, *_ = make_agent(settings, [LLMResponse(content="Just an answer")])
-    assert await agent.run("hi") == "Just an answer"
+    assert (await agent.run("hi")).split("\n\n")[0] == "Just an answer"
     assert len(llm.calls) == 1
 
 
@@ -381,7 +381,7 @@ async def test_long_turn_keeps_the_request_and_its_work_in_view(settings: Settin
     script.append(LLMResponse(content="Summary."))
     agent, llm, *_ = make_agent(settings, script)
 
-    assert await agent.run("Add each pair.") == "Summary."
+    assert (await agent.run("Add each pair.")).split("\n\n")[0] == "Summary."
     for request in llm.calls:
         assert sum(m.content == "Add each pair." for m in request["messages"]) == 1
     wrap_up = llm.calls[-1]["messages"]
@@ -396,7 +396,7 @@ async def test_the_turn_after_a_long_one_sees_its_request_and_work(settings: Set
     agent, llm, *_ = make_agent(settings, script)
 
     await agent.run("Add each pair.")
-    assert await agent.run("Carry on with what is left.") == "Finished."
+    assert (await agent.run("Carry on with what is left.")).split("\n\n")[0] == "Finished."
     follow_up = llm.calls[-1]["messages"]
     assert sum(m.content == "Add each pair." for m in follow_up) == 1
     assert follow_up[-1].content == "Carry on with what is left."
@@ -411,7 +411,7 @@ async def test_the_turn_after_max_steps_sees_its_request_and_work(settings: Sett
     agent, llm, *_ = make_agent(settings, script)
 
     await agent.run("Add each pair.")
-    assert await agent.run("Carry on with what is left.") == "Finished."
+    assert (await agent.run("Carry on with what is left.")).split("\n\n")[0] == "Finished."
     follow_up = llm.calls[-1]["messages"]
     assert sum(m.content == "Add each pair." for m in follow_up) == 1
     assert follow_up[-1].content == "Carry on with what is left."
@@ -475,7 +475,9 @@ async def test_max_steps_wraps_up(settings: Settings):
     ]
     agent, llm, *_ = make_agent(settings, script)
     final = await agent.run("keep adding")
-    assert final == "Summary: I added numbers."
+    # the answer, then the runtime's own work report
+    assert final.split("\n\n")[0] == "Summary: I added numbers."
+    assert "Work report" in final
     assert llm.calls[2]["tools"] is None  # wrap-up call is made without tools
 
 
@@ -547,7 +549,7 @@ async def test_long_tool_turn_keeps_call_result_pairs(
     script.append(LLMResponse(content="Done."))
     agent, llm, *_ = make_agent(settings, script)
 
-    assert await agent.run("Add each pair.") == "Done."
+    assert (await agent.run("Add each pair.")).split("\n\n")[0] == "Done."
     assert len(llm.calls) == steps + 1
     for request in llm.calls:
         history = [m for m in request["messages"] if m.role != Role.SYSTEM]
@@ -654,7 +656,7 @@ async def test_assess_crash_is_one_failed_call_not_the_turn(settings: Settings):
         LLMResponse(content="done"),
     ]
     agent, llm, *_ = make_agent(settings, script, extra_tools=[Picky()])
-    assert await agent.run("go") == "done"
+    assert (await agent.run("go")).split("\n\n")[0] == "done"
     first = [m for m in llm.calls[1]["messages"] if m.role == Role.TOOL][-1]
     assert "bad arguments for picky" in first.content and "AttributeError" in first.content
     second = [m for m in llm.calls[2]["messages"] if m.role == Role.TOOL][-1]

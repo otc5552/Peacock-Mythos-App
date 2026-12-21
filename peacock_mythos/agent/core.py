@@ -16,6 +16,7 @@ from peacock_mythos.agent.context import fit_context
 from peacock_mythos.calendar import CalendarFeeds
 from peacock_mythos.config import Settings
 from peacock_mythos.contacts import ContactBook
+from peacock_mythos.agent.report import WorkReport
 from peacock_mythos.goals import GoalStore
 from peacock_mythos.llm import budget as task_budget
 from peacock_mythos.llm import session as llm_session
@@ -128,6 +129,8 @@ class MuseAgent:
         self.last_retry_summary = ""
         self.last_stop_reason = ""
         self.last_turn_calls: list[dict[str, Any]] = []
+        # the goal this turn touched, so the work report can say whether its plan is finished
+        self._turn_goal_id: str = ""
         # Optional queue of user messages that arrive *while* a run is in progress (the app
         # lets you interrupt or pile on requests). They are folded into the conversation
         # before the next model call instead of waiting for the current run to finish.
@@ -508,6 +511,7 @@ class MuseAgent:
         self.last_retry_summary = ""
         self.last_stop_reason = ""
         self.last_turn_calls = []
+        self._turn_goal_id = ""
         token = task_budget.begin(self.settings.agent.budget, inherit=False)
         budget = task_budget.current()
         assert budget is not None
@@ -784,8 +788,17 @@ class MuseAgent:
                         "tool": call.name,
                         "ok": None,
                         "blocked": False,
+                        # the command itself, for the work report: a claim without one is visible
+                        "command": str(
+                            call.arguments.get("command")
+                            or call.arguments.get("cmd")
+                            or call.arguments.get("script")
+                            or ""
+                        )[:200],
                     }
                     self.last_turn_calls.append(call_entry)
+                    if call.name == "goals" and call.arguments.get("goal_id"):
+                        self._turn_goal_id = str(call.arguments["goal_id"])
                     if tool is None:
                         result = ToolResult.fail(
                             f"unknown tool '{call.name}'. Available tools: {', '.join(t.name for t in self.tools)}"
@@ -860,6 +873,33 @@ class MuseAgent:
             raise
         finally:
             text = final or ""
+            # Peacock Mythos: what actually happened, appended to every finished turn. The model
+            # cannot skip it: the runtime writes it after the model stops talking. A claim with
+            # no command behind it, or a plan with an open step, is visible right there.
+            try:
+                goal = None
+                goal_id = getattr(self, "_turn_goal_id", "")
+                if goal_id and self.goals is not None:
+                    goal = self.goals.get(goal_id)
+                report = WorkReport.build(
+                    self.last_turn_calls,
+                    final_text=text,
+                    goal=goal,
+                )
+                if self.state == AgentState.FINISHED and (
+                    report.commands or report.claims or report.steps_total
+                ):
+                    lang = self.ui_language or self.settings.agent.language or "en"
+                    if lang in ("", "auto"):
+                        lang = "ar" if prompts.detect_language(text or "") == "Arabic" else "en"
+                    note = report.render(lang)
+                    text = f"{text}\n\n{note}" if text else note
+                    final = text
+                    if self.messages and self.messages[-1].role == Role.ASSISTANT:
+                        existing = self.messages[-1].content or ""
+                        self.messages[-1].content = f"{existing}\n\n{note}" if existing else note
+            except Exception:  # noqa: BLE001 - a report must never break a finished turn
+                logger.warning("work report skipped", exc_info=True)
             if turn_retries:
                 note = _format_retry_summary(turn_retries)
                 self.last_retry_summary = note
