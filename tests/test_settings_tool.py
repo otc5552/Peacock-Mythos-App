@@ -1,0 +1,121 @@
+"""The settings tool: what it may change, and what it must refuse and leave alone."""
+
+from __future__ import annotations
+
+import json
+from pathlib import Path
+
+import pytest
+
+from peacock_mythos.config import load_app_settings
+from peacock_mythos.schema import RiskLevel
+from peacock_mythos.tools.settings_tool import ALLOWED, FORBIDDEN, SettingsTool
+
+
+def tool(tmp_path: Path) -> SettingsTool:
+    return SettingsTool(data_dir=tmp_path)
+
+
+@pytest.mark.asyncio
+async def test_an_allowed_key_changes_and_reports_the_old_value(tmp_path: Path):
+    settings = tool(tmp_path)
+    first = await settings.execute(action="set", key="model.name", value="qwen3-coder:30b")
+    assert first.output == "model.name: None -> 'qwen3-coder:30b'"
+
+    second = await settings.execute(action="set", key="model.name", value="llama-3.3-70b")
+    assert second.output == "model.name: 'qwen3-coder:30b' -> 'llama-3.3-70b'"
+
+    # written where the app reads it
+    saved = load_app_settings(tmp_path)
+    assert saved["llm"]["model"] == "llama-3.3-70b"
+    # and reading it back agrees
+    assert "llama-3.3-70b" in (await settings.execute(action="get", key="model.name")).output
+
+
+@pytest.mark.asyncio
+async def test_a_settings_change_is_moderate_risk(tmp_path: Path):
+    assert tool(tmp_path).risk == RiskLevel.MODERATE
+
+
+@pytest.mark.asyncio
+async def test_a_bad_value_is_refused_and_nothing_is_written(tmp_path: Path):
+    settings = tool(tmp_path)
+    result = await settings.execute(action="set", key="context.max_tokens", value="lots")
+    assert not result.ok
+    assert "not a valid value" in result.error
+    assert load_app_settings(tmp_path) == {}
+
+
+@pytest.mark.asyncio
+async def test_an_unknown_key_is_refused_with_the_list(tmp_path: Path):
+    result = await tool(tmp_path).execute(action="set", key="theme", value="dark")
+    assert not result.ok
+    assert "Allowed:" in result.error
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize(
+    "key",
+    [
+        "sentinel.mode",
+        "sentinel.always_ask_tools",
+        "permissions.shell",
+        "approvals.scope",
+        "tools.allowlist",
+        "tools.risk",
+        "risk.shell",
+        "accounts.github",
+        "account.github_token",
+        "vault.GITHUB_TOKEN",
+        "secrets.api",
+        "llm.api_key",
+        "bridge.token",
+        "hub.device",
+        "pairing",
+        "workflows.release",
+        ".github/workflows/android.yml",
+    ],
+)
+async def test_every_forbidden_key_is_refused_and_left_untouched(tmp_path: Path, key: str):
+    settings = tool(tmp_path)
+    result = await settings.execute(action="set", key=key, value="anything")
+    assert not result.ok, f"{key} was allowed"
+    # the reason is given, and it points at the user
+    assert "not yours to change" in result.error
+    assert "changes it in the app" in result.error
+    # and nothing was written
+    assert load_app_settings(tmp_path) == {}
+
+
+def test_every_forbidden_family_has_a_reason():
+    for prefix, reason in FORBIDDEN:
+        assert prefix and reason, prefix
+        assert len(reason) > 15, f"{prefix} needs a real reason, not a word"
+
+
+def test_the_allowed_keys_are_exactly_the_classified_ones():
+    # A new setting must be classified on purpose: this list is the record of that decision.
+    assert set(ALLOWED) == {
+        "model.endpoint",
+        "model.name",
+        "context.max_tokens",
+        "context.max_messages",
+        "chat.streaming",
+        "chat.notifications",
+        "agent.language",
+        "skills.disabled",
+        "repair.allow_pr",
+    }
+    # nothing allowed may also be refused by the forbidden prefixes
+    for key in ALLOWED:
+        assert not any(key.lower().startswith(prefix) for prefix, _ in FORBIDDEN), key
+
+
+@pytest.mark.asyncio
+async def test_the_written_file_is_the_one_the_runtime_applies(tmp_path: Path):
+    settings = tool(tmp_path)
+    await settings.execute(action="set", key="repair.allow_pr", value=True)
+    await settings.execute(action="set", key="skills.disabled", value=["weather", "stocks"])
+    saved = json.loads((tmp_path / "app-settings.json").read_text("utf-8"))
+    assert saved["repair"]["allow_pr"] is True
+    assert saved["skills"]["off"] == ["weather", "stocks"]

@@ -267,6 +267,7 @@ class AgentSettings(BaseModel):
     # model still knows a screenshot was there. 0 = keep every picture.
     max_context_images: int = 4
     show_thinking: bool = False
+    notifications: bool = True
     # Opt-in read-only shadow goal evaluation (records to <data_dir>/goal-shadow.db).
     goal_shadow_eval: bool = False
     # Optional free-text profile injected into the system prompt.
@@ -1157,6 +1158,15 @@ def apply_app_settings(settings: Settings, data: dict[str, Any]) -> None:
                     continue
             names = {c.name for c in sources}
             book.sources = [c for c in book.sources if c.name not in names] + sources
+    if agent := data.get("agent"):
+        # Peacock Mythos: what the settings tool may change. A value the app never writes leaves
+        # the configured one alone.
+        for key in ("max_context_tokens", "max_context_messages", "language", "notifications"):
+            if key in agent and agent[key] is not None:
+                setattr(settings.agent, key, agent[key])
+    if repair := data.get("repair"):
+        if repair.get("allow_pr") is not None:
+            settings.repair.allow_pr = bool(repair["allow_pr"])
     if skills := data.get("skills"):
         if isinstance(skills.get("disabled"), list):
             off = {str(n) for n in skills["disabled"]}

@@ -77,6 +77,7 @@ from peacock_mythos.tools import (
 )
 from peacock_mythos.tools.computer import ComputerAct, ComputerScreen, ComputerTask
 from peacock_mythos.tools.phone import PhoneAct, PhoneScreen, PhoneTask
+from peacock_mythos.tools.settings_tool import SettingsTool
 from peacock_mythos.triggers import TriggerStore
 from peacock_mythos.ui import UI
 from peacock_mythos.vault import CredentialVault
@@ -453,6 +454,9 @@ class NanoMuseApp:
             Goals(store=self.goals),
             Reminders(store=self.reminders),
             Triggers(store=self.triggers, available=self.trigger_kinds),
+            # Peacock Mythos: the agent may change its own app's settings, inside a whitelist it
+            # cannot widen (the tool refuses its own permission, approval and account settings).
+            SettingsTool(data_dir=s.data_dir),
         )
         if self.memory is not None:
             tools.add(

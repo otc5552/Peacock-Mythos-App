@@ -1,0 +1,225 @@
+"""The agent changing the settings of the app it runs in - inside a boundary it cannot widen.
+
+Two rules hold this together, and both are code rather than prose:
+
+* A key is allowed only if it is in [ALLOWED]. Nothing is matched by name, so a new setting is
+  unchangeable until someone classifies it here on purpose.
+* A key on [FORBIDDEN] is refused with the reason, whatever else it looks like. The safety level,
+  approvals, the tool allowlist and risk levels, accounts and secrets, the bridge token and
+  binding, and workflow files are the user's, not the agent's.
+
+Every change returns the old value and the new one, so the approval card and the work report can
+say exactly what changed.
+"""
+
+from __future__ import annotations
+
+from collections.abc import Callable
+from pathlib import Path
+from typing import Any
+
+from peacock_mythos.config import load_app_settings, save_app_settings
+from peacock_mythos.schema import RiskLevel
+from peacock_mythos.tools.base import BaseTool, ToolResult
+
+
+def _as_bool(value: Any) -> bool | None:
+    if isinstance(value, bool):
+        return value
+    if isinstance(value, str):
+        lowered = value.strip().lower()
+        if lowered in ("true", "on", "yes", "1"):
+            return True
+        if lowered in ("false", "off", "no", "0"):
+            return False
+    return None
+
+
+def _as_int(minimum: int, maximum: int) -> Callable[[Any], int | None]:
+    def check(value: Any) -> int | None:
+        try:
+            number = int(value)
+        except (TypeError, ValueError):
+            return None
+        return number if minimum <= number <= maximum else None
+
+    return check
+
+
+def _as_text(max_len: int = 400) -> Callable[[Any], str | None]:
+    def check(value: Any) -> str | None:
+        if not isinstance(value, str):
+            return None
+        text = value.strip()
+        return text if 0 < len(text) <= max_len else None
+
+    return check
+
+
+def _as_list_of_text(value: Any) -> list[str] | None:
+    if isinstance(value, str):
+        return [part.strip() for part in value.split(",") if part.strip()]
+    if isinstance(value, list) and all(isinstance(item, str) for item in value):
+        return [item.strip() for item in value if item.strip()]
+    return None
+
+
+class _Allowed:
+    """One settable key: where it lives in app-settings.json, and how a value is accepted."""
+
+    def __init__(
+        self,
+        section: str,
+        field: str,
+        check: Callable[[Any], Any],
+        explain: str,
+    ) -> None:
+        self.section = section
+        self.field = field
+        self.check = check
+        self.explain = explain
+
+    def read(self, data: dict[str, Any]) -> Any:
+        section = data.get(self.section)
+        return section.get(self.field) if isinstance(section, dict) else None
+
+    def write(self, data: dict[str, Any], value: Any) -> None:
+        section = data.get(self.section)
+        if not isinstance(section, dict):
+            section = {}
+            data[self.section] = section
+        section[self.field] = value
+
+
+ALLOWED: dict[str, _Allowed] = {
+    "model.endpoint": _Allowed("llm", "base_url", _as_text(), "the model's base URL"),
+    "model.name": _Allowed("llm", "model", _as_text(200), "the model name"),
+    "context.max_tokens": _Allowed(
+        "agent",
+        "max_context_tokens",
+        _as_int(0, 2_000_000),
+        "the context window override in tokens (0 = auto)",
+    ),
+    "context.max_messages": _Allowed(
+        "agent", "max_context_messages", _as_int(1, 10_000), "how many messages are replayed"
+    ),
+    "chat.streaming": _Allowed("llm", "stream", _as_bool, "whether replies stream"),
+    "chat.notifications": _Allowed("agent", "notifications", _as_bool, "whether the app notifies"),
+    "agent.language": _Allowed("agent", "language", _as_text(20), "the language it answers in"),
+    "skills.disabled": _Allowed(
+        "skills", "off", _as_list_of_text, "the skills that are switched off (a list of ids)"
+    ),
+    "repair.allow_pr": _Allowed(
+        "repair", "allow_pr", _as_bool, "whether the repair loop may open a pull request"
+    ),
+}
+
+# Refused with a reason. Prefix matching is deliberate here: a key under one of these families is
+# the user's to change, whatever its exact name, so a new field cannot slip through unclassified.
+FORBIDDEN: tuple[tuple[str, str], ...] = (
+    ("sentinel", "the safety level and its reviews are the user's to set"),
+    ("permissions", "permissions are the user's to set"),
+    ("approvals", "approval rules are the user's to set"),
+    ("tools", "the tool allowlist and risk levels are the user's to set"),
+    ("tool.", "the tool allowlist and risk levels are the user's to set"),
+    ("risk", "risk levels are the user's to set"),
+    ("accounts", "accounts and their secrets are the user's"),
+    ("account.", "accounts and their secrets are the user's"),
+    ("vault", "secrets are never readable or writable by a tool"),
+    ("secret", "secrets are never readable or writable by a tool"),
+    ("api_key", "secrets are never readable or writable by a tool"),
+    ("bridge", "the bridge token and binding are the user's"),
+    ("hub", "the device binding is the user's"),
+    ("pairing", "the pairing is the user's"),
+    ("workflow", "workflow files are changed in the repository, not by a tool"),
+    (".github", "workflow files are changed in the repository, not by a tool"),
+)
+
+
+class SettingsTool(BaseTool):
+    name: str = "settings"
+    description: str = (
+        "Change the settings of the app you are running in, or read one back. "
+        "`action=get` with `key` returns the current value. `action=set` with `key` and `value` "
+        "changes it and returns the old and the new value. `action=list` shows the keys you may "
+        "change. Allowed keys only: the model endpoint and name, the context window override and "
+        "message count, streaming, notifications, the language, which skills are off, and the "
+        "repair loop's allow_pr. The safety level, permissions, approvals, the tool allowlist, "
+        "accounts and secrets, the bridge binding and workflow files are never yours to change: "
+        "the call is refused and says the user changes that in the app. Never widen your own "
+        "permissions through this tool."
+    )
+    parameters: dict[str, Any] = {
+        "type": "object",
+        "properties": {
+            "action": {"type": "string", "enum": ["get", "set", "list"]},
+            "key": {"type": "string", "description": "The setting's key, e.g. model.name"},
+            "value": {
+                "description": "The new value for action=set (string, number, boolean or list)",
+            },
+        },
+        "required": ["action"],
+    }
+    risk: RiskLevel = RiskLevel.MODERATE
+
+    data_dir: Path
+
+    def _forbidden_reason(self, key: str) -> str | None:
+        lowered = key.strip().lower()
+        # a secret is a secret wherever it sits: llm.api_key is as forbidden as api_key. Whole
+        # segments only, so context.max_tokens stays a plain number and not a secret.
+        secret_words = {"api_key", "apikey", "key", "token", "secret", "password", "credentials"}
+        if secret_words & set(lowered.split(".")):
+            return "secrets are never readable or writable by a tool"
+        for prefix, reason in FORBIDDEN:
+            if lowered == prefix or lowered.startswith(prefix):
+                return reason
+            # and a family is forbidden wherever it appears: accounts.github, hub.device
+            if any(part == prefix.rstrip(".") for part in lowered.split(".")):
+                return reason
+        return None
+
+    async def execute(
+        self, action: str = "", key: str = "", value: Any = None, **_: Any
+    ) -> ToolResult:
+        action = (action or "").strip().lower()
+        key = (key or "").strip()
+
+        if action == "list":
+            return ToolResult(output="\n".join(f"{k}: {v.explain}" for k, v in ALLOWED.items()))
+
+        if not key:
+            return ToolResult.fail("a key is required (action=list shows the ones you may change)")
+
+        reason = self._forbidden_reason(key)
+        if reason:
+            return ToolResult.fail(
+                f"'{key}' is not yours to change: {reason}. The user changes it in the app "
+                "(الإعدادات), and nothing here was touched."
+            )
+
+        allowed = ALLOWED.get(key)
+        if allowed is None:
+            return ToolResult.fail(
+                f"'{key}' is not a setting I may change. Allowed: {', '.join(sorted(ALLOWED))}."
+            )
+
+        data = load_app_settings(self.data_dir)
+
+        if action == "get":
+            current = allowed.read(data)
+            return ToolResult(output=f"{key} = {current!r}")
+
+        if action != "set":
+            return ToolResult.fail("action must be get, set or list")
+
+        checked = allowed.check(value)
+        if checked is None:
+            return ToolResult.fail(f"{value!r} is not a valid value for {key} ({allowed.explain})")
+
+        old = allowed.read(data)
+        if old == checked:
+            return ToolResult(output=f"{key} was already {checked!r}; nothing changed")
+        allowed.write(data, checked)
+        save_app_settings(self.data_dir, data)
+        return ToolResult(output=f"{key}: {old!r} -> {checked!r}")
