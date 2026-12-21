@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
 """Peacock Mythos icons from his golden peacock on black.
 
-The launcher icon is that bird on its black ground: the head, crest, neck and upper body, tight
-enough to still read at 48 dp, with the crest inside the 66-of-108 safe zone so the circle,
-squircle and rounded masks never clip it. Black is the background rather than a cut-out: it is
+The launcher icon is the whole bird on its black ground: crest, body, the sweeping tail and the
+perch it stands on, scaled so every visible pixel stays inside the circle a launcher masks to,
+with the smallest margin that circle allows. Black is the background rather than a cut-out: it is
 already in the picture, it reads clean at small size, and a circular mask on black looks
 deliberate rather than broken.
 
@@ -21,17 +21,56 @@ RES = ROOT / "android/src/android/app/src/main/res"
 WEB = ROOT / "web/public"
 PHOTO = Path("/downloads/1000115411-08b37fa5-c80992c3.jpg")
 
-# head, crest, neck and upper body: the tail is what turns to mush at 48 dp
-CROP = (650, 0, 1270, 620)
+# a launcher draws the adaptive canvas (108 dp) and masks it to a 72 dp circle, so the circle is
+# 2/3 of the canvas and the art has to fit inside it
+SAFE_CIRCLE = 72 / 108
+# what a plain rounded-square icon can carry: the bird is tall and narrow, so its corners never
+# reach the rounded ones
+ROUND_FILL = 0.86
+# the maskable PWA icon keeps its art inside 80% of the square
+MASKABLE = 0.70
+_THRESHOLD = 25
+_art = None
+_radius = None
 
 
-def bird(size: int) -> Image.Image:
-    src = Image.open(PHOTO).convert("RGB")
-    w, h = CROP[2] - CROP[0], CROP[3] - CROP[1]
-    side = min(w, h)
-    x0 = CROP[0] + (w - side) // 2
-    y0 = CROP[1]
-    return src.crop((x0, y0, x0 + side, y0 + side)).resize((size, size), Image.LANCZOS)
+def art_square():
+    """The whole bird, tail and perch, centred on its black ground in a square of its own size."""
+    global _art
+    if _art is None:
+        src = Image.open(PHOTO).convert("RGB")
+        x0, y0, x1, y1 = src.convert("L").point(lambda v: 255 if v > _THRESHOLD else 0).getbbox()
+        side = max(x1 - x0, y1 - y0)
+        sq = Image.new("RGB", (side, side), (0, 0, 0))
+        sq.paste(src, (int(round(side / 2 - (x0 + x1) / 2)), int(round(side / 2 - (y0 + y1) / 2))))
+        _art = sq
+    return _art
+
+
+def content_radius():
+    """Furthest visible pixel from the square's centre, as a fraction of its side."""
+    global _radius
+    if _radius is None:
+        try:
+            import numpy as np
+        except ImportError:  # conservative: the bounding box's corner
+            return 0.75
+        sq = art_square()
+        a = np.asarray(sq.convert("L")).astype(int)
+        ys, xs = (a > _THRESHOLD).nonzero()
+        c = (sq.size[0] - 1) / 2
+        _radius = float(np.hypot(xs - c, ys - c).max() / sq.size[0])
+    return _radius
+
+
+def bird(size, fill=SAFE_CIRCLE):
+    """The whole bird on black, scaled so its furthest pixel sits at `fill` of the square."""
+    sq = art_square()
+    side = int(round((fill * size / 2) / content_radius()))
+    art = sq.resize((side, side), Image.LANCZOS)
+    out = Image.new("RGB", (size, size), (0, 0, 0))
+    out.paste(art, ((size - side) // 2, (size - side) // 2))
+    return out
 
 
 def monochrome(size: int) -> Image.Image:
@@ -84,16 +123,16 @@ def main() -> None:
         for name in (folder, folder.replace("mipmap-", "mipmap-night-")):
             d = RES / name
             d.mkdir(parents=True, exist_ok=True)
-            rounded(bird(px), 0.22).save(d / "ic_launcher.png")
+            rounded(bird(px, ROUND_FILL), 0.22).save(d / "ic_launcher.png")
 
-    for name, px in (
-        ("icon-192.png", 192),
-        ("icon-512.png", 512),
-        ("apple-touch-icon.png", 180),
-        ("favicon-32.png", 32),
-        ("favicon-48.png", 48),
+    for name, px, fill in (
+        ("icon-192.png", 192, MASKABLE),
+        ("icon-512.png", 512, MASKABLE),
+        ("apple-touch-icon.png", 180, ROUND_FILL),
+        ("favicon-32.png", 32, 0.88),
+        ("favicon-48.png", 48, 0.88),
     ):
-        rounded(bird(px), 0.22).save(WEB / name)
+        rounded(bird(px, fill), 0.22).save(WEB / name)
     print("icons written from", PHOTO.name)
 
 
