@@ -81,6 +81,27 @@ class ContextTrimmerTest {
     }
 
     @Test
+    fun `the caller's list is never mutated - the trim is a prompt-side view`() {
+        // The saved thread lives behind chatRepository.appendMessage and is rebuilt from the DB on
+        // load; this object only ever produces a new list. If it mutated the caller's list, a trim
+        // would silently rewrite the history the UI and the next load read.
+        val history = mutableListOf(
+            user("q1"),
+            toolResult("z".repeat(200)),
+            assistant("a1"),
+            user("q2"), assistant("a2"),
+            user("q3"), assistant("a3"),
+            user("q4"), assistant("a4"),
+        )
+        val before = history.toList()
+        val outcome = ContextTrimmer.reduceOnce(history)
+        assertNotNull(outcome)
+        assertEquals(before, history)
+        assertEquals(9, history.size)
+        assertTrue(outcome!!.messages !== history)
+    }
+
+    @Test
     fun `the verdict names the oversized part`() {
         val big = user("x".repeat(4000))
         val verdict = ContextTrimmer.describeLargest(listOf(user("hi"), big))
