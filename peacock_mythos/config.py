@@ -330,6 +330,11 @@ class SentinelSettings(BaseModel):
     # unattended_local : skip discretionary approvals for work requested locally
     mode: Literal["ask", "strict", "auto", "unattended", "unattended_local"] = "ask"
     always_ask_tools: list[str] = Field(default_factory=lambda: ["send_email", "shell"])
+    # Peacock Mythos: a shell command that only inspects - ls, cat, grep, git diff, the project's
+    # own test command - runs without a card; anything that writes, deletes, installs, elevates or
+    # reaches the network keeps one. A gate that asks about `ls` is a gate the user switches off,
+    # and then nothing is gated at all. False makes every shell command ask again.
+    read_only_shell: bool = True
     always_allow_tools: list[str] = Field(default_factory=list)
     deny_tools: list[str] = Field(default_factory=list)
     # Domains the agent may reach *without* approval even after it has read private

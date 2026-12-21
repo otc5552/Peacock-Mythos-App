@@ -21,6 +21,7 @@ from typing import Any
 
 from peacock_mythos.config import SentinelSettings
 from peacock_mythos.schema import RiskLevel
+from peacock_mythos.sentinel.read_only import is_read_only
 from peacock_mythos.tools.base import CallAssessment
 
 
@@ -109,7 +110,16 @@ class Policy:
 
         # 3. per-tool overrides
         if decision is None:
-            if _match_any(tool, s.always_allow_tools):
+            # Peacock Mythos: inspection is not a decision the user has to make. A read-only shell
+            # command runs; every other shell command still asks through the rules below.
+            if (
+                getattr(s, "read_only_shell", True)
+                and tool == "shell"
+                and is_read_only(str(args.get("command", "")))
+            ):
+                decision = Decision.ALLOW
+                reasons.append("read-only inspection")
+            elif _match_any(tool, s.always_allow_tools):
                 decision, reasons = Decision.ALLOW, [f"'{tool}' is in always_allow_tools"]
             elif _match_any(tool, s.always_ask_tools):
                 decision, reasons = Decision.ASK, [f"'{tool}' is in always_ask_tools"]
