@@ -35,7 +35,10 @@ export function studioUrl(id: string, mood: string): string {
 
 export function dragonUrl(mood: string): string {
   const still: DragonMood = mood === "working" || mood === "waiting" || mood === "happy" || mood === "error" ? mood : "idle";
-  return `/avatars/dragon-${still}.webp`;
+  // the peacock: one square still (his own bird, cropped to the head and neck) per mood, 16 KB
+  // each; the life in it is CSS on the still (see .nm-peacock in index.css), not a clip, so it
+  // paints instantly on a mid-range phone and never stalls a list.
+  return `/avatars/peacock-${still}.webp`;
 }
 
 /** The moods that move; "error" is a still, on the phone too. */
@@ -45,10 +48,12 @@ function clipMood(mood: string): ClipMood {
   return mood === "working" || mood === "waiting" || mood === "happy" ? mood : "idle";
 }
 
-/** The dragon's clip for a mood — a few seconds, looping, back in the starting pose at the end. */
-export function dragonClipUrl(mood: string): string | null {
-  if (mood === "error") return null;
-  return `/avatars/dragon-${clipMood(mood)}.mp4`;
+/**
+ * The default face's clip for a mood. The peacock has none: its motion is CSS on the still, which
+ * is cheaper than a clip and reads the same at avatar size. Kept for the callers that ask.
+ */
+export function dragonClipUrl(_mood: string): string | null {
+  return null;
 }
 
 /**

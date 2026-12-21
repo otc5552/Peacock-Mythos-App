@@ -74,7 +74,7 @@ export function Avatar({
   const face = (
     <>
       <span
-        className={cx("block h-full w-full overflow-hidden rounded-full will-change-transform", motion)}
+        className={cx("relative block h-full w-full overflow-hidden rounded-full will-change-transform", motion)}
         style={dragon || studio ? { background: "#f1efeb" } : { background: `linear-gradient(135deg, ${color}, color-mix(in srgb, ${color} 60%, #ffffff))` }}
       >
         {clip ? (
@@ -94,7 +94,10 @@ export function Avatar({
             className="h-full w-full object-cover"
           />
         ) : dragon || studio ? (
-          <img src={stillUrl} alt="" draggable={false} className="h-full w-full object-cover" />
+          <>
+            <img src={stillUrl} alt="" draggable={false} className={cx("h-full w-full object-cover", dragon && !still && !reducedMotion && "nm-peacock")} />
+            {dragon && !still && !reducedMotion && <span aria-hidden className="nm-peacock-sheen" />}
+          </>
         ) : (
           <span className="flex h-full w-full items-center justify-center leading-none drop-shadow-sm" style={{ fontSize: size * 0.5 }}>
             {profile?.emoji ?? "✨"}

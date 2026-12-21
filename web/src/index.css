@@ -494,3 +494,34 @@ html.desktop[data-platform="darwin"] .titlebar-room {
     animation: none;
   }
 }
+
+/* The peacock, alive: a still that breathes and a light that runs down the tail. CSS on one
+   16 KB webp, so it paints at once and never stalls a list; the phone plays the same idea. */
+.nm-peacock {
+  transform-origin: 50% 82%;
+  animation: nm-peacock-breathe 5.4s ease-in-out infinite;
+  will-change: transform;
+}
+@keyframes nm-peacock-breathe {
+  0%, 100% { transform: scale(1.03) translateY(0); }
+  50% { transform: scale(1.07) translateY(-1.2%); }
+}
+.nm-peacock-sheen {
+  position: absolute;
+  inset: -25% -10%;
+  pointer-events: none;
+  background: linear-gradient(180deg, rgba(255,255,255,0) 34%, rgba(255,246,198,0.55) 47%, rgba(255,255,255,0) 60%);
+  mix-blend-mode: soft-light;
+  animation: nm-peacock-sheen 6.8s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+  will-change: transform;
+}
+@keyframes nm-peacock-sheen {
+  0% { transform: translateY(-78%); opacity: 0; }
+  18% { opacity: 0.9; }
+  82% { opacity: 0.9; }
+  100% { transform: translateY(78%); opacity: 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .nm-peacock, .nm-peacock-sheen { animation: none; }
+  .nm-peacock-sheen { display: none; }
+}
