@@ -67,7 +67,7 @@ class GitHub(BaseTool):
         where = f"{args.get('owner') or '?'}/{args.get('repo') or '?'}"
         if action == "create_issue":
             a.risk = RiskLevel.MODERATE
-            a.summary = f"github create_issue: {where} — {str(args.get('title') or '')[:60]}"
+            a.summary = f"github create_issue: {where} - {str(args.get('title') or '')[:60]}"
         else:
             a.summary = f"github {action}" + (f": {where}" if args.get("repo") else "")
         return a

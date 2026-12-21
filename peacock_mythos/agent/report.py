@@ -104,7 +104,7 @@ class WorkReport:
     def render(self, language: str = "ar") -> str:
         """A few plain lines. Nothing here is an opinion: each line came from a recorded fact."""
         if language.startswith("ar"):
-            lines = ["— تقرير الشغل —"]
+            lines = ["تقرير الشغل"]
             if self.skill:
                 lines.append(f"المهارة المستخدمة: {self.skill}")
             if self.commands:
