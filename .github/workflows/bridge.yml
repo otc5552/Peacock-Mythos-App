@@ -55,7 +55,13 @@ jobs:
           $env:PEACOCK_BRIDGE_PORT = "49322"
           $env:PEACOCK_BRIDGE_FILE = "$env:TEMP\bridge-smoke.json"
           $p = Start-Process -FilePath "dist\peacock-bridge.exe" -PassThru -WindowStyle Hidden
-          Start-Sleep -Seconds 6
+          # the listener must answer even while the runtime is still cold
+          $ready = $false
+          for ($i = 0; $i -lt 30; $i++) {
+            Start-Sleep -Seconds 2
+            if (Test-Path "$env:TEMP\bridge-smoke.json") { $ready = $true; break }
+          }
+          if (-not $ready) { throw "the bridge never wrote its pairing file" }
           $token = (Get-Content "$env:TEMP\bridge-smoke.json" | ConvertFrom-Json).token
           $r = Invoke-WebRequest -UseBasicParsing -Uri "http://127.0.0.1:49322/info" `
                 -Headers @{ Authorization = "Bearer $token" }

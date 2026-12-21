@@ -398,6 +398,20 @@ class RuntimeSupervisor:
         self._thread = threading.Thread(target=self.watch, daemon=True)
         self._thread.start()
 
+    def start_async(self) -> None:
+        """Bring the runtime up without holding the bridge's own port hostage.
+
+        The phone must be able to reach /info the moment the bridge starts, even while the
+        runtime is still cold - so the wait happens on its own thread.
+        """
+
+        def run() -> None:
+            self.ensure()
+            self.watch()
+
+        self._thread = threading.Thread(target=run, daemon=True)
+        self._thread.start()
+
     def restart(self) -> bool:
         self.stop_runtime()
         self.restarts = 0
@@ -457,8 +471,10 @@ def main() -> int:
     runtime = os.environ.get("PEACOCK_RUNTIME_URL", "http://127.0.0.1:8765")
     bridge = BridgeLite(runtime_url=runtime, port=port, token=token)
     bridge.supervisor = RuntimeSupervisor(runtime, log=print)
-    bridge.supervisor.start()
+    # the listener first: the phone can ask /info immediately, and the tray says the runtime is
+    # still coming up instead of the whole app looking dead
     bridge.start()
+    bridge.supervisor.start_async()
     print("pairing:", bridge.pairing, flush=True)
     bridge.run_with_tray()
     return 0
