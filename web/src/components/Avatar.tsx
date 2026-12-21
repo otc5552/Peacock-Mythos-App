@@ -97,8 +97,14 @@ export function Avatar({
           <>
             {/* the bird, in three pieces that move against each other: the body breathes, the head
                 and crest sway, the tail ripples, and a light runs down it */}
-            <img src={stillUrl} alt="" draggable={false} className="nm-peacock h-full w-full object-cover" />
-            <span aria-hidden className="nm-peacock-sheen" />
+            <img src={stillUrl} alt="" draggable={false} className="h-full w-full object-cover" />
+            {/* alive without touching the silhouette: a breathing glow behind the bird, colour
+                travelling along the feathers, and motes drifting on the black */}
+            <span aria-hidden className="nm-pk-glow" />
+            <span aria-hidden className="nm-pk-iris" />
+            <span aria-hidden className="nm-pk-motes">
+              <i /><i /><i /><i /><i />
+            </span>
           </>
         ) : dragon || studio ? (
           <img src={stillUrl} alt="" draggable={false} className="h-full w-full object-cover" />
