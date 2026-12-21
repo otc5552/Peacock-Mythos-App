@@ -52,12 +52,12 @@ function clipMood(mood: string): ClipMood {
  * The default face's clip for a mood. The peacock has none: its motion is CSS on the still, which
  * is cheaper than a clip and reads the same at avatar size. Kept for the callers that ask.
  */
-export function dragonClipUrl(mood: string): string | null {
-  if (mood === "error") return null;
-  // a real bird walking: 3.2 s of free Pexels footage, cropped square on the head and neck,
-  // 160x160, played forward then back so the loop meets itself. 37 KB, the same weight as one
-  // of the old clips; the phone plays it too. His own photo stays the still on the welcome screen.
-  return "/avatars/peacock-walk.mp4";
+export function dragonClipUrl(_mood: string): string | null {
+  // No clip. I tried a real walking peacock from free footage, cropped to 160x160: in the chat
+  // header it is a smear, and on the welcome screen it is a different bird in a field, dark
+  // blue-green next to his golden one. A still of his own bird, in the light that runs down its
+  // tail, is the honest thing to ship.
+  return null;
 }
 
 /**

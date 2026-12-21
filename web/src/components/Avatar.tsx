@@ -17,7 +17,7 @@ import { cx } from "../util";
  */
 
 /** Below this the clip is not worth the bytes: the still shows. */
-const CLIP_MIN_PX = 44;
+const CLIP_MIN_PX = 150;
 /** Clips that did not load (a studio face without them): the still, and no second request. */
 const noClip = new Set<string>();
 const reducedMotion = typeof window !== "undefined" && typeof window.matchMedia === "function" && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
