@@ -17,7 +17,6 @@ Rules, unchanged from the desktop bridge:
 
 from __future__ import annotations
 
-import base64
 import hmac
 import ipaddress
 import json
@@ -29,10 +28,11 @@ import threading
 import time
 import urllib.error
 import urllib.request
+from collections.abc import Callable
 from dataclasses import dataclass, field
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
-from typing import Any, Callable
+from typing import Any
 
 APP = "peacock-mythos-bridge"
 CAPABILITIES = ["accounts"]
@@ -211,7 +211,7 @@ class BridgeLite:
 
         return Handler
 
-    def start(self) -> "BridgeLite":
+    def start(self) -> BridgeLite:
         self.started_at = time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())
         self._server = ThreadingHTTPServer(("0.0.0.0", self.port), self.handler())
         self._thread = threading.Thread(target=self._server.serve_forever, daemon=True)
