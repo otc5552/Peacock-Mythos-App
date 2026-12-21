@@ -1,0 +1,87 @@
+name: Bridge
+
+# The laptop bridge as its own small product: a tray app and an installer, no desktop UI and no
+# Electron. It listens for the phone on the local network and the tailnet, proxies the runtime's
+# account routes, and quits from its tray menu.
+#
+# Built from the same commit as everything else, published to the rolling release beside the APK
+# so a phone and a laptop can be paired from one page.
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "peacock_mythos/bridge_lite.py"
+      - "scripts/bridge_entry.py"
+      - "scripts/bridge/**"
+      - ".github/workflows/bridge.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: bridge-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  windows-x64:
+    runs-on: windows-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install
+        run: |
+          python -m pip install --quiet --upgrade pip
+          python -m pip install --quiet -e . pyinstaller pystray pillow
+
+      - name: The bridge's own tests
+        run: python -m pytest tests/test_bridge_lite.py -q
+
+      - name: Build the executable
+        run: >
+          pyinstaller --onefile --name peacock-bridge --noconsole
+          --collect-submodules peacock_mythos --hidden-import pystray --hidden-import PIL
+          scripts/bridge_entry.py
+
+      - name: Smoke test - it answers with no desktop app anywhere
+        shell: pwsh
+        run: |
+          $env:PEACOCK_BRIDGE_PORT = "49322"
+          $env:PEACOCK_BRIDGE_FILE = "$env:TEMP\bridge-smoke.json"
+          $p = Start-Process -FilePath "dist\peacock-bridge.exe" -PassThru -WindowStyle Hidden
+          Start-Sleep -Seconds 6
+          $token = (Get-Content "$env:TEMP\bridge-smoke.json" | ConvertFrom-Json).token
+          $r = Invoke-WebRequest -UseBasicParsing -Uri "http://127.0.0.1:49322/info" `
+                -Headers @{ Authorization = "Bearer $token" }
+          Write-Host "info: $($r.StatusCode) $($r.Content)"
+          if ($r.StatusCode -ne 200) { throw "the bridge did not answer" }
+          $bad = $null
+          try {
+            Invoke-WebRequest -UseBasicParsing -Uri "http://127.0.0.1:49322/info" -ErrorAction Stop | Out-Null
+          } catch { $bad = $_.Exception.Response.StatusCode.value__ }
+          if ($bad -ne 401) { throw "an unpaired request was not refused (got $bad)" }
+          Stop-Process -Id $p.Id -Force
+
+      - name: Installer
+        run: |
+          & "C:\Program Files (x86)\Inno Setup 6\ISCC.exe" scripts\bridge\peacock-bridge.iss
+
+      - name: Publish
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          $tag = "apk-latest"
+          $exe = Get-ChildItem "scripts\bridge\Output\*.exe" | Select-Object -First 1
+          $sha = (Get-FileHash $exe.FullName -Algorithm SHA256).Hash.ToLower()
+          "$sha  $($exe.Name)" | Out-File -Encoding ascii "$($exe.DirectoryName)\SHA256SUMS-bridge.txt"
+          Write-Host "installer: $($exe.FullName) $((Get-Item $exe.FullName).Length) bytes sha256=$sha"
+          gh release view $tag *> $null
+          if ($LASTEXITCODE -ne 0) { gh release create $tag --title "Latest" --notes "Rolling builds" }
+          gh release upload $tag $exe.FullName "$($exe.DirectoryName)\SHA256SUMS-bridge.txt" --clobber

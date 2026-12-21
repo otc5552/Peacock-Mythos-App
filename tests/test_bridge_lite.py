@@ -1,0 +1,152 @@
+"""The standalone bridge: it answers the phone, and only the phone's own network.
+
+What these tests hold it to:
+
+- no token, no answer; the same answer for a missing token and a wrong one;
+- a peer outside the local network or the tailnet is refused before anything else;
+- the account routes proxy to the runtime, and a typed secret never appears in the log;
+- when the runtime is down the bridge says so and echoes nothing.
+"""
+
+import json
+import threading
+import urllib.error
+import urllib.request
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+
+import pytest
+
+from peacock_mythos.bridge_lite import BridgeLite, is_private_peer, load_or_create_token
+
+
+@pytest.fixture()
+def fake_runtime():
+    seen = []
+
+    class Handler(BaseHTTPRequestHandler):
+        def log_message(self, *args):  # noqa: A003
+            pass
+
+        def _reply(self, payload, status=200):
+            raw = json.dumps(payload).encode()
+            self.send_response(status)
+            self.send_header("Content-Type", "application/json")
+            self.send_header("Content-Length", str(len(raw)))
+            self.end_headers()
+            self.wfile.write(raw)
+
+        def do_GET(self):  # noqa: N802
+            seen.append(("GET", self.path))
+            self._reply({"connections": [{"name": "gmail", "present": False}]})
+
+        def do_POST(self):  # noqa: N802
+            length = int(self.headers.get("Content-Length") or 0)
+            body = self.rfile.read(length) if length else b"{}"
+            seen.append(("POST", self.path, body.decode()))
+            self._reply({"ok": True})
+
+        def do_DELETE(self):  # noqa: N802
+            seen.append(("DELETE", self.path))
+            self._reply({"ok": True})
+
+    server = ThreadingHTTPServer(("127.0.0.1", 0), Handler)
+    threading.Thread(target=server.serve_forever, daemon=True).start()
+    yield f"http://127.0.0.1:{server.server_address[1]}", seen
+    server.shutdown()
+
+
+def _call(bridge, method, path, body=None, token=None):
+    url = f"http://127.0.0.1:{bridge._server.server_address[1]}{path}"
+    data = json.dumps(body).encode() if body is not None else None
+    request = urllib.request.Request(
+        url,
+        method=method,
+        data=data,
+        headers={
+            "Authorization": f"Bearer {token if token is not None else bridge.token}",
+            "Content-Type": "application/json",
+        },
+    )
+    try:
+        with urllib.request.urlopen(request, timeout=10) as resp:
+            return resp.status, json.loads(resp.read().decode())
+    except urllib.error.HTTPError as exc:
+        return exc.code, json.loads(exc.read().decode() or "{}")
+
+
+def test_peer_must_be_on_the_users_own_network():
+    assert is_private_peer("127.0.0.1")
+    assert is_private_peer("192.168.1.20")
+    assert is_private_peer("10.0.0.5")
+    assert is_private_peer("100.101.102.103")  # tailnet
+    assert not is_private_peer("8.8.8.8")
+    assert not is_private_peer("93.184.216.34")  # a real public address
+
+
+def test_no_token_no_answer(fake_runtime):
+    runtime_url, _ = fake_runtime
+    bridge = BridgeLite(runtime_url=runtime_url, port=0, token="right", log=lambda _: None).start()
+    try:
+        missing, _ = _call(bridge, "GET", "/info", token="")
+        wrong, _ = _call(bridge, "GET", "/info", token="nope")
+        assert missing == 401 and wrong == 401
+        ok, body = _call(bridge, "GET", "/info")
+        assert ok == 200 and body["app"] == "peacock-mythos-bridge"
+    finally:
+        bridge.stop()
+
+
+def test_accounts_proxy_and_no_secret_in_the_log(fake_runtime):
+    runtime_url, seen = fake_runtime
+    logged = []
+    bridge = BridgeLite(runtime_url=runtime_url, port=0, token="t", log=logged.append).start()
+    try:
+        status, body = _call(bridge, "GET", "/accounts")
+        assert status == 200 and body["connections"][0]["name"] == "gmail"
+
+        secret = "abcd efgh ijkl mnop"
+        status, body = _call(
+            bridge,
+            "POST",
+            "/accounts/gmail/secrets",
+            {"GMAIL_ADDRESS": "someone@gmail.com", "GMAIL_PASSWORD": secret},
+        )
+        assert status == 200 and body["ok"] is True
+        # the runtime got it, the log did not
+        assert any(call[1] == "/api/accounts/gmail/secrets" for call in seen)
+        assert not any(secret in line for line in logged)
+        assert not any("someone@gmail.com" in line for line in logged)
+
+        status, _ = _call(bridge, "DELETE", "/accounts/github")
+        assert status == 200
+    finally:
+        bridge.stop()
+
+
+def test_unknown_route_is_refused(fake_runtime):
+    runtime_url, _ = fake_runtime
+    bridge = BridgeLite(runtime_url=runtime_url, port=0, token="t", log=lambda _: None).start()
+    try:
+        status, _ = _call(bridge, "POST", "/accounts/gmail/nonsense", {})
+        assert status == 404
+        status, _ = _call(bridge, "GET", "/shell")
+        assert status == 404  # this build serves the phone's account screen, nothing more
+    finally:
+        bridge.stop()
+
+
+def test_runtime_down_says_so_without_echoing(fake_runtime):
+    bridge = BridgeLite(runtime_url="http://127.0.0.1:9", port=0, token="t", log=lambda _: None).start()
+    try:
+        status, body = _call(bridge, "POST", "/accounts/github/secrets", {"GITHUB_TOKEN": "ghp_secret"})
+        assert status == 503
+        assert "not answering" in body["error"]
+        assert "ghp_secret" not in json.dumps(body)
+    finally:
+        bridge.stop()
+
+
+def test_token_survives_a_restart(tmp_path):
+    path = tmp_path / "bridge.json"
+    first = load_or_create_token(path)
+    assert first and load_or_create_token(path) == first
