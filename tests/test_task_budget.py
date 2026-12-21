@@ -129,14 +129,18 @@ async def test_without_a_limit_nothing_is_estimated_capped_or_logged(settings: S
     finally:
         budgets.end(token)
     agent, _ = make_agent(settings, MockLLM([LLMResponse(content="done")]))
-    assert await agent.run("go") == "done"
+    # The reply now carries the turn's work report after it (da56f00); the reply itself is
+    # still what the model said.
+    assert (await agent.run("go")).startswith("done")
     assert agent.last_budget["calls"] == 1
     lines = [json.loads(line) for line in settings.audit_file.read_text().splitlines()]
     assert not [e for e in lines if e["event"] == "task_budget"]
     # a limit in force: the line is written, whether or not it was reached
     settings.agent.budget = TaskBudgetSettings(max_seconds=600)
     agent, _ = make_agent(settings, MockLLM([LLMResponse(content="done")]))
-    assert await agent.run("go") == "done"
+    # The reply now carries the turn's work report after it (da56f00); the reply itself is
+    # still what the model said.
+    assert (await agent.run("go")).startswith("done")
     lines = [json.loads(line) for line in settings.audit_file.read_text().splitlines()]
     assert [e["stopped"] for e in lines if e["event"] == "task_budget"] == [""]
 
@@ -254,7 +258,7 @@ async def test_current_user_request_survives_message_count_trimming(settings: Se
     )
     agent, _ = make_agent(settings, llm)
     instruction = "Only count. Never send anything."
-    assert await agent.run(instruction) == "done"
+    assert (await agent.run(instruction)).startswith("done")
     assert len(llm.calls) == 4
     for request in llm.calls:
         assert sum(m.content == instruction for m in request["messages"]) == 1

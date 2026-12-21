@@ -189,7 +189,8 @@ def test_terminate_summary_becomes_assistant_bubble(server):
     )
     client.post("/api/threads/main/send", json={"text": "do it"})
     assistant = wait_for(lambda: events_of(client, kind="assistant"))
-    assert assistant[-1]["text"] == "All done ✔"
+    # the bubble starts with the model's summary and then carries the turn's work report
+    assert assistant[-1]["text"].startswith("All done ✔")
     # the summary is the bubble; no chip is shown for the terminate call itself
     assert events_of(client, kind="tool") == []
 

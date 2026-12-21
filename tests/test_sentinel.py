@@ -105,9 +105,17 @@ def test_rules_and_overrides():
         ).decision
         == Decision.DENY
     )
+    # 66c019e made read-only inspection a decision the user does not have to make: `ls` runs.
     assert (
         policy.evaluate(
             "shell", {"command": "ls"}, CallAssessment(risk=RiskLevel.SENSITIVE)
+        ).decision
+        == Decision.ALLOW
+    )
+    # A command that changes something still asks.
+    assert (
+        policy.evaluate(
+            "shell", {"command": "rm notes.txt"}, CallAssessment(risk=RiskLevel.SENSITIVE)
         ).decision
         == Decision.ASK
     )
