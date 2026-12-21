@@ -3433,6 +3433,14 @@ class ChatViewModel(
                 },
                 "compact",
             )
+        } else if (!result.fits && budget.window < 32_000) {
+            // A small local window proceeds without compacting (ContextMaintenance), so this is
+            // the only place that can say why the request is still too large - otherwise he sees
+            // the provider's raw context error instead.
+            appendSystemInfo(
+                context.getString(R.string.nm_context_limit_reached) + " " + lastTrimVerdict,
+                "compact",
+            )
         }
         return result.fits
     }
