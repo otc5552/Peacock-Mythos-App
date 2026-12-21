@@ -5,6 +5,11 @@ import com.openminis.app.data.model.AgentToolDefinition
 import com.openminis.app.data.model.AgentToolParam
 import com.openminis.app.laptop.LaptopEngine
 import com.openminis.app.laptop.LaptopResult
+import io.github.peacockmythos.guard.GateOutcome
+import io.github.peacockmythos.guard.GuardKind
+import io.github.peacockmythos.guard.RiskAssessment
+import io.github.peacockmythos.guard.RiskClass
+import io.github.peacockmythos.guard.RiskGate
 import org.json.JSONObject
 
 /**
@@ -91,6 +96,7 @@ object LaptopTools {
         if (command.isEmpty()) return fail("مفيش أمر يتنفذ.", toolTitle)
         val cwd = args.optString("cwd").takeIf { it.isNotBlank() }
         val timeout = args.optInt("timeout", 120).coerceIn(5, 900)
+        gate("laptop", "اللاب — $command", "laptop")?.let { return fail(it, toolTitle) }
 
         return when (val result = client.shell(command, cwd, timeout * 1000)) {
             is LaptopResult.Failed -> fail(
@@ -125,6 +131,9 @@ object LaptopTools {
         if (path.isEmpty()) return fail("مفيش مسار.", toolTitle)
         val action = args.optString("action", "read").lowercase()
 
+        if (action == "write") {
+            gate("laptop", "اللاب — كتابة ملف: $path", path)?.let { return fail(it, toolTitle) }
+        }
         val result = when (action) {
             "list" -> client.list(path)
             "write" -> client.write(path, text = args.optString("content"))
@@ -146,6 +155,11 @@ object LaptopTools {
         if (context == null) return fail("مفيش سياق للتطبيق.", toolTitle)
         val client = LaptopEngine.client(context) ?: return fail(LaptopEngine.NOT_PAIRED, toolTitle)
         val action = args.optString("action").lowercase()
+        if (action == "click" || action == "type") {
+            val preview = "اللاب — متصفح $action: " + args.optString("selector") +
+                if (action == "type") " ← " + args.optString("text").take(80) else ""
+            gate(sessionId ?: "laptop", preview, "laptop-browser")?.let { return fail(it, toolTitle) }
+        }
 
         val result = when (action) {
             "navigate" -> {
@@ -251,6 +265,23 @@ object LaptopTools {
             }
         }
     }
+
+    /**
+     * Full laptop control from the phone, behind the same approval card as
+     * every other sensitive step: shell, file writes and browser click/type
+     * ask first (BALANCED), reads and navigation stay free.
+     */
+    private suspend fun gate(sessionId: String, preview: String, target: String): String? =
+        when (val outcome = RiskGate.check(
+            sessionId.ifBlank { "laptop" },
+            GuardKind.SHELL,
+            RiskAssessment(RiskClass.REMOTE, "تنفيذ على اللاب بتاعك", target),
+            preview = preview,
+            canonicalAction = preview,
+        )) {
+            is GateOutcome.Allowed -> null
+            is GateOutcome.Denied -> outcome.message
+        }
 
     private fun fail(message: String, toolTitle: String) =
         ToolExecutionResult("Error: $message", false, toolTitle = laptopTitle(toolTitle))
