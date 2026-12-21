@@ -312,7 +312,9 @@ export async function startBridgeServer(options: BridgeOptions): Promise<BridgeS
       const allowed =
         (method === "GET" && rest === "") ||
         (method === "DELETE" && /^\/[a-z]+$/.test(rest)) ||
-        (method === "POST" && /^\/[a-z]+\/(secrets|test)$/.test(rest));
+        (method === "POST" && /^\/[a-z]+\/(secrets|test|client-id)$/.test(rest)) ||
+        (method === "POST" && rest === "/github/device") ||
+        (method === "POST" && rest === "/github/device/poll");
       if (!allowed) {
         send(res, 404, { error: `no accounts route ${method} ${url.pathname}` });
         return;

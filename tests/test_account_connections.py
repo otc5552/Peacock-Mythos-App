@@ -152,3 +152,57 @@ def test_browser_profile_status(tmp_path):
     (tmp_path / "browser-profile" / "Default" / "Cookies").write_bytes(b"")
     after = conn.browser_profile()
     assert after["present"] is True and after["signed_in"] is True
+
+
+# ---- device flow: one tap, no paste -------------------------------------------------------
+
+@pytest.mark.asyncio
+async def test_device_start_asks_for_a_client_id_first(tmp_path):
+    conn, _, _ = _conn(tmp_path)
+    result = await conn.github_device_start()
+    assert result["ok"] is False and result["needs_client_id"] is True
+
+
+@pytest.mark.asyncio
+async def test_device_flow_stores_the_token_github_returns(tmp_path):
+    conn, vault, _ = _conn(tmp_path, http=lambda m, u, h: (200, json.dumps({"login": "octocat"})))
+    vault.set("GITHUB_CLIENT_ID", "Iv1.public")
+
+    posted = {}
+
+    def fake_form(url, fields):
+        posted[url] = fields
+        if url.endswith("/login/device/code"):
+            return 200, json.dumps(
+                {
+                    "user_code": "ABCD-1234",
+                    "verification_uri": "https://github.com/login/device",
+                    "device_code": "dev-code",
+                    "interval": 5,
+                    "expires_in": 900,
+                }
+            )
+        return 200, json.dumps({"access_token": "gho_new_token"})
+
+    conn._form = fake_form  # type: ignore[method-assign]
+    started = await conn.github_device_start()
+    assert started["user_code"] == "ABCD-1234"
+    assert started["verification_uri"] == "https://github.com/login/device"
+    assert posted["https://github.com/login/device/code"]["client_id"] == "Iv1.public"
+
+    done = await conn.github_device_poll(started["device_code"])
+    assert done["ok"] is True and done["label"] == "octocat"
+    assert vault.get(GITHUB_TOKEN) == "gho_new_token"
+    assert posted["https://github.com/login/oauth/access_token"]["grant_type"].startswith("urn:ietf")
+
+
+@pytest.mark.asyncio
+async def test_device_poll_reports_pending_then_expired(tmp_path):
+    conn, vault, _ = _conn(tmp_path)
+    vault.set("GITHUB_CLIENT_ID", "Iv1.public")
+    conn._form = lambda url, fields: (200, json.dumps({"error": "authorization_pending"}))  # type: ignore[method-assign]
+    pending = await conn.github_device_poll("dev")
+    assert pending["ok"] is False and pending["pending"] is True
+    conn._form = lambda url, fields: (200, json.dumps({"error": "expired_token"}))  # type: ignore[method-assign]
+    expired = await conn.github_device_poll("dev")
+    assert expired["ok"] is False and "انتهت" in expired["error"]

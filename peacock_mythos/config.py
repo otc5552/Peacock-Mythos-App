@@ -385,6 +385,12 @@ class MemorySettings(BaseModel):
         return v.rstrip("/")
 
 
+# GitHub's device flow needs a public OAuth app client id and no secret at all. There is no
+# sensible default to ship - an id belongs to whoever registered the app - so this is empty until
+# the user registers one (a public string they paste once) or sets the environment variable.
+DEFAULT_GITHUB_CLIENT_ID = ""
+
+
 class EmailSettings(BaseModel):
     enabled: bool = False
     imap_host: str = ""
@@ -830,6 +836,13 @@ class Settings(BaseModel):
         return (self.skills.dir or (self.data_dir / "skills")).expanduser()
 
     @property
+    @property
+    def github_client_id(self) -> str:
+        """The public OAuth app id for GitHub's device flow. Not a secret; this flow has none."""
+        import os as _os
+
+        return _os.environ.get("PEACOCK_GITHUB_CLIENT_ID", DEFAULT_GITHUB_CLIENT_ID)
+
     def vault_file(self) -> Path:
         return self.data_dir / "vault.enc"
 

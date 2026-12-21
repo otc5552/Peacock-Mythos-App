@@ -67,6 +67,11 @@ fun AccountsScreen(onBack: () -> Unit) {
     var githubStatus by remember { mutableStateOf("") }
     var browserLine by remember { mutableStateOf("") }
     var busy by remember { mutableStateOf("") }
+    // one tap: GitHub's device flow
+    var deviceCode by remember { mutableStateOf("") }
+    var userCode by remember { mutableStateOf("") }
+    var needsClientId by remember { mutableStateOf(false) }
+    var clientIdText by remember { mutableStateOf("") }
 
     fun applyStatus(body: JSONObject) {
         val list = body.optJSONArray("connections")
@@ -134,6 +139,68 @@ fun AccountsScreen(onBack: () -> Unit) {
                     )
                 }
                 is LaptopResult.Failed -> setter(r.message)
+            }
+            busy = ""
+        }
+    }
+
+    fun startGithubLink() {
+        val c = client ?: run { githubStatus = "اللاب مش متوصل"; return }
+        busy = "github"
+        scope.launch {
+            when (val r = c.githubDeviceStart()) {
+                is LaptopResult.Ok -> {
+                    if (r.body.optBoolean("needs_client_id")) {
+                        needsClientId = true
+                        githubStatus = "محتاج Client ID مرة واحدة. اعمل OAuth App على GitHub، " +
+                            "فعّل Device Flow، والصق الـ Client ID هنا (مش سر)."
+                    } else if (!r.body.optBoolean("ok")) {
+                        githubStatus = "مش شغال: " + r.body.optString("error")
+                    } else {
+                        deviceCode = r.body.optString("device_code")
+                        userCode = r.body.optString("user_code")
+                        val interval = r.body.optInt("interval", 5).coerceAtLeast(5)
+                        val uri = r.body.optString("verification_uri", "https://github.com/login/device")
+                        githubStatus = "افتح $uri واكتب الكود: $userCode"
+                        runCatching {
+                            context.startActivity(
+                                android.content.Intent(
+                                    android.content.Intent.ACTION_VIEW,
+                                    android.net.Uri.parse(uri),
+                                ).addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK),
+                            )
+                        }
+                        // poll until GitHub says yes, the code expires, or we give up
+                        var waited = 0
+                        while (waited < 15 * 60 / 1000 && deviceCode.isNotBlank()) {
+                            kotlinx.coroutines.delay(interval * 1000L)
+                            waited += interval
+                            when (val p = c.githubDevicePoll(deviceCode)) {
+                                is LaptopResult.Ok -> {
+                                    if (p.body.optBoolean("ok")) {
+                                        githubStatus = "شغال: " + p.body.optString("detail")
+                                        deviceCode = ""
+                                        userCode = ""
+                                        c.accounts().let { a ->
+                                            if (a is LaptopResult.Ok) applyStatus(a.body)
+                                        }
+                                        break
+                                    }
+                                    if (!p.body.optBoolean("pending")) {
+                                        githubStatus = "مش شغال: " + p.body.optString("error")
+                                        deviceCode = ""
+                                        break
+                                    }
+                                }
+                                is LaptopResult.Failed -> {
+                                    githubStatus = p.message
+                                    break
+                                }
+                            }
+                        }
+                    }
+                }
+                is LaptopResult.Failed -> githubStatus = r.message
             }
             busy = ""
         }
@@ -208,6 +275,40 @@ fun AccountsScreen(onBack: () -> Unit) {
 
             // ---- GitHub ----
             Text("GitHub", fontSize = 16.sp, fontWeight = FontWeight.Medium)
+            Button(
+                onClick = { startGithubLink() },
+                enabled = busy.isBlank(),
+                modifier = Modifier.fillMaxWidth(),
+            ) { Text(if (busy == "github") "بيستنى موافقتك…" else "اربط جيت هب") }
+            if (needsClientId) {
+                OutlinedTextField(
+                    value = clientIdText,
+                    onValueChange = { clientIdText = it.trim() },
+                    label = { Text("Client ID (من OAuth App بتاعتك)") },
+                    singleLine = true,
+                    modifier = Modifier.fillMaxWidth(),
+                )
+                OutlinedButton(
+                    onClick = {
+                        val c = client ?: return@OutlinedButton
+                        scope.launch {
+                            when (val r = c.saveGithubClientId(clientIdText)) {
+                                is LaptopResult.Ok -> {
+                                    needsClientId = false
+                                    githubStatus = "اتحفظ. دوس «اربط جيت هب» تاني."
+                                }
+                                is LaptopResult.Failed -> githubStatus = r.message
+                            }
+                        }
+                    },
+                    enabled = busy.isBlank() && clientIdText.isNotBlank(),
+                ) { Text("احفظ الـ Client ID") }
+            }
+            Text(
+                text = "أو الصق توكن بإيدك لو الزر ما اشتغلش:",
+                fontSize = 12.sp,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
             OutlinedTextField(
                 value = githubToken,
                 onValueChange = { githubToken = it.trim() },

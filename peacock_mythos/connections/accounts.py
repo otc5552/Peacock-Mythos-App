@@ -167,6 +167,97 @@ class AccountConnections:
         email.address = "{{vault:" + GMAIL_ADDRESS + "}}"
         email.password = "{{vault:" + GMAIL_PASSWORD + "}}"
 
+    # ------------------------------------------------------------------ device flow
+    # One tap instead of a paste: GitHub's device flow. The client id is public and lives in
+    # settings; there is no client secret in this flow, so nothing secret is stored anywhere for
+    # it. The device code goes to the phone to show, the token comes back here and into the vault.
+    async def github_device_start(self) -> dict[str, Any]:
+        client_id = self._client_id()
+        if not client_id:
+            return {
+                "ok": False,
+                "needs_client_id": True,
+                "error": "محتاج Client ID لتطبيق GitHub OAuth مرة واحدة بس",
+            }
+        code, body = self._form(
+            "https://github.com/login/device/code",
+            {"client_id": client_id, "scope": "repo read:user"},
+        )
+        if code != 200:
+            return {"ok": False, "error": f"GitHub رد {code}: {body[:200]}"}
+        try:
+            data = json.loads(body)
+        except json.JSONDecodeError:
+            return {"ok": False, "error": f"رد غير متوقع: {body[:200]}"}
+        return {
+            "ok": True,
+            "user_code": data.get("user_code", ""),
+            "verification_uri": data.get("verification_uri", "https://github.com/login/device"),
+            "device_code": data.get("device_code", ""),
+            "interval": int(data.get("interval", 5)),
+            "expires_in": int(data.get("expires_in", 900)),
+        }
+
+    async def github_device_poll(self, device_code: str) -> dict[str, Any]:
+        client_id = self._client_id()
+        if not client_id:
+            return {"ok": False, "needs_client_id": True, "error": "محتاج Client ID"}
+        if not device_code:
+            return {"ok": False, "error": "مفيش device code"}
+        code, body = self._form(
+            "https://github.com/login/oauth/access_token",
+            {
+                "client_id": client_id,
+                "device_code": device_code,
+                "grant_type": "urn:ietf:params:oauth:grant-type:device_code",
+            },
+        )
+        try:
+            data = json.loads(body)
+        except json.JSONDecodeError:
+            return {"ok": False, "error": f"رد غير متوقع: {body[:200]}"}
+        error = data.get("error")
+        if error == "authorization_pending":
+            return {"ok": False, "pending": True}
+        if error == "slow_down":
+            return {"ok": False, "pending": True, "slow_down": True}
+        if error == "expired_token":
+            return {"ok": False, "error": "الكود انتهت مدته، ابدأ من الأول"}
+        if error:
+            return {"ok": False, "error": str(data.get("error_description") or error)}
+        token = data.get("access_token") or ""
+        if not token:
+            return {"ok": False, "error": "GitHub ما رجعش توكن"}
+        self.vault.set(GITHUB_TOKEN, token)
+        proof = await self._test_github()
+        return {"ok": True, "label": proof.get("label", ""), "detail": proof.get("detail", "")}
+
+    def _client_id(self) -> str:
+        """The public OAuth app id: what the person saved once, else the configured default."""
+        return (
+            (self.vault.get("GITHUB_CLIENT_ID") or "").strip()
+            or (getattr(self.settings, "github_client_id", "") or "").strip()
+        )
+
+    def _form(self, url: str, fields: dict[str, str]) -> tuple[int, str]:
+        """POST a form the way GitHub's device flow wants it, and never log the answer."""
+        import urllib.parse
+
+        data = urllib.parse.urlencode(fields).encode()
+        request = urllib.request.Request(
+            url,
+            data=data,
+            method="POST",
+            headers={"Accept": "application/json", "Content-Type": "application/x-www-form-urlencoded"},
+        )
+        try:
+            with urllib.request.urlopen(request, timeout=20) as resp:
+                return resp.status, resp.read().decode("utf-8", "replace")
+        except urllib.error.HTTPError as exc:
+            return exc.code, exc.read().decode("utf-8", "replace")
+        except Exception as exc:  # noqa: BLE001
+            return 0, f"{type(exc).__name__}: {exc}"
+
     # ------------------------------------------------------------------ proving it works
     async def test(self, name: str) -> dict[str, Any]:
         if name == "gmail":

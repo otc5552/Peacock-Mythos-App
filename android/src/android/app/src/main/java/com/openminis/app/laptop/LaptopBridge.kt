@@ -142,6 +142,26 @@ class LaptopClient(private val pairing: LaptopPairing) {
     suspend fun testAccount(name: String): LaptopResult =
         call("POST", "/accounts/$name/test", JSONObject(), readTimeoutMs = 60_000)
 
+    // One tap: GitHub's device flow. The code comes back to be shown, the token never does.
+    suspend fun githubDeviceStart(): LaptopResult =
+        call("POST", "/accounts/github/device", JSONObject(), readTimeoutMs = 30_000)
+
+    suspend fun githubDevicePoll(deviceCode: String): LaptopResult =
+        call(
+            "POST",
+            "/accounts/github/device/poll",
+            JSONObject().apply { put("device_code", deviceCode) },
+            readTimeoutMs = 30_000,
+        )
+
+    suspend fun saveGithubClientId(clientId: String): LaptopResult =
+        call(
+            "POST",
+            "/accounts/github/client-id",
+            JSONObject().apply { put("client_id", clientId) },
+            readTimeoutMs = 20_000,
+        )
+
     suspend fun forgetAccount(name: String): LaptopResult =
         call("DELETE", "/accounts/$name", readTimeoutMs = 30_000)
 

@@ -1090,6 +1090,25 @@ def create_app(settings: Settings, service: MuseService | None = None) -> FastAP
         except ValueError as exc:
             raise HTTPException(404, str(exc)) from exc
 
+    @app.post("/api/accounts/github/device", dependencies=dep)
+    async def github_device_start() -> dict[str, Any]:
+        """One tap: GitHub's device flow. The code is shown on the phone, the approval happens in
+        the browser he is already signed into, and the token lands in the vault here."""
+        return await svc.accounts.github_device_start()
+
+    @app.post("/api/accounts/github/device/poll", dependencies=dep)
+    async def github_device_poll(body: dict[str, Any]) -> dict[str, Any]:
+        return await svc.accounts.github_device_poll(str(body.get("device_code") or ""))
+
+    @app.post("/api/accounts/github/client-id", dependencies=dep)
+    async def github_client_id(body: dict[str, Any]) -> dict[str, Any]:
+        """The public OAuth app id, saved once. Not a secret; this flow has no client secret."""
+        value = str(body.get("client_id") or "").strip()
+        if not value:
+            raise HTTPException(400, "client_id is required")
+        svc.accounts.vault.set("GITHUB_CLIENT_ID", value)
+        return {"ok": True}
+
     @app.delete("/api/accounts/{name}", dependencies=dep)
     async def accounts_forget(name: str) -> dict[str, Any]:
         try:
