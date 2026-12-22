@@ -49,6 +49,14 @@ class LaptopRuntimeStateTest {
     }
 
     @Test
+    fun `tailscale bridge without QR pairing still reaches accounts`() {
+        val state = LaptopRuntimeState.from(null, null, tailscaleBridge = true)
+        assertTrue(state is LaptopRuntimeState.TailscaleBridge)
+        assertTrue(state.canReachAccounts)
+        assertTrue(state.line().contains("متاحة"))
+    }
+
+    @Test
     fun `a pairing with no answer is never reported as not paired`() {
         // Silent fall back to the in-app runtime is the bug this pins: a paired laptop that does
         // not answer must not look like "no laptop", because the fix and the tools differ.

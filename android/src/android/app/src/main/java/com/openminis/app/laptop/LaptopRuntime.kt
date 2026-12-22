@@ -15,6 +15,10 @@ sealed interface LaptopRuntimeState {
     /** Paired, but the runtime behind the bridge is down: the tools exist and are unreachable. */
     data class Down(val name: String) : LaptopRuntimeState
 
+    /** No QR pairing, but the model itself is the laptop bridge over Tailscale: the
+     *  peacock-laptop skill reaches the laptop browser and his accounts from the app. */
+    data object TailscaleBridge : LaptopRuntimeState
+
     /** No laptop: the turn runs in the app, which has no account tools. */
     data object NotPaired : LaptopRuntimeState
 
@@ -25,13 +29,15 @@ sealed interface LaptopRuntimeState {
         is Down ->
             "اللاب «$name» متوصل، بس بيكوك مش شغال عليه — أدوات حسابك مش متاحة دلوقتي. " +
                 "افتح بيكوك على اللاب ودوس \"تشغيل الجسر\"."
+        TailscaleBridge ->
+            "الشات شغال على نموذج اللاب — أدوات حسابك (GitHub وGmail) متاحة هنا عبر اللاب."
         NotPaired ->
             "الشات شغال جوه التطبيق — أدوات حسابك (GitHub وGmail) مش متاحة هنا. " +
                 "اربط اللاب من الإعدادات ← حساباتك."
     }
 
     /** Whether a turn sent now could touch the user's accounts at all. */
-    val canReachAccounts: Boolean get() = this is Paired
+    val canReachAccounts: Boolean get() = this is Paired || this is TailscaleBridge
 
     companion object {
         /**
@@ -41,8 +47,13 @@ sealed interface LaptopRuntimeState {
          * the fix is different (wake the laptop, start the bridge) and because a silent fall back
          * to the in-app runtime would change which tools exist without telling anyone.
          */
-        fun from(pairingName: String?, info: LaptopResult?): LaptopRuntimeState {
-            val name = pairingName?.takeIf { it.isNotBlank() } ?: return NotPaired
+        fun from(
+            pairingName: String?,
+            info: LaptopResult?,
+            tailscaleBridge: Boolean = false,
+        ): LaptopRuntimeState {
+            val name = pairingName?.takeIf { it.isNotBlank() }
+                ?: return if (tailscaleBridge) TailscaleBridge else NotPaired
             return when (info) {
                 is LaptopResult.Ok -> Paired(name)
                 is LaptopResult.Failed -> Down(name)

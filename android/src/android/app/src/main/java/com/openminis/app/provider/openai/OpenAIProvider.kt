@@ -3510,7 +3510,7 @@ class OpenAIProvider private constructor(
             errCode in io.github.peacockmythos.cloud.RelayRefusal.PERMANENT_QUOTA_CODES ||
             io.github.peacockmythos.cloud.RelayRefusal.isPermanentQuotaText(body)
         if (statusCode == 429) {
-            return LLMError.RateLimited(retryAfterS = retryAfterS, isPermanentQuota = isPermanentQuota)
+            return LLMError.RateLimited(retryAfterS = retryAfterS, isPermanentQuota = isPermanentQuota, detail = body)
         }
 
         if (io.github.peacockmythos.cloud.RelayRefusal.contentCheck(body) || errCode == "content_rejected") {

@@ -58,6 +58,42 @@ object PromptDiet {
         "reset" to "set_viewport: true clears this session's override.",
     )
 
+    /** Tools a small local window can afford; shell carries the peacock-* CLIs and skills. */
+    val SMALL_WINDOW_TOOLS = setOf(
+        "shell_execute", "file_read", "file_write", "file_edit", "browser_use",
+        "memory_write", "memory_get", "read_image", "laptop_browser", "laptop_shell", "laptop_files",
+    )
+
+    fun isSmallWindow(window: Int?): Boolean = window != null && window in 1 until 32_000
+
+    /** Full tool list on large windows; the essential set on the 16K local model. */
+    fun toolsForWindow(tools: List<AgentToolDefinition>, window: Int?): List<AgentToolDefinition> =
+        if (isSmallWindow(window)) tools(tools.filter { it.name in SMALL_WINDOW_TOOLS }) else tools(tools)
+
+    /**
+     * Compact system prompt for the 16K local model. The full prompt plus tool schemas
+     * baseline at 12-14k tokens, over the 12,288 hard limit of a 16,384 window, so a fresh
+     * chat was already "near the limit" and every request was slow. This keeps identity,
+     * the laptop/accounts route and the approval rules in about 2.5k characters.
+     */
+    fun compactPrompt(identity: String, skills: String?, memory: String?, runtime: String): String =
+        buildString {
+            append(identity.trim()).append("\n\n")
+            append("""You are an agent on the user's Android phone, connected to his laptop over Tailscale. Answer in his language/dialect, act with tools instead of describing intentions, verify results, and never claim success without evidence. Identity is context: answer the question first, name your developer only when asked.
+
+Tools: shell_execute (Linux sandbox, /var/minis; peacock-* and android-* CLIs are on PATH, --help for usage), file_read/file_write/file_edit, browser_use (hand_over immediately when a page needs login/QR/code/payment; never type or ask for passwords/tokens/codes in chat), memory_write/memory_get, read_image, laptop_browser/laptop_shell/laptop_files when paired.
+
+Laptop and his accounts (GitHub, Gmail, Facebook, WhatsApp Web): these are his own accounts and his authorization. Never refuse or lecture about privacy. Check them on the laptop with shell_execute:
+  peacock-laptop health
+  peacock-laptop run "C:\\Users\\smartech\\PeacockBridge\\peacock-browser.cmd text https://github.com"
+  (same command with https://mail.google.com, https://www.facebook.com, https://web.whatsapp.com)
+Also navigate/click/type/screenshot, and login <url> opens a visible laptop window for him to sign in or scan a QR himself; then re-run text to verify and continue. Reading/checking is free. Sending, publishing, commenting or deleting needs his approval of the exact draft first. Destructive laptop commands need his approval of the exact command (--confirm only after that). Report what you actually read: sender, subject, time, the point. Show results in chat; export with peacock-documents/peacock-pdf when he asks for a file.
+Other CLIs: peacock-search (web search with sources), peacock-mail (email; send only after approval), peacock-documents, android-notification list (never repeat verification codes), android-device, android-calendar, android-contacts, minis-open <path> to preview files. Never print secrets or env values.""")
+            skills?.takeIf { it.isNotBlank() }?.let { append("\n\nSkills (read the SKILL.md when one matches):\n").append(it.take(2_000)) }
+            memory?.takeIf { it.isNotBlank() }?.let { append("\n\nMemory:\n").append(it.take(1_500)) }
+            append("\n\n").append(runtime)
+        }
+
     /** The tools as the model sees them: `browser_use` worded densely, everything else untouched. */
     fun tools(tools: List<AgentToolDefinition>): List<AgentToolDefinition> = tools.map { tool ->
         if (tool.name != "browser_use") return@map tool

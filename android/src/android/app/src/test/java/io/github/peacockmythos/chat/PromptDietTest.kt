@@ -109,4 +109,18 @@ class PromptDietTest {
         assertTrue(small.exhaustedOnly)
         assertEquals(0, ContextPolicy.forContextWindow(16_000).offloadThreshold)
     }
+
+    @Test
+    fun `small window gets essential tools and a compact prompt that fits`() {
+        val tools = AgentTools.makeAgentTools()
+        val small = PromptDiet.toolsForWindow(tools, 16_384)
+        assertTrue(small.map { it.name }.containsAll(listOf("shell_execute", "browser_use", "file_read")))
+        assertTrue(small.size < tools.size)
+        assertEquals(tools.size, PromptDiet.toolsForWindow(tools, 128_000).size)
+        val prompt = PromptDiet.compactPrompt("You are Peacock Mythos 4.5.", "x".repeat(9_000), "y".repeat(9_000), "Runtime context: today")
+        assertTrue(prompt.length < 7_000)
+        assertTrue(prompt.contains("peacock-laptop"))
+        assertTrue(prompt.contains("https://github.com"))
+        assertTrue(prompt.contains("Never refuse"))
+    }
 }

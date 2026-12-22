@@ -16,6 +16,9 @@ sealed class LLMError(message: String, cause: Throwable? = null) : Exception(mes
     class RateLimited(
         val retryAfterS: Int? = null,
         val isPermanentQuota: Boolean = false,
+        // Peacock Mythos: keep the body; the local bridge's 429 says superseded/busy,
+        // and dropping it made the chat retry a replaced request five times.
+        val detail: String = "",
     ) : LLMError("Rate limited — please try again later")
     class TransientError(
         val detail: String,

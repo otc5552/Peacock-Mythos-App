@@ -1234,7 +1234,7 @@ class ChatViewModel(
      * fixed list of definition objects, no I/O.
      */
     private val agentTools: List<AgentToolDefinition>
-        get() = io.github.peacockmythos.chat.PromptDiet.tools(AgentTools.makeAgentTools( // Peacock Mythos: browser_use worded densely (PromptDiet)
+        get() = io.github.peacockmythos.chat.PromptDiet.toolsForWindow(AgentTools.makeAgentTools( // Peacock Mythos: browser_use worded densely (PromptDiet)
             // [T-android-vision-group / GH#182] The main model's own vision
             // capability. When false but a Vision Group is configured, read_image
             // is still exposed and routes through the group (see
@@ -1248,7 +1248,7 @@ class ChatViewModel(
                 providerRepository, context,
             ),
             memoryEnabled = _memoryEnabled.value,
-        ) + if (io.github.peacockmythos.hands.Hands.enabled(context)) { // Peacock Mythos: use the in-app screen tool for chat tasks.
+        ), effectiveContextWindowTokens() ?: currentModel?.contextWindow) + if (io.github.peacockmythos.hands.Hands.enabled(context)) { // Peacock Mythos: use the in-app screen tool for chat tasks.
             listOf(io.github.peacockmythos.hands.HandsChatTool.definition())
         } else emptyList())
 
@@ -6391,7 +6391,15 @@ class ChatViewModel(
         viewModelScope.launch {
             val pairing = com.openminis.app.laptop.LaptopBridgeStore(context).current()
             if (pairing == null) {
-                _laptopRuntime.value = com.openminis.app.laptop.LaptopRuntimeState.NotPaired
+                // No QR pairing is not "no laptop": when the model provider is the laptop
+                // bridge over Tailscale, peacock-laptop reaches his accounts from the app.
+                val tailscaleBridge = providerRepository.config.value.instances.any { instance ->
+                    val url = instance.customBaseURL.orEmpty()
+                    url.contains("100.111.86.87") || url.contains(":8080")
+                }
+                _laptopRuntime.value = com.openminis.app.laptop.LaptopRuntimeState.from(
+                    null, null, tailscaleBridge,
+                )
                 return@launch
             }
             val info = com.openminis.app.laptop.LaptopClient(pairing).info()
@@ -8861,11 +8869,19 @@ class ChatViewModel(
                         io.github.peacockmythos.cloud.RelayRefusal.isTransientErrorText(actual.detail)
                     // Auto-retry transient network / 5xx / busy / non-quota 429 errors on the SAME provider
                     // before considering a fallback or interrupting the user's session.
-                    val isTransient = actual is com.openminis.app.data.model.LLMError.NetworkError ||
+                    val errText = (actual.message ?: "") + " " +
+                        ((actual as? com.openminis.app.data.model.LLMError.ProviderError)?.detail ?: "") + " " +
+                        ((actual as? com.openminis.app.data.model.LLMError.RateLimited)?.detail ?: "")
+                    // A superseded queue ticket means a newer request replaced this one;
+                    // retrying it only supersedes the replacement and loops 1/5..5/5.
+                    val isSuperseded = errText.contains("superseded", ignoreCase = true)
+                    val isBusy = errText.contains("peacock_busy", ignoreCase = true) ||
+                        errText.contains("busy with another request", ignoreCase = true)
+                    val isTransient = !isSuperseded && (actual is com.openminis.app.data.model.LLMError.NetworkError ||
                         actual is com.openminis.app.data.model.LLMError.TransientError ||
                         (isRateLimit && !isPermanentQuota) ||
                         is5xx ||
-                        isTransientProviderMsg
+                        isTransientProviderMsg)
                     // Peacock Mythos: one server-overflow retry is allowed only after local work
                     // measurably shrinks the same request. No blind resend of identical history.
                     var recoveredContext = false
@@ -8880,14 +8896,14 @@ class ChatViewModel(
                         prepareContext(force = true)
                         recoveredContext = measureRawTokens() < before
                     }
-                    if ((isTransient || recoveredContext) && retryAttempt < AUTO_RETRY_DELAYS_SEC.size) {
+                    if ((isTransient || recoveredContext) && retryAttempt < if (isBusy) 2 else AUTO_RETRY_DELAYS_SEC.size) {
                         val hintedRetryAfter = when (actual) {
                             is com.openminis.app.data.model.LLMError.TransientError -> actual.retryAfterS
                             is com.openminis.app.data.model.LLMError.RateLimited -> actual.retryAfterS
                             else -> null
                         }
                         val baseDelaySec = if (recoveredContext) 0 else AUTO_RETRY_DELAYS_SEC[retryAttempt]
-                        val delaySec = if (recoveredContext) 0 else maxOf(baseDelaySec, (hintedRetryAfter ?: 0).coerceAtMost(30))
+                        val delaySec = if (recoveredContext) 0 else maxOf(baseDelaySec, if (isBusy) 15 else 0, (hintedRetryAfter ?: 0).coerceAtMost(30))
                         retryAttempt += 1
                         val errDesc = actual.message ?: actual.javaClass.simpleName
                         Log.w(TAG, "🔁 Transient error on ${currentProvider.model.displayName}, retry $retryAttempt/${AUTO_RETRY_DELAYS_SEC.size} in ${delaySec}s: $errDesc")
@@ -10976,6 +10992,16 @@ Scheduled tasks: crontab / at / nohup loops will stop when the app is suspended,
             nmFirstConversation.promptAddendum()
         } else {
             null
+        }
+        // Peacock Mythos: the 16K local model cannot carry the full prompt (12-14k token
+        // baseline over a 12,288 hard limit): a fresh chat was already near the limit.
+        if (io.github.peacockmythos.chat.PromptDiet.isSmallWindow(
+                effectiveContextWindowTokens() ?: currentModel?.contextWindow)) {
+            return io.github.peacockmythos.chat.PromptDiet.compactPrompt(
+                identitySection, skillFragment,
+                listOfNotNull(globalMemoryFragment, dailyMemoryFragment).joinToString("\n"),
+                runtimeContext,
+            )
         }
         return io.github.peacockmythos.chat.PromptCacheLayout.build(
             stableSections = listOf(
