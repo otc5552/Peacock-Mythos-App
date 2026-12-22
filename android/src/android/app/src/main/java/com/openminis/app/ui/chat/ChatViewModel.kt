@@ -1250,7 +1250,7 @@ class ChatViewModel(
             memoryEnabled = _memoryEnabled.value,
         ), effectiveContextWindowTokens() ?: currentModel?.contextWindow) + if (io.github.peacockmythos.hands.Hands.enabled(context)) { // Peacock Mythos: use the in-app screen tool for chat tasks.
             listOf(io.github.peacockmythos.hands.HandsChatTool.definition())
-        } else emptyList())
+        } else emptyList()
 
     /**
      * Per-session loop detector. Reset alongside [agentHistory] whenever the
