@@ -40,16 +40,25 @@ def load_module_code(exe: Path):
     from PyInstaller.archive.readers import CArchiveReader, ZlibArchiveReader
 
     archive = CArchiveReader(str(exe))
-    pyz_bytes = archive.extract("PYZ-00.pyz")
+    # PyInstaller has moved this entry around between versions: find it rather than name it.
+    names = [name for name in archive.toc if str(name).lower().endswith(".pyz")]
+    if not names:
+        listed = ", ".join(str(name) for name in list(archive.toc)[:10])
+        raise SystemExit(f"no .pyz entry in the archive; it holds: {listed}")
+    pyz_bytes = archive.extract(names[0])
     if pyz_bytes is None:
-        raise SystemExit("no PYZ-00.pyz in the archive")
+        raise SystemExit(f"{names[0]} could not be read from the archive")
     with tempfile.NamedTemporaryFile(suffix=".pyz", delete=False) as handle:
         handle.write(pyz_bytes)
         pyz_path = handle.name
     pyz = ZlibArchiveReader(pyz_path)
-    entry = pyz.extract(MODULE)
+    keys = [str(key) for key in pyz.toc]
+    matching = [key for key in keys if key == MODULE or key.endswith(MODULE)]
+    if not matching:
+        raise SystemExit(f"{MODULE} is not in the bundle; {len(keys)} modules present")
+    entry = pyz.extract(matching[0])
     if entry is None:
-        raise SystemExit(f"{MODULE} is not in the bundle")
+        raise SystemExit(f"{matching[0]} could not be read from the bundle")
     if isinstance(entry, tuple):  # (is_package, code)
         entry = entry[1]
     return entry

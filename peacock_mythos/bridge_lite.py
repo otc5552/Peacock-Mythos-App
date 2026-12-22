@@ -75,7 +75,7 @@ class BridgeLite:
     runtime_url: str = "http://127.0.0.1:8765"
     port: int = 0
     token: str = field(default_factory=new_token)
-    version: str = "0.1.2"
+    version: str = "0.1.4"
     # the runtime's own token, when it uses one. It stays here; the phone never sees it.
     runtime_token: str = ""
     log: Callable[[str], None] = print
