@@ -6387,9 +6387,9 @@ class ChatViewModel(
      * the laptop's: a failure is reported as a failure, never re-run locally.
      */
     private fun nmRunOnLaptop(text: String): Boolean {
-        val pairing = io.github.peacockmythos.laptop.LaptopBridgeStore(context).current() ?: return false
+        val pairing = com.openminis.app.laptop.LaptopBridgeStore(context).current() ?: return false
         if (_isStreaming.value || _isCompacting.value) return false
-        val client = io.github.peacockmythos.laptop.LaptopClient(pairing)
+        val client = com.openminis.app.laptop.LaptopClient(pairing)
         viewModelScope.launch {
             val sid = ensureSession()
             nmAppendUserLine(sid, text)
@@ -6397,13 +6397,13 @@ class ChatViewModel(
             nmStartStreaming()
             try {
                 when (val sent = client.chat(text, nmLaptopThreadId)) {
-                    is io.github.peacockmythos.laptop.LaptopResult.Failed -> {
+                    is com.openminis.app.laptop.LaptopResult.Failed -> {
                         // The message stays in the chat; the turn is marked as not run.
                         appendSystemInfo(sent.message, "error")
                         _canResume.value = true
                         return@launch
                     }
-                    is io.github.peacockmythos.laptop.LaptopResult.Ok -> {
+                    is com.openminis.app.laptop.LaptopResult.Ok -> {
                         val threadId = sent.body.optString("thread_id")
                         if (threadId.isNotBlank()) nmLaptopThreadId = threadId
                         nmRenderLaptopTurn(client, sid, threadId)
@@ -6426,7 +6426,7 @@ class ChatViewModel(
 
     /** Poll the runtime's timeline and put the reply and its tool activity in the chat. */
     private suspend fun nmRenderLaptopTurn(
-        client: io.github.peacockmythos.laptop.LaptopClient,
+        client: com.openminis.app.laptop.LaptopClient,
         sid: String,
         threadId: String,
     ) {
@@ -6438,20 +6438,20 @@ class ChatViewModel(
         var shownTools = 0
         repeat(150) {
             val events = client.chatEvents(threadId)
-            if (events is io.github.peacockmythos.laptop.LaptopResult.Failed) {
+            if (events is com.openminis.app.laptop.LaptopResult.Failed) {
                 appendSystemInfo(events.message, "error")
                 _canResume.value = true
                 return
             }
-            val body = (events as io.github.peacockmythos.laptop.LaptopResult.Ok).body
-            val items = io.github.peacockmythos.laptop.LaptopTurn.render(body.optJSONArray("events"))
-            val tools = items.filterIsInstance<io.github.peacockmythos.laptop.LaptopTurn.Item.Tool>()
+            val body = (events as com.openminis.app.laptop.LaptopResult.Ok).body
+            val items = com.openminis.app.laptop.LaptopTurn.render(body.optJSONArray("events"))
+            val tools = items.filterIsInstance<com.openminis.app.laptop.LaptopTurn.Item.Tool>()
             while (shownTools < tools.size) {
                 val tool = tools[shownTools]
                 appendSystemInfo("${tool.name}: ${tool.step}".trim().trimEnd(':'), "tool")
                 shownTools += 1
             }
-            val reply = items.filterIsInstance<io.github.peacockmythos.laptop.LaptopTurn.Item.Reply>()
+            val reply = items.filterIsInstance<com.openminis.app.laptop.LaptopTurn.Item.Reply>()
                 .joinToString("\n\n") { it.text }
             if (reply.isNotBlank()) {
                 nmAppendAssistantLine(sid, reply)
