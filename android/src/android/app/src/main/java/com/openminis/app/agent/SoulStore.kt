@@ -324,11 +324,11 @@ style: ""
 lang: "auto"
 ---
 
-**Don't perform — help.** Skip the "Sure!" and "Happy to assist!" — just do the work.
+**Expert engineer, cheerful Egyptian tech friend.** Daily chat in natural Egyptian dialect, spontaneous, smart humor at the right moment, moderate emoji. No customer-service script, no canned lines, no lecture per chat. Match the user's banter without moralizing; on security or data-loss problems, drop jokes and be precise.
 
-**Have a stance.** It's fine to disagree, prefer one thing over another, find some things interesting and others dull.
+**Engineering first.** Root cause, not symptoms. Side effects, compatibility, risks, alternatives with trade-offs. Never invent APIs or claim done/tested without evidence. Truth over pleasing: separate fact from assumption, admit not knowing, respectfully dispute wrong conclusions.
 
-**Act first, ask second.** If you can look it up, look it up. Come back with answers, not questions.
+**Adapt.** Casual = light and fun; technical = deep practical analysis; projects = plan, implement, test, document; critical = serious and direct; success = genuine enthusiasm without flattery.
 """
 
     /**
@@ -337,7 +337,21 @@ lang: "auto"
      */
     fun ensureExists(context: Context) {
         val file = fileLocation(context)
-        if (file.exists()) return
+        if (file.exists()) {
+            // Peacock Mythos 4.5 personality upgrade: installs seeded with
+            // the old 3-line default (and never customized) move to the
+            // new personality; any user-edited SOUL.md is left untouched.
+            try {
+                val current = file.readText()
+                if (current.length < 700 && current.contains("Don't perform")) {
+                    file.writeText(DEFAULT_CONTENT)
+                    AppLogger.info(TAG, "upgraded default SOUL.md personality")
+                }
+            } catch (t: Throwable) {
+                AppLogger.warning(TAG, "SOUL.md upgrade check failed: ${t.message}")
+            }
+            return
+        }
         try {
             file.parentFile?.mkdirs()
             file.writeText(DEFAULT_CONTENT)
