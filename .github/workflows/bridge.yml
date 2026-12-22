@@ -100,11 +100,16 @@ jobs:
           Stop-Process -Id $p.Id -Force
           Get-Process peacock-bridge -ErrorAction SilentlyContinue | Stop-Process -Force
 
+      - name: Prove the bundled settings tool is the bounded one
+        run: python scripts/bridge/verify_bundle.py dist/peacock-bridge.exe
+
       - name: Installer
         run: |
           & "C:\Program Files (x86)\Inno Setup 6\ISCC.exe" scripts\bridge\peacock-bridge.iss
 
       - name: Publish
+        # A scratch branch run proves the build; it must never replace what he installs.
+        if: github.ref == 'refs/heads/main'
         shell: pwsh
         env:
           GH_TOKEN: ${{ github.token }}
