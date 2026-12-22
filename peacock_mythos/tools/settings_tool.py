@@ -64,6 +64,24 @@ def _as_list_of_text(value: Any) -> list[str] | None:
     return None
 
 
+def _normalise_endpoint(value: str) -> str:
+    """Compare endpoints by where they actually point, not by how they are spelled."""
+    text = value.strip().rstrip("/").lower()
+    for prefix in ("https://", "http://"):
+        if text.startswith(prefix):
+            return text[len(prefix) :]
+    return text
+
+
+def approved_endpoints(data: dict[str, Any]) -> list[str]:
+    """The destinations the user has already approved, kept in his own settings file."""
+    llm = data.get("llm")
+    values = llm.get("approved_endpoints") if isinstance(llm, dict) else None
+    if not isinstance(values, list):
+        return []
+    return [str(value) for value in values if isinstance(value, str) and value.strip()]
+
+
 class _Allowed:
     """One settable key: where it lives in app-settings.json, and how a value is accepted."""
 
@@ -109,9 +127,6 @@ ALLOWED: dict[str, _Allowed] = {
     "skills.disabled": _Allowed(
         "skills", "off", _as_list_of_text, "the skills that are switched off (a list of ids)"
     ),
-    "repair.allow_pr": _Allowed(
-        "repair", "allow_pr", _as_bool, "whether the repair loop may open a pull request"
-    ),
 }
 
 # Refused with a reason. Prefix matching is deliberate here: a key under one of these families is
@@ -131,6 +146,11 @@ FORBIDDEN: tuple[tuple[str, str, str], ...] = (
     ("bridge", "the bridge token and binding are the user's", "laptop"),
     ("hub", "the device binding is the user's", "laptop"),
     ("pairing", "the pairing is the user's", "laptop"),
+    (
+        "repair",
+        "opening a pull request on his repository is his decision, not a tool's",
+        "security",
+    ),
     ("workflow", "workflow files are changed in the repository, not by a tool", "repo"),
     (".github", "workflow files are changed in the repository, not by a tool", "repo"),
 )
@@ -144,6 +164,7 @@ SCREEN_PATHS = {
     "tools": "permissions",
     "accounts": "accounts",
     "laptop": "devices",
+    "providers": "providers",
 }
 # No app screen owns a repository workflow file; that refusal carries the sentence only.
 SETTINGS_LINK = "peacock-mythos://settings/{path}"
@@ -161,6 +182,7 @@ SCREEN_NAMES_AR = {
     "accounts": "حساباتك",
     "laptop": "اللاب",
     "repo": "المستودع",
+    "providers": "المزودين",
 }
 
 
@@ -295,6 +317,19 @@ class SettingsTool(BaseTool):
         checked = allowed.check(value)
         if checked is None:
             return ToolResult.fail(f"{value!r} is not a valid value for {key} ({allowed.explain})")
+
+        if key == "model.endpoint":
+            # Where his prompts, tool results and mail go. The agent may move between destinations
+            # he already approved; it may never introduce a new one - a page it reads must not be
+            # able to redirect his mail by asking nicely.
+            known = {_normalise_endpoint(item) for item in approved_endpoints(data)}
+            if _normalise_endpoint(str(checked)) not in known:
+                link = settings_link("providers")
+                return ToolResult.fail(
+                    f"'{key}' can only move between endpoints you already approved. "
+                    f"'{checked}' is not one of them, so nothing changed. ضيفه بنفسك من "
+                    f"الإعدادات ← المزودين: {link}"
+                )
 
         old = allowed.read(data)
         if old == checked:

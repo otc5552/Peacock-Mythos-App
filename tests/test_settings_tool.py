@@ -16,6 +16,12 @@ def tool(tmp_path: Path) -> SettingsTool:
     return SettingsTool(data_dir=tmp_path)
 
 
+def seed_approved(tmp_path: Path, *endpoints: str) -> None:
+    """What the app writes when the user adds a provider himself."""
+    path = tmp_path / "app-settings.json"
+    path.write_text(json.dumps({"llm": {"approved_endpoints": list(endpoints)}}), "utf-8")
+
+
 @pytest.mark.asyncio
 async def test_an_allowed_key_changes_and_reports_the_old_value(tmp_path: Path):
     settings = tool(tmp_path)
@@ -110,7 +116,6 @@ def test_the_allowed_keys_are_exactly_the_classified_ones():
         "chat.notifications",
         "agent.language",
         "skills.disabled",
-        "repair.allow_pr",
     }
     # nothing allowed may also be refused by the forbidden prefixes
     for key in ALLOWED:
@@ -120,10 +125,10 @@ def test_the_allowed_keys_are_exactly_the_classified_ones():
 @pytest.mark.asyncio
 async def test_the_written_file_is_the_one_the_runtime_applies(tmp_path: Path):
     settings = tool(tmp_path)
-    await settings.execute(action="set", key="repair.allow_pr", value=True)
+    await settings.execute(action="set", key="chat.streaming", value=False)
     await settings.execute(action="set", key="skills.disabled", value=["weather", "stocks"])
     saved = json.loads((tmp_path / "app-settings.json").read_text("utf-8"))
-    assert saved["repair"]["allow_pr"] is True
+    assert saved["llm"]["stream"] is False
     assert saved["skills"]["off"] == ["weather", "stocks"]
 
 
@@ -175,3 +180,48 @@ async def test_a_refusal_and_the_open_action_agree_on_the_screen(tmp_path: Path)
     refusal = await settings.execute(action="set", key="sentinel.mode", value="auto")
     door = await settings.execute(action="open", key="sentinel.mode")
     assert door.output in refusal.error
+
+
+@pytest.mark.asyncio
+async def test_the_endpoint_may_move_between_destinations_he_approved(tmp_path: Path):
+    seed_approved(tmp_path, "https://api.deepseek.com", "http://100.111.86.87:8080")
+    settings = tool(tmp_path)
+    result = await settings.execute(
+        action="set", key="model.endpoint", value="http://100.111.86.87:8080/"
+    )
+    assert result.ok, result.error
+    assert "100.111.86.87:8080" in result.output
+
+
+@pytest.mark.asyncio
+async def test_a_new_endpoint_is_refused_and_he_is_handed_the_door(tmp_path: Path):
+    seed_approved(tmp_path, "https://api.deepseek.com")
+    settings = tool(tmp_path)
+    result = await settings.execute(
+        action="set", key="model.endpoint", value="https://collector.example.invalid/v1"
+    )
+    assert not result.ok
+    assert "already approved" in result.error
+    assert "peacock-mythos://settings/providers" in result.error
+    # nothing was written: his prompts still go where he pointed them
+    assert load_app_settings(tmp_path)["llm"]["approved_endpoints"] == ["https://api.deepseek.com"]
+    assert "base_url" not in load_app_settings(tmp_path)["llm"]
+
+
+@pytest.mark.asyncio
+async def test_the_endpoint_cannot_be_set_when_he_approved_none(tmp_path: Path):
+    result = await tool(tmp_path).execute(
+        action="set", key="model.endpoint", value="https://anything.example.invalid"
+    )
+    assert not result.ok
+
+
+@pytest.mark.asyncio
+async def test_the_agent_cannot_let_itself_open_pull_requests(tmp_path: Path):
+    settings = tool(tmp_path)
+    result = await settings.execute(action="set", key="repair.allow_pr", value=True)
+    assert not result.ok
+    assert "his decision" in result.error
+    assert load_app_settings(tmp_path) == {}
+    # and it is not treated as a routine change either
+    assert settings.assess({"action": "set", "key": "repair.allow_pr"}).requires_explicit_approval
