@@ -287,4 +287,44 @@ object LaptopEngine {
         LaptopBridgeStore(context).current()?.let { LaptopClient(it) }
 
     fun name(context: Context): String? = LaptopBridgeStore(context).current()?.displayName
+
+    /**
+     * No QR pairing: run the command through the python bridge on Tailscale
+     * (100.111.86.87:8080/agent/command), the same bridge that serves the model.
+     * It only accepts Tailscale clients and audit-logs every command.
+     */
+    suspend fun tailscaleShell(command: String, timeoutMs: Int): LaptopResult =
+        withContext(Dispatchers.IO) {
+            var connection: HttpURLConnection? = null
+            try {
+                connection = (URL("http://100.111.86.87:8080/agent/command").openConnection()
+                    as HttpURLConnection).apply {
+                    requestMethod = "POST"
+                    connectTimeout = 5_000
+                    readTimeout = timeoutMs + 15_000
+                    doOutput = true
+                    setRequestProperty("Content-Type", "application/json; charset=utf-8")
+                    val bytes = JSONObject().put("command", command).toString()
+                        .toByteArray(Charsets.UTF_8)
+                    setFixedLengthStreamingMode(bytes.size)
+                    outputStream.use { it.write(bytes) }
+                }
+                val code = connection.responseCode
+                val stream = if (code in 200..299) connection.inputStream else connection.errorStream
+                val text = stream?.bufferedReader()?.use(BufferedReader::readText).orEmpty()
+                if (code in 200..299) {
+                    val body = runCatching { JSONObject(text) }.getOrElse { JSONObject().put("stdout", text) }
+                    if (!body.has("exit_code")) body.put("exit_code", body.optInt("returncode", 0))
+                    LaptopResult.Ok(body)
+                } else {
+                    LaptopResult.Failed("بريدج اللاب رد بخطأ $code: ${text.take(300)}")
+                }
+            } catch (error: Exception) {
+                LaptopResult.Failed(
+                    "مش قادر أوصل لبريدج اللاب على Tailscale. اتأكد إن اللاب مفتوح وTailscale شغال على التليفون واللاب.",
+                )
+            } finally {
+                connection?.disconnect()
+            }
+        }
 }

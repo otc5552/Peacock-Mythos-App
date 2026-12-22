@@ -114,12 +114,12 @@ class PromptDietTest {
     fun `small window gets essential tools and a compact prompt that fits`() {
         val tools = AgentTools.makeAgentTools()
         val small = PromptDiet.toolsForWindow(tools, 16_384)
-        assertTrue(small.map { it.name }.containsAll(listOf("shell_execute", "browser_use", "file_read")))
+        assertTrue(small.map { it.name }.containsAll(listOf("browser_use", "laptop_shell", "laptop_browser")))
         assertTrue(small.size < tools.size)
         assertEquals(tools.size, PromptDiet.toolsForWindow(tools, 128_000).size)
         val prompt = PromptDiet.compactPrompt("You are Peacock Mythos 4.5.", "x".repeat(9_000), "y".repeat(9_000), "Runtime context: today")
         assertTrue(prompt.length < 7_000)
-        assertTrue(prompt.contains("peacock-laptop"))
+        assertTrue(prompt.contains("laptop_shell"))
         assertTrue(prompt.contains("https://github.com"))
         assertTrue(prompt.contains("Never refuse"))
     }

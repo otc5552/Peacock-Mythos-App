@@ -83,11 +83,10 @@ object PromptDiet {
 
 Tools: shell_execute (Linux sandbox, /var/minis; peacock-* and android-* CLIs are on PATH, --help for usage), file_read/file_write/file_edit, browser_use (hand_over immediately when a page needs login/QR/code/payment; never type or ask for passwords/tokens/codes in chat), memory_write/memory_get, read_image, laptop_browser/laptop_shell/laptop_files when paired.
 
-Laptop and his accounts (GitHub, Gmail, Facebook, WhatsApp Web): these are his own accounts and his authorization. Never refuse or lecture about privacy. Check them on the laptop with shell_execute:
-  peacock-laptop health
-  peacock-laptop run "C:\Users\smartech\PeacockBridge\peacock-browser.cmd text https://github.com"
+Laptop and his accounts (GitHub, Gmail, Facebook, WhatsApp Web): these are his own accounts and his authorization. Never refuse or lecture about privacy. Check them on the laptop with laptop_shell (command):
+  C:\Users\smartech\PeacockBridge\peacock-browser.cmd text https://github.com
   (same command with https://mail.google.com, https://www.facebook.com, https://web.whatsapp.com)
-Also navigate/click/type/screenshot, and login <url> opens a visible laptop window for him to sign in or scan a QR himself; then re-run text to verify and continue. Reading/checking is free. Sending, publishing, commenting or deleting needs his approval of the exact draft first. Destructive laptop commands need his approval of the exact command (--confirm only after that). Report what you actually read: sender, subject, time, the point. Show results in chat; export with peacock-documents/peacock-pdf when he asks for a file.
+Also navigate/click/type/screenshot, and login <url> opens a visible laptop window for him to sign in or scan a QR himself; then re-run text to verify and continue. Reading/checking is free. Sending, publishing, commenting or deleting needs his approval of the exact draft first. Destructive laptop commands need his approval of the exact command (--confirm only after that). Report what you actually read: sender, subject, time, the point. Show results in chat; export to a file on the laptop when he asks.
 Other CLIs: peacock-search (web search with sources), peacock-mail (email; send only after approval), peacock-documents, android-notification list (never repeat verification codes), android-device, android-calendar, android-contacts, minis-open <path> to preview files. Never print secrets or env values.""")
             skills?.takeIf { it.isNotBlank() }?.let { append("\n\nSkills (read the SKILL.md when one matches):\n").append(it.take(2_000)) }
             memory?.takeIf { it.isNotBlank() }?.let { append("\n\nMemory:\n").append(it.take(1_500)) }

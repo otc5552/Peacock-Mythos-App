@@ -90,7 +90,7 @@ object LaptopTools {
         val args = runCatching { JSONObject(argsJson) }.getOrElse { JSONObject() }
         val toolTitle = args.optString("tool_title", SHELL)
         if (context == null) return fail("مفيش سياق للتطبيق.", toolTitle)
-        val client = LaptopEngine.client(context) ?: return fail(LaptopEngine.NOT_PAIRED, toolTitle)
+        val client = LaptopEngine.client(context)
 
         val command = args.optString("command").trim()
         if (command.isEmpty()) return fail("مفيش أمر يتنفذ.", toolTitle)
@@ -98,7 +98,12 @@ object LaptopTools {
         val timeout = args.optInt("timeout", 120).coerceIn(5, 900)
         gate("laptop", "اللاب — $command", "laptop")?.let { return fail(it, toolTitle) }
 
-        return when (val result = client.shell(command, cwd, timeout * 1000)) {
+        val result = client?.shell(command, cwd, timeout * 1000)
+            ?: LaptopEngine.tailscaleShell(
+                if (cwd.isNullOrBlank()) command else "cd /d \"$cwd\" && $command",
+                timeout * 1000,
+            )
+        return when (result) {
             is LaptopResult.Failed -> fail(
                 "${result.message}\n\nاللي كان شغال على اللاب ووقف: $command",
                 toolTitle,
@@ -153,7 +158,7 @@ object LaptopTools {
         val args = runCatching { JSONObject(argsJson) }.getOrElse { JSONObject() }
         val toolTitle = args.optString("tool_title", BROWSER)
         if (context == null) return fail("مفيش سياق للتطبيق.", toolTitle)
-        val client = LaptopEngine.client(context) ?: return fail(LaptopEngine.NOT_PAIRED, toolTitle)
+        val client = LaptopEngine.client(context)
         val action = args.optString("action").lowercase()
         if (action == "click" || action == "type") {
             val preview = "اللاب — متصفح $action: " + args.optString("selector") +
@@ -165,21 +170,25 @@ object LaptopTools {
             "navigate" -> {
                 val url = args.optString("url").trim()
                 if (url.isEmpty()) return fail("مفيش لينك تفتحه.", toolTitle)
-                client.navigate(url)
+                client?.navigate(url) ?: LaptopEngine.tailscaleShell(
+                    "C:\\Users\\smartech\\PeacockBridge\\peacock-browser.cmd text $url", 60_000,
+                )
             }
-            "text" -> client.pageText()
+            "text" -> client?.pageText() ?: LaptopEngine.tailscaleShell(
+                "C:\\Users\\smartech\\PeacockBridge\\peacock-browser.cmd status", 60_000,
+            )
             "click" -> {
                 val selector = args.optString("selector").trim()
                 if (selector.isEmpty()) return fail("محتاج selector للعنصر.", toolTitle)
-                client.click(selector)
+                client?.click(selector) ?: LaptopEngine.tailscaleShell("C:\\Users\\smartech\\PeacockBridge\\peacock-browser.cmd click " + args.optString("url") + " \"" + selector + "\"", 60_000)
             }
             "type" -> {
                 val selector = args.optString("selector").trim()
                 if (selector.isEmpty()) return fail("محتاج selector للخانة.", toolTitle)
-                client.type(selector, args.optString("text"), args.optBoolean("submit", false))
+                client?.type(selector, args.optString("text"), args.optBoolean("submit", false)) ?: LaptopEngine.tailscaleShell("C:\\Users\\smartech\\PeacockBridge\\peacock-browser.cmd type " + args.optString("url") + " \"" + selector + "\" \"" + args.optString("text") + "\"", 60_000)
             }
-            "screenshot" -> client.screenshot()
-            "hand_over" -> client.handOver(args.optBoolean("visible", true), args.optString("note").takeIf { it.isNotBlank() })
+            "screenshot" -> client?.screenshot() ?: LaptopEngine.tailscaleShell("C:\\Users\\smartech\\PeacockBridge\\peacock-browser.cmd screenshot " + args.optString("url") + " C:\\Users\\smartech\\.peacock-mythos\\workspace\\exports\\laptop.png", 90_000)
+            "hand_over" -> client?.handOver(args.optBoolean("visible", true), args.optString("note").takeIf { it.isNotBlank() }) ?: LaptopEngine.tailscaleShell("C:\\Users\\smartech\\PeacockBridge\\peacock-browser.cmd login " + args.optString("url"), 60_000)
             else -> return fail("action لازم تكون navigate أو text أو click أو type أو screenshot أو hand_over.", toolTitle)
         }
 
@@ -189,7 +198,7 @@ object LaptopTools {
                 "screenshot" -> saveScreenshot(result.body, sessionId, context, toolTitle)
                 "text" -> {
                     val body = result.body
-                    val text = body.optString("text").take(20_000)
+                    val text = body.optString("text").ifBlank { body.optString("stdout") }.take(20_000)
                     ToolExecutionResult(
                         "Laptop browser: ${body.optString("title")} — ${body.optString("url")}\n\n$text",
                         true,
