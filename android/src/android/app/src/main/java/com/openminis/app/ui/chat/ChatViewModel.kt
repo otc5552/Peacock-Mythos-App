@@ -6363,12 +6363,104 @@ class ChatViewModel(
         localApproval = true)
     private fun nmRouteMessage(text: String, feedScope: String?, localApproval: Boolean = false) {
         if (!sessionLoaded.value) return // Peacock Mythos: keep drafts/history intact until initial restore completes.
+        // Peacock Mythos: with a laptop paired the turn runs there, because that runtime is the
+        // one with the account tools. It never falls back: a failed bridge turn keeps his message
+        // and says the turn did not run, instead of quietly answering from the in-app runtime.
+        if (nmRunOnLaptop(text)) return
         // Peacock Mythos: explicit device work is routed before any local model or avatar action.
         if (nmRemoteBridge.send(text, io.github.peacockmythos.hub.Hub.others(context),
                 _attachments.value.isNotEmpty() || _pastedTexts.value.isNotEmpty(), _isCompacting.value)) return
         if (_isStreaming.value) { enqueuePrompt(text, feedScope, localApproval); return } // Peacock Mythos: carry the author through the queue.
         if (nmInterceptAvatar(text)) { nmCountableTurn = false; return }
         sendMessage(text, skipContextCheck = false, feedScope = feedScope, localApproval = localApproval) // Peacock Mythos: composer origin.
+    }
+
+    /** The laptop thread this chat continues, so the runtime keeps the conversation. */
+    @Volatile
+    private var nmLaptopThreadId: String? = null
+
+    /**
+     * Run one turn on the paired laptop. Returns true when it took the turn.
+     *
+     * False means no laptop is paired (the in-app runtime answers, and the composer line says so)
+     * or a turn is already streaming (the queue handles it). Once this returns true the turn is
+     * the laptop's: a failure is reported as a failure, never re-run locally.
+     */
+    private fun nmRunOnLaptop(text: String): Boolean {
+        val pairing = io.github.peacockmythos.laptop.LaptopBridgeStore(context).current() ?: return false
+        if (_isStreaming.value || _isCompacting.value) return false
+        val client = io.github.peacockmythos.laptop.LaptopClient(pairing)
+        viewModelScope.launch {
+            val sid = ensureSession()
+            nmAppendUserLine(sid, text)
+            _inputText.value = ""
+            nmStartStreaming()
+            try {
+                when (val sent = client.chat(text, nmLaptopThreadId)) {
+                    is io.github.peacockmythos.laptop.LaptopResult.Failed -> {
+                        // The message stays in the chat; the turn is marked as not run.
+                        appendSystemInfo(sent.message, "error")
+                        _canResume.value = true
+                        return@launch
+                    }
+                    is io.github.peacockmythos.laptop.LaptopResult.Ok -> {
+                        val threadId = sent.body.optString("thread_id")
+                        if (threadId.isNotBlank()) nmLaptopThreadId = threadId
+                        nmRenderLaptopTurn(client, sid, threadId)
+                    }
+                }
+            } catch (cancelled: kotlinx.coroutines.CancellationException) {
+                throw cancelled
+            } catch (error: Exception) {
+                appendSystemInfo(
+                    "مقدرتش أكمل الدور على اللاب: ${error.message ?: error.javaClass.simpleName}",
+                    "error",
+                )
+                _canResume.value = true
+            } finally {
+                _isStreaming.value = false
+            }
+        }
+        return true
+    }
+
+    /** Poll the runtime's timeline and put the reply and its tool activity in the chat. */
+    private suspend fun nmRenderLaptopTurn(
+        client: io.github.peacockmythos.laptop.LaptopClient,
+        sid: String,
+        threadId: String,
+    ) {
+        if (threadId.isBlank()) {
+            appendSystemInfo("اللاب بدأ المحادثة بس مجبتش رقمها، فمش هقدر أتابع الرد.", "error")
+            _canResume.value = true
+            return
+        }
+        var shownTools = 0
+        repeat(150) {
+            val events = client.chatEvents(threadId)
+            if (events is io.github.peacockmythos.laptop.LaptopResult.Failed) {
+                appendSystemInfo(events.message, "error")
+                _canResume.value = true
+                return
+            }
+            val body = (events as io.github.peacockmythos.laptop.LaptopResult.Ok).body
+            val items = io.github.peacockmythos.laptop.LaptopTurn.render(body.optJSONArray("events"))
+            val tools = items.filterIsInstance<io.github.peacockmythos.laptop.LaptopTurn.Item.Tool>()
+            while (shownTools < tools.size) {
+                val tool = tools[shownTools]
+                appendSystemInfo("${tool.name}: ${tool.step}".trim().trimEnd(':'), "tool")
+                shownTools += 1
+            }
+            val reply = items.filterIsInstance<io.github.peacockmythos.laptop.LaptopTurn.Item.Reply>()
+                .joinToString("\n\n") { it.text }
+            if (reply.isNotBlank()) {
+                nmAppendAssistantLine(sid, reply)
+                return
+            }
+            kotlinx.coroutines.delay(1_200)
+        }
+        appendSystemInfo("الدور على اللاب أخد وقت أطول من المتوقع. الرسالة محفوظة — جرّب تبعتها تاني.", "error")
+        _canResume.value = true
     }
 
     // Peacock Mythos: only the adapter touches upstream state; the lifecycle lives in RemoteChatBridge.
