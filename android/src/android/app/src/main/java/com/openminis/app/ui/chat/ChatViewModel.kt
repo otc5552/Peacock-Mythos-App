@@ -6375,6 +6375,33 @@ class ChatViewModel(
         sendMessage(text, skipContextCheck = false, feedScope = feedScope, localApproval = localApproval) // Peacock Mythos: composer origin.
     }
 
+    /**
+     * Which runtime is answering this chat, and what it can reach. Null until the first probe.
+     *
+     * The composer line reads this, so the app - not the model - is the one that says the account
+     * tools are unavailable here. Probed at chat open and refreshed after every laptop turn.
+     */
+    private val _laptopRuntime =
+        MutableStateFlow<com.openminis.app.laptop.LaptopRuntimeState?>(null)
+    val laptopRuntime: StateFlow<com.openminis.app.laptop.LaptopRuntimeState?> =
+        _laptopRuntime.asStateFlow()
+
+    /** Ask the paired laptop whether its runtime is up. Cheap: one GET /info, no model call. */
+    fun refreshLaptopRuntime() {
+        viewModelScope.launch {
+            val pairing = com.openminis.app.laptop.LaptopBridgeStore(context).current()
+            if (pairing == null) {
+                _laptopRuntime.value = com.openminis.app.laptop.LaptopRuntimeState.NotPaired
+                return@launch
+            }
+            val info = com.openminis.app.laptop.LaptopClient(pairing).info()
+            _laptopRuntime.value = com.openminis.app.laptop.LaptopRuntimeState.from(
+                pairing.displayName,
+                info,
+            )
+        }
+    }
+
     /** The laptop thread this chat continues, so the runtime keeps the conversation. */
     @Volatile
     private var nmLaptopThreadId: String? = null
@@ -6419,6 +6446,7 @@ class ChatViewModel(
                 _canResume.value = true
             } finally {
                 _isStreaming.value = false
+                refreshLaptopRuntime()
             }
         }
         return true
