@@ -8896,7 +8896,7 @@ class ChatViewModel(
                         prepareContext(force = true)
                         recoveredContext = measureRawTokens() < before
                     }
-                    if ((isTransient || recoveredContext) && retryAttempt < if (isBusy) 2 else AUTO_RETRY_DELAYS_SEC.size) {
+                    if ((isTransient || recoveredContext) && retryAttempt < (if (isBusy) 2 else AUTO_RETRY_DELAYS_SEC.size)) {
                         val hintedRetryAfter = when (actual) {
                             is com.openminis.app.data.model.LLMError.TransientError -> actual.retryAfterS
                             is com.openminis.app.data.model.LLMError.RateLimited -> actual.retryAfterS
