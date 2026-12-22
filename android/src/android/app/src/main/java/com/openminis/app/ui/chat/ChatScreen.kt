@@ -4982,6 +4982,28 @@ fun ChatScreen(
             // Peacock Mythos: the browser handed to the person (a login, a code) — "Your turn", Open, Done.
             io.github.peacockmythos.ui.chat.BrowserHandOverHost(viewModel)
 
+            // Peacock Mythos: which runtime is answering, and what it can reach. The app says it,
+            // so the model never has to improvise a refusal about his accounts: on the in-app
+            // runtime this line tells him the account tools are not here and where to pair.
+            LaunchedEffect(Unit) { viewModel.refreshLaptopRuntime() }
+            val nmLaptopRuntime by viewModel.laptopRuntime.collectAsState()
+            nmLaptopRuntime?.let { runtime ->
+                Text(
+                    text = runtime.line(),
+                    style = MaterialTheme.typography.labelSmall,
+                    color = if (runtime.canReachAccounts) {
+                        MaterialTheme.colorScheme.primary
+                    } else {
+                        MaterialTheme.colorScheme.onSurfaceVariant
+                    },
+                    textAlign = TextAlign.Center,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = 16.dp)
+                        .padding(bottom = 4.dp),
+                )
+            }
+
             // T-chat-title-pill-edit: reuse SessionEditSheet from the session
             // list (same composable, exposed `internal`) so title + category
             // edits from the in-chat pill are visually + behaviourally
