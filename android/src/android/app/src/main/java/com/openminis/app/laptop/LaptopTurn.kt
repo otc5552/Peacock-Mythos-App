@@ -23,39 +23,61 @@ object LaptopTurn {
         data class Notice(val text: String) : Item
     }
 
-    fun render(events: JSONArray?): List<Item> {
-        if (events == null) return emptyList()
+    /**
+     * Read the timeline the way the tests can exercise it: plain maps.
+     *
+     * The JSONArray reader below is a three-line adapter; everything that decides what the person
+     * sees lives here, so the logic is unit-testable without the Android JSON stub.
+     */
+    fun renderEvents(events: List<Map<String, String>>): List<Item> {
         val items = mutableListOf<Item>()
-        for (index in 0 until events.length()) {
-            val event = events.optJSONObject(index) ?: continue
-            when (val type = event.optString("type")) {
+        for (event in events) {
+            fun field(name: String): String = event[name]?.trim().orEmpty()
+            when (val type = field("type")) {
                 "assistant" -> {
-                    val text = event.optString("text").trim()
+                    val text = field("text")
                     if (text.isNotEmpty()) items += Item.Reply(text)
                 }
                 "notice" -> {
-                    val text = event.optString("text").trim()
+                    val text = field("text")
                     if (text.isNotEmpty()) items += Item.Notice(text)
                 }
                 // The user's own line is already in the chat: the app appended it before sending.
                 "user" -> Unit
                 else -> {
-                    val name = event.optString("tool").ifBlank { event.optString("name") }
+                    val name = field("tool").ifBlank { field("name") }
                     if (name.isNotBlank()) {
-                        val step = event.optString("step").ifBlank {
-                            event.optString("text").ifBlank { event.optString("summary") }
+                        val step = field("step").ifBlank {
+                            field("text").ifBlank { field("summary") }
                         }
                         items += Item.Tool(name, step)
                     } else if (type.isNotBlank() && type != "tool") {
                         // An event shape this build does not know: keep it visible rather than
                         // dropping it, but do not pretend to understand it.
-                        val text = event.optString("text").trim()
+                        val text = field("text")
                         if (text.isNotEmpty()) items += Item.Notice(text)
                     }
                 }
             }
         }
         return items
+    }
+
+    /** The timeline as the runtime sent it. */
+    fun render(events: JSONArray?): List<Item> {
+        if (events == null) return emptyList()
+        val maps = mutableListOf<Map<String, String>>()
+        for (index in 0 until events.length()) {
+            val event = events.optJSONObject(index) ?: continue
+            val fields = mutableMapOf<String, String>()
+            val names = event.keys()
+            while (names.hasNext()) {
+                val key = names.next()
+                fields[key] = event.optString(key, "")
+            }
+            maps += fields
+        }
+        return renderEvents(maps)
     }
 
     /** The reply text alone, which is what the chat bubble shows. */
