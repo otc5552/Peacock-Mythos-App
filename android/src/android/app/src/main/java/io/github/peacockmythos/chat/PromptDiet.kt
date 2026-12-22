@@ -67,8 +67,8 @@ object PromptDiet {
     fun isSmallWindow(window: Int?): Boolean = window != null && window in 1 until 32_000
 
     /** Full tool list on large windows; the essential set on the 16K local model. */
-    fun toolsForWindow(tools: List<AgentToolDefinition>, window: Int?): List<AgentToolDefinition> =
-        if (isSmallWindow(window)) tools(tools.filter { it.name in SMALL_WINDOW_TOOLS }) else tools(tools)
+    fun toolsForWindow(allTools: List<AgentToolDefinition>, window: Int?): List<AgentToolDefinition> =
+        if (isSmallWindow(window)) tools(allTools.filter { it.name in SMALL_WINDOW_TOOLS }) else tools(allTools)
 
     /**
      * Compact system prompt for the 16K local model. The full prompt plus tool schemas
