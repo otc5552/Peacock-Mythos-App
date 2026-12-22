@@ -27,13 +27,21 @@ MUST_NOT_CONTAIN = (
 )
 
 
+def _collect(value, out: set[str]) -> None:
+    """Strings, and strings inside the tuples the module keeps them in (FORBIDDEN is a tuple)."""
+    if isinstance(value, str):
+        out.add(value)
+    elif isinstance(value, (tuple, list, set, frozenset)):
+        for item in value:
+            _collect(item, out)
+    elif hasattr(value, "co_consts"):
+        for const in value.co_consts:
+            _collect(const, out)
+
+
 def _strings(code, out: set[str]) -> None:
-    """Every string constant in a code object, including nested functions."""
-    for const in code.co_consts:
-        if isinstance(const, str):
-            out.add(const)
-        elif hasattr(const, "co_consts"):
-            _strings(const, out)
+    """Every string constant in a code object, including nested functions and tuples."""
+    _collect(code, out)
 
 
 def load_module_code(exe: Path):
