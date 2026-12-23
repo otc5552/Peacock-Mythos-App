@@ -216,6 +216,34 @@ Editing a page is enough to change how the model uses that tool. The index is re
 from the files, needs no model and no network, and can be saved with
 `KnowledgeIndex.save()` for a faster start.
 
+## A second browser, signed in by him
+
+Some sites need a session that belongs to him: Facebook, WhatsApp Web, Instagram. The
+honest way to give the runtime one is a **second browser with its own profile**, which
+he signs into himself, once, by hand. No password passes through the runtime, no cookie
+is imported, and nothing is shared with the browser he uses every day.
+
+```sh
+python -m peacock_mythos.toolrt browser sign-in   # opens it, he signs in, nothing automated
+python -m peacock_mythos.toolrt browser status    # is it up, on which profile, since when
+python -m peacock_mythos.toolrt browser stop      # the kill switch
+```
+
+Two rules are in the code, not just here:
+
+- **Never his main profile.** The profile lives in its own folder (`browser_profile_dir`,
+  beside the logs by default). Before anything opens, the runtime resolves that path and
+  refuses to start if it is, or sits inside, the default profile of Edge, Chrome,
+  Chromium or Firefox on this machine. Driving his main profile would expose every
+  account already signed in there, so that case is an error, not a warning.
+- **He can always stop it.** `browser status` reads a state file with the browser's
+  process id and profile, and `browser stop` closes the browser and clears it. A browser
+  holding his sessions is never something he cannot see or switch off.
+
+The browser is reached through the same `browser_read` and `browser_act` tools as
+before, so the phone still asks and the laptop acts, and acting still needs an approval
+every time.
+
 ## Offline: the same WiFi
 
 Tailscale reaches the computer from anywhere, but it needs the internet. When the

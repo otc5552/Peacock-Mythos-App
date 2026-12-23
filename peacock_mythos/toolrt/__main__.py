@@ -50,6 +50,13 @@ def _parser() -> argparse.ArgumentParser:
     write = sub.add_parser("init", help="write the config file with the defaults")
     write.add_argument("--force", action="store_true", help="overwrite an existing file")
 
+    browser = sub.add_parser("browser", help="the second browser on this laptop")
+    browser.add_argument(
+        "action",
+        choices=["status", "start", "stop", "sign-in"],
+        help="what to do with it",
+    )
+
     check = sub.add_parser("check", help="check the config, the server and one call")
     check.add_argument(
         "--offline", action="store_true", help="skip the parts that need the model server"
@@ -78,6 +85,9 @@ def main(argv: list[str] | None = None) -> int:
         written = save_config(config, path)
         print(f"wrote {written}")
         return 0
+
+    if args.command == "browser":
+        return _browser(config, args.action)
 
     if args.command == "serve":
         return _serve(config)
@@ -229,6 +239,39 @@ def _models(
         if not healthy:
             problems.append(f"{name}: not answering on port {status.port}")
     return _report(problems)
+def _browser(config: ToolRuntimeConfig, action: str) -> int:
+    """The second browser: is it up, open it, close it, or open it for him to sign in.
+
+    This is the kill switch as much as the launcher: a browser holding his sessions has
+    to be something he can see and stop from one command.
+    """
+    from peacock_mythos.toolrt.laptop_browser import LaptopBrowser, ProfileRefused
+
+    browser = LaptopBrowser(config)
+
+    if action == "status":
+        state = browser.status()
+        if state.running:
+            print(f"running on {state.profile} (pid {state.pid}, since {state.started_at})")
+        else:
+            print(f"not running. Its profile is {state.profile}, and it is not your own.")
+        return 0
+
+    if action == "stop":
+        print("stopped" if browser.stop() else "it was not running")
+        return 0
+
+    headless = action != "sign-in"
+    try:
+        state = browser.start(headless=headless)
+    except (ProfileRefused, RuntimeError) as e:
+        print(str(e), file=sys.stderr)
+        return 1
+    print(f"the second browser is open on {state.profile} (pid {state.pid})")
+    if not headless:
+        print("Sign in to what you want there, by hand. Nothing of yours passes through")
+        print("the runtime. When you are done, run: browser stop")
+    return 0
 
 
 def _check(config: ToolRuntimeConfig, path: Path, *, offline: bool) -> int:
