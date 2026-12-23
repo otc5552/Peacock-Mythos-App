@@ -7,3 +7,7 @@
 4. Parallel specialist agents when hardware allows; today sequential.
 5. Proactive rules with explicit consent and quiet hours.
 6. Real-phone verification of install, update, approvals, and notifications.
+
+## Platform phase (2026-12-23)
+- Done: D approval, notifications, deep-search v2, integrations registry, proactive rules, specialists/background tasks, injection guard.
+- Next: OAuth setup flows for Google services with the owner, FCM or equivalent for closed-app notifications, Arabic source-quality tuning with live samples, emulator/device visual verification.

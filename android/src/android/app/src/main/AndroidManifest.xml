@@ -4,11 +4,10 @@
 
   Same applicationId, signing key and update path as before, so this
   installs over the previous build and keeps its data. The phone is
-  only a window onto Peacock Bridge on the laptop (Tailscale): the
-  model, personality, memory, ecosystem and tools all live there.
-  No local sandbox, browser, skills or model settings ship anymore,
-  so the only permissions left are network access and installing
-  the app's own updates.
+  a light Arabic RTL frontend: chat, approval cards, tasks,
+  integrations and real notifications. Permissions are only for
+  visible features (notifications, voice, location, contacts,
+  calendar, installing the app's own updates).
 -->
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
 
@@ -20,9 +19,6 @@
     <uses-permission android:name="android.permission.READ_CALENDAR" />
     <uses-permission android:name="android.permission.READ_CONTACTS" />
     <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />
-    <uses-permission android:name="android.permission.READ_EXTERNAL_STORAGE" />
-    <uses-permission android:name="android.permission.READ_MEDIA_IMAGES" />
-    <uses-permission android:name="android.permission.CAMERA" />
 
     <application
         android:name=".MinisApp"

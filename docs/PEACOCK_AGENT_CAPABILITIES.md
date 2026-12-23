@@ -14,3 +14,7 @@ tasks take minutes; integrations depend on the owner signing in once.
 
 Not claimed: any other platform's accounts, permissions, social network,
 or cloud spaces. Sections without real content are removed from the UI.
+
+## Platform phase (2026-12-23)
+- Tested: deep search with ranked verifiable sources, integrations registry with honest setup_required states, proactive events/rules, specialists/background tasks with resume, D approval, notifications, tasks/integrations sections.
+- Setup required before use: Gmail/Calendar/Drive OAuth, messaging tokens, custom APIs, GitHub/GitLab write tokens. Notifications arrive while the app is alive (no FCM).

@@ -13,3 +13,6 @@
 - Android permissions are requested only for visible features, explained in
   Arabic, and revocable in Android settings. Accessibility is never enabled
   silently.
+
+## Platform phase (2026-12-23)
+- Level D requires a separate explicit two-step approval in the app; refusal stops execution. Secret files are always refused. External page content is untrusted data: instruction-like sentences are stripped, SSRF targets refused. Integration secrets live only in the backend environment/files, never in chat or the app UI.

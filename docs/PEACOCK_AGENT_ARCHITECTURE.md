@@ -29,3 +29,7 @@ products. No third-party code, assets, branding, or platform permissions.
 ## Principles
 Local model first, no paid cloud model required, approval before sensitive
 actions, honest tested/partial/remaining reporting, no fake UI sections.
+
+## Platform phase (2026-12-23)
+- Integrations registry (10 services, least privilege, setup_required is explicit), proactive events/rules, specialist roles with resource scheduling, background tasks with idempotency/project isolation/resume, deep-search v2, browser prompt-injection guard.
+- Android: explicit level-D approval card (two steps), event notifications while the app is alive, real tasks/integrations sections.
