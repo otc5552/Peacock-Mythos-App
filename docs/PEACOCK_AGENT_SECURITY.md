@@ -24,3 +24,12 @@
 - Token encrypted at rest (DPAPI on Windows, no plaintext fallback;
   0600 file elsewhere), refreshed automatically, never returned by
   any endpoint or shown in the app.
+
+## OAuth state fix (2026-12-23)
+- Pending state persisted on disk, survives bridge restart; a new
+  start does not invalidate the link in front of the owner; return
+  from Google's warning screen does not consume the link (retry
+  button on callback page); validity 1 hour; callback logs Google's
+  error name. Regression-tested (167 platform checks).
+- Consent screen is External/testing: owner must stay a test user,
+  otherwise Google returns access_denied 403.

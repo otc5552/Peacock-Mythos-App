@@ -32,3 +32,13 @@ quality, full restart recovery of every background worker.
   returns 409 setup_required (no OAuth client on the laptop yet).
 - Not proven: real Google consent/exchange and live Gmail/Calendar/
   Drive reads; both wait for the owner's OAuth client + consent.
+
+## Google live verification (2026-12-23)
+- Owner consent approved 23:23 Cairo; token file present on laptop;
+  integrations endpoint: gmail/calendar/drive `ready`, connected.
+- First reads: 403 SERVICE_DISABLED for all three (APIs not enabled
+  in project PeacockAI 1040772315042). After enabling Gmail,
+  Calendar and Drive APIs: Gmail list 10 messages, Calendar list
+  20 events, Drive list 12 files — all `done`.
+- Note: calendar list has no timeMin filter yet, so it returns old
+  events first; add upcoming-only filtering next.

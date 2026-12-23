@@ -18,3 +18,9 @@
 - Next with the owner: create the Desktop OAuth client, enable
   Gmail/Calendar/Drive APIs, approve consent once, then live
   read-only verification of the three services.
+
+## Google linking done (2026-12-23)
+- Desktop OAuth client created, owner added as test user, consent
+  approved, APIs enabled, live reads verified for all three.
+- Next: calendar upcoming-only filter (timeMin), Gmail subject
+  metadata in list results, FCM notifications, real-phone proof.

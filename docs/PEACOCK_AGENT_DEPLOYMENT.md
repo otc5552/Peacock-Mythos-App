@@ -11,3 +11,8 @@
 
 ## Platform phase (2026-12-23)
 - Backend deployed with backup and service restart; health, integrations, events and deep search verified live. Android release published from GitHub Actions; install over the previous copy, Android confirmation tap required.
+
+## Configuration record (2026-12-23)
+- Every non-secret setting/decision and the restore checklist are
+  recorded in `docs/PEACOCK_RECOVERY.md` so setup is never rebuilt
+  from scratch. Secrets stay only on the owner's laptop.

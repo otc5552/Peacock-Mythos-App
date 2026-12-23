@@ -33,3 +33,8 @@ actions, honest tested/partial/remaining reporting, no fake UI sections.
 ## Platform phase (2026-12-23)
 - Integrations registry (10 services, least privilege, setup_required is explicit), proactive events/rules, specialist roles with resource scheduling, background tasks with idempotency/project isolation/resume, deep-search v2, browser prompt-injection guard.
 - Android: explicit level-D approval card (two steps), event notifications while the app is alive, real tasks/integrations sections.
+
+## Google integration (2026-12-23)
+- Official OAuth (Authorization Code + PKCE) to Gmail/Calendar/Drive,
+  least scopes, read/draft first, send/edit level C, delete level D.
+  Configuration record and restore checklist: `docs/PEACOCK_RECOVERY.md`.
