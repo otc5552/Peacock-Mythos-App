@@ -21,3 +21,14 @@ quality, full restart recovery of every background worker.
 - Backend: 93 agent-core checks + 126 platform checks + ecosystem/bridge/project suites, all passing.
 - Live backend check after deploy: health ok, model loaded, 10 integrations listed, events endpoint responding, deep search returned official Meta/App Store sources for a Muse query.
 - Android: 28/28 static checks + 5 new JVM tests in CI; emulator install not claimed unless verified in the release run.
+
+## Google OAuth (2026-12-23)
+- Backend platform suite: 163 checks passing, including OAuth
+  setup_required without a client, consent URL scopes/PKCE/state,
+  bad/replayed state refusal, code exchange with encrypted storage,
+  no code/token/secret leakage in replies or logs, C/D gates while
+  linked, refresh and refresh-failure honesty, DPAPI path simulated.
+- Live backend after deploy: health ok, model loaded, Google start
+  returns 409 setup_required (no OAuth client on the laptop yet).
+- Not proven: real Google consent/exchange and live Gmail/Calendar/
+  Drive reads; both wait for the owner's OAuth client + consent.

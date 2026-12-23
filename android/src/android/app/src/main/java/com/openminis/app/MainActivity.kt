@@ -1111,18 +1111,61 @@ class MainActivity : Activity() {
                     val item = found.optJSONObject(i) ?: continue
                     // Whitelist display fields only: name/status/detail.
                     // Anything secret-shaped from the backend is dropped.
-                    val name = item.optString("name")
-                        .ifBlank { item.optString("id") }
-                    val detail = item.optString("detail")
+                    val id = item.optString("id")
+                    val name = item.optString("name_ar")
+                        .ifBlank { item.optString("name") }
+                        .ifBlank { id }
+                    val detail = item.optString("status_detail_ar")
+                        .ifBlank { item.optString("detail") }
                         .ifBlank { item.optString("setup_hint") }
+                    val google = id in setOf("gmail", "calendar", "drive")
+                    val needsSetup =
+                        item.optString("status") == "setup_required"
                     sectionCard(
                         integrationStatusAr(item.optString("status")) +
                             " — " + name,
-                        detail)
+                        detail,
+                        if (google && needsSetup) "🔗 اربط Google"
+                        else null) {
+                        if (google && needsSetup) connectGoogle()
+                    }
                 }
                 sectionCard("تسجيل الدخول بنفسك",
                     "أي تكامل يحتاج إعداد، تسجيل دخوله بيتم بنفسك " +
                         "ومش هنطلب منك كلمة سر أو كود في الشات أبدًا.")
+            }
+        }
+    }
+
+    /**
+     * Google linking: the backend opens Google's official consent
+     * page in the laptop browser (the callback must land there);
+     * the owner approves personally. No password/code/token is
+     * ever typed in the app or chat.
+     */
+    private fun connectGoogle() {
+        toast("بنجهز شاشة موافقة Google…")
+        io.execute {
+            val msg = try {
+                val body = httpPost(
+                    "$server/integrations/google/start",
+                    "{\"open_browser\":true}", 20_000)
+                JSONObject(body).optString("detail_ar")
+                    .ifBlank { "وافق بنفسك على شاشة Google الرسمية" }
+            } catch (e: Exception) {
+                // 409 setup_required carries the one remaining step.
+                val raw = e.message ?: ""
+                val json = raw.substringAfter(": ", "")
+                try {
+                    JSONObject(json).optString("detail_ar")
+                        .ifBlank { "الربط لسه محتاج إعداد Google الأول" }
+                } catch (_: Exception) {
+                    "الربط لسه محتاج إعداد Google الأول"
+                }
+            }
+            runOnUiThread {
+                toast(msg)
+                openIntegrations()
             }
         }
     }
