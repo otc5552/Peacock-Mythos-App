@@ -36,10 +36,24 @@ class ChatClient(Protocol):
 
 
 class LlamaServerClient:
-    """llama-server's OpenAI-compatible chat endpoint, with the schema attached."""
+    """llama-server's OpenAI-compatible chat endpoint, with the schema attached.
 
-    def __init__(self, config: ToolRuntimeConfig, *, http: httpx.AsyncClient | None = None):
+    ``model_key`` picks which of the two servers this client talks to and which
+    sampling it asks for. It defaults to the general model, so nothing that existed
+    before this had to change.
+    """
+
+    def __init__(
+        self,
+        config: ToolRuntimeConfig,
+        *,
+        http: httpx.AsyncClient | None = None,
+        model_key: str = "general",
+        base_url: str | None = None,
+    ):
         self.config = config
+        self.model_key = model_key
+        self._base_url = (base_url or config.base_url_for(model_key)).rstrip("/")
         self._http = http
         self._owns_http = http is None
 
@@ -62,13 +76,18 @@ class LlamaServerClient:
         schema: dict[str, Any] | None = None,
         max_tokens: int | None = None,
     ) -> str:
+        sampling = self.config.sampling_for(self.model_key)
+        ceiling = (
+            self.config.max_tokens if self.model_key == "general" else self.config.code.max_tokens
+        )
         body: dict[str, Any] = {
+            # one name for the app; the server does not care what it is called
             "model": self.config.model_name,
             "messages": messages,
-            "temperature": self.config.temperature,
-            "top_p": self.config.top_p,
-            "top_k": self.config.top_k,
-            "max_tokens": max_tokens or self.config.max_tokens,
+            "temperature": sampling["temperature"],
+            "top_p": sampling["top_p"],
+            "top_k": sampling["top_k"],
+            "max_tokens": max_tokens or ceiling,
             "stream": False,
         }
         if schema is not None:
@@ -79,7 +98,9 @@ class LlamaServerClient:
             }
         client = self._client()
         try:
-            response = await client.post(self.config.chat_url(), headers=self._headers(), json=body)
+            response = await client.post(
+                self._base_url + "/v1/chat/completions", headers=self._headers(), json=body
+            )
         except httpx.HTTPError as e:
             raise ConnectionError(f"the model server is not reachable: {e}") from e
         if response.status_code == 400 and _says_no_schema(response.text):
@@ -102,7 +123,7 @@ class LlamaServerClient:
         """True when the server answers its health check. Public, no key needed."""
         try:
             response = await self._client().get(
-                self.config.health_url(), timeout=self.config.health_timeout
+                self._base_url + self.config.health_path, timeout=self.config.health_timeout
             )
         except httpx.HTTPError:
             return False

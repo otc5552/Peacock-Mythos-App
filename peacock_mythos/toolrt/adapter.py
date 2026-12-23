@@ -178,23 +178,29 @@ class ToolRuntimeLLM(BaseLLM):
 
 
 def _describe(stage: str, data: dict[str, Any]) -> str:
+    """One short line in the language the person reads, for what is happening now.
+
+    These are the only words a turn puts in front of him while it works, so they are
+    Arabic and they never name a model: there is one model as far as he is concerned,
+    and it is Peacock Mythos.
+    """
     tool = str(data.get("tool") or "")
     if stage == "choosing":
         attempt = int(data.get("attempt") or 1)
-        return "choosing a tool" if attempt == 1 else f"choosing a tool again ({attempt})"
+        return "بختار أداة" if attempt == 1 else f"بختار أداة تاني ({attempt})"
     if stage == "selected":
-        return f"chose {tool}" if tool else "no tool needed"
+        return f"اخترت {tool}" if tool else "مش محتاج أداة"
     if stage == "filling":
         attempt = int(data.get("attempt") or 1)
-        return (
-            f"writing the arguments for {tool}"
-            if attempt == 1
-            else (f"rewriting the arguments for {tool} ({attempt})")
-        )
+        return f"بكتب مدخلات {tool}" if attempt == 1 else f"بصحح مدخلات {tool} ({attempt})"
+    if stage == "executing":
+        return "بشغل الأداة"
+    if stage == "answering":
+        return "بكتب الرد"
     if stage == "invalid":
-        return f"the call was not valid: {data.get('error', '')}"[:160]
+        return f"الاستدعاء مش سليم: {data.get('error', '')}"[:160]
     if stage == "gave_up":
-        return f"could not build a valid call to {tool}"
+        return f"مش قادر أكوّن استدعاء صحيح لـ {tool}"
     return ""
 
 

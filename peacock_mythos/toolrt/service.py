@@ -1,23 +1,55 @@
 """One turn, from a phone or a script, through the runtime with its built-in tools.
 
-This is the function the LAN endpoint calls and the one a script can call: it builds
-the registry the config describes, runs the constrained loop, and returns the answer
-with the trace of the calls. Nothing here holds state between turns, so the same
-process can serve the phone, the app and a check command.
+This is the function the LAN endpoint calls and the one a script can call: it picks
+the model the turn needs, makes sure that one is the model that is loaded, builds the
+registry the config describes, runs the constrained loop, and returns the answer with
+the trace of the calls.
+
+The person never sees the choice. One name comes back ("Peacock Mythos"); which of the
+two models produced the words is in the trace and in the ``debug`` field, for a
+diagnostic, not for the conversation.
 """
 
 from __future__ import annotations
 
 import asyncio
+import threading
 from collections.abc import Callable
 from typing import Any
 
+from peacock_mythos.logger import logger
 from peacock_mythos.toolrt.client import ChatClient, LlamaServerClient
 from peacock_mythos.toolrt.config import ToolRuntimeConfig
 from peacock_mythos.toolrt.loop import ToolRuntime
 from peacock_mythos.toolrt.permissions import Decision, PermissionModel
 from peacock_mythos.toolrt.registry import ToolOutcome, ToolRegistry
+from peacock_mythos.toolrt.router import Route, decide
+from peacock_mythos.toolrt.supervisor import ModelHost
 from peacock_mythos.toolrt.tools import ToolContext, build_registry
+
+Progress = Callable[[str, str], None]
+
+_HOSTS: dict[int, ModelHost] = {}
+_HOSTS_LOCK = threading.Lock()
+
+
+def host_for(config: ToolRuntimeConfig) -> ModelHost:
+    """The one host for this config, so two turns do not start two servers."""
+    key = id(config)
+    with _HOSTS_LOCK:
+        host = _HOSTS.get(key)
+        if host is None:
+            host = ModelHost(config)
+            _HOSTS[key] = host
+        return host
+
+
+def forget_hosts() -> None:
+    """Stop every model this process started. The tests use it; serve calls it on exit."""
+    with _HOSTS_LOCK:
+        for host in _HOSTS.values():
+            host.stop_all()
+        _HOSTS.clear()
 
 
 def turn(
@@ -28,15 +60,46 @@ def turn(
     permissions: PermissionModel | None = None,
     history: list[dict[str, Any]] | None = None,
     client: ChatClient | None = None,
+    host: ModelHost | None = None,
+    forced_model: str = "",
+    progress: Progress | None = None,
 ) -> dict[str, Any]:
-    """Run one request to a final answer, with the tool calls it took."""
+    """Run one request to a final answer, with the tool calls it took.
+
+    The route is decided before anything is loaded, so a coding request starts the
+    coding model and a general one does not pay for the swap. ``client`` is the seam
+    the tests use: pass one and nothing is started.
+    """
     policy = permissions or PermissionModel(
         deny=tuple(config.deny_tools), approve=tuple(config.approve_tools)
     )
     ctx = context or ToolContext(config=config, permissions=policy)
     registry = build_registry(config, policy, context=ctx)
     messages = list(history or []) + [{"role": "user", "content": text}]
-    return asyncio.run(_run(config, registry, policy, messages, client))
+
+    created = False
+    if client is not None:
+        route = Route("general", "the caller brought its own client")
+    else:
+        route = decide(config, text, forced=forced_model)
+        logger.debug("[toolrt] routing to {} because {}", route.model, route.rule)
+        if progress is not None and host is not None and host.resident not in (None, route.model):
+            # The other model is loaded; this turn waits for the swap. The line says
+            # what is happening, never which model it is.
+            progress("بجهز الموديل", "")
+        if host is None:
+            host = host_for(config)
+        server = host.ensure(route.model)
+        client = LlamaServerClient(config, model_key=route.model, base_url=server.base_url)
+        created = True
+
+    try:
+        result = asyncio.run(_run(config, registry, policy, messages, client))
+    finally:
+        if created:
+            asyncio.run(client.aclose())
+    result["debug"] = route.as_dict()
+    return result
 
 
 async def _run(
@@ -91,4 +154,4 @@ def handler(config: ToolRuntimeConfig) -> Callable[[dict[str, Any]], dict[str, A
     return run
 
 
-__all__ = ["handler", "turn"]
+__all__ = ["forget_hosts", "handler", "host_for", "turn"]

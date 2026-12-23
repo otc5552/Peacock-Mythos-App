@@ -103,5 +103,5 @@ async def test_progress_reaches_the_listener_with_the_tool_name(tmp_path: Path):
     llm = adapter(script, Inner(), tmp_path)
     llm.progress = lambda text, tool: seen.append((text, tool))
     await llm.ask([Message.user("read a.md")], TOOLS)
-    assert seen[0] == ("choosing a tool", "")
+    assert seen[0] == ("بختار أداة", "")
     assert ("calling files", "files") in seen

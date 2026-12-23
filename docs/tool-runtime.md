@@ -6,6 +6,11 @@ runtime sits between the app and the local model server and changes one thing: t
 model no longer writes a tool call freely. It answers one narrow, schema-constrained
 question at a time, and the runtime checks the answer before anything runs.
 
+Two models sit under it, each with its own job, and the runtime decides which one
+answers. Nobody picks a model in the app: there is one model as far as the person is
+concerned, and it is called Peacock Mythos. Which of the two wrote an answer is a
+debug line, not a setting.
+
 It is off until you ask for it: `llm.tool_mode = "runtime"` in `config/config.toml`,
 or `PEACOCK_MYTHOS_LLM_TOOL_MODE=runtime`. The other modes (`auto`, `native`,
 `prompt`) work as before.
@@ -28,6 +33,45 @@ Every step writes one line to `logs/toolrt/<date>.jsonl`: the stage, the tool, t
 attempt, the error code, the duration. Those lines are also the training data a later
 LoRA would use.
 
+## Two models, one name
+
+The general model is the one that is good at tool calls, and it keeps that job: chat,
+the tools, the phone. The coding model is a mixture-of-experts model that is much
+better at writing and reading code, and it gets the coding turns.
+
+| The request | The model | The rule that matched |
+| --- | --- | --- |
+| a greeting, a question, anything with no code in it | general | `no code signal` |
+| a fenced block tagged `python`, `ts`, `kotlin`… | coding | `a fenced python block` |
+| `main.py`, `app.ts`, `build.gradle` named in the text | coding | `a code file name (.py)` |
+| a traceback, `error TS…`, `npm ERR!`, a panic | coding | `an error dump (traceback (most recent call last))` |
+| "refactor this", "صلح لي الدالة دي", "برمج" | coding | `a coding word (صلح)` |
+
+The order is the whole design: first match wins, the matched rule is written to the
+trace beside the decision, and the same request always takes the same path. `router.force`
+in the config (`"general"` or `"code"`) overrides all of it, and a typo there fails at
+startup instead of quietly answering with the wrong model. `router.enabled = false`
+sends everything to the general model.
+
+### The memory budget
+
+16 GB of RAM does not hold both models at a working context. The general model is
+about 9.5 GB resident with its KV cache at 32K, the coding model about 9 GB: 18.5 GB
+together, which does not fit. So the runtime keeps **one** model loaded:
+
+- nothing is loaded at boot. The first turn loads what it needs, so a laptop that is on
+  and idle is not holding eight gigabytes;
+- a turn that needs the other model stops the loaded one first, then starts the one it
+  needs, and the turn waits for the health check before it sends anything. That swap
+  costs tens of seconds, once, and it is the honest price of the memory;
+- two turns that want two different models do not race: the swap holds a lock, so the
+  machine swaps once instead of thrashing between two loads;
+- `one_model_at_a_time = false` keeps both up on a machine with the memory. It is still
+  ignored when `ram_budget_gb` says the two do not fit, because the flag is a wish and
+  the budget is the machine. The About screen shows which plan is in force.
+
+While a swap happens the phone shows one line, "بجهز الموديل", and never a model name.
+
 ## The config file
 
 One file holds every setting: `config/toolrt.json` (copy `config/toolrt.example.json`),
@@ -37,7 +81,11 @@ reads the same file and comes back the same.
 
 | Setting | What it does |
 | --- | --- |
-| `model_name`, `base_model`, `license` | The name the app shows, and the attribution under it |
+| `model_name` | The one name the app shows: `Peacock Mythos` |
+| `base_model`, `license`, `code.*` | The attribution under it, and the coding model's own file, port and flags |
+| `models_dir` | Where pulled model files live (default: `%ProgramData%\Mythos\models` on Windows, `~/.peacock-mythos/models` elsewhere) |
+| `router.*` | How a request picks a model, and the words and file types it looks for |
+| `one_model_at_a_time`, `ram_budget_gb`, `load_timeout` | The memory plan: one model at a time, the budget it must respect, and how long a load may take |
 | `base_url`, `api_key` | The local llama-server the runtime talks to |
 | `model_path`, `ctx_size`, `kv_cache_type` | What the supervisor starts, and how |
 | `max_retries`, `max_steps`, `tool_limit` | How hard it tries, and how long the tool list may be |
@@ -52,11 +100,19 @@ quantization degrades tool calling, which is the one thing this runtime exists t
 ## Running it
 
 ```sh
-python -m peacock_mythos.toolrt check     # config, attribution, server, one real call
-python -m peacock_mythos.toolrt serve     # the supervisor: start the server, keep it up
-python -m peacock_mythos.toolrt show      # the effective config and where it lives
-python -m peacock_mythos.toolrt init      # write the file with the defaults
+python -m peacock_mythos.toolrt check          # config, attribution, router, server, one real call
+python -m peacock_mythos.toolrt serve          # the service: the two models under one host
+python -m peacock_mythos.toolrt show           # the effective config and where it lives
+python -m peacock_mythos.toolrt init           # write the file with the defaults
+python -m peacock_mythos.toolrt models list    # what is on the disk, what is missing
+python -m peacock_mythos.toolrt models pull    # download what is missing, resumable, with progress
+python -m peacock_mythos.toolrt models check   # is each file right, and is it answering
 ```
+
+`models pull` fetches from the publisher's own repository, resumes where a stopped
+pull left off, prints how far along it is about once a second, and checks the size
+before it renames the file into place. A pull that dies halfway leaves a `.part` file
+and the previous good model untouched, never a truncated file the runtime would load.
 
 `check` is the one to run on a new machine. It proves the config round-trips, prints
 the exact server command, asks the server's health endpoint, and makes one constrained
@@ -72,10 +128,14 @@ On Windows the recommended install is one service, started before anyone signs i
 ```
 
 It uses NSSM to run `python -m peacock_mythos.toolrt serve` with `AppExit Default
-Restart`, so a crash comes back on its own, and the supervisor inside restarts
-`llama-server` when it dies or stops answering its health endpoint. Task Scheduler at
-logon and the Startup folder both need someone to sign in, and neither restarts a
-crashed process, which is why they are not the default.
+Restart`, so a crash comes back on its own. Inside it the host loads nothing until a
+turn needs a model, and if the loaded model's server dies it is started again. Task
+Scheduler at logon and the Startup folder both need someone to sign in, and neither
+restarts a crashed process, which is why they are not the default.
+
+Pull the model files before the first turn, or that turn waits for a download:
+`python -m peacock_mythos.toolrt models pull`, which fetches both and can be stopped
+and resumed.
 
 **If the GPU is not reachable from the service.** A service runs in session 0. CUDA
 normally works there, but on a laptop with two graphics adapters it may not. Run the
@@ -86,8 +146,10 @@ says it found no device, that is the sign to switch.
 ## What the phone shows
 
 The phone already receives the run's cards over the hub. The runtime adds one: a
-`status` line for what the model is doing between two tool cards, such as *choosing a
-tool*, *writing the arguments for files*, or *rewriting the arguments for files (2)*.
+`status` line for what the model is doing between two tool cards, in Arabic, such as
+«بختار أداة», «بكتب مدخلات files», or «بصحح مدخلات files (2)». A swap between the two
+models says «بجهز الموديل». None of these lines names a model, because to the person
+there is only one.
 While a tool is running it becomes that card's title; otherwise it is a single line
 that updates in place. The tool's name, its result and its duration are the existing
 tool cards, unchanged.
@@ -153,12 +215,16 @@ why.
 
 ## The name and the licence
 
-`model_name` is what the app shows: `Mythos Peacock 4.5`. The model underneath is
-Gemma 4 12B from Google DeepMind, released under Apache 2.0, and the About screen
-reads `base_model` and `license` from this same file so the notice has one home.
+`model_name` is what the app shows: `Peacock Mythos`, one name for the whole runtime.
+The two models under it are attribution, not branding: Gemma 4 12B from Google
+DeepMind for the general model, Mellum2.1 12B-A2.5B Thinking from JetBrains for the
+coding one, both under Apache 2.0. The About screen reads `base_model`, `license` and
+`code.*` from this same file, so the notice has one home, and the conversation never
+names either model.
+
 Apache 2.0 allows the rename and redistribution; it still asks for the licence text,
-a note on modified files, the original notices, and it grants no rights to the Gemma
-name, so nothing should suggest Google endorses the app.
+a note on modified files, and the original notices, and it grants no rights to either
+company's name, so nothing should suggest Google or JetBrains endorses the app.
 
 ## What it cannot fix
 
