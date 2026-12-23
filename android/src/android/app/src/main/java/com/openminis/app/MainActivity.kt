@@ -1,40 +1,46 @@
 package com.openminis.app
 
+import android.Manifest
 import android.app.Activity
 import android.app.AlertDialog
 import android.content.Intent
 import android.content.SharedPreferences
+import android.content.pm.PackageManager
 import android.graphics.Color
 import android.graphics.Typeface
 import android.graphics.drawable.GradientDrawable
 import android.net.Uri
+import android.os.Build
 import android.os.Bundle
+import android.speech.RecognizerIntent
 import android.text.InputType
 import android.view.Gravity
 import android.view.View
 import android.widget.Button
-import android.widget.CheckBox
 import android.widget.EditText
+import android.widget.FrameLayout
+import android.widget.HorizontalScrollView
 import android.widget.LinearLayout
 import android.widget.ScrollView
 import android.widget.TextView
 import android.widget.Toast
 import org.json.JSONArray
 import org.json.JSONObject
-import java.io.BufferedReader
-import java.io.InputStreamReader
 import java.net.HttpURLConnection
 import java.net.URL
 import java.util.concurrent.Executors
 
 /**
- * Peacock Mythos, frontend only.
+ * Peacock Mythos 4.5 — frontend only, agent on the laptop.
  *
- * This activity is the whole phone app now: an Arabic RTL chat window
- * onto Peacock Bridge on the laptop (Tailscale). The model,
- * personality, memory, ecosystem and tools all live on the laptop;
- * the only setting here is the server address. Chat history is a
- * small local list so the window reopens where it left off.
+ * Black/gold Arabic RTL window in the layout the user asked for:
+ * circular peacock avatar header, mustard user bubbles, dark grey
+ * replies, rounded composer, bottom navigation and a side drawer.
+ * Every message goes to Peacock Bridge /agent/chat on the laptop,
+ * where the model decides tools and executes them there (shell,
+ * files, web, ecosystem). Sensitive actions return an approval card
+ * here and only run after the user taps approve. The only setting
+ * on the phone is the server address.
  */
 class MainActivity : Activity() {
 
@@ -43,11 +49,13 @@ class MainActivity : Activity() {
     private lateinit var scroll: ScrollView
     private lateinit var messagesBox: LinearLayout
     private lateinit var input: EditText
-    private lateinit var complexBox: CheckBox
     private lateinit var sendButton: Button
+    private lateinit var drawer: LinearLayout
+    private lateinit var scrim: View
     private val io = Executors.newSingleThreadExecutor()
-    private val history = mutableListOf<Pair<String, String>>() // role to text
+    private val history = mutableListOf<Pair<String, String>>()
     @Volatile private var busy = false
+    private var ecoMode = false
 
     private val server: String
         get() = normalizeServer(prefs.getString(KEY_SERVER, DEFAULT_SERVER) ?: DEFAULT_SERVER)
@@ -56,13 +64,17 @@ class MainActivity : Activity() {
         super.onCreate(savedInstanceState)
         prefs = getSharedPreferences("peacock-frontend", MODE_PRIVATE)
         window.decorView.layoutDirection = View.LAYOUT_DIRECTION_RTL
+        window.statusBarColor = BLACK
+        window.navigationBarColor = BLACK
         setContentView(buildUi())
         loadHistory()
         if (history.isEmpty()) {
-            addBubble("assistant", "أهلًا يا جلبي 🦚 أنا Peacock Mythos 4.5، شغال من اللاب. اكتب طلبك.")
+            addBubble("assistant",
+                "أهلًا يا جلبي 🦚 أنا Peacock Mythos 4.5، شغال من اللاب وبنفّذ أوامر فعلًا: ملفات وأوامر وبحث ومنظومة. اكتب طلبك، والأمر الحساس هيظهرلك بطاقة موافقة قبل ما يتنفذ.")
         } else {
             history.forEach { (role, text) -> addBubble(role, text) }
         }
+        requestPhonePermissions()
         checkHealth()
         checkUpdate(silent = true)
     }
@@ -72,115 +84,487 @@ class MainActivity : Activity() {
         if (::statusView.isInitialized) checkHealth()
     }
 
-    // ---------- UI ----------
+    private fun requestPhonePermissions() {
+        if (Build.VERSION.SDK_INT < 33) return
+        val wanted = mutableListOf<String>()
+        if (checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) !=
+            PackageManager.PERMISSION_GRANTED) wanted.add(Manifest.permission.POST_NOTIFICATIONS)
+        if (checkSelfPermission(Manifest.permission.RECORD_AUDIO) !=
+            PackageManager.PERMISSION_GRANTED) wanted.add(Manifest.permission.RECORD_AUDIO)
+        if (wanted.isNotEmpty()) requestPermissions(wanted.toTypedArray(), 7)
+    }
+
+    // ---------- UI: black + gold, like the reference layout ----------
 
     private fun dp(v: Int): Int = (v * resources.displayMetrics.density).toInt()
 
-    private fun buildUi(): View {
-        val root = LinearLayout(this).apply {
-            orientation = LinearLayout.VERTICAL
-            setBackgroundColor(Color.rgb(18, 18, 24))
+    private fun rounded(color: Int, radiusDp: Int, stroke: Int = 0): GradientDrawable =
+        GradientDrawable().apply {
+            setColor(color)
+            cornerRadius = dp(radiusDp).toFloat()
+            if (stroke != 0) setStroke(dp(1), stroke)
         }
 
-        val header = LinearLayout(this).apply {
-            orientation = LinearLayout.HORIZONTAL
-            gravity = Gravity.CENTER_VERTICAL
-            setPadding(dp(14), dp(10), dp(14), dp(6))
-        }
-        val titleBox = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
-        titleBox.addView(TextView(this).apply {
-            text = "🦚 Peacock Mythos 4.5"
+    private fun circleButton(label: String, sizeDp: Int = 52, onClick: () -> Unit): Button =
+        Button(this).apply {
+            text = label
             textSize = 19f
             setTextColor(Color.WHITE)
+            background = GradientDrawable().apply {
+                shape = GradientDrawable.OVAL
+                setColor(DARK)
+            }
+            minWidth = 0; minimumWidth = 0; minHeight = 0; minimumHeight = 0
+            setPadding(0, 0, 0, 0)
+            layoutParams = LinearLayout.LayoutParams(dp(sizeDp), dp(sizeDp))
+                .apply { setMargins(dp(4), 0, dp(4), 0) }
+            setOnClickListener { onClick() }
+        }
+
+    private fun buildUi(): View {
+        val frame = FrameLayout(this).apply { setBackgroundColor(BLACK) }
+        val root = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            setBackgroundColor(BLACK)
+        }
+
+        // Header: side circles, centre avatar + name pill
+        val header = FrameLayout(this).apply { setPadding(dp(12), dp(10), dp(12), 0) }
+        val leftBtns = LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL
+            addView(circleButton("🎁") { quickActions() })
+            addView(circleButton("☎") { checkHealth(); toast("بفحص حالة اللاب…") })
+        }
+        header.addView(leftBtns, FrameLayout.LayoutParams(-2, -2, Gravity.START or Gravity.TOP))
+        header.addView(circleButton("☰") { toggleDrawer(true) },
+            FrameLayout.LayoutParams(dp(52), dp(52), Gravity.END or Gravity.TOP))
+
+        val centre = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            gravity = Gravity.CENTER_HORIZONTAL
+        }
+        centre.addView(TextView(this).apply {
+            text = "🦚"
+            textSize = 44f
+            gravity = Gravity.CENTER
+            background = GradientDrawable().apply {
+                shape = GradientDrawable.OVAL
+                setColor(Color.rgb(24, 18, 4))
+                setStroke(dp(2), GOLD)
+            }
+            layoutParams = LinearLayout.LayoutParams(dp(92), dp(92))
+        })
+        val namePill = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            gravity = Gravity.CENTER_HORIZONTAL
+            background = rounded(DARK, 26)
+            setPadding(dp(22), dp(7), dp(22), dp(8))
+            layoutParams = LinearLayout.LayoutParams(-2, -2)
+                .apply { topMargin = -dp(16) }
+        }
+        namePill.addView(TextView(this).apply {
+            text = "Peacock Mythos 4.5"
+            textSize = 17f
+            setTextColor(Color.WHITE)
             typeface = Typeface.DEFAULT_BOLD
+            gravity = Gravity.CENTER
         })
         statusView = TextView(this).apply {
             text = "بيتحقق من اللاب…"
-            textSize = 13f
-            setTextColor(Color.rgb(170, 170, 185))
+            textSize = 12.5f
+            setTextColor(Color.rgb(190, 190, 200))
+            gravity = Gravity.CENTER
         }
-        titleBox.addView(statusView)
-        header.addView(titleBox, LinearLayout.LayoutParams(0, -2, 1f))
-        header.addView(smallButton("محادثة جديدة") { newChat() })
-        header.addView(smallButton("السيرفر") { serverDialog() })
+        namePill.addView(statusView)
+        centre.addView(namePill)
+        header.addView(centre, FrameLayout.LayoutParams(-2, -2, Gravity.CENTER_HORIZONTAL))
         root.addView(header)
+
+        // Quick action chips
+        val chips = LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL
+            setPadding(dp(10), dp(8), dp(10), dp(2))
+        }
+        listOf(
+            "🖥 حالة اللاب" to "نفّذ على اللاب واعرض: التاريخ والوقت، اسم الجهاز، وحالة نموذج Peacock والذاكرة الحرة",
+            "🐙 افحص GitHub" to "افحص مستودعاتي على GitHub من اللاب واعرض آخر نشاط",
+            "📁 ملفات اللاب" to "اعرض ملفات سطح مكتب اللاب",
+            "🧠 المنظومة" to "اعرض حالة منظومة Peacock على اللاب: الذاكرة والمهام والمشاريع"
+        ).forEach { (label, prompt) ->
+            chips.addView(Button(this).apply {
+                text = label
+                textSize = 13f
+                setTextColor(GOLD_LIGHT)
+                background = rounded(DARK, 20, Color.rgb(90, 74, 20))
+                minWidth = 0; minimumWidth = 0
+                setPadding(dp(14), dp(4), dp(14), dp(4))
+                layoutParams = LinearLayout.LayoutParams(-2, -2)
+                    .apply { setMargins(dp(3), 0, dp(3), 0) }
+                setOnClickListener { sendText(prompt) }
+            })
+        }
+        chips.addView(Button(this).apply {
+            text = "🏗 مشروع معقد"
+            textSize = 13f
+            setTextColor(Color.WHITE)
+            background = rounded(MUSTARD, 20)
+            minWidth = 0; minimumWidth = 0
+            setPadding(dp(14), dp(4), dp(14), dp(4))
+            setOnClickListener {
+                ecoMode = !ecoMode
+                toast(if (ecoMode) "وضع المشروع المعقد: المنظومة هتخطط وتنفذ وتختبر على اللاب"
+                      else "رجعنا لوضع التنفيذ العادي")
+            }
+        })
+        root.addView(HorizontalScrollView(this).apply {
+            isHorizontalScrollBarEnabled = false
+            addView(chips)
+        })
 
         messagesBox = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
-            setPadding(dp(12), dp(8), dp(12), dp(8))
+            setPadding(dp(14), dp(6), dp(14), dp(6))
         }
         scroll = ScrollView(this).apply { addView(messagesBox) }
         root.addView(scroll, LinearLayout.LayoutParams(-1, 0, 1f))
 
-        complexBox = CheckBox(this).apply {
-            text = "مشروع معقد (المنظومة على اللاب: تخطيط وتنفيذ واختبار ومراجعة)"
-            textSize = 13f
-            setTextColor(Color.rgb(200, 200, 215))
-            setPadding(dp(12), 0, dp(12), 0)
-        }
-        root.addView(complexBox)
-
+        // Composer pill: + | مراسلة | mic | send
         val composer = LinearLayout(this).apply {
             orientation = LinearLayout.HORIZONTAL
-            gravity = Gravity.BOTTOM
-            setPadding(dp(10), dp(4), dp(10), dp(10))
+            gravity = Gravity.CENTER_VERTICAL
+            background = rounded(DARK, 30)
+            setPadding(dp(8), dp(4), dp(8), dp(4))
+            layoutParams = LinearLayout.LayoutParams(-1, -2)
+                .apply { setMargins(dp(12), dp(4), dp(12), dp(6)) }
         }
+        composer.addView(circleButton("＋", 44) { quickActions() })
         input = EditText(this).apply {
-            hint = "اكتب رسالتك…"
-            textSize = 16f
+            hint = "مراسلة"
+            textSize = 17f
             setTextColor(Color.WHITE)
-            setHintTextColor(Color.rgb(130, 130, 145))
+            setHintTextColor(Color.rgb(180, 180, 190))
+            setBackgroundColor(Color.TRANSPARENT)
             inputType = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_FLAG_MULTI_LINE
             maxLines = 5
-            background = rounded(Color.rgb(38, 38, 50), 18)
-            setPadding(dp(14), dp(10), dp(14), dp(10))
+            setPadding(dp(6), dp(8), dp(6), dp(8))
         }
         composer.addView(input, LinearLayout.LayoutParams(0, -2, 1f))
+        composer.addView(circleButton("🎙", 44) { voiceInput() })
         sendButton = Button(this).apply {
-            text = "إرسال"
+            text = "➤"
+            textSize = 18f
+            setTextColor(Color.WHITE)
+            background = GradientDrawable().apply {
+                shape = GradientDrawable.OVAL
+                setColor(MUSTARD)
+            }
+            minWidth = 0; minimumWidth = 0; minHeight = 0; minimumHeight = 0
+            setPadding(0, 0, 0, 0)
+            layoutParams = LinearLayout.LayoutParams(dp(46), dp(46))
             setOnClickListener { send() }
         }
         composer.addView(sendButton)
         root.addView(composer)
-        return root
+
+        // Bottom navigation
+        val nav = LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER
+            setPadding(dp(8), dp(2), dp(8), dp(8))
+        }
+        listOf(
+            "💬" to null,
+            "📰" to "اعرض موجز اليوم: حالة اللاب والمنظومة وآخر مهام وذاكرة Peacock",
+            "💡" to "اقترح 3 أفكار عملية تزوّد دخل الطاووس للبرمجة من بوتات وخدمات، مرتبة بالأسرع تنفيذًا",
+            "✅" to "اعرض أهدافي ومهامي المحفوظة في ذاكرة Peacock على اللاب",
+            "🦚" to "اعرض حالة شبكة Peacock: اللاب والتليفون والبوتات المتصلة"
+        ).forEach { (icon, prompt) ->
+            nav.addView(Button(this).apply {
+                text = icon
+                textSize = 21f
+                setBackgroundColor(Color.TRANSPARENT)
+                minWidth = 0; minimumWidth = 0
+                layoutParams = LinearLayout.LayoutParams(0, -2, 1f)
+                setOnClickListener {
+                    if (prompt == null) scroll.post { scroll.fullScroll(View.FOCUS_DOWN) }
+                    else sendText(prompt)
+                }
+            })
+        }
+        root.addView(nav)
+        frame.addView(root)
+
+        // Drawer + scrim
+        scrim = View(this).apply {
+            setBackgroundColor(Color.argb(140, 0, 0, 0))
+            visibility = View.GONE
+            setOnClickListener { toggleDrawer(false) }
+        }
+        frame.addView(scrim, FrameLayout.LayoutParams(-1, -1))
+        drawer = buildDrawer()
+        drawer.visibility = View.GONE
+        frame.addView(drawer, FrameLayout.LayoutParams(
+            (resources.displayMetrics.widthPixels * 0.84).toInt(), -1, Gravity.END))
+        return frame
     }
 
-    private fun smallButton(label: String, onClick: () -> Unit): Button =
-        Button(this).apply {
-            text = label
-            textSize = 12f
-            setOnClickListener { onClick() }
+    private fun buildDrawer(): LinearLayout {
+        val panel = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            setBackgroundColor(BLACK)
+            setPadding(dp(20), dp(26), dp(20), dp(16))
         }
+        panel.addView(TextView(this).apply {
+            text = "Peacock Mythos 4.5"
+            textSize = 24f
+            setTextColor(Color.WHITE)
+            typeface = Typeface.DEFAULT_BOLD
+        })
+        panel.addView(TextView(this).apply {
+            text = "علامات التبويب"
+            textSize = 13f
+            setTextColor(Color.rgb(150, 150, 160))
+            setPadding(0, dp(18), 0, dp(2))
+        })
+        panel.addView(TextView(this).apply {
+            text = "يمكنك إعادة الترتيب من خلال الضغط المطوّل"
+            textSize = 15f
+            setTextColor(Color.rgb(220, 220, 228))
+            setPadding(0, 0, 0, dp(12))
+        })
+        fun item(icon: String, label: String, selected: Boolean = false,
+                 action: () -> Unit): View =
+            TextView(this).apply {
+                text = "$icon   $label"
+                textSize = 18f
+                setTextColor(Color.WHITE)
+                if (selected) background = rounded(DARK, 18)
+                setPadding(dp(16), dp(13), dp(16), dp(13))
+                setOnClickListener { toggleDrawer(false); action() }
+            }
+        panel.addView(item("💬", "دردشة أساسية", true) { })
+        panel.addView(item("📰", "الموجز") {
+            sendText("اعرض موجز اليوم: حالة اللاب والمنظومة وآخر مهام وذاكرة Peacock") })
+        panel.addView(item("💡", "الأفكار") {
+            sendText("اقترح 3 أفكار عملية تزوّد دخل الطاووس للبرمجة، مرتبة بالأسرع تنفيذًا") })
+        panel.addView(item("✅", "الأهداف") {
+            sendText("اعرض أهدافي ومهامي المحفوظة في ذاكرة Peacock على اللاب") })
+        panel.addView(item("🦚", "شبكة Peacock") {
+            sendText("اعرض حالة شبكة Peacock: اللاب والتليفون والبوتات المتصلة") })
+        panel.addView(TextView(this).apply {
+            text = "المزيد"
+            textSize = 13f
+            setTextColor(Color.rgb(150, 150, 160))
+            setPadding(0, dp(16), 0, dp(4))
+        })
+        panel.addView(item("🗂", "المكتبة") {
+            sendText("اعرض ملفات ومشاريع Peacock على اللاب") })
+        panel.addView(item("🔌", "الروابط") {
+            sendText("اعرض الروابط المتصلة: GitHub وGmail وفيسبوك وواتساب على اللاب وحالة كل واحد") })
+        panel.addView(item("➕", "إنشاء مساحة") {
+            ecoMode = true
+            toast("اكتب هدف المشروع وابعته، المنظومة هتبنيه على اللاب")
+            input.requestFocus()
+        })
+        panel.addView(TextView(this).apply {
+            text = "الدردشات الجانبية\nستظهر هنا إذا بدأت دردشة جانبية."
+            textSize = 14f
+            setTextColor(Color.rgb(170, 170, 180))
+            setPadding(0, dp(18), 0, dp(10))
+        })
+        panel.addView(View(this), LinearLayout.LayoutParams(-1, 0, 1f))
+        val bottom = LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER_VERTICAL
+        }
+        bottom.addView(circleButton("✏️", 54) { newChat() })
+        bottom.addView(Button(this).apply {
+            text = "🔍  بحث"
+            textSize = 16f
+            setTextColor(Color.WHITE)
+            background = rounded(DARK, 28)
+            layoutParams = LinearLayout.LayoutParams(0, dp(54), 1f)
+                .apply { setMargins(dp(8), 0, dp(8), 0) }
+            setOnClickListener {
+                toggleDrawer(false)
+                input.setText("ابحث في الويب عن: ")
+                input.setSelection(input.text.length)
+                input.requestFocus()
+            }
+        })
+        bottom.addView(circleButton("⚙️", 54) { toggleDrawer(false); serverDialog() })
+        panel.addView(bottom)
+        return panel
+    }
 
-    private fun rounded(color: Int, radiusDp: Int): GradientDrawable =
-        GradientDrawable().apply {
-            setColor(color)
-            cornerRadius = dp(radiusDp).toFloat()
+    private fun toggleDrawer(open: Boolean) {
+        drawer.visibility = if (open) View.VISIBLE else View.GONE
+        scrim.visibility = if (open) View.VISIBLE else View.GONE
+    }
+
+    private fun toast(msg: String) =
+        Toast.makeText(this, msg, Toast.LENGTH_SHORT).show()
+
+    private fun quickActions() {
+        val labels = arrayOf(
+            "🖥 حالة اللاب", "🐙 افحص GitHub", "📁 ملفات سطح المكتب",
+            "🔍 بحث في الويب", "🏗 مشروع معقد بالمنظومة", "⚙️ عنوان السيرفر")
+        AlertDialog.Builder(this)
+            .setTitle("تنفيذ من اللاب")
+            .setItems(labels) { _, which ->
+                when (which) {
+                    0 -> sendText("نفّذ على اللاب واعرض: التاريخ والوقت، اسم الجهاز، وحالة نموذج Peacock والذاكرة الحرة")
+                    1 -> sendText("افحص مستودعاتي على GitHub من اللاب واعرض آخر نشاط")
+                    2 -> sendText("اعرض ملفات سطح مكتب اللاب")
+                    3 -> { input.setText("ابحث في الويب عن: ")
+                           input.setSelection(input.text.length); input.requestFocus() }
+                    4 -> { ecoMode = true
+                           toast("اكتب هدف المشروع وابعته، المنظومة هتبنيه على اللاب")
+                           input.requestFocus() }
+                    5 -> serverDialog()
+                }
+            }.show()
+    }
+
+    private fun voiceInput() {
+        try {
+            val intent = Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH).apply {
+                putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL,
+                    RecognizerIntent.LANGUAGE_MODEL_FREE_FORM)
+                putExtra(RecognizerIntent.EXTRA_LANGUAGE, "ar-EG")
+                putExtra(RecognizerIntent.EXTRA_PROMPT, "اتكلم يا جلبي")
+            }
+            @Suppress("DEPRECATION")
+            startActivityForResult(intent, 42)
+        } catch (_: Exception) {
+            toast("التعرف الصوتي مش متاح على الجهاز ده")
         }
+    }
+
+    @Deprecated("Deprecated in Java")
+    override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
+        super.onActivityResult(requestCode, resultCode, data)
+        if (requestCode == 42 && resultCode == RESULT_OK) {
+            val said = data?.getStringArrayListExtra(RecognizerIntent.EXTRA_RESULTS)
+                ?.firstOrNull()
+            if (!said.isNullOrBlank()) {
+                input.setText(said)
+                input.setSelection(said.length)
+            }
+        }
+    }
 
     private fun addBubble(role: String, text: String): TextView {
         val mine = role == "user"
         val bubble = TextView(this).apply {
             this.text = text
-            textSize = 16f
+            textSize = 16.5f
             setTextColor(Color.WHITE)
             setTextIsSelectable(true)
-            background = rounded(
-                if (mine) Color.rgb(94, 64, 160) else Color.rgb(42, 42, 56), 16
-            )
-            setPadding(dp(12), dp(9), dp(12), dp(9))
+            background = rounded(if (mine) MUSTARD else DARK, 26)
+            setPadding(dp(16), dp(12), dp(16), dp(12))
+            maxWidth = (resources.displayMetrics.widthPixels * 0.84).toInt()
         }
         val row = LinearLayout(this).apply {
             orientation = LinearLayout.HORIZONTAL
             gravity = if (mine) Gravity.START else Gravity.END
-            setPadding(0, dp(3), 0, dp(3))
-            addView(bubble, LinearLayout.LayoutParams(-2, -2).apply {
-                width = (resources.displayMetrics.widthPixels * 0.82).toInt()
-            })
+            setPadding(0, dp(4), 0, dp(4))
+            addView(bubble)
         }
         messagesBox.addView(row)
         scroll.post { scroll.fullScroll(View.FOCUS_DOWN) }
         return bubble
+    }
+
+    /** Tool execution steps card, gold-edged, under the reply. */
+    private fun addStepsCard(steps: JSONArray?) {
+        if (steps == null || steps.length() == 0) return
+        val card = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            background = rounded(Color.rgb(20, 18, 10), 20, Color.rgb(120, 96, 24))
+            setPadding(dp(14), dp(10), dp(14), dp(10))
+            layoutParams = LinearLayout.LayoutParams(-1, -2)
+                .apply { setMargins(0, dp(4), 0, dp(6)) }
+        }
+        card.addView(TextView(this).apply {
+            text = "⚙️ خطوات التنفيذ على اللاب"
+            textSize = 14f
+            setTextColor(GOLD_LIGHT)
+            typeface = Typeface.DEFAULT_BOLD
+        })
+        for (i in 0 until steps.length()) {
+            val s = steps.optJSONObject(i) ?: continue
+            val mark = when (s.optString("status")) {
+                "done" -> "✅"; "error" -> "❌"; else -> "⏳"
+            }
+            card.addView(TextView(this).apply {
+                text = "$mark ${s.optString("summary")}"
+                textSize = 14f
+                setTextColor(Color.rgb(235, 230, 215))
+                setPadding(0, dp(5), 0, 0)
+            })
+            val out = s.optString("output").trim()
+            if (out.isNotEmpty()) card.addView(TextView(this).apply {
+                text = out.take(700)
+                textSize = 12f
+                setTextColor(Color.rgb(170, 165, 150))
+                setTextIsSelectable(true)
+                setPadding(dp(8), dp(2), dp(8), dp(4))
+            })
+        }
+        messagesBox.addView(card)
+        scroll.post { scroll.fullScroll(View.FOCUS_DOWN) }
+    }
+
+    /** Approval card: sensitive action runs only after explicit tap. */
+    private fun addApprovalCard(approval: JSONObject, why: String) {
+        val card = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            background = rounded(Color.rgb(34, 24, 6), 22, GOLD)
+            setPadding(dp(16), dp(13), dp(16), dp(13))
+            layoutParams = LinearLayout.LayoutParams(-1, -2)
+                .apply { setMargins(0, dp(5), 0, dp(7)) }
+        }
+        card.addView(TextView(this).apply {
+            text = "⚠️ محتاج موافقتك قبل التنفيذ"
+            textSize = 16f
+            setTextColor(GOLD_LIGHT)
+            typeface = Typeface.DEFAULT_BOLD
+        })
+        card.addView(TextView(this).apply {
+            text = approval.optString("summary") +
+                if (why.isNotBlank()) "\n$why" else ""
+            textSize = 15f
+            setTextColor(Color.WHITE)
+            setPadding(0, dp(6), 0, dp(10))
+        })
+        val row = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
+        val approveBtn = Button(this).apply {
+            text = "✅ وافق ونفّذ"
+            setTextColor(Color.WHITE)
+            background = rounded(MUSTARD, 20)
+            layoutParams = LinearLayout.LayoutParams(0, -2, 1f)
+                .apply { setMargins(dp(4), 0, dp(4), 0) }
+        }
+        val rejectBtn = Button(this).apply {
+            text = "⛔ ارفض"
+            setTextColor(Color.WHITE)
+            background = rounded(Color.rgb(70, 70, 78), 20)
+            layoutParams = LinearLayout.LayoutParams(0, -2, 1f)
+                .apply { setMargins(dp(4), 0, dp(4), 0) }
+        }
+        approveBtn.setOnClickListener {
+            approveBtn.isEnabled = false; rejectBtn.isEnabled = false
+            decideApproval(approval.optString("id"), true)
+        }
+        rejectBtn.setOnClickListener {
+            approveBtn.isEnabled = false; rejectBtn.isEnabled = false
+            decideApproval(approval.optString("id"), false)
+        }
+        row.addView(approveBtn); row.addView(rejectBtn)
+        card.addView(row)
+        messagesBox.addView(card)
+        scroll.post { scroll.fullScroll(View.FOCUS_DOWN) }
     }
 
     // ---------- history (small, local, window only) ----------
@@ -192,15 +576,12 @@ class MainActivity : Activity() {
                 val o = arr.getJSONObject(i)
                 history.add(o.getString("role") to o.getString("text"))
             }
-        } catch (_: Exception) {
-            history.clear()
-        }
+        } catch (_: Exception) { history.clear() }
     }
 
     private fun saveHistory() {
-        val trimmed = history.takeLast(60)
         val arr = JSONArray()
-        trimmed.forEach { (role, text) ->
+        history.takeLast(60).forEach { (role, text) ->
             arr.put(JSONObject().put("role", role).put("text", text.take(6000)))
         }
         prefs.edit().putString(KEY_HISTORY, arr.toString()).apply()
@@ -208,13 +589,10 @@ class MainActivity : Activity() {
 
     private fun newChat() {
         if (busy) return
-        history.clear()
-        saveHistory()
+        history.clear(); saveHistory()
         messagesBox.removeAllViews()
-        addBubble("assistant", "محادثة جديدة يا جلبي 🦚 اكتب طلبك.")
+        addBubble("assistant", "محادثة جديدة يا جلبي 🦚 اكتب طلبك وهنفّذ من اللاب.")
     }
-
-    // ---------- settings: the server address, nothing else ----------
 
     private fun serverDialog() {
         val field = EditText(this).apply {
@@ -225,10 +603,11 @@ class MainActivity : Activity() {
         }
         AlertDialog.Builder(this)
             .setTitle("عنوان سيرفر اللاب")
-            .setMessage("ده الإعداد الوحيد في التطبيق. النموذج والشخصية والذاكرة والأدوات كلها على اللاب.")
+            .setMessage("ده الإعداد الوحيد في التطبيق. النموذج والشخصية والذاكرة والأدوات والتنفيذ كلها على اللاب.")
             .setView(field)
             .setPositiveButton("حفظ") { _, _ ->
-                prefs.edit().putString(KEY_SERVER, normalizeServer(field.text.toString())).apply()
+                prefs.edit().putString(KEY_SERVER,
+                    normalizeServer(field.text.toString())).apply()
                 checkHealth()
             }
             .setNeutralButton("فحص تحديث") { _, _ -> checkUpdate(silent = false) }
@@ -236,25 +615,22 @@ class MainActivity : Activity() {
             .show()
     }
 
-    // ---------- network: everything runs on the laptop ----------
+    // ---------- network: agent + tools live on the laptop ----------
 
     private fun checkHealth() {
         io.execute {
             val text = try {
-                val body = httpGet("$server/health", 8_000)
-                val o = JSONObject(body)
-                val model = o.optString("display_model", "Peacock Mythos 4.5")
+                val o = JSONObject(httpGet("$server/health", 8_000))
                 val loaded = o.optBoolean("gemma_loaded", false)
-                val queue = o.optJSONObject("queue")
-                val running = queue?.optBoolean("running", false) == true
+                val running = o.optJSONObject("queue")?.optBoolean("running", false) == true
                 when {
                     !o.optBoolean("ok", false) -> "⚠️ اللاب رد بس فيه مشكلة"
-                    !loaded -> "🟡 $model — النموذج بيحمّل على اللاب"
-                    running -> "🟢 $model — شغال وبيرد على طلب دلوقتي"
-                    else -> "🟢 $model — متصل باللاب وجاهز"
+                    !loaded -> "النموذج بيحمّل على اللاب…"
+                    running -> "شغال على اللاب وبيرد دلوقتي"
+                    else -> "متصل باللاب وجاهز للتنفيذ"
                 }
-            } catch (e: Exception) {
-                "🔴 مش واصل للاب — اتأكد إن Tailscale شغال واللاب مفتوح"
+            } catch (_: Exception) {
+                "مش واصل للاب — شغّل Tailscale"
             }
             runOnUiThread { statusView.text = text }
         }
@@ -262,14 +638,19 @@ class MainActivity : Activity() {
 
     private fun send() {
         val text = input.text.toString().trim()
-        if (text.isEmpty() || busy) return
+        if (text.isEmpty()) return
         input.setText("")
+        sendText(text)
+    }
+
+    private fun sendText(text: String) {
+        if (busy) { toast("استنى الرد الحالي يخلص يا جلبي"); return }
         busy = true
         sendButton.isEnabled = false
         history.add("user" to text)
         addBubble("user", text)
         saveHistory()
-        if (complexBox.isChecked) runEcosystem(text) else runChat()
+        if (ecoMode) { ecoMode = false; runEcosystem(text) } else runAgent()
     }
 
     private fun finishBusy(reply: String) {
@@ -284,54 +665,64 @@ class MainActivity : Activity() {
         }
     }
 
-    /** Streaming chat against the laptop bridge; no system prompt or
-     *  tools are added here — the backend owns all of that. */
-    private fun runChat() {
-        val bubble = addBubble("assistant", "بيفكر…")
+    /** Agent chat: laptop model decides tools, executes there,
+     *  sensitive actions come back as an approval card. */
+    private fun runAgent() {
+        val bubble = addBubble("assistant", "بيفكر وبينفّذ على اللاب…")
         io.execute {
-            val reply = StringBuilder()
+            var reply = ""
             try {
                 val messages = JSONArray()
-                history.takeLast(24).forEach { (role, text) ->
+                history.takeLast(16).forEach { (role, text) ->
                     messages.put(JSONObject().put("role", role).put("content", text))
                 }
-                val payload = JSONObject()
-                    .put("model", "peacock-mythos-4.4")
-                    .put("messages", messages)
-                    .put("stream", true)
-                val conn = open("$server/v1/chat/completions", 1_800_000)
-                conn.outputStream.use { it.write(payload.toString().toByteArray(Charsets.UTF_8)) }
-                if (conn.responseCode !in 200..299) {
-                    throw RuntimeException("HTTP ${conn.responseCode}")
-                }
-                BufferedReader(InputStreamReader(conn.inputStream, Charsets.UTF_8)).use { reader ->
-                    while (true) {
-                        val line = reader.readLine() ?: break
-                        val delta = parseSseDelta(line) ?: continue
-                        reply.append(delta)
-                        val snapshot = reply.toString()
-                        runOnUiThread {
-                            bubble.text = snapshot
-                            scroll.post { scroll.fullScroll(View.FOCUS_DOWN) }
-                        }
-                    }
-                }
-                if (reply.isBlank()) reply.append("اللاب رد برد فاضي، جرّب تاني.")
-            } catch (e: Exception) {
-                if (reply.isBlank()) {
-                    reply.append("مش قادر أوصل للنموذج على اللاب دلوقتي. اتأكد إن اللاب مفتوح وTailscale شغال، وجرّب تاني.")
-                }
+                val body = httpPost("$server/agent/chat",
+                    JSONObject().put("messages", messages).toString(), 1_800_000)
+                reply = renderAgentResult(JSONObject(body), bubble)
+            } catch (_: Exception) {
+                reply = "مش قادر أوصل لوكيل اللاب دلوقتي. اتأكد إن اللاب مفتوح وTailscale شغال، وجرّب تاني."
+                runOnUiThread { bubble.text = reply }
             }
-            val finalText = reply.toString()
-            runOnUiThread { bubble.text = finalText }
-            finishBusy(finalText)
+            finishBusy(reply)
         }
     }
 
-    /** Complex project mode: the ecosystem on the laptop plans,
-     *  executes, tests and reviews; the phone only shows progress. */
+    private fun decideApproval(id: String, approved: Boolean) {
+        if (busy) return
+        busy = true
+        sendButton.isEnabled = false
+        val bubble = addBubble("assistant",
+            if (approved) "تمام، بنفّذ على اللاب…" else "تمام، بوقف التنفيذ…")
+        io.execute {
+            var reply = ""
+            try {
+                val body = httpPost("$server/agent/approve",
+                    JSONObject().put("id", id).put("approved", approved).toString(),
+                    1_800_000)
+                reply = renderAgentResult(JSONObject(body), bubble)
+            } catch (_: Exception) {
+                reply = "مش قادر أوصل للاب عشان أكمل القرار. جرّب تاني."
+                runOnUiThread { bubble.text = reply }
+            }
+            finishBusy(reply)
+        }
+    }
+
+    private fun renderAgentResult(o: JSONObject, bubble: TextView): String {
+        val reply = o.optString("reply").ifBlank { "اللاب رد من غير نص." }
+        val steps = o.optJSONArray("steps")
+        val approval = o.optJSONObject("approval")
+        runOnUiThread {
+            bubble.text = reply
+            addStepsCard(steps)
+            if (approval != null) addApprovalCard(approval, approval.optString("why"))
+        }
+        return reply
+    }
+
+    /** Complex project: ecosystem on the laptop plans/executes/tests. */
     private fun runEcosystem(goal: String) {
-        val bubble = addBubble("assistant", "المنظومة بدأت على اللاب…")
+        val bubble = addBubble("assistant", "المنظومة بدأت على اللاب: تخطيط وتنفيذ واختبار ومراجعة…")
         io.execute {
             var finalText = ""
             try {
@@ -351,20 +742,15 @@ class MainActivity : Activity() {
                                     if (progress.isNotBlank() && progress != "{}")
                                         "\nالتقدم: $progress" else ""
                             }
-                        } catch (_: InterruptedException) {
-                            return@Thread
-                        } catch (_: Exception) {
-                            // keep polling; the run call itself decides the result
-                        }
+                        } catch (_: InterruptedException) { return@Thread }
+                        catch (_: Exception) { }
                     }
                 }
                 poller.isDaemon = true
                 poller.start()
                 try {
-                    val payload = JSONObject()
-                        .put("goal", goal)
-                        .put("force_complex", true)
-                        .put("max_slices", 6)
+                    val payload = JSONObject().put("goal", goal)
+                        .put("force_complex", true).put("max_slices", 6)
                     val body = httpPost("$server/eco/run", payload.toString(), 7_200_000)
                     val task = JSONObject(body).optJSONObject("task")
                     val summary = task?.optString("summary")?.trim().orEmpty()
@@ -374,10 +760,8 @@ class MainActivity : Activity() {
                         status == "done" -> "المنظومة خلّصت من غير ملخص."
                         else -> "المنظومة وقفت بحالة: $status — تقدر تكملها من اللاب."
                     }
-                } finally {
-                    poller.interrupt()
-                }
-            } catch (e: Exception) {
+                } finally { poller.interrupt() }
+            } catch (_: Exception) {
                 finalText = "مش قادر أوصل لمنظومة اللاب دلوقتي. اتأكد إن اللاب مفتوح وTailscale شغال."
             }
             runOnUiThread { bubble.text = finalText }
@@ -385,15 +769,14 @@ class MainActivity : Activity() {
         }
     }
 
-    // ---------- updates: same GitHub Releases path as before ----------
+    // ---------- updates: same GitHub Releases path ----------
 
     private fun checkUpdate(silent: Boolean) {
         io.execute {
             try {
                 val body = httpGet(
                     "https://api.github.com/repos/otc5552/Peacock-Mythos-App/releases?per_page=10",
-                    10_000
-                )
+                    10_000)
                 val releases = JSONArray(body)
                 var bestTag: String? = null
                 var bestCode = -1
@@ -407,13 +790,13 @@ class MainActivity : Activity() {
                     for (j in 0 until assets.length()) {
                         val asset = assets.getJSONObject(j)
                         if (asset.optString("name") == "app-debug.apk") {
-                            bestTag = tag
-                            bestCode = code
+                            bestTag = tag; bestCode = code
                             bestUrl = asset.optString("browser_download_url")
                         }
                     }
                 }
-                val current = packageManager.getPackageInfo(packageName, 0).longVersionCode.toInt()
+                val current = packageManager.getPackageInfo(packageName, 0)
+                    .longVersionCode.toInt()
                 if (bestTag != null && bestCode > current && bestUrl != null) {
                     val url = bestUrl
                     runOnUiThread {
@@ -427,14 +810,10 @@ class MainActivity : Activity() {
                             .show()
                     }
                 } else if (!silent) {
-                    runOnUiThread {
-                        Toast.makeText(this, "انت على أحدث إصدار", Toast.LENGTH_SHORT).show()
-                    }
+                    runOnUiThread { toast("انت على أحدث إصدار") }
                 }
             } catch (_: Exception) {
-                if (!silent) runOnUiThread {
-                    Toast.makeText(this, "مش قادر أفحص التحديثات دلوقتي", Toast.LENGTH_SHORT).show()
-                }
+                if (!silent) runOnUiThread { toast("مش قادر أفحص التحديثات دلوقتي") }
             }
         }
     }
@@ -456,7 +835,8 @@ class MainActivity : Activity() {
             connectTimeout = 8_000
             readTimeout = timeoutMs
         }
-        if (conn.responseCode !in 200..299) throw RuntimeException("HTTP ${conn.responseCode}")
+        if (conn.responseCode !in 200..299)
+            throw RuntimeException("HTTP ${conn.responseCode}")
         return conn.inputStream.bufferedReader(Charsets.UTF_8).use { it.readText() }
     }
 
@@ -465,7 +845,8 @@ class MainActivity : Activity() {
         conn.outputStream.use { it.write(json.toByteArray(Charsets.UTF_8)) }
         val stream = if (conn.responseCode in 200..299) conn.inputStream else conn.errorStream
         val body = stream?.bufferedReader(Charsets.UTF_8)?.use { it.readText() } ?: ""
-        if (conn.responseCode !in 200..299) throw RuntimeException("HTTP ${conn.responseCode}: $body")
+        if (conn.responseCode !in 200..299)
+            throw RuntimeException("HTTP ${conn.responseCode}: $body")
         return body
     }
 
@@ -473,6 +854,11 @@ class MainActivity : Activity() {
         private const val KEY_SERVER = "server"
         private const val KEY_HISTORY = "history"
         const val DEFAULT_SERVER = "http://100.111.86.87:8080"
+        private val BLACK = Color.rgb(5, 5, 5)
+        private val DARK = Color.rgb(38, 38, 38)
+        private val MUSTARD = Color.rgb(176, 132, 10)
+        private val GOLD = Color.rgb(212, 160, 32)
+        private val GOLD_LIGHT = Color.rgb(240, 200, 90)
 
         fun normalizeServer(raw: String): String {
             var s = raw.trim().trimEnd('/')
@@ -482,7 +868,7 @@ class MainActivity : Activity() {
             return s
         }
 
-        /** One SSE line from /v1/chat/completions to its text delta. */
+        /** Kept for the existing unit tests. */
         fun parseSseDelta(line: String): String? {
             val trimmed = line.trim()
             if (!trimmed.startsWith("data:")) return null
@@ -493,18 +879,13 @@ class MainActivity : Activity() {
                 if (choices.length() == 0) return null
                 val choice = choices.getJSONObject(0)
                 val delta = choice.optJSONObject("delta")
-                // optString returns the literal "null" for a JSON null
-                // (the role-only first chunk), so check isNull first.
                 fun textOf(obj: JSONObject?): String? =
                     if (obj == null || obj.isNull("content")) null
                     else obj.optString("content").takeIf { it.isNotEmpty() }
                 textOf(delta) ?: textOf(choice.optJSONObject("message"))
-            } catch (_: Exception) {
-                null
-            }
+            } catch (_: Exception) { null }
         }
 
-        /** v1.0.<run> tags to the CI version code 1000 + run. */
         fun versionCodeOf(tag: String): Int? {
             val parts = tag.removePrefix("v").split(".")
             if (parts.size != 3 || parts[0] != "1" || parts[1] != "0") return null
