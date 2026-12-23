@@ -148,19 +148,9 @@ jobs:
         if: env.RUN == 'true'
         run: uv run mypy
 
-      # TEMPORARY, restored before the merge: the Actions log needs a signed-in session,
-      # so the failure lines come back as annotations, which the API returns without one.
       - name: Tests (no live LLM calls)
         if: env.RUN == 'true'
-        shell: bash
-        run: |
-          set +e
-          uv run python -m pytest -q -m "not live" 2>&1 | tee /tmp/tests.txt
-          code=${PIPESTATUS[0]}
-          grep -E "^FAILED|^ERROR" /tmp/tests.txt | head -25 | while IFS= read -r line; do
-            echo "::error title=pytest::$(printf '%s' "$line" | sed -e 's/%/%25/g' -e 's/\r/%0D/g')"
-          done
-          exit $code
+        run: uv run python -m pytest -q -m "not live"
 
       - name: Package builds and installs
         if: env.RUN == 'true' && (matrix.os == 'ubuntu-latest' && matrix.python-version == '3.12')
