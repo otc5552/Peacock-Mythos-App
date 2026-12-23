@@ -169,35 +169,8 @@ fun SettingsScreen(
         ) {
             Spacer(Modifier.height(8.dp))
 
-            // -- The model (Muse: the plan card) --
+            // -- The account and the usage (Peacock Mythos: no model to show or change) --
             io.github.peacockmythos.ui.muse.MuseCard {
-                Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .clickable(onClick = onModelsClick) // Peacock Mythos: the Models page, not the model groups
-                        .padding(horizontal = 16.dp, vertical = 14.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                ) {
-                    Column(Modifier.weight(1f)) {
-                        Text(
-                            text = stringResource(R.string.nm_models_title),
-                            style = MaterialTheme.typography.titleMedium,
-                            color = MaterialTheme.colorScheme.onSurface,
-                        )
-                        Text(
-                            text = if (defaultGroup == null) stringResource(R.string.nm_settings_no_model_sub)
-                                else modelLine.ifEmpty { stringResource(R.string.nm_settings_no_model) },
-                            style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            modifier = Modifier.padding(top = 2.dp),
-                        )
-                    }
-                    Text(
-                        text = stringResource(R.string.nm_settings_change_model),
-                        style = MaterialTheme.typography.labelLarge,
-                        color = io.github.peacockmythos.ui.home.MuseTones.action,
-                    )
-                }
                 io.github.peacockmythos.ui.muse.MuseRowDivider(inset = 16.dp)
                 // Peacock Mythos: the relay account — signed in shows what is left of the allowance.
                 val cloudAccount = io.github.peacockmythos.cloud.NanoMuseCloud.account(context)
@@ -216,12 +189,8 @@ fun SettingsScreen(
                     onClick = onCloudClick,
                 )
                 io.github.peacockmythos.ui.muse.MuseRowDivider()
-                io.github.peacockmythos.ui.muse.MuseRow(
-                    title = stringResource(R.string.settings_manage_providers),
-                    icon = Icons.Outlined.Lock,
-                    onClick = onProvidersClick,
-                )
-                io.github.peacockmythos.ui.muse.MuseRowDivider()
+                // Peacock Mythos: there is no provider to manage. The app has one
+                // connection, the laptop, and pairing it is the only setup there is.
                 // Peacock Mythos: the image and video models moved into the Models card above (0.1.41).
                 io.github.peacockmythos.ui.muse.MuseRow(
                     title = stringResource(R.string.settings_token_usage),
