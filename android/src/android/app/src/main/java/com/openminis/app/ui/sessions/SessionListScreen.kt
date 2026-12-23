@@ -3068,7 +3068,7 @@ private fun OnboardingLanding(onStartConversation: () -> Unit) {
                 isDone = false,
                 isLocked = false,
                 onClick = onStartConversation,
-            ),
+            )
         }
     }
 }
