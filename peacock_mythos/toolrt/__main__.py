@@ -66,10 +66,39 @@ def main(argv: list[str] | None = None) -> int:
         return 0
 
     if args.command == "serve":
-        Supervisor(config).run_forever()
-        return 0
+        return _serve(config)
 
     return _check(config, path, offline=args.offline)
+
+
+def _serve(config: ToolRuntimeConfig) -> int:
+    """The service: the model server, its supervisor, and the same-WiFi endpoint."""
+    import threading
+
+    from peacock_mythos.toolrt import lan, service
+
+    stop = threading.Event()
+    if config.lan_enabled:
+        token = config.lan_token or config.runtime_token
+        if token:
+            server = lan.LanServer(service.handler(config), token, port=config.lan_port)
+            port = server.start()
+            beacon = lan.LanBeacon(
+                lan.LanPeer(name=config.lan_name or config.model_name, host="0.0.0.0", port=port),
+                port=config.lan_discovery_port,
+            )
+            beacon.start()
+            print(f"the LAN endpoint is on port {port}")
+        else:
+            print(
+                "lan_token and runtime_token are empty, so the LAN endpoint stays off: "
+                "an open port on a shared WiFi is not a fallback"
+            )
+    try:
+        Supervisor(config).run_forever(stop)
+    finally:
+        stop.set()
+    return 0
 
 
 def _check(config: ToolRuntimeConfig, path: Path, *, offline: bool) -> int:

@@ -96,6 +96,61 @@ Because the phone reaches the computer through the relay over Tailscale, the lap
 being locked does not stop any of it: the service runs outside the login session, and
 the hub socket reconnects when the machine comes back.
 
+## The tools it ships
+
+| Tool | What it does | Permission |
+| --- | --- | --- |
+| `web_fetch` | Reads one public page as text, with the app's SSRF guard | read |
+| `web_search` | Finds pages when you have no address | read |
+| `project_search` | Searches his own project folders on this machine, offline | read |
+| `browser_read` | Opens a page in the app's own browser, for pages that need JavaScript | read |
+| `browser_act` | Clicks, types, presses | approval, every time |
+| `github_search`, `github_file` | Reads code and files | read |
+| `github_issue` | Opens an issue | approval, every time |
+| `gmail_search`, `gmail_read` | Reads mail, with one-time codes and reset links removed | read |
+| `gmail_send` | Sends as him | approval, every time |
+| `khamsat_search` | Reads listings | read |
+| `khamsat_bid` | Prepares a bid on a paid job | approval, every time |
+
+Every tool has a policy in `peacock_mythos/toolrt/permissions.py`. `deny_tools` always
+wins, an empty `allow_tools` means the whole catalogue, a non-empty one is an allowlist,
+and `approve_tools` adds tools that must ask even if the policy does not. A refusal is
+written as final ("do not try it again"), because a small model retries a refusal that
+sounds temporary.
+
+Credentials are `{{vault:NAME}}` placeholders in `toolrt.json`, resolved when the tool
+runs. They never enter the prompt, the log or the trace. A tool whose credential is
+missing answers with what is missing instead of failing silently.
+
+## The knowledge pack
+
+`peacock_mythos/toolrt/knowledge/` holds one page per tool: when to use it, the exact
+inputs, what is allowed and refused, how it fails and how to recover, and two or three
+worked examples. Before the model chooses a tool, the runtime retrieves the few
+sections that match the request (BM25 over the pages, Arabic included) and puts them in
+the prompt, so the model reads the exact argument names for the tools that fit instead
+of the whole catalogue.
+
+Editing a page is enough to change how the model uses that tool. The index is rebuilt
+from the files, needs no model and no network, and can be saved with
+`KnowledgeIndex.save()` for a faster start.
+
+## Offline: the same WiFi
+
+Tailscale reaches the computer from anywhere, but it needs the internet. When the
+uplink is down and the phone is on the same network, the computer announces itself:
+
+- a UDP beacon on port 8790 every few seconds, carrying the service name, the
+  computer's name and the port it answers on;
+- a turn endpoint on port 8791 (`POST /turn`) that takes the request and returns the
+  answer with the tool calls it made.
+
+The endpoint refuses every request without its token (`lan_token`, or `runtime_token`
+if that is the one set), so it is never an open port on a shared network. On the phone,
+`LanLink` listens for the beacon and sends the turn directly when the relay call fails;
+the relay's own error is kept if the local path fails too, because it says more about
+why.
+
 ## The name and the licence
 
 `model_name` is what the app shows: `Mythos Peacock 4.5`. The model underneath is

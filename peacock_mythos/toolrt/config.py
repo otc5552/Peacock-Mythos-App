@@ -65,15 +65,45 @@ class ToolRuntimeConfig(BaseModel):
     deny_tools: list[str] = Field(
         default_factory=lambda: ["shell", "computer_task", "phone_task", "delegate"]
     )
+    #: a non-empty list is an allowlist: only these tools exist for the model
+    allow_tools: list[str] = Field(default_factory=list)
+    #: tools that always ask first, on top of the ones the policy already asks about
+    approve_tools: list[str] = Field(default_factory=list)
 
     # the runtime's own endpoint (the app and the phone talk to this, not the server)
     runtime_host: str = "127.0.0.1"
     runtime_port: int = 8787
     runtime_token: str = ""
 
+    # the same-WiFi path, for when the internet is off and Tailscale cannot help
+    lan_enabled: bool = True
+    lan_port: int = 8791
+    lan_discovery_port: int = 8790
+    lan_token: str = ""
+    lan_name: str = ""
+
     # where the trace goes; one JSONL file per day
     log_dir: str = "logs/toolrt"
     log_prompts: bool = False
+
+    # the knowledge pack: one page per tool, retrieved before the model chooses
+    knowledge: bool = True
+    knowledge_dir: str = ""  # empty: the pack that ships with the package
+    knowledge_k: int = 4
+    knowledge_budget: int = 1800
+    #: project folders the local file search may read; empty means it is switched off
+    project_roots: list[str] = Field(default_factory=list)
+    project_max_files: int = 4000
+
+    # credentials: a {{vault:NAME}} placeholder is resolved at call time and never
+    # reaches the model's context. An empty value means that tool says what is missing.
+    github_token: str = "{{vault:GitHub token}}"
+    gmail_user: str = ""
+    gmail_app_password: str = "{{vault:Email IMAP app password}}"
+    gmail_imap_host: str = "imap.gmail.com"
+    gmail_smtp_host: str = "smtp.gmail.com"
+    khamsat_base_url: str = "https://khamsat.com"
+    khamsat_user_agent: str = "PeacockMythos/1.0 (+https://github.com/nano-muse/nanoMuse)"
 
     # how it comes back after a reboot
     autostart: Autostart = "service"

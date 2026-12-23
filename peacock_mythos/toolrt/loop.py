@@ -97,12 +97,41 @@ class ToolRuntime:
             examples=catalogue.examples(self.config.few_shot_per_tool),
             example_limit=self.config.few_shot_per_tool,
         )
+        knowledge = self._knowledge(messages)
+        if knowledge:
+            system = f"{system}\n\n{knowledge}"
         conversation = _with_system(messages, system)
 
         name = await self._choose(conversation, catalogue, emit=emit)
         if not name:
             return None
         return await self._arguments(conversation, name, catalogue, emit=emit)
+
+    def _knowledge(self, messages: list[dict[str, Any]]) -> str:
+        """The pack pages for this request: what the tool is and how it is called.
+
+        Retrieval happens here, before the choice, so the model reads the exact argument
+        names for the tools that fit the request instead of the whole catalogue.
+        """
+        if not self.config.knowledge:
+            return ""
+        if getattr(self, "_index", None) is None:
+            from peacock_mythos.toolrt.index import KnowledgeIndex
+
+            directory = (
+                Path(self.config.knowledge_dir).expanduser() if self.config.knowledge_dir else None
+            )
+            self._index = KnowledgeIndex.from_directory(directory)
+        query = ""
+        for message in reversed(messages):
+            if message.get("role") == "user":
+                query = str(message.get("content") or "")
+                break
+        if not query.strip():
+            return ""
+        return self._index.context(
+            query, k=self.config.knowledge_k, budget=self.config.knowledge_budget
+        )
 
     async def _choose(
         self, messages: list[dict[str, Any]], registry: ToolRegistry, *, emit: Emit | None
