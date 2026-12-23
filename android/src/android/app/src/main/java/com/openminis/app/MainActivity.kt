@@ -53,7 +53,7 @@ class MainActivity : Activity() {
     private lateinit var messagesBox: LinearLayout
     private lateinit var input: EditText
     private lateinit var sendButton: Button
-    private lateinit var drawer: LinearLayout
+    private lateinit var drawer: View
     private lateinit var scrim: View
     private val io = Executors.newSingleThreadExecutor()
     private val history = mutableListOf<Pair<String, String>>()
@@ -317,7 +317,7 @@ class MainActivity : Activity() {
         return frame
     }
 
-    private fun buildDrawer(): LinearLayout {
+    private fun buildDrawer(): View {
         val panel = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             setBackgroundColor(BLACK)
@@ -394,7 +394,7 @@ class MainActivity : Activity() {
         })
         bottom.addView(circleButton("⚙️", 54) { toggleDrawer(false); toggleSettings(true) })
         panel.addView(bottom)
-        return panel
+        return ScrollView(this).apply { setBackgroundColor(BLACK); addView(panel) }
     }
 
     private fun toggleDrawer(open: Boolean) {
