@@ -127,3 +127,20 @@ incl. 4 regression tests + live restart test):
    (gmail/list_messages, calendar/list_events, drive/list_files).
 6. Re-place any environment tokens (GitHub/GitLab/messaging) in the
    laptop environment only. Never paste secrets into chat/GitHub.
+
+## 24/7 laptop connection + emulator (2026-12-24)
+- sshd and Tailscale services: Automatic + Running.
+- Power: sleep/hibernate timeouts 0 (Never) on AC and DC; lid close
+  does nothing. LaptopBridge/Mythos stack scheduled tasks enabled
+  with restart-on-failure.
+- Android emulator AVD `HessaTest` lives at `D:\Android\AVD`;
+  SDK root is `D:\Android\Sdk`. User env vars ANDROID_AVD_HOME,
+  ANDROID_SDK_ROOT, ANDROID_HOME point there (emulator fails with
+  "Cannot find AVD system path" otherwise).
+- Emulator app testing: `adb reverse tcp:8080 tcp:8080` and set the
+  app server pref to `http://127.0.0.1:8080` inside the emulator
+  only (bridge accepts localhost/Tailscale sources only).
+- v1.0.197: drawer is scrollable (Integrations/Settings reachable
+  on small screens); verified on emulator with chat reply, tasks,
+  integrations (Gmail/Calendar ready), settings persistence, and
+  level-D two-step approval card.
