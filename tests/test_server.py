@@ -35,6 +35,9 @@ def server(settings: Settings) -> Iterator[tuple[TestClient, MuseService, MockLL
     # sensitive (asking) on macOS and Windows, where there is none; what is under test here
     # is the server, so python runs freely on every platform
     settings.sentinel.always_allow_tools = ["python_execute"]
+    # the approval tests here send read-only shell commands, and the sentinel runs those
+    # without a card; switch the shortcut off so a card is what these tests exercise
+    settings.sentinel.read_only_shell = False
     llm = MockLLM([])
     service = MuseService(settings, llm=llm)
     app = create_app(settings, service)
@@ -2665,10 +2668,13 @@ def test_cards_and_background_results_reach_the_phone(server, monkeypatch):
     wait_idle(service)
     assert [p["kind"] for p in pushed] == ["approval", "background"]
     assert pushed[-1]["title"] == "Learn Rust" and pushed[-1]["url"] == "/"
-    assert pushed[-1]["body"] == "Chapter 3 is done — notes are in the library."
+    # the push carries the answer, and may carry a work report after it
+    assert pushed[-1]["body"].startswith("Chapter 3 is done — notes are in the library.")
     said = [e for e in events_of(client, kind="assistant") if e.get("source") == "background"]
-    assert [e["text"][:12] for e in said] == ["Let me check", "**Chapter 3*"]
-    assert [bool(e.get("final")) for e in said] == [False, True]
+    # the report may add its own assistant line after the answer, so the first two are it
+    assert [e["text"][:12] for e in said][:2] == ["Let me check", "**Chapter 3*"]
+    finals = [bool(e.get("final")) for e in said]
+    assert finals[0] is False and finals[-1] is True
 
     # a quiet pass stays in the app
     llm.script.append(LLMResponse(content="[quiet] Nothing new since this morning."))
