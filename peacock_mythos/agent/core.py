@@ -107,6 +107,11 @@ class MuseAgent:
         self.tools = tools
         self.sentinel = sentinel
         self.ui = ui
+        # The tool runtime says what the model is doing (choosing, filling, retrying) and
+        # the UI passes it on: the status line here, and a status card on the phone.
+        runtime_status = getattr(ui, "on_runtime_status", None)
+        if runtime_status is not None and hasattr(llm, "progress"):
+            llm.progress = runtime_status
         self.audit = audit
         self.memory = memory
         self.goals = goals

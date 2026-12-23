@@ -117,7 +117,10 @@ class LLMSettings(BaseModel):
     # "native": always the function-calling API.
     # "prompt": describe tools in the prompt and parse <tool_call> blocks — works with
     #           any chat model, including endpoints that silently ignore `tools`.
-    tool_mode: Literal["auto", "native", "prompt"] = "auto"
+    # "runtime": the local tool runtime (peacock_mythos.toolrt) asks the model for one
+    #           schema-constrained call at a time, validates it and retries with the real
+    #           error. For a small model on the laptop that is weak at tool calls.
+    tool_mode: Literal["auto", "native", "prompt", "runtime"] = "auto"
     # Pictures the user attaches in chat go to the model as images.
     # "auto": send them; if the endpoint rejects image content (DeepSeek, most text-only
     #         models) send the text only from then on and tell the user once.
@@ -1077,7 +1080,7 @@ def apply_app_settings(settings: Settings, data: dict[str, Any]) -> None:
                     except ValueError:
                         pass
                     continue
-                if key == "tool_mode" and llm[key] not in ("auto", "native", "prompt"):
+                if key == "tool_mode" and llm[key] not in ("auto", "native", "prompt", "runtime"):
                     continue  # a value the app never writes; the config's stays
                 if key == "vision" and llm[key] not in ("auto", "on", "off"):
                     continue

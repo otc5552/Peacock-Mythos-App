@@ -24,6 +24,27 @@ class RemoteTaskReply(private val deviceId: String) {
                     toolStatus = ToolBlockStatus.RUNNING, startTimeMs = System.currentTimeMillis(),
                 )
             }
+            "status" -> {
+                // What the local model is doing between two tool cards. On the card for
+                // that tool while it is still running; otherwise one line that updates
+                // in place, so a slow turn reads as work rather than a frozen screen.
+                val text = body.optString("text")
+                if (text.isBlank()) return
+                val toolId = "$deviceId:${body.optString("tool")}"
+                val index = blocks.indexOfFirst {
+                    it.id == toolId && it.kind == "tool_use" && it.toolStatus == ToolBlockStatus.RUNNING
+                }
+                blocks = if (index >= 0) {
+                    blocks.toMutableList().also { it[index] = it[index].copy(toolTitle = text) }
+                } else {
+                    val id = "$deviceId:status"
+                    if (blocks.any { it.id == id }) {
+                        blocks.map { if (it.id == id) it.copy(content = text) else it }
+                    } else {
+                        blocks + AssistantBlock(id = id, kind = "info", content = text)
+                    }
+                }
+            }
             "tool_result" -> {
                 val id = "$deviceId:${body.optString("id")}"
                 blocks = blocks.map { block ->
