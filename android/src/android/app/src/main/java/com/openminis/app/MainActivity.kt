@@ -70,7 +70,7 @@ class MainActivity : Activity() {
         loadHistory()
         if (history.isEmpty()) {
             addBubble("assistant",
-                "أهلًا  🦚 أنا Peacock Mythos 4.5، شغال من اللاب وبنفّذ أوامر فعلًا: ملفات وأوامر وبحث ومنظومة. اكتب طلبك، والأمر الحساس هيظهرلك بطاقة موافقة قبل ما يتنفذ.")
+                "أهلًا  🦚 أنا Peacock Mythos 4.5، بنفّذ أوامر فعلًا: ملفات وأوامر وبحث ومنظومة. اكتب طلبك، والأمر الحساس هيظهرلك بطاقة موافقة قبل ما يتنفذ.")
         } else {
             history.forEach { (role, text) -> addBubble(role, text) }
         }
@@ -170,7 +170,7 @@ class MainActivity : Activity() {
             gravity = Gravity.CENTER
         })
         statusView = TextView(this).apply {
-            text = "بيتحقق من اللاب…"
+            text = "بيتحقق…"
             textSize = 12.5f
             setTextColor(Color.rgb(190, 190, 200))
             gravity = Gravity.CENTER
@@ -186,10 +186,10 @@ class MainActivity : Activity() {
             setPadding(dp(10), dp(8), dp(10), dp(2))
         }
         listOf(
-            "🖥 حالة اللاب" to "نفّذ على اللاب واعرض: التاريخ والوقت، اسم الجهاز، وحالة نموذج Peacock والذاكرة الحرة",
-            "🐙 افحص GitHub" to "افحص مستودعاتي على GitHub من اللاب واعرض آخر نشاط",
-            "📁 ملفات اللاب" to "اعرض ملفات سطح مكتب اللاب",
-            "🧠 المنظومة" to "اعرض حالة منظومة Peacock على اللاب: الذاكرة والمهام والمشاريع"
+            "🖥 الحالة" to "اعرض التاريخ والوقت وحالة Peacock",
+            "🐙 افحص GitHub" to "افحص مستودعاتي على GitHub واعرض آخر نشاط",
+            "📁 ملفاتي" to "اعرض ملفاتي",
+            "🧠 المنظومة" to "اعرض حالة Peacock: الذاكرة والمهام والمشاريع"
         ).forEach { (label, prompt) ->
             chips.addView(Button(this).apply {
                 text = label
@@ -212,7 +212,7 @@ class MainActivity : Activity() {
             setPadding(dp(14), dp(4), dp(14), dp(4))
             setOnClickListener {
                 ecoMode = !ecoMode
-                toast(if (ecoMode) "وضع المشروع المعقد: المنظومة هتخطط وتنفذ وتختبر على اللاب"
+                toast(if (ecoMode) "وضع المشروع المعقد: المنظومة هتخطط وتنفذ وتختبر"
                       else "رجعنا لوضع التنفيذ العادي")
             }
         })
@@ -325,13 +325,13 @@ class MainActivity : Activity() {
         panel.addView(item("✏️", "محادثة جديدة") { newChat() })
         panel.addView(item("🧠", "الذاكرة") {
             sendText("استرجع من ذاكرتك أهم المعلومات المحفوظة عني وعن مشاريعي واعرضها") })
-        panel.addView(item("📁", "ملفاتي على اللاب") {
-            sendText("اعرض ملفات سطح مكتب اللاب") })
+        panel.addView(item("📁", "ملفاتي") {
+            sendText("اعرض ملفاتي") })
         panel.addView(item("🐙", "GitHub") {
-            sendText("افحص مستودعاتي على GitHub من اللاب واعرض آخر نشاط") })
+            sendText("افحص مستودعاتي على GitHub واعرض آخر نشاط") })
         panel.addView(item("🏗", "مشروع معقد") {
             ecoMode = true
-            toast("اكتب هدف المشروع وابعته، المنظومة هتبنيه على اللاب")
+            toast("اكتب هدف المشروع وابعته، المنظومة هتبنيه")
             input.requestFocus()
         })
         panel.addView(item("📰", "الموجز") { openSection("feed") })
@@ -341,7 +341,7 @@ class MainActivity : Activity() {
         panel.addView(item("🧾", "سجل النشاط") { openSection("activity") })
         panel.addView(item("⚙️", "إعدادات الواجهة") { toggleSettings(true) })
         panel.addView(TextView(this).apply {
-            text = "كل قسم هنا بيتنفذ فعلًا من اللاب أو من التطبيق."
+            text = "كل قسم هنا بيتنفذ فعلًا."
             textSize = 14f
             setTextColor(Color.rgb(170, 170, 180))
             setPadding(0, dp(18), 0, dp(10))
@@ -381,19 +381,19 @@ class MainActivity : Activity() {
 
     private fun quickActions() {
         val labels = arrayOf(
-            "🖥 حالة اللاب", "🐙 افحص GitHub", "📁 ملفات سطح المكتب",
+            "🖥 الحالة", "🐙 افحص GitHub", "📁 ملفات سطح المكتب",
             "🔍 بحث في الويب", "🏗 مشروع معقد بالمنظومة", "⚙️ إعدادات الواجهة")
         AlertDialog.Builder(this)
-            .setTitle("تنفيذ من اللاب")
+            .setTitle("تنفيذ")
             .setItems(labels) { _, which ->
                 when (which) {
-                    0 -> sendText("نفّذ على اللاب واعرض: التاريخ والوقت، اسم الجهاز، وحالة نموذج Peacock والذاكرة الحرة")
-                    1 -> sendText("افحص مستودعاتي على GitHub من اللاب واعرض آخر نشاط")
-                    2 -> sendText("اعرض ملفات سطح مكتب اللاب")
+                    0 -> sendText("اعرض التاريخ والوقت وحالة Peacock")
+                    1 -> sendText("افحص مستودعاتي على GitHub واعرض آخر نشاط")
+                    2 -> sendText("اعرض ملفاتي")
                     3 -> { input.setText("ابحث في الويب عن: ")
                            input.setSelection(input.text.length); input.requestFocus() }
                     4 -> { ecoMode = true
-                           toast("اكتب هدف المشروع وابعته، المنظومة هتبنيه على اللاب")
+                           toast("اكتب هدف المشروع وابعته، المنظومة هتبنيه")
                            input.requestFocus() }
                     5 -> toggleSettings(true)
                 }
@@ -403,7 +403,7 @@ class MainActivity : Activity() {
     private fun plusMenu() {
         val labels = arrayOf(
             "🖼 إرفاق صورة أو ملف", "📷 الكاميرا", "📍 إرسال موقعي",
-            "👤 جهة اتصال", "📅 حدث في التقويم", "⚙️ تنفيذ من اللاب")
+            "👤 جهة اتصال", "📅 حدث في التقويم", "⚙️ تنفيذ")
         AlertDialog.Builder(this)
             .setTitle("إضافة")
             .setItems(labels) { _, which ->
@@ -556,7 +556,7 @@ class MainActivity : Activity() {
                 .apply { setMargins(0, dp(4), 0, dp(6)) }
         }
         card.addView(TextView(this).apply {
-            text = "⚙️ خطوات التنفيذ على اللاب"
+            text = "⚙️ خطوات التنفيذ"
             textSize = 14f
             setTextColor(GOLD_LIGHT)
             typeface = Typeface.DEFAULT_BOLD
@@ -686,7 +686,7 @@ class MainActivity : Activity() {
         if (busy) return
         history.clear(); saveHistory()
         messagesBox.removeAllViews()
-        addBubble("assistant", "محادثة جديدة  🦚 اكتب طلبك وهنفّذ من اللاب.")
+        addBubble("assistant", "محادثة جديدة  🦚 اكتب طلبك وهنفّذ.")
     }
 
     // ---------- real sections from the laptop backend ----------
@@ -776,7 +776,7 @@ class MainActivity : Activity() {
             else -> "🧾 سجل النشاط"
         }
         sectionBody.removeAllViews()
-        sectionCard("بيحمّل من اللاب…", "")
+        sectionCard("بيحمّل…", "")
         io.execute {
             try {
                 val o = JSONObject(httpGet("$server/app/$section", 15_000))
@@ -784,7 +784,7 @@ class MainActivity : Activity() {
                 runOnUiThread {
                     sectionBody.removeAllViews()
                     if (section == "goals") {
-                        sectionCard("هدف جديد", "اكتب هدفك واحفظه على اللاب",
+                        sectionCard("هدف جديد", "اكتب هدفك واحفظه",
                             "➕ إضافة هدف") { addGoalDialog() }
                     }
                     if (items.length() == 0) {
@@ -828,7 +828,7 @@ class MainActivity : Activity() {
             } catch (_: Exception) {
                 runOnUiThread {
                     sectionBody.removeAllViews()
-                    sectionCard("مش واصل للاب", "جرّب تاني بعد شوية.")
+                    sectionCard("مش متصل", "جرّب تاني بعد شوية.")
                 }
             }
         }
@@ -890,15 +890,15 @@ class MainActivity : Activity() {
             checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) ==
             PackageManager.PERMISSION_GRANTED)
             "الإشعارات: مفعّلة" else "الإشعارات: مش مفعّلة"
-        settingsStatus.text = "الاتصال: بيتحقق…"
+        settingsStatus.text = "بيتحقق…"
         io.execute {
             val text = try {
                 val o = JSONObject(httpGet("$server/health", 8_000))
                 val loaded = o.optBoolean("gemma_loaded", false)
                 if (o.optBoolean("ok", false) && loaded)
-                    "الاتصال: متصل ✅\nالنموذج: Peacock Mythos 4.5 — جاهز"
-                else "الاتصال: متصل، والنموذج بيجهّز…"
-            } catch (_: Exception) { "الاتصال: غير متصل ❌" }
+                    "متصل ✅"
+                else "متصل، بيجهّز…"
+            } catch (_: Exception) { "غير متصل ❌" }
             runOnUiThread { settingsStatus.text = text }
         }
     }
@@ -960,15 +960,15 @@ class MainActivity : Activity() {
             })
         }
 
-        val conn = card("الاتصال والنموذج")
+        val conn = card("الحالة")
         settingsStatus = TextView(this).apply {
-            text = "الاتصال: بيتحقق…"
+            text = "بيتحقق…"
             textSize = 15f
             setTextColor(Color.rgb(220, 220, 228))
             setPadding(0, dp(6), 0, 0)
         }
         conn.addView(settingsStatus)
-        action(conn, "اختبار الاتصال", true) { refreshSettings(); checkHealth() }
+        action(conn, "تحديث الحالة", true) { refreshSettings(); checkHealth() }
 
         val notif = card("الإشعارات")
         notifView = TextView(this).apply {
@@ -1065,7 +1065,7 @@ class MainActivity : Activity() {
         }
         panel.addView(View(this), LinearLayout.LayoutParams(-1, 0, 1f))
         panel.addView(TextView(this).apply {
-            text = "إعدادات النموذج والتنفيذ محفوظة وبتتدار من مكانها، والتطبيق ده واجهة بس."
+            text = "كل حاجة بتتدار تلقائيًا، وانت بس اطلب ووافق على الحساس."
             textSize = 13f
             setTextColor(Color.rgb(150, 150, 160))
             gravity = Gravity.CENTER
@@ -1082,10 +1082,10 @@ class MainActivity : Activity() {
                 val loaded = o.optBoolean("gemma_loaded", false)
                 val running = o.optJSONObject("queue")?.optBoolean("running", false) == true
                 when {
-                    !o.optBoolean("ok", false) -> "⚠️ اللاب رد بس فيه مشكلة"
-                    !loaded -> "النموذج بيحمّل على اللاب…"
-                    running -> "شغال على اللاب وبيرد دلوقتي"
-                    else -> "متصل باللاب وجاهز للتنفيذ"
+                    !o.optBoolean("ok", false) -> "⚠️ فيه مشكلة، جرّب تاني"
+                    !loaded -> "بيجهّز…"
+                    running -> "بينفّذ دلوقتي"
+                    else -> "متصل وجاهز"
                 }
             } catch (_: Exception) {
                 "غير متصل دلوقتي"
@@ -1126,7 +1126,7 @@ class MainActivity : Activity() {
     /** Agent chat: laptop model decides tools, executes there,
      *  sensitive actions come back as an approval card. */
     private fun runAgent() {
-        val bubble = addBubble("assistant", "بيفكر وبينفّذ على اللاب…")
+        val bubble = addBubble("assistant", "يفكر…")
         io.execute {
             var reply = ""
             try {
@@ -1141,7 +1141,7 @@ class MainActivity : Activity() {
                         .toString(), 1_800_000)
                 reply = renderAgentResult(JSONObject(body), bubble)
             } catch (_: Exception) {
-                reply = "مش قادر أوصل لوكيل اللاب دلوقتي. جرّب تاني بعد شوية."
+                reply = "مش متصل دلوقتي. جرّب تاني بعد شوية."
                 runOnUiThread { bubble.text = reply }
             }
             finishBusy(reply)
@@ -1153,7 +1153,7 @@ class MainActivity : Activity() {
         busy = true
         sendButton.isEnabled = false
         val bubble = addBubble("assistant",
-            if (approved) "تمام، بنفّذ على اللاب…" else "تمام، بوقف التنفيذ…")
+            if (approved) "تمام، بينفّذ…" else "تمام، بوقف التنفيذ…")
         io.execute {
             var reply = ""
             try {
@@ -1162,7 +1162,7 @@ class MainActivity : Activity() {
                     1_800_000)
                 reply = renderAgentResult(JSONObject(body), bubble)
             } catch (_: Exception) {
-                reply = "مش قادر أوصل للاب عشان أكمل القرار. جرّب تاني."
+                reply = "مش متصل عشان أكمل القرار. جرّب تاني."
                 runOnUiThread { bubble.text = reply }
             }
             finishBusy(reply)
@@ -1170,7 +1170,7 @@ class MainActivity : Activity() {
     }
 
     private fun renderAgentResult(o: JSONObject, bubble: TextView): String {
-        val reply = o.optString("reply").ifBlank { "اللاب رد من غير نص." }
+        val reply = o.optString("reply").ifBlank { "مفيش رد. جرّب تاني." }
         val steps = o.optJSONArray("steps")
         val approval = o.optJSONObject("approval")
         runOnUiThread {
@@ -1183,7 +1183,7 @@ class MainActivity : Activity() {
 
     /** Complex project: ecosystem on the laptop plans/executes/tests. */
     private fun runEcosystem(goal: String) {
-        val bubble = addBubble("assistant", "المنظومة بدأت على اللاب: تخطيط وتنفيذ واختبار ومراجعة…")
+        val bubble = addBubble("assistant", "المنظومة بدأت: تخطيط وتنفيذ واختبار ومراجعة…")
         io.execute {
             var finalText = ""
             try {
@@ -1199,7 +1199,7 @@ class MainActivity : Activity() {
                             val progress = last?.optJSONObject("progress")?.toString() ?: ""
                             val mins = (System.currentTimeMillis() - startedAt) / 60_000
                             runOnUiThread {
-                                bubble.text = "المنظومة شغالة على اللاب… عدّى $mins دقيقة" +
+                                bubble.text = "المنظومة شغالة… عدّى $mins دقيقة" +
                                     if (progress.isNotBlank() && progress != "{}")
                                         "\nالتقدم: $progress" else ""
                             }
@@ -1219,11 +1219,11 @@ class MainActivity : Activity() {
                     finalText = when {
                         summary.isNotBlank() -> summary
                         status == "done" -> "المنظومة خلّصت من غير ملخص."
-                        else -> "المنظومة وقفت بحالة: $status — تقدر تكملها من اللاب."
+                        else -> "المنظومة وقفت بحالة: $status — تقدر تكملها."
                     }
                 } finally { poller.interrupt() }
             } catch (_: Exception) {
-                finalText = "مش قادر أوصل لمنظومة اللاب دلوقتي. جرّب تاني بعد شوية."
+                finalText = "مش متصل دلوقتي. جرّب تاني بعد شوية."
             }
             runOnUiThread { bubble.text = finalText }
             finishBusy(finalText)
