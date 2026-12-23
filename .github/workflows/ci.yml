@@ -150,15 +150,7 @@ jobs:
 
       - name: Tests (no live LLM calls)
         if: env.RUN == 'true'
-        shell: bash
-        run: |
-          set +e
-          uv run python -m pytest -q -m "not live" 2>&1 | tee /tmp/tests.txt
-          code=${PIPESTATUS[0]}
-          grep -E "^FAILED|^ERROR " /tmp/tests.txt | grep -v "websockets" | head -25 | while IFS= read -r line; do
-            echo "::error title=pytest::$(printf '%s' "$line" | sed -e 's/%/%25/g' -e 's/\r/%0D/g')"
-          done
-          exit $code
+        run: uv run python -m pytest -q -m "not live"
 
       - name: Package builds and installs
         if: env.RUN == 'true' && (matrix.os == 'ubuntu-latest' && matrix.python-version == '3.12')
