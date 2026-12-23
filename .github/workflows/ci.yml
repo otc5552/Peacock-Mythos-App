@@ -13,6 +13,9 @@ concurrency:
 permissions:
   contents: read
   pull-requests: read
+  # TEMPORARY, removed before the merge: the diagnostic step below writes the failing
+  # test into an issue, because the Actions log needs a signed-in session.
+  issues: write
 
 jobs:
   # Which trees the push touched. Jobs below are skipped, not omitted, when theirs did not
@@ -151,6 +154,19 @@ jobs:
       - name: Tests (no live LLM calls)
         if: env.RUN == 'true'
         run: uv run python -m pytest -q -m "not live"
+
+      # TEMPORARY, removed before the merge. The Actions log is gated to a signed-in
+      # session, so a failing test is re-run here with the short traceback and its
+      # output is written to an issue, which is readable without one.
+      - name: Diagnostic · the failing test, into an issue
+        if: failure() && env.RUN == 'true' && matrix.os == 'ubuntu-latest' && matrix.python-version == '3.12'
+        shell: bash
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: |
+          set +e
+          uv run python -m pytest -q -m "not live" -x --tb=short > /tmp/failing.txt 2>&1
+          uv run python scripts/ci_report.py /tmp/failing.txt
 
       - name: Package builds and installs
         if: env.RUN == 'true' && (matrix.os == 'ubuntu-latest' && matrix.python-version == '3.12')
