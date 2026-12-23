@@ -115,6 +115,7 @@ def _serve(config: ToolRuntimeConfig) -> int:
                 "lan_token and runtime_token are empty, so the LAN endpoint stays off: "
                 "an open port on a shared WiFi is not a fallback"
             )
+    _start_http(config)
     host = service.host_for(config)
     try:
         host.keep_alive(stop)
@@ -122,6 +123,33 @@ def _serve(config: ToolRuntimeConfig) -> int:
         stop.set()
         host.stop_all()
     return 0
+
+
+def _start_http(config: ToolRuntimeConfig) -> None:
+    """Serve the OpenAI-compatible endpoint on the runtime port, in this process.
+
+    This is the one address the phone is pointed at: it looks like a chat API, and the
+    router, the model swap and the tool loop all happen behind it.
+    """
+    import threading
+
+    import uvicorn
+
+    from peacock_mythos.toolrt.server import create_app
+
+    app = create_app(config)
+    server = uvicorn.Server(
+        uvicorn.Config(
+            app,
+            host=config.runtime_host,
+            port=config.runtime_port,
+            log_level="warning",
+            access_log=False,
+        )
+    )
+    thread = threading.Thread(target=server.run, name="toolrt-http", daemon=True)
+    thread.start()
+    print(f"the runtime is on http://{config.runtime_host}:{config.runtime_port}/v1")
 
 
 def _progress_printer(name: str) -> Callable[[int, int], None]:

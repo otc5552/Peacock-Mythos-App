@@ -275,6 +275,8 @@ class ToolRuntimeConfig(BaseModel):
 
     # where the trace goes; one JSONL file per day
     log_dir: str = "logs/toolrt"
+    #: files a turn produced, for the phone to list and fetch; empty means beside the logs
+    files_dir: str = ""
     log_prompts: bool = False
 
     # the knowledge pack: one page per tool, retrieved before the model chooses
