@@ -238,7 +238,10 @@ def _check(config: ToolRuntimeConfig, path: Path, *, offline: bool) -> int:
     argv = config.server_argv()
     print("server command: " + " ".join(argv))
     if not config.model_path:
-        problems.append("model_path is empty: the supervisor has nothing to start")
+        problems.append(
+            "model_path is empty: the host has nothing to start. Run "
+            "`models pull` to fetch both files, or set model_path in the config"
+        )
     elif not Path(config.model_path).expanduser().exists():
         print(f"note: {config.model_path} is not on this machine yet")
 
