@@ -68,11 +68,11 @@ def build_registry(
     is missing, which is more useful to the model than a tool that silently is not
     there, and it keeps the permission table honest.
     """
-    from peacock_mythos.toolrt.tools import browser, github, gmail, khamsat, project, web
+    from peacock_mythos.toolrt.tools import booking, browser, github, gmail, khamsat, project, web
 
     ctx = context or ToolContext(config=config, permissions=permissions or PermissionModel())
     specs: list[ToolSpec] = []
-    for module in (web, project, github, gmail, khamsat, browser):
+    for module in (web, project, github, gmail, khamsat, booking, browser):
         specs.extend(module.tools(ctx))
     registry = ToolRegistry(specs)
     return registry

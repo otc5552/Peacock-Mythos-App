@@ -38,5 +38,7 @@
   "health_interval": 10.0,
   "health_timeout": 5.0,
   "restart_delay": 3.0,
-  "max_restarts": 20
+  "max_restarts": 20,
+  "payment_methods": [],
+  "payment_currency": "EGP"
 }

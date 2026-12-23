@@ -45,6 +45,7 @@ reads the same file and comes back the same.
 | `deny_tools` | Tools that need an approval whatever the app says |
 | `log_dir`, `log_prompts` | Where the trace goes, and whether prompts are kept in it |
 | `autostart`, `service_name` | How the stack comes back after a reboot |
+| `payment_methods`, `payment_currency` | Labels of the ways he can pay, such as `card ending 4321`, and the currency to quote. Empty means every purchase stops at the payment step |
 
 Leave `kv_cache_type` at `f16`. llama.cpp's own documentation warns that heavy KV
 quantization degrades tool calling, which is the one thing this runtime exists to fix.
@@ -111,6 +112,8 @@ the hub socket reconnects when the machine comes back.
 | `gmail_send` | Sends as him | approval, every time |
 | `khamsat_search` | Reads listings | read |
 | `khamsat_bid` | Prepares a bid on a paid job | approval, every time |
+| `booking_hold` | Prepares a table, a seat or a ticket hold and returns the exact request to confirm | approval, every time |
+| `booking_pay` | The payment step: it stops, says why, and names the page | approval, every time, and it never charges |
 
 Every tool has a policy in `peacock_mythos/toolrt/permissions.py`. `deny_tools` always
 wins, an empty `allow_tools` means the whole catalogue, a non-empty one is an allowlist,
@@ -121,6 +124,24 @@ sounds temporary.
 Credentials are `{{vault:NAME}}` placeholders in `toolrt.json`, resolved when the tool
 runs. They never enter the prompt, the log or the trace. A tool whose credential is
 missing answers with what is missing instead of failing silently.
+
+## Money
+
+Nothing in the runtime spends. `booking_pay` is the only tool that stands at a
+checkout, and it always stops:
+
+- With no way to pay configured (`payment_methods` empty, which is the state of a
+  machine with no working card), it says the purchase was not paid and nothing was
+  booked, gives him the page, and tells the model not to retry or to claim otherwise.
+- With a card saved, it still asks for his yes for that exact amount, every single
+  time. A card on file is not permission for the next purchase.
+- Even after his yes, the runtime does not charge: the card is his and the charge is
+  his to make, so it hands him the page and says not to report the booking as paid
+  until he says it went through.
+
+The total is the checkout's own total, tax and fees included. The runtime never adds
+it up itself, and `payment_methods` holds labels, never a number: a full card number
+in the config is dropped before anything is said about it.
 
 ## The knowledge pack
 
