@@ -144,3 +144,55 @@ incl. 4 regression tests + live restart test):
   on small screens); verified on emulator with chat reply, tasks,
   integrations (Gmail/Calendar ready), settings persistence, and
   level-D two-step approval card.
+
+## Permanent always-on watchdog (2026-12-24)
+
+Owner instruction: the whole laptop stack stays on for life. If the
+laptop is shut down and started again, everything comes back by
+itself. If it is never shut down, everything keeps running.
+
+- `PeacockForeverWatchdog` scheduled task: runs at logon (+30s) and
+  every minute with an indefinite repetition (no Duration and no
+  EndBoundary in the task XML, verified). Script:
+  `C:\Users\smartech\PeacockBridge\peacock-forever-watchdog.ps1`.
+  Setup script beside it: `setup-peacock-forever.ps1`. Re-running
+  the setup is safe and idempotent.
+- The watchdog keeps alive: model runtime on 127.0.0.1:8888 and
+  Peacock Bridge on 8080 (through `ensure-mythos-stack.ps1`),
+  laptop-bridge, RustXNG on 127.0.0.1:29483, the Android emulators
+  listed in `PeacockBridge\emulator-desired.txt` (ASCII, currently
+  `HessaTest` and `hessa`, the ones running when this was set up),
+  and the sshd and Tailscale services. It also re-asserts the
+  never-sleep power settings on every run.
+- Component tasks (`PeacockBridge`, `PeacockLaptopBridge`,
+  `PeacockRuntime`, `PeacockRustXNG`, `PeacockMythosStack`,
+  `PeacockMythosStackSystem`): enabled, restart on failure 999
+  times at 1 minute intervals, no execution time limit, start when
+  available, wake to run, allowed on battery. The stack tasks also
+  repeat every minute indefinitely. `PeacockMythosStackSystem`
+  triggers at boot, before logon; the GPU runtime itself starts at
+  logon because the GPU is not visible in the SYSTEM session.
+- sshd and Tailscale: Automatic startup plus service failure
+  recovery (restart after 5s, 10s, then 30s, counter resets daily).
+- laptop-bridge opens its console window at logon through
+  `start.bat`, because the local yes confirmation is typed there.
+  A windowless start would refuse every non-readonly command.
+- laptop-bridge queue fixes (`bridge.py`, backup
+  `bridge.py.bak-forever`, patch script
+  `LaptopBridge\patch-laptop-bridge-forever.py`): long-running
+  GUI and emulator commands launch detached and return immediately
+  with the pid and a log path under `work\`, instead of blocking
+  the queue until the 300s timeout. An unanswered local yes times
+  out after 300s and the command is refused, so the queue keeps
+  moving. Pending commands live in GitHub Issues and are not lost
+  when the bridge restarts.
+- Verified without shutting the laptop down: watchdog run started
+  the missing RustXNG; kill test stopped RustXNG and the watchdog
+  brought it back; bridge health on 8080 ok with the model loaded;
+  both emulators running and visible to adb; laptop-bridge was
+  restarted safely (old pid killed, new console process up) with
+  the GitHub queue untouched.
+- Still needs one real restart to prove end to end: full Windows
+  reboot, sign-in, then model, bridges, RustXNG and emulators all
+  back with no manual step. Auto-logon is not enabled, so after a
+  reboot the owner signs in once and the rest is automatic.
