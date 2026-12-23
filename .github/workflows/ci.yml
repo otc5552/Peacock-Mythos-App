@@ -13,9 +13,6 @@ concurrency:
 permissions:
   contents: read
   pull-requests: read
-  # TEMPORARY, removed before the merge: the diagnostic step below writes the failing
-  # test into an issue, because the Actions log needs a signed-in session.
-  issues: write
 
 jobs:
   # Which trees the push touched. Jobs below are skipped, not omitted, when theirs did not
@@ -156,17 +153,23 @@ jobs:
         run: uv run python -m pytest -q -m "not live"
 
       # TEMPORARY, removed before the merge. The Actions log is gated to a signed-in
-      # session, so a failing test is re-run here with the short traceback and its
-      # output is written to an issue, which is readable without one.
-      - name: Diagnostic · the failing test, into an issue
+      # session and the repo has issues turned off, so a failing run is re-run here and
+      # its failure lines are emitted as annotations, which the API returns without a
+      # session. Delete this step before the merge.
+      - name: Diagnostic · the failing test, as annotations
         if: failure() && env.RUN == 'true' && matrix.os == 'ubuntu-latest' && matrix.python-version == '3.12'
         shell: bash
-        env:
-          GITHUB_TOKEN: ${{ github.token }}
         run: |
           set +e
           uv run python -m pytest -q -m "not live" -x --tb=short > /tmp/failing.txt 2>&1
-          uv run python scripts/ci_report.py /tmp/failing.txt
+          echo "### the failing test" >> "$GITHUB_STEP_SUMMARY"
+          echo '```' >> "$GITHUB_STEP_SUMMARY"
+          tail -n 60 /tmp/failing.txt >> "$GITHUB_STEP_SUMMARY"
+          echo '```' >> "$GITHUB_STEP_SUMMARY"
+          grep -nE "^(FAILED|ERROR)|^E |Error|assert" /tmp/failing.txt | head -40 | while IFS= read -r line; do
+            echo "::error title=pytest::$(printf '%s' "$line" | sed -e 's/%/%25/g' -e 's/\r/%0D/g')"
+          done
+          exit 0
 
       - name: Package builds and installs
         if: env.RUN == 'true' && (matrix.os == 'ubuntu-latest' && matrix.python-version == '3.12')
