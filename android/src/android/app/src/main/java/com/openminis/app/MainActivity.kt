@@ -493,9 +493,12 @@ class MainActivity : Activity() {
                 if (choices.length() == 0) return null
                 val choice = choices.getJSONObject(0)
                 val delta = choice.optJSONObject("delta")
-                delta?.optString("content")?.takeIf { it.isNotEmpty() }
-                    ?: choice.optJSONObject("message")?.optString("content")
-                        ?.takeIf { it.isNotEmpty() }
+                // optString returns the literal "null" for a JSON null
+                // (the role-only first chunk), so check isNull first.
+                fun textOf(obj: JSONObject?): String? =
+                    if (obj == null || obj.isNull("content")) null
+                    else obj.optString("content").takeIf { it.isNotEmpty() }
+                textOf(delta) ?: textOf(choice.optJSONObject("message"))
             } catch (_: Exception) {
                 null
             }
