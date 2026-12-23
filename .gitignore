@@ -1,5 +1,6 @@
 # local configuration & secrets
 config/config.toml
+config/toolrt.json
 config/*.local.toml
 .env
 .env.*

@@ -68,6 +68,7 @@ class RemoteTaskChat(private val context: Context, private val device: Device, t
                 stop = { id -> runInterruptible(Dispatchers.IO) {
                     Hub.call(device.id, "stop", JSONObject().put("call", id), io.github.peacockmythos.hub.HubClient.TASK_STOP_TIMEOUT_MS)
                 }; Unit },
+                lan = { text, event -> LanLink.turn(context, device, text, event) },
             )
             val answer = RemoteTaskReply.answer(result)
             failed = answer == null

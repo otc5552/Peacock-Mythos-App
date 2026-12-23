@@ -8,6 +8,8 @@ All notable changes to nanoMuse. The format follows [Keep a Changelog](https://k
 
 ### Runtime
 
+- Added the tool runtime's tools and the permission model: web fetch with the SSRF guard, web search, a local project-file search that works offline, the app's own browser, GitHub, Gmail and Khamsat, each with a read, write or approval policy, and a knowledge page per tool that the runtime retrieves before the model chooses.
+- Added the local tool runtime (`peacock_mythos.toolrt`): the model is asked for one tool call at a time, the reply is pinned to a JSON schema, checked again here, and a bad call is retried with the real error. One `toolrt.json` holds every setting, a supervisor keeps the model server up, `scripts/windows/install-toolrt-service.ps1` installs it as a Windows service that starts before login, and `python -m peacock_mythos.toolrt check` proves the whole path on a new machine (Peacock Mythos).
 - Added a documents tool and skill: create, edit, read and export Word, PowerPoint, Excel and PDF files with Arabic right-to-left and English text, and compress or extract ZIP archives (Peacock Mythos).
 
 ### Web
@@ -16,6 +18,8 @@ All notable changes to nanoMuse. The format follows [Keep a Changelog](https://k
 
 ### Android
 
+- Added a same-WiFi path for a remote computer: when the relay cannot be reached, the phone finds the computer on the local network and sends the turn to it directly, with a token.
+- Added a status line for a remote computer's tool runtime: while a tool runs, the card's title says what the model is doing (choosing a tool, writing the arguments, rewriting them), and a turn with no tool shows one line that updates in place.
 ### iOS
 
 ### Project

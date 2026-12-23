@@ -533,6 +533,13 @@ class WebUI:
                 }
             )
 
+    def on_runtime_status(self, text: str, tool: str = "") -> None:
+        """What the tool runtime is doing, as a status line rather than a card.
+
+        Not persisted: the trace of the calls themselves is the tool cards that follow.
+        """
+        self.emit({"type": "runtime", "level": "info", "text": text, "tool": tool}, persist=False)
+
     def info(self, message: str) -> None:
         self.emit({"type": "notice", "level": "info", "text": message})
 

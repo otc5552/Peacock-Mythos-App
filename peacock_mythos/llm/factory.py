@@ -44,7 +44,17 @@ def create_llm(settings: LLMSettings, data_dir: Path | None = None) -> BaseLLM:
             llm = OpenAIResponsesLLM(settings, session_header=header)
         else:  # pragma: no cover - guarded by the provider validator
             raise ValueError(f"unknown llm provider: {settings.provider}")
-    if settings.tool_mode == "prompt":
+    if settings.tool_mode == "runtime":
+        # the local tool runtime: one constrained call at a time around this model
+        from peacock_mythos.toolrt.adapter import ToolRuntimeLLM
+        from peacock_mythos.toolrt.config import load_config
+
+        runtime_config = load_config()
+        if settings.base_url and runtime_config.base_url == "http://127.0.0.1:9931":
+            # the app already knows where its model lives; the runtime follows it
+            runtime_config = runtime_config.model_copy(update={"base_url": settings.base_url})
+        llm = ToolRuntimeLLM(llm, runtime_config)
+    elif settings.tool_mode == "prompt":
         llm = PromptToolAdapter(llm)
     elif settings.tool_mode == "auto":
         llm = PromptToolAdapter(llm, native_first=True)

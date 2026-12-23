@@ -1146,6 +1146,16 @@ class HubService:
                 await call.event(
                     {"stage": "approval_result", "approval_id": ev.get("id"), "status": status}
                 )
+        elif etype == "runtime" and fresh:
+            # what the local model is doing between two tool cards: choosing, filling,
+            # retrying. The phone shows it on the card for that tool, or on its own line.
+            await call.event(
+                {
+                    "stage": "status",
+                    "text": str(ev.get("text") or "")[:200],
+                    "tool": str(ev.get("tool") or ""),
+                }
+            )
         elif etype == "assistant" and fresh and ev.get("text") and not ev.get("final"):
             await call.event({"stage": "text", "text": ev["text"], "interim": True})
         elif etype == "artifact" and fresh and ev.get("path"):

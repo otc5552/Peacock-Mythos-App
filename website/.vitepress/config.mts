@@ -94,6 +94,7 @@ const useIt: DefaultTheme.SidebarItem[] = [
   { text: 'Connectors', link: '/configuration#connectors' },
   { text: 'Chat apps: Feishu, DingTalk, WeCom, Telegram', link: '/channels' },
   { text: 'Coding agents', link: '/coding-agents' },
+  { text: 'The tool runtime', link: '/tool-runtime' },
   { text: 'The avatar studio', link: '/avatar' },
   { text: 'The browser', link: '/browser' },
   { text: 'Chinese services without a screen', link: '/services' },

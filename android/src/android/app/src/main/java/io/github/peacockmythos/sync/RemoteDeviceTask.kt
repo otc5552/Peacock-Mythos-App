@@ -14,6 +14,7 @@ class RemoteDeviceTask(private val device: Device, private val text: String, pri
         call: suspend (String, String, String, JSONObject, (JSONObject) -> Unit) -> JSONObject,
         onEvent: suspend (JSONObject) -> Unit,
         stop: suspend (String) -> Unit,
+        lan: (suspend (String, suspend (JSONObject) -> Unit) -> JSONObject)? = null,
     ): JSONObject {
         if (!device.online) throw HubException("device_offline", "the destination is offline")
         if ("task" !in device.actions) throw HubException("unknown_action", "the destination does not accept tasks")
@@ -33,6 +34,15 @@ class RemoteDeviceTask(private val device: Device, private val text: String, pri
                 }
             }
         } catch (e: Exception) {
+            // The relay needs the internet. On the same WiFi the computer answers
+            // directly, so a dead uplink is a slower answer rather than "offline".
+            if (lan != null) {
+                try {
+                    return lan(text, onEvent)
+                } catch (local: Exception) {
+                    // fall through to the relay's own error: it says more about why
+                }
+            }
             withContext(NonCancellable) { runCatching { stop(callId) } }
             throw e
         }

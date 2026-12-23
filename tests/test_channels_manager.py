@@ -100,6 +100,10 @@ def chan(
 ) -> Iterator[tuple[TestClient, MuseService, MockLLM, ChannelManager, FakeChannel]]:
     settings.server.token = "secret-token"
     settings.sentinel.always_allow_tools = ["python_execute"]
+    # The approval tests below use `echo`, and the sentinel treats a read-only command
+    # as inspection that needs no card (sentinel.read_only_shell). Turn that shortcut
+    # off here so these tests keep exercising the approval flow they are about.
+    settings.sentinel.read_only_shell = False
     settings.agent.language = "en"
     llm = MockLLM([])
     service = MuseService(settings, llm=llm)

@@ -470,7 +470,8 @@ def test_pull_makes_threads_and_history_and_tombstones_remove(synced) -> None:
     ]
     llm.script.append(LLMResponse(content="Changed to 8", finish_reason="stop"))
     client.post(f"/api/threads/{t['id']}/send", json={"text": "make it 8"})
-    wait_for(lambda: any(m["text"] == "Changed to 8" for m in relay.msgs.values()))
+    # the synced message may carry a work report after the answer
+    wait_for(lambda: any(str(m["text"]).startswith("Changed to 8") for m in relay.msgs.values()))
     seen = [m.content for m in llm.calls[-1]["messages"] if m.role.value == "user"]
     assert "book a table" in seen and "make it 8" in seen
     # the new turn synced back into the same conversation

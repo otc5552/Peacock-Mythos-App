@@ -808,6 +808,10 @@ def hub_server(
     settings.server.token = "secret-token"
     settings.cloud.base_url = relay.base_url
     settings.hub.name = "Desk"
+    # The approval tests below send `echo`, and the sentinel runs a read-only command
+    # without a card (sentinel.read_only_shell). Turn that shortcut off so a task that
+    # is meant to be approved really is asked about.
+    settings.sentinel.read_only_shell = False
     llm = MockLLM([])
 
     async def fake_request_code(self: CloudClient, identifier: str) -> dict[str, Any]:
@@ -1161,7 +1165,8 @@ def test_task_from_a_device_runs_in_a_visible_side_chat(hub_server) -> None:
     assert done["body"]["id"] == ev["body"]["id"] and "from-pixel" in done["body"]["summary"]
     res = relay.next_frame("result")
     assert res["id"] == "t1" and res["ok"] is True
-    assert res["body"]["text"] == "Done: from-pixel" and res["body"]["device"] == "Desk"
+    # the answer may carry a work report after it, so the answer is the start of the text
+    assert res["body"]["text"].startswith("Done: from-pixel") and res["body"]["device"] == "Desk"
     # and it happened in a side chat named after the phone, visible here
     threads = {t["title"]: t for t in client.get("/api/threads").json()}
     side = threads["From Pixel"]
@@ -1171,11 +1176,13 @@ def test_task_from_a_device_runs_in_a_visible_side_chat(hub_server) -> None:
     events = client.get(f"/api/threads/{side['id']}/events").json()["events"]
     user = [e for e in events if e["type"] == "user"][0]
     assert user["text"] == "run echo from-pixel" and user["via"] == "Pixel"
-    assert [e["text"] for e in events if e["type"] == "assistant"] == ["Done: from-pixel"]
+    answers = [e["text"] for e in events if e["type"] == "assistant"]
+    # the answer comes first; a work report may follow it as its own line
+    assert answers and answers[0].startswith("Done: from-pixel")
     # a second task from the same conversation reuses the chat
     llm.script.append(LLMResponse(content="Again"))
     relay.call_runtime("task", {"text": "again", "conversation": "conv-1"}, "t2")
-    assert relay.next_frame("result")["body"]["text"] == "Again"
+    assert relay.next_frame("result")["body"]["text"].startswith("Again")
     assert len([t for t in client.get("/api/threads").json() if t["title"] == "From Pixel"]) == 1
     # The conversation id is local to its sending device. Another device using the same
     # value gets a separate history, approvals and result lane.
@@ -1190,7 +1197,7 @@ def test_task_from_a_device_runs_in_a_visible_side_chat(hub_server) -> None:
             "args": {"text": "tablet task", "conversation": "conv-1"},
         }
     )
-    assert relay.next_frame("result")["body"]["text"] == "Tablet answer"
+    assert relay.next_frame("result")["body"]["text"].startswith("Tablet answer")
     remote = [t for t in client.get("/api/threads").json() if t.get("remote_from")]
     assert {(t["remote_from"]["device"], t["remote_from"]["conversation"]) for t in remote} == {
         (PHONE["id"], "conv-1"),
@@ -1423,7 +1430,7 @@ def test_task_approval_is_relayed_and_answered_by_the_device(hub_server) -> None
     results = [relay.next_frame("result"), relay.next_frame("result")]
     by_id = {r["id"]: r for r in results}
     assert by_id["a1"]["body"]["ok"] is True
-    assert by_id["t3"]["ok"] is True and by_id["t3"]["body"]["text"] == "Ran it"
+    assert by_id["t3"]["ok"] is True and by_id["t3"]["body"]["text"].startswith("Ran it")
     # the caller was told the card was answered, so its copy closes as well
     seen = relay.skipped + relay.drain("event")
     stages = [f["body"]["stage"] for f in seen if f.get("type") == "event" and f["id"] == "t3"]
