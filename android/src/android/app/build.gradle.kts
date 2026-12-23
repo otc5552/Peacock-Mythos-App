@@ -89,19 +89,6 @@ android {
             abiFilters += listOf((project.findProperty("nm.abi") as String?) ?: "arm64-v8a")
         }
 
-        externalNativeBuild {
-            cmake {
-                cppFlags += "-std=c++17"
-                arguments += "-DANDROID_STL=c++_shared"
-            }
-        }
-    }
-
-    externalNativeBuild {
-        cmake {
-            path = file("src/main/cpp/CMakeLists.txt")
-            version = "3.22.1"
-        }
     }
 
     buildTypes {
@@ -115,6 +102,16 @@ android {
             signingConfig = signingConfigs.findByName("peacock-mythos") ?: signingConfigs.getByName("debug")
         }
         debug {
+            // Frontend only: the published APK is this debug build, and it is
+            // minified/resource-shrunk so the retired local tools, sandbox and
+            // skills do not ship. Same signing key as before (below), so it
+            // still installs over the previous build.
+            isMinifyEnabled = true
+            isShrinkResources = true
+            proguardFiles(
+                getDefaultProguardFile("proguard-android-optimize.txt"),
+                "proguard-rules.pro"
+            )
             // The published APK is a debug build, and Android refuses to install an
             // update whose certificate differs from the installed app - so the debug
             // build carries the same project key when it is available. Without a
@@ -138,7 +135,25 @@ android {
         buildConfig = true
     }
 
+    packaging {
+        jniLibs {
+            // Frontend only: no proot/ONNX/rclone native payloads ship.
+            excludes += "**/*.so"
+        }
+        resources {
+            excludes += listOf("META-INF/*.SF", "META-INF/*.DSA", "META-INF/*.RSA")
+        }
+    }
+
     androidResources {
+        // Frontend only: sandbox rootfs, bundled skills, dictionaries and
+        // provider catalogues stay on the laptop backend, not in the APK.
+        ignoreAssetsPatterns += listOf(
+            "proot-aarch64", "alpine-minirootfs.tar.gz", "alpine-minirootfs.tar",
+            "jieba", "jieba/**", "katex", "katex/**", "nanomuse", "nanomuse/**",
+            "default_mount", "default_mount/**", "bashism", "bashism/**",
+            "models-dev-api.json", "debug-skill", "debug-skill/**"
+        )
         noCompress += listOf("tar.gz", "proot-aarch64")
         // Peacock Mythos: a warm arm64 build leaves sandbox payloads in the shared assets directory.
         if (project.findProperty("nm.abi") == "x86_64") {
@@ -177,28 +192,8 @@ android {
     }
 }
 
-// Peacock Mythos: verify the sandbox and 16 KiB ELF alignment even when Gradle reuses a cached APK.
-androidComponents.onVariants { variant ->
-    if (variant.buildType == "debug" && providers.gradleProperty("nm.abi").orNull == "x86_64") {
-        return@onVariants
-    }
-    val suffix = variant.name.replaceFirstChar { it.uppercase() }
-    val apkDirectory = variant.artifacts.get(com.android.build.api.artifact.SingleArtifact.APK)
-    val loader = variant.artifacts.getBuiltArtifactsLoader()
-    for ((check, script) in listOf("Sandbox" to "verify-sandbox-apk.py", "NativeAlignment" to "native_alignment.py")) {
-        val verifier = rootProject.file("../../../scripts/android/$script")
-        val verifyApk = tasks.register<Exec>("verify${suffix}${check}Apk") {
-            inputs.dir(apkDirectory)
-            inputs.file(verifier)
-            commandLine("python3", verifier)
-            argumentProviders.add(CommandLineArgumentProvider {
-                val built = checkNotNull(loader.load(apkDirectory.get())) { "Missing APK metadata for $suffix" }
-                listOf(built.elements.single().outputFile)
-            })
-        }
-        tasks.matching { it.name == "assemble$suffix" }.configureEach { dependsOn(verifyApk) }
-    }
-}
+// Frontend only: the sandbox/native APK verifiers were removed with the
+// local sandbox itself; nothing native ships in the APK anymore.
 
 // [T-android-downgrade-compat] Room needs an explicit output directory once
 // `exportSchema = true`. The generated JSON is COMMITTED: it is what

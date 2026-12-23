@@ -1,836 +1,512 @@
 package com.openminis.app
 
-import android.app.LocaleManager
+import android.app.Activity
+import android.app.AlertDialog
 import android.content.Intent
 import android.content.SharedPreferences
-import android.net.Uri
-import android.os.Build
-import android.os.Bundle
-import android.os.LocaleList
-import android.provider.Settings
-import com.openminis.app.accessibility.AccessibilityRecoveryManager
 import android.graphics.Color
-import androidx.activity.ComponentActivity
-import androidx.activity.SystemBarStyle
-// Peacock Mythos: protect both layouts before composing account or chat content.
-import io.github.peacockmythos.ui.guard.secureSetContent as setContent
-import androidx.activity.enableEdgeToEdge
-import androidx.activity.result.ActivityResultLauncher
-import androidx.activity.result.contract.ActivityResultContracts
-import android.app.AlertDialog
-import androidx.compose.foundation.isSystemInDarkTheme
-import androidx.compose.runtime.DisposableEffect
-import androidx.compose.runtime.SideEffect
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableIntStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
-import androidx.core.app.ActivityCompat
-import androidx.core.content.ContextCompat
-import androidx.lifecycle.lifecycleScope
-import com.openminis.app.offload.OffloadPermissionManager
-import kotlinx.coroutines.flow.filterNotNull
-import kotlinx.coroutines.launch
-import androidx.navigation.NavHostController
-import androidx.navigation.compose.rememberNavController
-import com.openminis.app.deeplink.DeepLinkAction
-import com.openminis.app.deeplink.DeepLinkCoordinator
-import com.openminis.app.deeplink.DeepLinkHandler
-import com.openminis.app.logging.AppLogger
-import com.openminis.app.service.SessionActivityTracker
-import com.openminis.app.ui.navigation.AppNavigation
-import com.openminis.app.ui.navigation.Routes
-import com.openminis.app.ui.navigation.safeNavigate
-import com.openminis.app.ui.NewerDatabaseGuidanceScreen
-import com.openminis.app.ui.settings.KEY_FONT_APP_BASE
-import com.openminis.app.ui.settings.KEY_KEEP_SCREEN_AWAKE
-import com.openminis.app.ui.settings.KEY_LANGUAGE
-import com.openminis.app.ui.settings.KEY_LAUNCH_SESSION
-import com.openminis.app.ui.settings.KEY_THEME_MODE
-import com.openminis.app.ui.settings.PREF_APPEARANCE
-import com.openminis.app.ui.settings.getAppearancePrefs
-import com.openminis.app.ui.settings.fontScaleForLevel
-import com.openminis.app.ui.settings.keepScreenAwakeEnabled
-import com.openminis.app.ui.theme.MinisTheme
+import android.graphics.Typeface
+import android.graphics.drawable.GradientDrawable
+import android.net.Uri
+import android.os.Bundle
+import android.text.InputType
+import android.view.Gravity
+import android.view.View
+import android.widget.Button
+import android.widget.CheckBox
+import android.widget.EditText
+import android.widget.LinearLayout
+import android.widget.ScrollView
+import android.widget.TextView
+import android.widget.Toast
+import org.json.JSONArray
+import org.json.JSONObject
+import java.io.BufferedReader
+import java.io.InputStreamReader
+import java.net.HttpURLConnection
+import java.net.URL
+import java.util.concurrent.Executors
 
-private const val KEY_CURRENT_CHAT_SESSION_ID = "minis.current_chat_session_id"
+/**
+ * Peacock Mythos, frontend only.
+ *
+ * This activity is the whole phone app now: an Arabic RTL chat window
+ * onto Peacock Bridge on the laptop (Tailscale). The model,
+ * personality, memory, ecosystem and tools all live on the laptop;
+ * the only setting here is the server address. Chat history is a
+ * small local list so the window reopens where it left off.
+ */
+class MainActivity : Activity() {
 
-class MainActivity : ComponentActivity() {
+    private lateinit var prefs: SharedPreferences
+    private lateinit var statusView: TextView
+    private lateinit var scroll: ScrollView
+    private lateinit var messagesBox: LinearLayout
+    private lateinit var input: EditText
+    private lateinit var complexBox: CheckBox
+    private lateinit var sendButton: Button
+    private val io = Executors.newSingleThreadExecutor()
+    private val history = mutableListOf<Pair<String, String>>() // role to text
+    @Volatile private var busy = false
 
-    private var navController: NavHostController? = null
-
-    /**
-     * T166: id of the chat the user is currently inside, mirrored from
-     * the nav back-stack so [onSaveInstanceState] can persist it across
-     * process death. Restored value is fed into [AppNavigation] as the
-     * initial deep-link so the user lands back where they were.
-     */
-    private var currentChatSessionId: String? = null
-
-    /**
-     * T166: id of the chat to re-open on first composition after a
-     * process-death restart. Set in [onCreate] from the saved state
-     * bundle, consumed exactly once by [AppNavigation] via the
-     * synthesised deep-link.
-     */
-    private var restoredChatSessionId: String? = null
-
-    /**
-     * T293 / issue #10: tracks whether [onStart] has fired at least once, so
-     * that the very first ON_START (the cold-start one — already covered by
-     * [com.openminis.app.ui.navigation.AppNavigation]'s LaunchedEffect that
-     * resolves [KEY_LAUNCH_SESSION]) is skipped here. Subsequent ON_STARTs
-     * are background → foreground transitions, where the launch-session
-     * preference must be honoured again so "New Chat on launch" actually
-     * does what it says when the user resumes from the recents tray.
-     */
-    private var hasResumedFromBackground = false
-
-    /**
-     * Bridges [OffloadPermissionManager.requestAndroidPermission] to the system
-     * runtime-permission dialog. Background offload handlers suspend while
-     * this launcher's callback resolves the request.
-     */
-    private lateinit var permissionLauncher: ActivityResultLauncher<Array<String>>
-
-    /**
-     * Used by the "go to settings" gate to open e.g. the app-details or
-     * Notification Access settings page. We don't rely on the result —
-     * [OffloadPermissionManager.requestSettingsGate] polls until the
-     * permission actually changes (or times out).
-     */
-    private lateinit var settingsLauncher: ActivityResultLauncher<Intent>
-
-    /**
-     * State shuttled between the "Save to..." path of the safe-mode
-     * crash-share dialog and the `crashSaveLauncher` registered in
-     * [onCreate]. The lambda fires after the launcher's result callback
-     * completes so the caller (which passes `finish()` for safe-mode)
-     * can tear down the Activity once the file is on disk and the
-     * follow-on ACTION_VIEW has been dispatched.
-     */
-    private var pendingCrashZip: java.io.File? = null
-    private var pendingCrashSaveOnClosed: (() -> Unit)? = null
-
-    // T-n01-andmenu-l10n: on Android 12 and below `LocaleManager.applicationLocales`
-    // does not exist, so the saved language pick has no effect on framework
-    // strings — including the labels of the system text-selection ActionMode
-    // ("Cut" / "Copy" / "Paste"). Override the base Configuration so the
-    // framework picks the right locale on those devices. No-op on 13+.
-    override fun attachBaseContext(newBase: android.content.Context) {
-        super.attachBaseContext(com.openminis.app.i18n.LocaleWrap.wrap(newBase))
-    }
-
-    /**
-     * T-android-safemode-lateinit-crash: escape hatch for a process whose
-     * [MinisApp.onCreate] early-returned under safe-mode.
-     *
-     * That early return is irreversible within the process — the
-     * repositories stay unassigned no matter what the safe-mode flag says
-     * afterwards — so there is nothing this Activity can do to become
-     * usable. Killing the process is the recovery: the next launch runs
-     * Application.onCreate from the top, and by then the burst detector's
-     * 24h suppress window (set by the dismiss the user just performed)
-     * keeps safe-mode from tripping again, so init completes normally.
-     *
-     * We deliberately do NOT auto-relaunch an Activity here. Doing so from
-     * a dying process races the system's own task restart on some OEM
-     * builds (MIUI included) and can produce two tasks. Exiting cleanly
-     * and letting the user's next tap start the app is predictable.
-     */
-    private fun finishAndRestartProcess() {
-        try {
-            android.widget.Toast.makeText(
-                this,
-                getString(R.string.crash_safe_mode_restart_needed),
-                android.widget.Toast.LENGTH_LONG,
-            ).show()
-        } catch (t: Throwable) {
-            android.util.Log.w("MainActivity", "restart toast failed: ${t.message}")
-        }
-        finish()
-        // Let the toast render before tearing the process down. The delay
-        // runs on the main looper of a process we are about to kill, which
-        // is fine — nothing else is scheduled on it at this point.
-        android.os.Handler(android.os.Looper.getMainLooper()).postDelayed({
-            android.os.Process.killProcess(android.os.Process.myPid())
-        }, 1200L)
-    }
+    private val server: String
+        get() = normalizeServer(prefs.getString(KEY_SERVER, DEFAULT_SERVER) ?: DEFAULT_SERVER)
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        // Peacock Mythos: check GitHub releases on launch and offer the update in-app.
-        io.github.peacockmythos.update.PeacockUpdatePrompt.checkOnLaunch(this)
-        // Peacock Mythos: startup reconciled an interrupted restore before opening the repositories.
-        io.github.peacockmythos.backup.AndroidRestoreRecovery.showNotice(this)
+        prefs = getSharedPreferences("peacock-frontend", MODE_PRIVATE)
+        window.decorView.layoutDirection = View.LAYOUT_DIRECTION_RTL
+        setContentView(buildUi())
+        loadHistory()
+        if (history.isEmpty()) {
+            addBubble("assistant", "أهلًا يا جلبي 🦚 أنا Peacock Mythos 4.5، شغال من اللاب. اكتب طلبك.")
+        } else {
+            history.forEach { (role, text) -> addBubble(role, text) }
+        }
+        checkHealth()
+        checkUpdate(silent = true)
+    }
 
-        // Register the crash-share "Save to..." launcher BEFORE the
-        // safe-mode early-return below — ActivityResultLauncher must be
-        // registered before STARTED, and the safe-mode path needs it.
-        // The launcher pairs with `pendingCrashZip` to copy the zip into
-        // whatever URI the user picked in the system file picker, then
-        // opens that URI with ACTION_VIEW so they see it land.
-        val crashSaveLauncher = registerForActivityResult(
-            ActivityResultContracts.StartActivityForResult()
-        ) { result ->
-            val targetUri = result.data?.data
-            val zip = pendingCrashZip
-            pendingCrashZip = null
-            if (result.resultCode != android.app.Activity.RESULT_OK || targetUri == null || zip == null) {
-                pendingCrashSaveOnClosed?.invoke()
-                pendingCrashSaveOnClosed = null
-                return@registerForActivityResult
+    override fun onResume() {
+        super.onResume()
+        if (::statusView.isInitialized) checkHealth()
+    }
+
+    // ---------- UI ----------
+
+    private fun dp(v: Int): Int = (v * resources.displayMetrics.density).toInt()
+
+    private fun buildUi(): View {
+        val root = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            setBackgroundColor(Color.rgb(18, 18, 24))
+        }
+
+        val header = LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER_VERTICAL
+            setPadding(dp(14), dp(10), dp(14), dp(6))
+        }
+        val titleBox = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
+        titleBox.addView(TextView(this).apply {
+            text = "🦚 Peacock Mythos 4.5"
+            textSize = 19f
+            setTextColor(Color.WHITE)
+            typeface = Typeface.DEFAULT_BOLD
+        })
+        statusView = TextView(this).apply {
+            text = "بيتحقق من اللاب…"
+            textSize = 13f
+            setTextColor(Color.rgb(170, 170, 185))
+        }
+        titleBox.addView(statusView)
+        header.addView(titleBox, LinearLayout.LayoutParams(0, -2, 1f))
+        header.addView(smallButton("محادثة جديدة") { newChat() })
+        header.addView(smallButton("السيرفر") { serverDialog() })
+        root.addView(header)
+
+        messagesBox = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding(dp(12), dp(8), dp(12), dp(8))
+        }
+        scroll = ScrollView(this).apply { addView(messagesBox) }
+        root.addView(scroll, LinearLayout.LayoutParams(-1, 0, 1f))
+
+        complexBox = CheckBox(this).apply {
+            text = "مشروع معقد (المنظومة على اللاب: تخطيط وتنفيذ واختبار ومراجعة)"
+            textSize = 13f
+            setTextColor(Color.rgb(200, 200, 215))
+            setPadding(dp(12), 0, dp(12), 0)
+        }
+        root.addView(complexBox)
+
+        val composer = LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.BOTTOM
+            setPadding(dp(10), dp(4), dp(10), dp(10))
+        }
+        input = EditText(this).apply {
+            hint = "اكتب رسالتك…"
+            textSize = 16f
+            setTextColor(Color.WHITE)
+            setHintTextColor(Color.rgb(130, 130, 145))
+            inputType = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_FLAG_MULTI_LINE
+            maxLines = 5
+            background = rounded(Color.rgb(38, 38, 50), 18)
+            setPadding(dp(14), dp(10), dp(14), dp(10))
+        }
+        composer.addView(input, LinearLayout.LayoutParams(0, -2, 1f))
+        sendButton = Button(this).apply {
+            text = "إرسال"
+            setOnClickListener { send() }
+        }
+        composer.addView(sendButton)
+        root.addView(composer)
+        return root
+    }
+
+    private fun smallButton(label: String, onClick: () -> Unit): Button =
+        Button(this).apply {
+            text = label
+            textSize = 12f
+            setOnClickListener { onClick() }
+        }
+
+    private fun rounded(color: Int, radiusDp: Int): GradientDrawable =
+        GradientDrawable().apply {
+            setColor(color)
+            cornerRadius = dp(radiusDp).toFloat()
+        }
+
+    private fun addBubble(role: String, text: String): TextView {
+        val mine = role == "user"
+        val bubble = TextView(this).apply {
+            this.text = text
+            textSize = 16f
+            setTextColor(Color.WHITE)
+            setTextIsSelectable(true)
+            background = rounded(
+                if (mine) Color.rgb(94, 64, 160) else Color.rgb(42, 42, 56), 16
+            )
+            setPadding(dp(12), dp(9), dp(12), dp(9))
+        }
+        val row = LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = if (mine) Gravity.START else Gravity.END
+            setPadding(0, dp(3), 0, dp(3))
+            addView(bubble, LinearLayout.LayoutParams(-2, -2).apply {
+                width = (resources.displayMetrics.widthPixels * 0.82).toInt()
+            })
+        }
+        messagesBox.addView(row)
+        scroll.post { scroll.fullScroll(View.FOCUS_DOWN) }
+        return bubble
+    }
+
+    // ---------- history (small, local, window only) ----------
+
+    private fun loadHistory() {
+        try {
+            val arr = JSONArray(prefs.getString(KEY_HISTORY, "[]"))
+            for (i in 0 until arr.length()) {
+                val o = arr.getJSONObject(i)
+                history.add(o.getString("role") to o.getString("text"))
             }
-            // Peacock Mythos: an external file picker may outlive the unlock lease.
-            io.github.peacockmythos.guard.NativeAccess.afterUnlock(this) {
-                try {
-                    contentResolver.openOutputStream(targetUri)?.use { out ->
-                        java.io.FileInputStream(zip).use { input -> input.copyTo(out) }
-                    } ?: throw java.io.IOException("openOutputStream returned null")
-                    // Auto-open the saved file so the user sees where it
-                    // landed. ACTION_VIEW with the SAF URI hands control to
-                    // whatever app the system associates with .zip /
-                    // application/zip (file managers, archive viewers).
-                    try {
-                        val view = Intent(Intent.ACTION_VIEW).apply {
-                            setDataAndType(targetUri, "application/zip")
-                            addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
-                            addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+        } catch (_: Exception) {
+            history.clear()
+        }
+    }
+
+    private fun saveHistory() {
+        val trimmed = history.takeLast(60)
+        val arr = JSONArray()
+        trimmed.forEach { (role, text) ->
+            arr.put(JSONObject().put("role", role).put("text", text.take(6000)))
+        }
+        prefs.edit().putString(KEY_HISTORY, arr.toString()).apply()
+    }
+
+    private fun newChat() {
+        if (busy) return
+        history.clear()
+        saveHistory()
+        messagesBox.removeAllViews()
+        addBubble("assistant", "محادثة جديدة يا جلبي 🦚 اكتب طلبك.")
+    }
+
+    // ---------- settings: the server address, nothing else ----------
+
+    private fun serverDialog() {
+        val field = EditText(this).apply {
+            setText(server)
+            hint = DEFAULT_SERVER
+            inputType = InputType.TYPE_TEXT_VARIATION_URI
+            setSingleLine(true)
+        }
+        AlertDialog.Builder(this)
+            .setTitle("عنوان سيرفر اللاب")
+            .setMessage("ده الإعداد الوحيد في التطبيق. النموذج والشخصية والذاكرة والأدوات كلها على اللاب.")
+            .setView(field)
+            .setPositiveButton("حفظ") { _, _ ->
+                prefs.edit().putString(KEY_SERVER, normalizeServer(field.text.toString())).apply()
+                checkHealth()
+            }
+            .setNeutralButton("فحص تحديث") { _, _ -> checkUpdate(silent = false) }
+            .setNegativeButton("إلغاء", null)
+            .show()
+    }
+
+    // ---------- network: everything runs on the laptop ----------
+
+    private fun checkHealth() {
+        io.execute {
+            val text = try {
+                val body = httpGet("$server/health", 8_000)
+                val o = JSONObject(body)
+                val model = o.optString("display_model", "Peacock Mythos 4.5")
+                val loaded = o.optBoolean("gemma_loaded", false)
+                val queue = o.optJSONObject("queue")
+                val running = queue?.optBoolean("running", false) == true
+                when {
+                    !o.optBoolean("ok", false) -> "⚠️ اللاب رد بس فيه مشكلة"
+                    !loaded -> "🟡 $model — النموذج بيحمّل على اللاب"
+                    running -> "🟢 $model — شغال وبيرد على طلب دلوقتي"
+                    else -> "🟢 $model — متصل باللاب وجاهز"
+                }
+            } catch (e: Exception) {
+                "🔴 مش واصل للاب — اتأكد إن Tailscale شغال واللاب مفتوح"
+            }
+            runOnUiThread { statusView.text = text }
+        }
+    }
+
+    private fun send() {
+        val text = input.text.toString().trim()
+        if (text.isEmpty() || busy) return
+        input.setText("")
+        busy = true
+        sendButton.isEnabled = false
+        history.add("user" to text)
+        addBubble("user", text)
+        saveHistory()
+        if (complexBox.isChecked) runEcosystem(text) else runChat()
+    }
+
+    private fun finishBusy(reply: String) {
+        runOnUiThread {
+            busy = false
+            sendButton.isEnabled = true
+            if (reply.isNotBlank()) {
+                history.add("assistant" to reply)
+                saveHistory()
+            }
+            checkHealth()
+        }
+    }
+
+    /** Streaming chat against the laptop bridge; no system prompt or
+     *  tools are added here — the backend owns all of that. */
+    private fun runChat() {
+        val bubble = addBubble("assistant", "بيفكر…")
+        io.execute {
+            val reply = StringBuilder()
+            try {
+                val messages = JSONArray()
+                history.takeLast(24).forEach { (role, text) ->
+                    messages.put(JSONObject().put("role", role).put("content", text))
+                }
+                val payload = JSONObject()
+                    .put("model", "peacock-mythos-4.4")
+                    .put("messages", messages)
+                    .put("stream", true)
+                val conn = open("$server/v1/chat/completions", 1_800_000)
+                conn.outputStream.use { it.write(payload.toString().toByteArray(Charsets.UTF_8)) }
+                if (conn.responseCode !in 200..299) {
+                    throw RuntimeException("HTTP ${conn.responseCode}")
+                }
+                BufferedReader(InputStreamReader(conn.inputStream, Charsets.UTF_8)).use { reader ->
+                    while (true) {
+                        val line = reader.readLine() ?: break
+                        val delta = parseSseDelta(line) ?: continue
+                        reply.append(delta)
+                        val snapshot = reply.toString()
+                        runOnUiThread {
+                            bubble.text = snapshot
+                            scroll.post { scroll.fullScroll(View.FOCUS_DOWN) }
                         }
-                        startActivity(view)
-                    } catch (t: Throwable) {
-                        android.util.Log.w("MainActivity", "ACTION_VIEW after save failed: ${t.message}")
                     }
-                } catch (t: Throwable) {
-                    android.util.Log.w("MainActivity", "crash zip save failed: ${t.message}")
+                }
+                if (reply.isBlank()) reply.append("اللاب رد برد فاضي، جرّب تاني.")
+            } catch (e: Exception) {
+                if (reply.isBlank()) {
+                    reply.append("مش قادر أوصل للنموذج على اللاب دلوقتي. اتأكد إن اللاب مفتوح وTailscale شغال، وجرّب تاني.")
+                }
+            }
+            val finalText = reply.toString()
+            runOnUiThread { bubble.text = finalText }
+            finishBusy(finalText)
+        }
+    }
+
+    /** Complex project mode: the ecosystem on the laptop plans,
+     *  executes, tests and reviews; the phone only shows progress. */
+    private fun runEcosystem(goal: String) {
+        val bubble = addBubble("assistant", "المنظومة بدأت على اللاب…")
+        io.execute {
+            var finalText = ""
+            try {
+                val startedAt = System.currentTimeMillis()
+                val poller = Thread {
+                    while (!Thread.currentThread().isInterrupted) {
+                        try {
+                            Thread.sleep(15_000)
+                            val status = JSONObject(httpGet("$server/eco/status", 10_000))
+                            val tasks = status.optJSONArray("eco_tasks")
+                            val last = if (tasks != null && tasks.length() > 0)
+                                tasks.getJSONObject(tasks.length() - 1) else null
+                            val progress = last?.optJSONObject("progress")?.toString() ?: ""
+                            val mins = (System.currentTimeMillis() - startedAt) / 60_000
+                            runOnUiThread {
+                                bubble.text = "المنظومة شغالة على اللاب… عدّى $mins دقيقة" +
+                                    if (progress.isNotBlank() && progress != "{}")
+                                        "\nالتقدم: $progress" else ""
+                            }
+                        } catch (_: InterruptedException) {
+                            return@Thread
+                        } catch (_: Exception) {
+                            // keep polling; the run call itself decides the result
+                        }
+                    }
+                }
+                poller.isDaemon = true
+                poller.start()
+                try {
+                    val payload = JSONObject()
+                        .put("goal", goal)
+                        .put("force_complex", true)
+                        .put("max_slices", 6)
+                    val body = httpPost("$server/eco/run", payload.toString(), 7_200_000)
+                    val task = JSONObject(body).optJSONObject("task")
+                    val summary = task?.optString("summary")?.trim().orEmpty()
+                    val status = task?.optString("status").orEmpty()
+                    finalText = when {
+                        summary.isNotBlank() -> summary
+                        status == "done" -> "المنظومة خلّصت من غير ملخص."
+                        else -> "المنظومة وقفت بحالة: $status — تقدر تكملها من اللاب."
+                    }
                 } finally {
-                    pendingCrashSaveOnClosed?.invoke()
-                    pendingCrashSaveOnClosed = null
+                    poller.interrupt()
                 }
+            } catch (e: Exception) {
+                finalText = "مش قادر أوصل لمنظومة اللاب دلوقتي. اتأكد إن اللاب مفتوح وTailscale شغال."
             }
+            runOnUiThread { bubble.text = finalText }
+            finishBusy(finalText)
         }
+    }
 
-        // Safe-mode short-circuit: if CrashFrequencyDetector tripped in
-        // MinisApp.onCreate (≥THRESHOLD recent crash files), the
-        // Application skipped all heavy init — no DB, no repos, no
-        // offload server. We must NOT call setContent() / ChatViewModel /
-        // any code that touches MinisApp's lateinit deps; doing so would
-        // throw UninitializedPropertyAccessException and overwrite the
-        // very crash logs we're trying to ship.
-        //
-        // Pop the share/dismiss dialog directly and finish() on close so
-        // the user's next launch starts fresh. The dialog UI uses
-        // AlertDialog (system-level) which doesn't touch MinisApp state.
-        // T-android-safemode-lateinit-crash: gate on the Application's own
-        // "did init actually run" flag, NOT on isSafeMode(). The two are
-        // not equivalent, and the difference was a hard crash loop:
-        // finishClose() sets safe-mode back to false as soon as the user
-        // dismisses the share dialog, but MinisApp.onCreate already
-        // early-returned and never re-runs for the life of the process.
-        // Any MainActivity created after that dismissal (launcher icon —
-        // including the MainActivityIconDark alias — notification tap, or
-        // MIUI restoring the task) therefore sailed past the old
-        // isSafeMode() check and hit `app.chatRepository` inside
-        // setContent(), throwing UninitializedPropertyAccessException on
-        // the first Compose frame (onAttachedToWindow →
-        // setOnViewTreeOwnersAvailable). That crash wrote another
-        // crash-*.log, which re-tripped the burst detector on the next
-        // launch — a self-sustaining loop the user could not escape.
-        //
-        // `subsystemsInitialized` only goes true after every repository is
-        // assigned, so it stays false for exactly as long as composing is
-        // genuinely unsafe.
-        val minisApp = application as? MinisApp
+    // ---------- updates: same GitHub Releases path as before ----------
 
-        // [T-android-downgrade-compat] A database written by a NEWER build is
-        // not a crash — it is a recoverable state with a specific remedy, and
-        // the file has deliberately been left untouched. Handle it before the
-        // generic crash-share path below, which would otherwise ask the user to
-        // send a bug report for something that is not a bug and offer no way
-        // out.
-        if (minisApp != null &&
-            minisApp.dbVersionDecision ==
-            com.openminis.app.data.db.DatabaseVersionGuard.Decision.SHOW_NEWER_DB_GUIDANCE
-        ) {
-            android.util.Log.w("MainActivity", "showing newer-database guidance screen")
-            setContent { NewerDatabaseGuidanceScreen(onExit = { finishAndRemoveTask() }) }
-            return
-        }
-
-        if (minisApp == null || !minisApp.subsystemsInitialized) {
-            android.util.Log.w(
-                "MainActivity",
-                "app subsystems not initialized (safeMode=" +
-                    "${com.openminis.app.crash.CrashFrequencyDetector.isSafeMode()}) — " +
-                    "showing crash share dialog and finishing",
-            )
-            // Peacock Mythos: safe-mode diagnostics must authenticate without touching uninitialized repositories.
-            setContent {
-                androidx.compose.runtime.LaunchedEffect(Unit) {
-                    com.openminis.app.crash.CrashFrequencyDetector.maybeShowOnActivity(
-                        activity = this@MainActivity,
-                        // T-android-safemode-lateinit-crash: plain finish() here is a
-                        // dead end on the second launch. maybeShowOnActivity invokes
-                        // onClosed immediately when pendingShareFiles is null, which
-                        // is exactly the state after the user dismissed the dialog on
-                        // the previous launch — the app would close the instant it was
-                        // tapped, reading as "Peacock Mythos won't open at all". The process
-                        // still holds a permanently uninitialized Application, so the
-                        // only real recovery is a fresh process: tell the user, then
-                        // exit hard so the next tap gets a clean init.
-                        onClosed = { finishAndRestartProcess() },
-                        saveLauncher = { zip, onSaveDone ->
-                            pendingCrashZip = zip
-                            pendingCrashSaveOnClosed = onSaveDone
-                            val intent = Intent(Intent.ACTION_CREATE_DOCUMENT).apply {
-                                addCategory(Intent.CATEGORY_OPENABLE)
-                                type = "application/zip"
-                                putExtra(Intent.EXTRA_TITLE, zip.name)
-                            }
-                            try {
-                                crashSaveLauncher.launch(intent)
-                            } catch (t: Throwable) {
-                                android.util.Log.w("MainActivity", "CREATE_DOCUMENT launch failed: ${t.message}")
-                                pendingCrashZip = null
-                                pendingCrashSaveOnClosed = null
-                                onSaveDone()
-                            }
-                        },
-                    )
-                }
-            }
-            return
-        }
-
-        // T166: if we were killed by LMK while the user was inside a
-        // chat, restore the sessionId now so the synthesised deep-link
-        // re-opens it before any composable is composed. ChatViewModel
-        // rehydrates messages from SQLite via session id, so the user
-        // lands in the same chat with the same history rendered.
-        // Process death loses streamJob coroutine state — any in-flight
-        // stream is treated as cancelled and the user can tap Retry.
-        // Honour the crash-frequency force-home grace: when the previous
-        // boot tripped the burst detector we don't want LMK-restore to
-        // drop the user straight back into the chat that may have been
-        // the crash trigger. AppNavigation also reads this flag for its
-        // own launch-mode resolution; gating restoredChatSessionId here
-        // covers the path where saved-state would override the
-        // launch-mode dispatch entirely.
-        restoredChatSessionId = savedInstanceState?.getString(KEY_CURRENT_CHAT_SESSION_ID)
-            ?.takeUnless {
-                com.openminis.app.crash.CrashFrequencyDetector.shouldForceHomeOnLaunch(this)
-            }
-
-        permissionLauncher = registerForActivityResult(
-            ActivityResultContracts.RequestMultiplePermissions()
-        ) { results ->
-            val allGranted = results.isNotEmpty() && results.values.all { it }
-            OffloadPermissionManager.respondToAndroidPermission(allGranted)
-        }
-        settingsLauncher = registerForActivityResult(
-            ActivityResultContracts.StartActivityForResult()
-        ) { /* polled by OffloadPermissionManager.requestSettingsGate */ }
-
-        // Bridge: system permission dialog (first ask / can-ask-again).
-        // If the permission has already been permanently denied (dialog
-        // would no-op), report DENIED so the handler can fall back to the
-        // in-app settings gate.
-        lifecycleScope.launch {
-            OffloadPermissionManager.pendingAndroidPermission
-                .filterNotNull()
-                .collect { req ->
-                    // Peacock Mythos: native permission dialogs also wait behind the access gate.
-                    io.github.peacockmythos.guard.awaitNativeAccess(lifecycle.currentStateFlow, io.github.peacockmythos.guard.AppAccess.locked)
-                    if (OffloadPermissionManager.pendingAndroidPermission.value !== req) return@collect
-                    val permanentlyDenied = req.permissions.any { permission ->
-                        ContextCompat.checkSelfPermission(this@MainActivity, permission) !=
-                            android.content.pm.PackageManager.PERMISSION_GRANTED &&
-                            !ActivityCompat.shouldShowRequestPermissionRationale(
-                                this@MainActivity, permission
-                            ) &&
-                            OffloadPermissionManager.hasAskedForPermission(this@MainActivity, permission)
-                    }
-                    if (permanentlyDenied) {
-                        OffloadPermissionManager.respondToAndroidPermission(
-                            OffloadPermissionManager.AndroidPermissionResult.DENIED
-                        )
-                    } else {
-                        for (p in req.permissions) {
-                            OffloadPermissionManager.markPermissionAsked(this@MainActivity, p)
-                        }
-                        permissionLauncher.launch(req.permissions.toTypedArray())
-                    }
-                }
-        }
-
-        // Bridge: in-app "open settings" dialog. Used for already-denied
-        // runtime permissions AND for special-access capabilities like
-        // Notification Access.
-        lifecycleScope.launch {
-            OffloadPermissionManager.pendingSettingsGate
-                .filterNotNull()
-                .collect { gate ->
-                    // Peacock Mythos: do not expose pending permissions over the lock screen.
-                    io.github.peacockmythos.guard.awaitNativeAccess(lifecycle.currentStateFlow, io.github.peacockmythos.guard.AppAccess.locked)
-                    if (OffloadPermissionManager.pendingSettingsGate.value !== gate) return@collect
-                    AlertDialog.Builder(this@MainActivity)
-                        .setTitle(gate.title)
-                        .setMessage(gate.message)
-                        .setCancelable(false)
-                        .setPositiveButton(gate.positiveLabel) { d, _ ->
-                            d.dismiss()
-                            val intent = Intent(gate.settingsAction).apply {
-                                if (gate.requiresPackageUri) {
-                                    data = Uri.fromParts("package", packageName, null)
-                                }
-                                addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-                            }
-                            try {
-                                settingsLauncher.launch(intent)
-                            } catch (_: Throwable) {
-                                // Some OEMs don't expose every settings panel.
-                                // Fall through — the polling loop will time out.
-                            }
-                            OffloadPermissionManager.respondToSettingsGate(
-                                OffloadPermissionManager.SettingsGateDecision.OPEN
-                            )
-                        }
-                        .setNegativeButton(gate.negativeLabel) { d, _ ->
-                            d.dismiss()
-                            OffloadPermissionManager.respondToSettingsGate(
-                                OffloadPermissionManager.SettingsGateDecision.CANCEL
-                            )
-                        }
-                        .show().also { dialog ->
-                            // Peacock Mythos: revoke pending native permission choices with app access.
-                            io.github.peacockmythos.guard.NativeAccess.protect(this@MainActivity, dialog) {
-                                if (OffloadPermissionManager.pendingSettingsGate.value === gate) {
-                                    OffloadPermissionManager.respondToSettingsGate(OffloadPermissionManager.SettingsGateDecision.CANCEL)
-                                }
-                            }
-                        }
-                }
-        }
-
-        // [T-android-a11y-force-stop-recovery] Bridge: the accessibility-grant
-        // repair prompt. Raised from the a11y tool path when the framework has
-        // stripped our component out of ENABLED_ACCESSIBILITY_SERVICES (the
-        // force-stop case). Two shapes depending on whether Shizuku can do the
-        // privileged write for us.
-        //
-        // setCancelable(true) + setOnCancelListener, unlike the settings gate
-        // above: the spec requires that an interrupted dialog counts as a
-        // cancel and does not wedge the waiting agent turn. Every exit path —
-        // button, back press, outside tap — resolves the continuation exactly
-        // once (respond() no-ops if already resolved, e.g. after a timeout).
-        lifecycleScope.launch {
-            AccessibilityRecoveryManager.pendingPrompt
-                .filterNotNull()
-                .collect { prompt ->
-                    // Peacock Mythos: repair prompts wait until the person unlocks the app.
-                    io.github.peacockmythos.guard.awaitNativeAccess(lifecycle.currentStateFlow, io.github.peacockmythos.guard.AppAccess.locked)
-                    if (AccessibilityRecoveryManager.pendingPrompt.value !== prompt) return@collect
-                    val b = AlertDialog.Builder(this@MainActivity)
-                        .setTitle(getString(R.string.a11y_repair_dialog_title))
-                        .setCancelable(true)
-                        .setOnCancelListener {
-                            AccessibilityRecoveryManager.respond(
-                                AccessibilityRecoveryManager.Decision.CANCEL
-                            )
-                        }
-                        .setNegativeButton(R.string.a11y_repair_cancel) { d, _ ->
-                            d.dismiss()
-                            AccessibilityRecoveryManager.respond(
-                                AccessibilityRecoveryManager.Decision.CANCEL
-                            )
-                        }
-                    if (prompt.shizukuAvailable) {
-                        b.setMessage(getString(R.string.a11y_repair_dialog_message_shizuku))
-                            .setPositiveButton(R.string.a11y_repair_action_repair) { d, _ ->
-                                d.dismiss()
-                                AccessibilityRecoveryManager.respond(
-                                    AccessibilityRecoveryManager.Decision.REPAIR
-                                )
-                            }
-                    } else {
-                        b.setMessage(getString(R.string.a11y_repair_dialog_message_manual))
-                            .setPositiveButton(R.string.a11y_repair_action_open_settings) { d, _ ->
-                                d.dismiss()
-                                try {
-                                    startActivity(
-                                        Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS).apply {
-                                            addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-                                        }
-                                    )
-                                } catch (_: Throwable) {
-                                    // Some OEMs hide this panel; the user can
-                                    // still reach it from Settings manually.
-                                }
-                                AccessibilityRecoveryManager.respond(
-                                    AccessibilityRecoveryManager.Decision.OPEN_SETTINGS
-                                )
-                            }
-                    }
-                    // Peacock Mythos: native repair choices cannot remain above the lock screen.
-                    io.github.peacockmythos.guard.NativeAccess.protect(this@MainActivity, b.show()) {
-                        if (AccessibilityRecoveryManager.pendingPrompt.value === prompt) {
-                            AccessibilityRecoveryManager.respond(AccessibilityRecoveryManager.Decision.CANCEL)
-                        }
-                    }
-                }
-        }
-
-        // Apply saved language before composing UI
-        applySavedLanguage()
-
-        // T51: ShareReceiverActivity re-launches MainActivity with the
-        // `shared_content=true` extra after persisting a PendingShare to
-        // share_prefs. Process it now so ShareCoordinator's in-memory
-        // buffer is populated before any ChatScreen composes.
-        //
-        // [T-android-share-launch-crash] Deliberately UNCONDITIONAL, matching
-        // iOS `checkForPendingShare()` which runs on every launch
-        // (MinisApp.swift:279) rather than keying off a launch parameter.
-        // Gating on the extra made the share unrecoverable in exactly the case
-        // the OEM-crash fallback creates: when ShareReceiverActivity cannot
-        // start MainActivity at all, the extra is never delivered, so a user
-        // who then opens the app from the launcher had their already-persisted
-        // share sit unread — the toast tells them to open the app, and opening
-        // it did nothing. Reading it here is the safety net that makes that
-        // advice true.
-        //
-        // Safe to call on every launch: processPendingShare returns
-        // immediately when share_prefs holds no record (the overwhelmingly
-        // common case), and consumes-and-clears the record when it does, so a
-        // share is never injected twice. Staleness is still enforced inside
-        // (LAUNCH_MAX_AGE_MS), so an abandoned record cannot resurface later.
-        com.openminis.app.share.ShareCoordinator.processPendingShare(this)
-
-        // Wire FLAG_KEEP_SCREEN_ON to (Appearance → Keep Screen Awake) AND
-        // SessionActivityTracker.activeSessions. Lock held iff toggle is on
-        // AND at least one session is currently running a task. Mirrors iOS
-        // KeepScreenAwakeController (AIChatViewModel.swift:320), which holds
-        // UIApplication.isIdleTimerDisabled under the same conditions.
-        // Re-evaluates on every prefs change (the existing prefs listener
-        // below covers the toggle) and on every activeSessions transition.
-        lifecycleScope.launch {
-            SessionActivityTracker.activeSessions.collect { active ->
-                applyKeepScreenAwakeFlag(active.isNotEmpty())
-            }
-        }
-
-        // Register for debug screenshot capture (debug builds only)
-        if (BuildConfig.DEBUG) {
-            com.openminis.app.debug.DebugRPCHandler.currentActivity = java.lang.ref.WeakReference(this)
-        }
-
-        // Non-null and fully initialized — proven by the guard above.
-        val app = requireNotNull(application as? MinisApp)
-
-        // Parse deep link from launch intent. A real deep-link in the
-        // launch intent always wins over a saved-state restore (the
-        // user explicitly tapped a link). Otherwise, if we were killed
-        // while inside a chat, synthesise an OpenSession deep-link so
-        // the navigation stack lands on that chat instead of the
-        // sessions list. T166.
-        val explicitDeepLink = DeepLinkHandler.parse(intent?.data)
-        val launchDeepLink = if (explicitDeepLink !is DeepLinkAction.Unknown) {
-            explicitDeepLink
-        } else {
-            restoredChatSessionId
-                ?.let { DeepLinkAction.OpenSession(it) }
-                ?: DeepLinkAction.Unknown
-        }
-
-        setContent {
-            val prefs = remember { getAppearancePrefs(this) }
-            var themeMode by remember { mutableIntStateOf(prefs.getInt(KEY_THEME_MODE, 0)) }
-            var appBaseLevel by remember { mutableIntStateOf(prefs.getInt(KEY_FONT_APP_BASE, 0)) }
-
-            DisposableEffect(prefs) {
-                val listener = SharedPreferences.OnSharedPreferenceChangeListener { sp, key ->
-                    when (key) {
-                        KEY_THEME_MODE -> themeMode = sp.getInt(KEY_THEME_MODE, 0)
-                        KEY_FONT_APP_BASE -> appBaseLevel = sp.getInt(KEY_FONT_APP_BASE, 0)
-                        KEY_KEEP_SCREEN_AWAKE -> applyKeepScreenAwakeFlag(
-                            SessionActivityTracker.activeSessions.value.isNotEmpty()
-                        )
-                    }
-                }
-                prefs.registerOnSharedPreferenceChangeListener(listener)
-                onDispose { prefs.unregisterOnSharedPreferenceChangeListener(listener) }
-            }
-
-            val darkTheme = when (themeMode) {
-                1 -> false
-                2 -> true
-                else -> isSystemInDarkTheme()
-            }
-            val fontScale = fontScaleForLevel(appBaseLevel)
-
-            SideEffect {
-                val barStyle = if (darkTheme) {
-                    SystemBarStyle.dark(Color.TRANSPARENT)
-                } else {
-                    // T205: SystemBarStyle.light(...) auto-applies a ~30% black
-                    // scrim behind the status bar on Android 13+ for icon
-                    // legibility, which leaks through as a grey strip even
-                    // when the activity paints its own surface color
-                    // edge-to-edge. SystemBarStyle.auto with both scrim args
-                    // TRANSPARENT lets the system pick light/dark icons by
-                    // luminance but suppresses the auto-scrim, so the screen's
-                    // own background color paints all the way to the top/bottom
-                    // edges. Per-screen `isAppearanceLightStatusBars` overrides
-                    // (e.g. FilePreviewScreen DisposableEffect) still control
-                    // icon contrast.
-                    SystemBarStyle.auto(Color.TRANSPARENT, Color.TRANSPARENT)
-                }
-                enableEdgeToEdge(statusBarStyle = barStyle, navigationBarStyle = barStyle)
-            }
-
-            MinisTheme(darkTheme = darkTheme, fontScale = fontScale) {
-                val navController = rememberNavController().also { this.navController = it }
-
-                // Peacock Mythos: preserve the route for process restoration. ChatScreen reports actual
-                // visibility for classic routes and the retained Muse tab through one shared hook.
-                DisposableEffect(navController) {
-                    val job = lifecycleScope.launch {
-                        navController.currentBackStackEntryFlow.collect { entry ->
-                            val isChatRoute = entry.destination.route == Routes.CHAT
-                            val sid = entry.arguments?.getString("sessionId").takeIf { isChatRoute }
-                            // Peacock Mythos: ChatScreen owns visibility in both layouts; retain only restoration state here.
-                            currentChatSessionId = sid
-                        }
-                    }
-                    onDispose { job.cancel() }
-                }
-
-                AppNavigation(
-                    chatRepository = app.chatRepository,
-                    providerRepository = app.providerRepository,
-                    envVarRepository = app.envVarRepository,
-                    skillRepository = app.skillRepository,
-                    mcpRepository = app.mcpRepository,
-                    memoryRepository = app.memoryRepository,
-                    navController = navController,
-                    initialDeepLink = launchDeepLink,
+    private fun checkUpdate(silent: Boolean) {
+        io.execute {
+            try {
+                val body = httpGet(
+                    "https://api.github.com/repos/otc5552/Peacock-Mythos-App/releases?per_page=10",
+                    10_000
                 )
-
-                // T-config: root-level minis-config confirm dialog.
-                // Bound to ConfigConfirmationGate.pending — the gate
-                // fires whenever a CLI write is awaiting user OK. The
-                // dialog is rendered on top of any active screen, so
-                // it works regardless of where the user is when the
-                // agent triggers a change. Mirrors iOS MinisApp.swift
-                // root-level `.sheet(item: gate.pending)`.
-                com.openminis.app.ui.settings.ConfigConfirmDialogHost()
-            }
-        }
-    }
-
-    /**
-     * T166: persist the current chat sessionId so an LMK kill while in
-     * chat restarts back to the same session (see `restoredChatSessionId`
-     * in [onCreate]). Called by the OS in the same lifecycle phase that
-     * Activity Recreation uses, so a configuration change also goes
-     * through this path — which is exactly what we want; the state is
-     * cheap and re-read is idempotent.
-     */
-    override fun onSaveInstanceState(outState: Bundle) {
-        super.onSaveInstanceState(outState)
-        currentChatSessionId?.let {
-            outState.putString(KEY_CURRENT_CHAT_SESSION_ID, it)
-        }
-    }
-
-    /**
-     * T293 / issue #10: re-honour the "Launch Session" preference when the
-     * app comes back to the foreground from the recents tray. Cold start
-     * is already covered by [com.openminis.app.ui.navigation.AppNavigation]
-     * resolving [KEY_LAUNCH_SESSION] in its `LaunchedEffect(Unit)` —
-     * skipped here via [hasResumedFromBackground] so we don't double-fire
-     * on the first start.
-     *
-     * Scoped to mode 2 (New Chat). Modes 0 (Auto) / 1 (Last Session) /
-     * 3 (Home) are intentionally NOT re-evaluated on resume — bouncing
-     * the user out of whatever screen they were on every time they
-     * returned from the recents tray would be jarring. "New Chat" is the
-     * only mode whose semantics genuinely demand a fresh chat on every
-     * activation (cold or warm) — that's exactly the user expectation
-     * the issue is reporting on.
-     */
-    override fun onStart() {
-        super.onStart()
-        if (!hasResumedFromBackground) {
-            hasResumedFromBackground = true
-            return
-        }
-        val mode = getAppearancePrefs(this).getInt(KEY_LAUNCH_SESSION, 0)
-        if (mode != 2) return
-        val nav = navController ?: return
-        // Peacock Mythos: the home shell opens on the main chat by itself and the cold-start resolver
-        // already steps aside for it; a warm return must not push the upstream chat on top.
-        if (io.github.peacockmythos.ui.home.HomeShell.active) return
-        val newRoute = Routes.chat("__new__${java.util.UUID.randomUUID()}")
-        AppLogger.info("LaunchSession", "resume → mode=NewChat, navigating to $newRoute")
-        nav.safeNavigate(newRoute) {
-            popUpTo(Routes.SESSION_LIST) { inclusive = false }
-        }
-    }
-
-    /**
-     * T166: when the Activity is genuinely torn down (not just paused),
-     * release any presence we held. Pause / Home / lock-screen do NOT
-     * trigger this — those are exactly the cases the FG service exists
-     * to bias OOM through.
-     */
-    override fun onDestroy() {
-        currentChatSessionId = null
-        super.onDestroy()
-    }
-
-    /**
-     * Apply (or release) the activity window's `FLAG_KEEP_SCREEN_ON` based on
-     * the user's "Keep Screen Awake" toggle and whether any session has an
-     * active task right now. Idempotent — flipping with the same desired
-     * state is a no-op at the WindowManager level.
-     */
-    private fun applyKeepScreenAwakeFlag(hasActiveSession: Boolean) {
-        val want = keepScreenAwakeEnabled(this) && hasActiveSession
-        if (want) {
-            window.addFlags(android.view.WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
-            AppLogger.info("KeepScreenAwake", "screen-on lock acquired (active sessions present)")
-        } else {
-            window.clearFlags(android.view.WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
-            AppLogger.info(
-                "KeepScreenAwake",
-                "screen-on lock released (toggle=${keepScreenAwakeEnabled(this)}, active=$hasActiveSession)",
-            )
-        }
-    }
-
-    private fun applySavedLanguage() {
-        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU) return
-        val code = getSharedPreferences(PREF_APPEARANCE, MODE_PRIVATE).getString(KEY_LANGUAGE, "") ?: ""
-        val localeManager = getSystemService(LocaleManager::class.java) ?: return
-        val desired = if (code.isEmpty()) LocaleList.getEmptyLocaleList() else LocaleList.forLanguageTags(code)
-        if (localeManager.applicationLocales.toLanguageTags() != desired.toLanguageTags()) {
-            localeManager.applicationLocales = desired
-        }
-    }
-
-    override fun onNewIntent(intent: Intent) {
-        super.onNewIntent(intent)
-        // T51: warm-start share — ShareReceiverActivity re-launches with
-        // FLAG_ACTIVITY_CLEAR_TOP, which delivers the new intent here when
-        // MainActivity is already alive. Process the buffered share before
-        // touching the deep-link path so the share coordinator sees it.
-        if (intent.getBooleanExtra("shared_content", false)) {
-            com.openminis.app.share.ShareCoordinator.processPendingShare(this)
-        }
-        handleDeepLink(intent.data)
-    }
-
-    private fun handleDeepLink(uri: Uri?) {
-        val action = DeepLinkHandler.parse(uri)
-        val nav = navController ?: return
-        when (action) {
-            is DeepLinkAction.OpenTerminal -> {
-                nav.navigate(Routes.terminal(action.initCommand))
-            }
-            is DeepLinkAction.OpenSession -> {
-                // Peacock Mythos: in compact windows the home shell shows the chat itself —
-                // pushing chat/{sessionId} here put the OpenMinis chat screen on top of it.
-                if (io.github.peacockmythos.ui.home.HomeShell.openSession(nav, action.sessionId)) return
-                // T-double-chat-fix (secondary): mirror AppNavigation's
-                // OpenSession options so a runtime deep-link (notification /
-                // shortcut / onNewIntent) can't stack a duplicate chat on
-                // top of the same chat that's already showing.
-                nav.navigate(Routes.chat(action.sessionId)) {
-                    popUpTo(Routes.SESSION_LIST) {
-                        inclusive = false
-                        saveState = true
+                val releases = JSONArray(body)
+                var bestTag: String? = null
+                var bestCode = -1
+                var bestUrl: String? = null
+                for (i in 0 until releases.length()) {
+                    val rel = releases.getJSONObject(i)
+                    val tag = rel.optString("tag_name")
+                    val code = versionCodeOf(tag) ?: continue
+                    if (code <= bestCode) continue
+                    val assets = rel.optJSONArray("assets") ?: continue
+                    for (j in 0 until assets.length()) {
+                        val asset = assets.getJSONObject(j)
+                        if (asset.optString("name") == "app-debug.apk") {
+                            bestTag = tag
+                            bestCode = code
+                            bestUrl = asset.optString("browser_download_url")
+                        }
                     }
-                    launchSingleTop = true
-                    restoreState = true
+                }
+                val current = packageManager.getPackageInfo(packageName, 0).longVersionCode.toInt()
+                if (bestTag != null && bestCode > current && bestUrl != null) {
+                    val url = bestUrl
+                    runOnUiThread {
+                        AlertDialog.Builder(this)
+                            .setTitle("في تحديث جديد")
+                            .setMessage("إصدار $bestTag جاهز. التثبيت فوق النسخة الحالية من غير حذف.")
+                            .setPositiveButton("تنزيل") { _, _ ->
+                                startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url)))
+                            }
+                            .setNegativeButton("بعدين", null)
+                            .show()
+                    }
+                } else if (!silent) {
+                    runOnUiThread {
+                        Toast.makeText(this, "انت على أحدث إصدار", Toast.LENGTH_SHORT).show()
+                    }
+                }
+            } catch (_: Exception) {
+                if (!silent) runOnUiThread {
+                    Toast.makeText(this, "مش قادر أفحص التحديثات دلوقتي", Toast.LENGTH_SHORT).show()
                 }
             }
-            // A scanned laptop QR: keep the address and token, say so, and land
-            // in a new chat so he can immediately ask for something on the laptop.
-            is DeepLinkAction.LaptopPaired -> {
-                com.openminis.app.laptop.LaptopBridgeStore(this).save(action.pairing)
-                android.widget.Toast.makeText(
-                    this,
-                    "اتوصل بلاب ${action.pairing.displayName}. من هنا الشغل هيتنفذ عليه.",
-                    android.widget.Toast.LENGTH_LONG,
-                ).show()
-                nav.navigate(Routes.SESSION_LIST) {
-                    popUpTo(Routes.SESSION_LIST) { inclusive = true }
-                    launchSingleTop = true
-                }
+        }
+    }
+
+    // ---------- tiny HTTP helpers ----------
+
+    private fun open(url: String, readTimeoutMs: Int): HttpURLConnection =
+        (URL(url).openConnection() as HttpURLConnection).apply {
+            connectTimeout = 10_000
+            readTimeout = readTimeoutMs
+            requestMethod = "POST"
+            doOutput = true
+            setRequestProperty("Content-Type", "application/json; charset=utf-8")
+            setRequestProperty("Authorization", "Bearer peacock-frontend")
+        }
+
+    private fun httpGet(url: String, timeoutMs: Int): String {
+        val conn = (URL(url).openConnection() as HttpURLConnection).apply {
+            connectTimeout = 8_000
+            readTimeout = timeoutMs
+        }
+        if (conn.responseCode !in 200..299) throw RuntimeException("HTTP ${conn.responseCode}")
+        return conn.inputStream.bufferedReader(Charsets.UTF_8).use { it.readText() }
+    }
+
+    private fun httpPost(url: String, json: String, readTimeoutMs: Int): String {
+        val conn = open(url, readTimeoutMs)
+        conn.outputStream.use { it.write(json.toByteArray(Charsets.UTF_8)) }
+        val stream = if (conn.responseCode in 200..299) conn.inputStream else conn.errorStream
+        val body = stream?.bufferedReader(Charsets.UTF_8)?.use { it.readText() } ?: ""
+        if (conn.responseCode !in 200..299) throw RuntimeException("HTTP ${conn.responseCode}: $body")
+        return body
+    }
+
+    companion object {
+        private const val KEY_SERVER = "server"
+        private const val KEY_HISTORY = "history"
+        const val DEFAULT_SERVER = "http://100.111.86.87:8080"
+
+        fun normalizeServer(raw: String): String {
+            var s = raw.trim().trimEnd('/')
+            if (s.isEmpty()) return DEFAULT_SERVER
+            if (!s.startsWith("http://") && !s.startsWith("https://")) s = "http://$s"
+            if (s.endsWith("/v1")) s = s.removeSuffix("/v1")
+            return s
+        }
+
+        /** One SSE line from /v1/chat/completions to its text delta. */
+        fun parseSseDelta(line: String): String? {
+            val trimmed = line.trim()
+            if (!trimmed.startsWith("data:")) return null
+            val data = trimmed.removePrefix("data:").trim()
+            if (data.isEmpty() || data == "[DONE]") return null
+            return try {
+                val choices = JSONObject(data).optJSONArray("choices") ?: return null
+                if (choices.length() == 0) return null
+                val choice = choices.getJSONObject(0)
+                val delta = choice.optJSONObject("delta")
+                delta?.optString("content")?.takeIf { it.isNotEmpty() }
+                    ?: choice.optJSONObject("message")?.optString("content")
+                        ?.takeIf { it.isNotEmpty() }
+            } catch (_: Exception) {
+                null
             }
-            is DeepLinkAction.CreateEnvironmentVariable -> {
-                DeepLinkCoordinator.setPendingEnvVarCreate(action.key, action.value, action.note)
-                nav.navigate(Routes.ENV_VARS)
-            }
-            // T183: any settings screen reachable by route string.
-            is DeepLinkAction.OpenSettingsScreen -> {
-                nav.navigate(action.route)
-            }
-            is DeepLinkAction.OpenPermissionSettings -> {
-                nav.navigate(Routes.PERMISSIONS)
-            }
-            // Peacock Mythos: a tab of the home shell (the Feed, from its notification)
-            is DeepLinkAction.OpenHomeTab -> {
-                io.github.peacockmythos.ui.home.HomeShell.openTab(nav, action.tab)
-            }
-            is DeepLinkAction.OpenHtmlPreview -> {
-                DeepLinkCoordinator.setPendingHtmlPreview(
-                    action.sessionId,
-                    action.resourcePath,
-                    action.title,
-                )
-                nav.navigate(Routes.chat(action.sessionId))
-            }
-            // App-icon quick actions (mirrors iOS QuickActionRouter). All
-            // three open a fresh draft chat; voice/camera additionally seed
-            // DeepLinkCoordinator.pendingChatAction so ChatScreen auto-fires
-            // the corresponding UI on first compose.
-            is DeepLinkAction.NewChat,
-            is DeepLinkAction.NewVoiceChat,
-            is DeepLinkAction.NewCameraChat -> {
-                when (action) {
-                    is DeepLinkAction.NewVoiceChat -> DeepLinkCoordinator
-                        .setPendingChatAction(DeepLinkCoordinator.ChatAction.START_VOICE)
-                    is DeepLinkAction.NewCameraChat -> DeepLinkCoordinator
-                        .setPendingChatAction(DeepLinkCoordinator.ChatAction.OPEN_CAMERA)
-                    else -> {}
-                }
-                val newId = "__new__${java.util.UUID.randomUUID()}"
-                // Peacock Mythos: in compact windows the draft opens inside the home shell, whose
-                // ChatScreen consumes the pending voice / camera action the same way.
-                if (io.github.peacockmythos.ui.home.HomeShell.openSession(nav, newId)) return
-                val newRoute = Routes.chat(newId)
-                nav.navigate(newRoute) {
-                    popUpTo(Routes.SESSION_LIST) { inclusive = false }
-                    launchSingleTop = true
-                }
-            }
-            is DeepLinkAction.OpenAlarmList -> {
-                // T297: minis://views/alarm now opens the system Clock app
-                // directly via AlarmClock.ACTION_SHOW_ALARMS — the in-app
-                // AlarmListScreen was a one-button passthrough that did the
-                // exact same thing. The android-alarm tool envelope still
-                // emits this view_url so existing chat cards keep working.
-                val showAlarms = Intent(android.provider.AlarmClock.ACTION_SHOW_ALARMS)
-                    .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-                try {
-                    startActivity(showAlarms)
-                } catch (_: android.content.ActivityNotFoundException) {
-                    AppLogger.warning("DeepLink", "OpenAlarmList: no Clock app handles SHOW_ALARMS")
-                }
-            }
-            else -> {}
+        }
+
+        /** v1.0.<run> tags to the CI version code 1000 + run. */
+        fun versionCodeOf(tag: String): Int? {
+            val parts = tag.removePrefix("v").split(".")
+            if (parts.size != 3 || parts[0] != "1" || parts[1] != "0") return null
+            val run = parts[2].toIntOrNull() ?: return null
+            return 1000 + run
         }
     }
 }
