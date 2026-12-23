@@ -121,6 +121,23 @@ jobs:
           export ANDROID_NDK_HOME="$ANDROID_HOME/ndk/$NDK_VERSION"
           export PEACOCK_VERSION_NAME=1.0.${{ github.run_number }}; export PEACOCK_VERSION_CODE=$((1000 + ${{ github.run_number }})); echo "Building version $PEACOCK_VERSION_NAME ($PEACOCK_VERSION_CODE)"; ./gradlew :app:assembleDebug --console=plain --no-daemon
 
+      # Peacock Mythos: the APK size is the thing the user notices first, and it
+      # only ever gets checked when someone downloads it. Print it, with the ten
+      # heaviest entries, on every build.
+      - name: APK size
+        run: |
+          apk=android/src/android/app/build/outputs/apk/debug/app-debug.apk
+          ls -l "$apk"
+          python3 - "$apk" <<'PY'
+          import sys, zipfile
+          with zipfile.ZipFile(sys.argv[1]) as z:
+              entries = sorted(z.infolist(), key=lambda i: i.compress_size, reverse=True)
+              total = sum(i.compress_size for i in entries)
+          print(f"{total / 1048576:.1f} MiB in {len(entries)} entries")
+          for i in entries[:10]:
+              print(f"  {i.compress_size / 1048576:6.2f} MiB  {i.filename}")
+          PY
+
       # Our unit tests (io.github.peacockmythos.*: the guards, the hub client, the sandbox paths, the
       # strings' parity), plus the upstream provider and sandbox tests, the two OpenMinis packages
       # our edits touch (#333, #334, #335). Same Gradle invocation as AGENTS.md; the compiled
