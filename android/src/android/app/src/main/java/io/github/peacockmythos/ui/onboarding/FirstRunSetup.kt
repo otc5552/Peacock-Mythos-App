@@ -38,9 +38,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.outlined.Accessibility
 import androidx.compose.material.icons.outlined.ChatBubbleOutline
-import androidx.compose.material.icons.outlined.CloudQueue
 import androidx.compose.material.icons.outlined.Computer
-import androidx.compose.material.icons.outlined.AutoAwesome
 import androidx.compose.material.icons.outlined.Key
 import androidx.compose.material.icons.outlined.Visibility
 import androidx.compose.material.icons.outlined.VisibilityOff
@@ -91,27 +89,28 @@ import io.github.peacockmythos.ui.avatar.AgentMood
 import io.github.peacockmythos.ui.home.MuseTones
 
 /**
- * Peacock Mythos's first run: a few full pages in Muse's shape, one blue pill each.
+ * Peacock Mythos's first run: a couple of full pages in Muse's shape, one blue pill each.
  *
- * 1. **Welcome** — the face, what it is, and the notice that matters most: free, open-source,
- *    non-profit, and what signing in gives. *Sign in — free* (a phone number or an e-mail) is the door most people take
- *    ([io.github.peacockmythos.cloud.NanoMuseCloud], the relay becomes a provider with a default
- *    model in one go); *I have my own API key* is the other, OpenMinis' provider screen.
- * 2. **Models** — only on the own-key path, when the provider has no model group yet
- *    (`OnboardingModelSelectionScreen`); skippable.
- * 3. **Hands** — the two permissions the phone needs before the agent can use its apps
+ * 1. **Welcome** — the face, one line on what it is, and the one thing it needs: the laptop,
+ *    open and on the same Wi-Fi. *Continue* is the only step. *Sign in — free*
+ *    ([io.github.peacockmythos.cloud.NanoMuseCloud]) stays under it as an invitation; nothing
+ *    here requires an account, because nothing here is answered by a server.
+ * 2. **Hands** — the two permissions the phone needs before the agent can use its apps
  *    (accessibility, drawing over other apps). Asked once, up front, and skippable: everything
  *    else works without them, and *Settings → Hands* has them later.
- * 4. **Meet the agent** — the hand-off into the first conversation.
+ * 3. **Meet the agent** — the hand-off into the first conversation.
  *
- * [io.github.peacockmythos.ui.home.NanoMuseHome] shows this instead of the chat until the app has a
- * model to talk to and *Start* has been tapped.
+ * A sign-in that *created* the account owes one short page in between (a password, so the next
+ * device signs in without a code); it is skippable, and Account has the same form later.
+ *
+ * There is no provider page and no model page: the model lives on the laptop.
+ * [io.github.peacockmythos.ui.home.NanoMuseHome] shows this instead of the chat until *Start* has
+ * been tapped.
  */
 object FirstRunSetup {
     private const val PREFS = "peacock-mythos"
     private const val KEY_DONE = "setup.done"
     private const val KEY_HANDS_SEEN = "setup.hands_seen"
-    private const val KEY_SOURCE = "setup.source_chosen"
 
     fun isDone(context: Context): Boolean = prefs(context).getBoolean(KEY_DONE, false)
     fun markDone(context: Context) { prefs(context).edit().putBoolean(KEY_DONE, true).apply() }
@@ -120,55 +119,44 @@ object FirstRunSetup {
     fun handsGuideSeen(context: Context): Boolean = prefs(context).getBoolean(KEY_HANDS_SEEN, false)
     fun markHandsGuideSeen(context: Context) { prefs(context).edit().putBoolean(KEY_HANDS_SEEN, true).apply() }
 
-    /** Whether the "which model answers" page has been answered (Cloud model or own key). */
-    fun sourceChosen(context: Context): Boolean = prefs(context).getBoolean(KEY_SOURCE, false)
-    fun markSourceChosen(context: Context) { prefs(context).edit().putBoolean(KEY_SOURCE, true).apply() }
-
     private fun prefs(context: Context) = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
 
     /**
-     * Whether the home should show the setup instead of the chat. The setup comes back when
-     * nothing could answer: no account *and* no provider of the person's own with a key
-     * ([hasProviders]). An account is one way in, a key of one's own is the other; the sign-in
-     * stays an invitation (sync, the devices, the free allowance), never a wall, so a phone
-     * with its own key works signed out. Otherwise the setup stays only for a brand-new
-     * install, no conversation yet, until *Start* has been tapped, so the last page is a real
-     * step and the hand-off into the first conversation is deliberate.
+     * Whether the home should show the setup instead of the chat: only for a brand-new install,
+     * with no conversation yet, until *Start* has been tapped, so the last page is a real step
+     * and the hand-off into the first conversation is deliberate.
+     *
+     * Neither an account nor a provider is part of this any more. The phone answers nothing by
+     * itself and the laptop needs no sign-in, so a phone that never signs in is a normal phone,
+     * not an unconfigured one: the setup must not come back on it.
      */
-    fun needed(signedIn: Boolean, hasProviders: Boolean, hasSessions: Boolean, done: Boolean): Boolean =
-        (!signedIn && !hasProviders) || (!hasSessions && !done)
+    fun needed(hasSessions: Boolean, done: Boolean): Boolean = !hasSessions && !done
 
-    enum class Stage { WELCOME, PASSWORD, SOURCE, MODELS, HANDS, MEET }
+    enum class Stage { WELCOME, PASSWORD, HANDS, MEET }
 
     /**
-     * The page to show, from what the app has. A sign-in that *created* the account
-     * ([fresh]) is followed by one short, skippable page — a password, so the next device
-     * signs in without a code; it can be set under Account later. Signed out with a
-     * provider of one's own ([hasProviders]), the account pages (password, which model
-     * answers) are skipped: the source is the key already there.
+     * The page to show, from what the app has. The welcome is for a phone that has not walked
+     * past it; signing in passes it, so a returning account never lands on it. A sign-in that
+     * *created* the account ([fresh]) is followed by one short, skippable page — a password, so
+     * the next device signs in without a code; it can be set under Account later.
      */
     fun stage(
         signedIn: Boolean,
-        hasGroups: Boolean,
-        sourceChosen: Boolean,
-        modelsSkipped: Boolean,
         handsSeen: Boolean,
         handsPossible: Boolean = Build.VERSION.SDK_INT >= Hands.MIN_SDK,
         fresh: Boolean = false,
         passwordAnswered: Boolean = true,
-        hasProviders: Boolean = signedIn,
+        welcomeSeen: Boolean = false,
     ): Stage = when {
-        !signedIn && !hasProviders -> Stage.WELCOME
+        !signedIn && !welcomeSeen -> Stage.WELCOME
         signedIn && fresh && !passwordAnswered -> Stage.PASSWORD
-        signedIn && !sourceChosen -> Stage.SOURCE
-        !hasGroups && !modelsSkipped -> Stage.MODELS
         !handsSeen && handsPossible -> Stage.HANDS
         else -> Stage.MEET
     }
 
-    /** The dot that lights for a stage: account · phone · meet (the model pages fold into the first). */
+    /** The dot that lights for a stage: welcome · phone · meet (the password page folds into the first). */
     fun dot(stage: Stage): Int = when (stage) {
-        Stage.WELCOME, Stage.PASSWORD, Stage.SOURCE, Stage.MODELS -> 0
+        Stage.WELCOME, Stage.PASSWORD -> 0
         Stage.HANDS -> 1
         Stage.MEET -> 2
     }
@@ -180,24 +168,19 @@ private const val PRIVACY_URL = NanoMuseCloud.PRIVACY_URL
 fun FirstRunSetupScreen(
     agentName: String,
     signedIn: Boolean,
-    hasGroups: Boolean,
     onSignIn: () -> Unit,
-    onAddProvider: () -> Unit,
-    onSelectModels: () -> Unit,
     onStart: () -> Unit,
     onSettings: () -> Unit,
-    hasProviders: Boolean = signedIn,
 ) {
     val context = LocalContext.current
-    var modelsSkipped by remember { mutableStateOf(false) }
+    var welcomeSeen by remember { mutableStateOf(false) }
     var handsSeen by remember { mutableStateOf(FirstRunSetup.handsGuideSeen(context)) }
-    var sourceChosen by remember { mutableStateOf(FirstRunSetup.sourceChosen(context)) }
     // a sign-in that created the account owes the password page; answered (or skipped) once
     var fresh by remember(signedIn) { mutableStateOf(signedIn && NanoMuseCloud.freshAccount(context)) }
     var passwordAnswered by remember { mutableStateOf(false) }
     val stage = FirstRunSetup.stage(
-        signedIn, hasGroups, sourceChosen, modelsSkipped, handsSeen,
-        fresh = fresh, passwordAnswered = passwordAnswered, hasProviders = hasProviders,
+        signedIn, handsSeen,
+        fresh = fresh, passwordAnswered = passwordAnswered, welcomeSeen = welcomeSeen,
     )
     val onSurface = MaterialTheme.colorScheme.onSurface
 
@@ -209,7 +192,7 @@ fun FirstRunSetupScreen(
                 .navigationBarsPadding(),
         ) {
             // Muse keeps a gear at the top right of its welcome screen; ours opens Settings,
-            // where every OpenMinis page (providers, groups, appearance) is reachable anyway.
+            // where the computer, Hands and the appearance live.
             Box(modifier = Modifier.fillMaxWidth().height(56.dp)) {
                 Dots(current = FirstRunSetup.dot(stage), total = 3, modifier = Modifier.align(Alignment.Center))
                 IconButton(onClick = onSettings, modifier = Modifier.align(Alignment.CenterEnd).padding(end = 8.dp)) {
@@ -228,17 +211,12 @@ fun FirstRunSetupScreen(
             ) { current ->
                 when (current) {
                     FirstRunSetup.Stage.WELCOME -> WelcomePage(
+                        onContinue = { welcomeSeen = true },
                         onSignIn = onSignIn,
-                        onOwnKey = { FirstRunSetup.markSourceChosen(context); sourceChosen = true; onAddProvider() },
                     )
                     FirstRunSetup.Stage.PASSWORD -> PasswordPage(
                         onDone = { NanoMuseCloud.clearFreshAccount(context); passwordAnswered = true; fresh = false },
                     )
-                    FirstRunSetup.Stage.SOURCE -> SourcePage(
-                        onCloud = { FirstRunSetup.markSourceChosen(context); sourceChosen = true },
-                        onOwnKey = { FirstRunSetup.markSourceChosen(context); sourceChosen = true; onAddProvider() },
-                    )
-                    FirstRunSetup.Stage.MODELS -> ModelsPage(onSelectModels = onSelectModels, onSkip = { modelsSkipped = true })
                     FirstRunSetup.Stage.HANDS -> HandsPage(
                         onDone = { FirstRunSetup.markHandsGuideSeen(context); handsSeen = true },
                     )
@@ -252,23 +230,22 @@ fun FirstRunSetupScreen(
 // ── the pages ──────────────────────────────────────────────────────────────
 
 /**
- * The first page: the app's icon, one line on what it is, the notice, and two doors: a key of
- * one's own first (the provider screen), the account under it (sync, the devices, a small
- * allowance) — the sign-in can come later.
+ * The first page: the app's icon, one line on what it is, and the notice that matters — what it
+ * needs from the person is a laptop on the same Wi-Fi, not a key and not an account. *Continue*
+ * is the step; the sign-in sits under it as an invitation (sync, the devices), never as a wall.
  */
 @Composable
-private fun WelcomePage(onSignIn: () -> Unit, onOwnKey: () -> Unit) {
+private fun WelcomePage(onContinue: () -> Unit, onSignIn: () -> Unit) {
     val context = LocalContext.current
     Page(
         hero = { io.github.peacockmythos.ui.muse.NmBrandMark(size = 104.dp) }, // the face comes with the conversation, on the last page
         title = stringResource(R.string.nm_setup_title),
         subtitle = stringResource(R.string.nm_welcome_tagline),
-        // a key of one's own is the first door; the account is offered under it, never in front
-        primaryLabel = stringResource(R.string.nm_welcome_own_key),
-        onPrimary = onOwnKey,
+        // one door: nothing has to be chosen before the first conversation
+        primaryLabel = stringResource(R.string.nm_setup_continue),
+        onPrimary = onContinue,
         secondaryLabel = stringResource(R.string.nm_welcome_email),
         onSecondary = onSignIn,
-        finePrint = stringResource(R.string.nm_welcome_fine_print),
         onLearnMore = { runCatching { context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(PRIVACY_URL))) } },
     ) {
         FeatureRow(Icons.Outlined.ChatBubbleOutline, stringResource(R.string.nm_welcome_feat_chat), stringResource(R.string.nm_welcome_feat_chat_sub))
@@ -290,29 +267,6 @@ private fun WelcomePage(onSignIn: () -> Unit, onOwnKey: () -> Unit) {
         )
         Spacer(Modifier.height(14.dp))
         NoticeCard(title = stringResource(R.string.nm_cloud_notice_title), body = stringResource(R.string.nm_welcome_notice))
-    }
-}
-
-/**
- * Right after the sign-in: which model answers. The account's own (Peacock Mythos Cloud, already
- * set up as a provider by the sign-in) or a key of one's own — the second door leads to
- * OpenMinis' provider screen; the Cloud provider stays either way.
- */
-@Composable
-private fun SourcePage(onCloud: () -> Unit, onOwnKey: () -> Unit) {
-    Page(
-        hero = { HeroGlyph(Icons.Outlined.CloudQueue) },
-        title = stringResource(R.string.nm_setup_source_title),
-        subtitle = stringResource(R.string.nm_setup_source_sub),
-        primaryLabel = stringResource(R.string.nm_setup_source_cloud),
-        onPrimary = onCloud,
-        secondaryLabel = stringResource(R.string.nm_setup_own_key),
-        onSecondary = onOwnKey,
-        finePrint = stringResource(R.string.nm_setup_source_fine_print),
-    ) {
-        FeatureRow(Icons.Outlined.CloudQueue, stringResource(R.string.nm_setup_source_cloud), stringResource(R.string.nm_setup_source_cloud_sub))
-        Spacer(Modifier.height(10.dp))
-        FeatureRow(Icons.Outlined.Key, stringResource(R.string.nm_setup_own_key), stringResource(R.string.nm_setup_source_own_sub))
     }
 }
 
@@ -398,21 +352,6 @@ private fun PasswordPage(onDone: () -> Unit) {
             Text(it, fontSize = 12.5.sp, color = MaterialTheme.colorScheme.error, textAlign = TextAlign.Center)
         }
     }
-}
-
-/** Own-key path only: the provider is there, its models are not chosen yet. */
-@Composable
-private fun ModelsPage(onSelectModels: () -> Unit, onSkip: () -> Unit) {
-    Page(
-        hero = { HeroGlyph(Icons.Outlined.AutoAwesome) },
-        title = stringResource(R.string.nm_setup_step_models),
-        subtitle = stringResource(R.string.nm_setup_step_models_sub),
-        primaryLabel = stringResource(R.string.nm_setup_continue),
-        onPrimary = onSelectModels,
-        secondaryLabel = stringResource(R.string.nm_setup_skip_models),
-        onSecondary = onSkip,
-        finePrint = stringResource(R.string.nm_setup_fine_print),
-    )
 }
 
 /**

@@ -20,6 +20,7 @@ All notable changes to nanoMuse. The format follows [Keep a Changelog](https://k
 
 - Added a same-WiFi path for a remote computer: when the relay cannot be reached, the phone finds the computer on the local network and sends the turn to it directly, with a token.
 - Added a status line for a remote computer's tool runtime: while a tool runs, the card's title says what the model is doing (choosing a tool, writing the arguments, rewriting them), and a turn with no tool shows one line that updates in place.
+- Changed the Android first run to two pages: what it is (the phone is the interface, the work happens on the computer), then the Hands permissions. The provider page and the model page are gone with the pickers behind them, and a phone that never signs in now reaches the chat instead of being held on the welcome page.
 ### iOS
 
 ### Project
