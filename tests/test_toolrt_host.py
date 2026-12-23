@@ -115,6 +115,16 @@ def test_a_model_that_never_answers_is_reported_with_its_own_log(
     assert "failed to load model" in message
 
 
+def test_a_model_that_is_not_on_disk_says_how_to_get_it(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+):
+    host = make_host(tmp_path, monkeypatch)
+    (tmp_path / "code.gguf").unlink()
+    with pytest.raises(RuntimeError) as raised:
+        host.ensure("code")
+    assert "models pull code" in str(raised.value)
+
+
 def test_stop_all_leaves_nothing_running(tmp_path: Path, monkeypatch: pytest.MonkeyPatch):
     host = make_host(tmp_path, monkeypatch)
     host.ensure("code")

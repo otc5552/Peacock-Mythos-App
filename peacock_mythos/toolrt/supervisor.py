@@ -308,6 +308,12 @@ class ModelHost:
     def ensure(self, key: str) -> ModelServer:
         """Make ``key`` the loaded model, stopping the other one first when it must."""
         with self._lock:
+            spec = self.config.spec(key)
+            if not Path(spec.model_path).expanduser().is_file():
+                raise RuntimeError(
+                    f"{spec.model_path} is not on this machine yet: "
+                    f"run `python -m peacock_mythos.toolrt models pull {key}`"
+                )
             server = self.server(key)
             if server.alive() and server.healthy():
                 self._resident = key
