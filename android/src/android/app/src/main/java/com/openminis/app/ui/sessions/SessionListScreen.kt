@@ -465,8 +465,7 @@ fun SessionListScreen(
     onSessionClick: (String) -> Unit,
     onNewChat: (String) -> Unit,
     onSettingsClick: () -> Unit,
-    onAddProviderClick: () -> Unit = {},
-    onSelectModelsClick: () -> Unit = {},
+    // Peacock Mythos: no provider to add and no model to pick; those two callbacks are gone.
     onTerminalClick: () -> Unit = {},
     onRootfsClick: () -> Unit = {},
     // [T-android-scheduled-tasks-design] Entry to the scheduled-tasks list.
@@ -940,11 +939,10 @@ fun SessionListScreen(
                         // async config load emits. The list branch (sessions present)
                         // is intentionally NOT gated, so users with history still see
                         // it immediately without waiting on the config decode.
+                        // Peacock Mythos: one connection, one model. The landing is a
+                        // single call to action; there is no provider to add and no
+                        // model to pick, so the two setup steps are gone.
                         OnboardingLanding(
-                            hasProviders = hasProviders,
-                            hasGroups = hasGroups,
-                            onAddProvider = onAddProviderClick,
-                            onSelectModels = onSelectModelsClick,
                             onStartConversation = {
                                 scope.launch {
                                     val sessionId = viewModel.createNewSession()
@@ -3025,13 +3023,7 @@ private fun SessionBadgeOverlay(
 // ─── Onboarding Landing (iOS-style 3-step setup) ───────────────────────────
 
 @Composable
-private fun OnboardingLanding(
-    hasProviders: Boolean,
-    hasGroups: Boolean,
-    onAddProvider: () -> Unit,
-    onSelectModels: () -> Unit,
-    onStartConversation: () -> Unit,
-) {
+private fun OnboardingLanding(onStartConversation: () -> Unit) {
     Column(
         modifier = Modifier
             .fillMaxSize()
@@ -3071,42 +3063,12 @@ private fun OnboardingLanding(
         ) {
             SetupStepCard(
                 number = 1,
-                title = stringResource(R.string.sessionlist_welcome_step1_title),
-                subtitle = if (hasProviders) {
-                    stringResource(R.string.sessionlist_welcome_step_done)
-                } else {
-                    stringResource(R.string.sessionlist_welcome_step1_subtitle)
-                },
-                isDone = hasProviders,
-                isLocked = false,
-                onClick = { if (!hasProviders) onAddProvider() },
-            )
-
-            SetupStepCard(
-                number = 2,
-                title = stringResource(R.string.sessionlist_welcome_step2_title),
-                subtitle = when {
-                    hasGroups -> stringResource(R.string.sessionlist_welcome_step_done)
-                    hasProviders -> stringResource(R.string.sessionlist_welcome_step2_subtitle)
-                    else -> stringResource(R.string.sessionlist_welcome_step2_locked)
-                },
-                isDone = hasGroups,
-                isLocked = !hasProviders,
-                onClick = { if (hasProviders && !hasGroups) onSelectModels() },
-            )
-
-            SetupStepCard(
-                number = 3,
                 title = stringResource(R.string.sessionlist_welcome_step3_title),
-                subtitle = if (hasGroups) {
-                    stringResource(R.string.sessionlist_welcome_step3_subtitle)
-                } else {
-                    stringResource(R.string.sessionlist_welcome_step3_locked)
-                },
+                subtitle = stringResource(R.string.sessionlist_welcome_step3_subtitle),
                 isDone = false,
-                isLocked = !hasGroups,
-                onClick = { if (hasGroups) onStartConversation() },
-            )
+                isLocked = false,
+                onClick = onStartConversation,
+            ),
         }
     }
 }

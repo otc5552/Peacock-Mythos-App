@@ -598,8 +598,11 @@ fun NanoMuseHome(
                 hasGroups = hasGroups,
                 hasProviders = hasProviders,
                 onSignIn = { navController.safeNavigate(io.github.peacockmythos.ui.cloud.ROUTE_CLOUD_SIGN_IN) },
-                onAddProvider = { navController.safeNavigate(Routes.ADD_PROVIDER) },
-                onSelectModels = { navController.safeNavigate(Routes.ONBOARDING_MODELS) },
+                // Peacock Mythos: there is no provider to add and no model to pick, so
+                // both steps finish the setup instead of opening a picker that no
+                // longer exists. Pairing the laptop is the only setup there is.
+                onAddProvider = { FirstRunSetup.markDone(context); setupDone = true },
+                onSelectModels = { FirstRunSetup.markDone(context); setupDone = true },
                 onStart = { FirstRunSetup.markDone(context); setupDone = true },
                 onSettings = { navController.safeNavigate(Routes.SETTINGS) },
             )

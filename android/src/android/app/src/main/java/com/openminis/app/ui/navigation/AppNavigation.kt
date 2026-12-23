@@ -76,7 +76,6 @@ import com.openminis.app.ui.settings.ShizukuPermissionScreen
 import com.openminis.app.sandbox.RootfsManager
 import com.openminis.app.sandbox.TerminalSession
 import com.openminis.app.ui.terminal.TerminalScreen
-import com.openminis.app.ui.onboarding.OnboardingModelSelectionScreen
 
 // T342: Material 3 motion easing curves. Compose-Material3 (1.3.x) ships
 // `MotionScheme` only in 1.4-alpha; mirror the spec values directly so we
@@ -176,7 +175,6 @@ object Routes {
     const val APPEARANCE = "appearance"
     const val BACKGROUND = "background"
     const val ABOUT = "about"
-    const val ONBOARDING_MODELS = "onboarding_models"
     /** T219-2: Mount external folders settings + detail. */
     const val MOUNTED_FOLDERS = "mounted_folders"
     const val MOUNTED_FOLDERS_DETAIL = "mounted_folders_detail/{mountId}"
@@ -796,8 +794,6 @@ fun AppNavigation(
                     navController.safePopBackStack()
                 },
                 onSettingsClick = { navController.safeNavigate(Routes.SETTINGS) },
-                onAddProviderClick = { navController.safeNavigate(Routes.ADD_PROVIDER) },
-                onSelectModelsClick = { navController.safeNavigate(Routes.ONBOARDING_MODELS) },
                 onTerminalClick = { navController.safeNavigate(Routes.terminal()) },
                 onRootfsClick = { navController.safeNavigate(Routes.ROOTFS_MANAGEMENT) },
                 onScheduledTasksClick = { navController.safeNavigate(Routes.SCHEDULED_TASKS) },
@@ -1638,13 +1634,6 @@ fun AppNavigation(
             val fileName = backStackEntry.arguments?.getString("fileName") ?: return@composable
             LogDetailScreen(
                 fileName = fileName,
-                onBack = { navController.safePopBackStack() },
-            )
-        }
-
-        composable(Routes.ONBOARDING_MODELS) {
-            OnboardingModelSelectionScreen(
-                providerRepository = providerRepository,
                 onBack = { navController.safePopBackStack() },
             )
         }
