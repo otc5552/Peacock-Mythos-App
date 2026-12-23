@@ -305,6 +305,8 @@ class MainActivity : Activity() {
         drawer.visibility = View.GONE
         frame.addView(drawer, FrameLayout.LayoutParams(
             (resources.displayMetrics.widthPixels * 0.84).toInt(), -1, Gravity.END))
+        settingsPanel = buildSettings()
+        frame.addView(settingsPanel, FrameLayout.LayoutParams(-1, -1))
         return frame
     }
 
@@ -392,7 +394,7 @@ class MainActivity : Activity() {
                 input.requestFocus()
             }
         })
-        bottom.addView(circleButton("⚙️", 54) { toggleDrawer(false); serverDialog() })
+        bottom.addView(circleButton("⚙️", 54) { toggleDrawer(false); toggleSettings(true) })
         panel.addView(bottom)
         return panel
     }
@@ -408,7 +410,7 @@ class MainActivity : Activity() {
     private fun quickActions() {
         val labels = arrayOf(
             "🖥 حالة اللاب", "🐙 افحص GitHub", "📁 ملفات سطح المكتب",
-            "🔍 بحث في الويب", "🏗 مشروع معقد بالمنظومة", "⚙️ عنوان السيرفر")
+            "🔍 بحث في الويب", "🏗 مشروع معقد بالمنظومة", "⚙️ إعدادات الواجهة")
         AlertDialog.Builder(this)
             .setTitle("تنفيذ من اللاب")
             .setItems(labels) { _, which ->
@@ -421,7 +423,7 @@ class MainActivity : Activity() {
                     4 -> { ecoMode = true
                            toast("اكتب هدف المشروع وابعته، المنظومة هتبنيه على اللاب")
                            input.requestFocus() }
-                    5 -> serverDialog()
+                    5 -> toggleSettings(true)
                 }
             }.show()
     }
@@ -594,25 +596,168 @@ class MainActivity : Activity() {
         addBubble("assistant", "محادثة جديدة يا جلبي 🦚 اكتب طلبك وهنفّذ من اللاب.")
     }
 
-    private fun serverDialog() {
-        val field = EditText(this).apply {
-            setText(server)
-            hint = DEFAULT_SERVER
-            inputType = InputType.TYPE_TEXT_VARIATION_URI
-            setSingleLine(true)
+    // ---------- interface settings: general only, no internals ----------
+
+    private lateinit var settingsPanel: LinearLayout
+    private lateinit var settingsStatus: TextView
+    private lateinit var approvalModeView: TextView
+    private lateinit var notifView: TextView
+
+    private fun toggleSettings(open: Boolean) {
+        if (!::settingsPanel.isInitialized) return
+        settingsPanel.visibility = if (open) View.VISIBLE else View.GONE
+        if (open) refreshSettings()
+    }
+
+    private fun refreshSettings() {
+        val mode = prefs.getString(KEY_APPROVAL, "sensitive")
+        approvalModeView.text = if (mode == "always")
+            "الوضع الحالي: اسألني قبل كل تنفيذ"
+        else "الوضع الحالي: اسألني قبل الأوامر الحساسة بس"
+        notifView.text = if (Build.VERSION.SDK_INT < 33 ||
+            checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) ==
+            PackageManager.PERMISSION_GRANTED)
+            "الإشعارات: مفعّلة" else "الإشعارات: مش مفعّلة"
+        settingsStatus.text = "الاتصال: بيتحقق…"
+        io.execute {
+            val text = try {
+                val o = JSONObject(httpGet("$server/health", 8_000))
+                val loaded = o.optBoolean("gemma_loaded", false)
+                if (o.optBoolean("ok", false) && loaded)
+                    "الاتصال: متصل ✅\nالنموذج: Peacock Mythos 4.5 — جاهز"
+                else "الاتصال: متصل، والنموذج بيجهّز…"
+            } catch (_: Exception) { "الاتصال: غير متصل ❌" }
+            runOnUiThread { settingsStatus.text = text }
         }
-        AlertDialog.Builder(this)
-            .setTitle("عنوان سيرفر اللاب")
-            .setMessage("ده الإعداد الوحيد في التطبيق. النموذج والشخصية والذاكرة والأدوات والتنفيذ كلها على اللاب.")
-            .setView(field)
-            .setPositiveButton("حفظ") { _, _ ->
-                prefs.edit().putString(KEY_SERVER,
-                    normalizeServer(field.text.toString())).apply()
-                checkHealth()
+    }
+
+    private fun buildSettings(): LinearLayout {
+        val panel = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            setBackgroundColor(BLACK)
+            setPadding(dp(20), dp(22), dp(20), dp(16))
+            visibility = View.GONE
+        }
+        val head = LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER_VERTICAL
+        }
+        head.addView(circleButton("→", 48) { toggleSettings(false) })
+        head.addView(TextView(this).apply {
+            text = "⚙️ إعدادات الواجهة"
+            textSize = 23f
+            setTextColor(Color.WHITE)
+            typeface = Typeface.DEFAULT_BOLD
+            setPadding(dp(10), 0, 0, 0)
+        })
+        panel.addView(head)
+        panel.addView(TextView(this).apply {
+            text = "🦚 Peacock Mythos 4.5"
+            textSize = 15f
+            setTextColor(GOLD_LIGHT)
+            setPadding(0, dp(8), 0, dp(14))
+        })
+
+        fun card(title: String): LinearLayout {
+            val c = LinearLayout(this).apply {
+                orientation = LinearLayout.VERTICAL
+                background = rounded(DARK, 22)
+                setPadding(dp(16), dp(13), dp(16), dp(13))
+                layoutParams = LinearLayout.LayoutParams(-1, -2)
+                    .apply { setMargins(0, dp(5), 0, dp(5)) }
             }
-            .setNeutralButton("فحص تحديث") { _, _ -> checkUpdate(silent = false) }
-            .setNegativeButton("إلغاء", null)
-            .show()
+            c.addView(TextView(this).apply {
+                text = title
+                textSize = 16.5f
+                setTextColor(Color.WHITE)
+                typeface = Typeface.DEFAULT_BOLD
+            })
+            panel.addView(c)
+            return c
+        }
+        fun action(parent: LinearLayout, label: String, gold: Boolean = false,
+                   onClick: () -> Unit) {
+            parent.addView(Button(this).apply {
+                text = label
+                textSize = 15f
+                setTextColor(Color.WHITE)
+                background = rounded(if (gold) MUSTARD else Color.rgb(58, 58, 66), 18)
+                layoutParams = LinearLayout.LayoutParams(-1, -2)
+                    .apply { setMargins(0, dp(8), 0, 0) }
+                setOnClickListener { onClick() }
+            })
+        }
+
+        val conn = card("الاتصال والنموذج")
+        settingsStatus = TextView(this).apply {
+            text = "الاتصال: بيتحقق…"
+            textSize = 15f
+            setTextColor(Color.rgb(220, 220, 228))
+            setPadding(0, dp(6), 0, 0)
+        }
+        conn.addView(settingsStatus)
+        action(conn, "اختبار الاتصال", true) { refreshSettings(); checkHealth() }
+
+        val notif = card("الإشعارات")
+        notifView = TextView(this).apply {
+            textSize = 15f
+            setTextColor(Color.rgb(220, 220, 228))
+            setPadding(0, dp(6), 0, 0)
+        }
+        notif.addView(notifView)
+        action(notif, "تفعيل الإشعارات") {
+            if (Build.VERSION.SDK_INT >= 33) {
+                requestPermissions(
+                    arrayOf(Manifest.permission.POST_NOTIFICATIONS), 7)
+            }
+            try {
+                startActivity(Intent(
+                    android.provider.Settings.ACTION_APP_NOTIFICATION_SETTINGS)
+                    .putExtra(android.provider.Settings.EXTRA_APP_PACKAGE, packageName))
+            } catch (_: Exception) { }
+        }
+
+        val appr = card("الموافقة على التنفيذ")
+        approvalModeView = TextView(this).apply {
+            textSize = 15f
+            setTextColor(Color.rgb(220, 220, 228))
+            setPadding(0, dp(6), 0, 0)
+        }
+        appr.addView(approvalModeView)
+        action(appr, "اسألني قبل الأوامر الحساسة بس") {
+            prefs.edit().putString(KEY_APPROVAL, "sensitive").apply()
+            refreshSettings()
+        }
+        action(appr, "اسألني قبل كل تنفيذ") {
+            prefs.edit().putString(KEY_APPROVAL, "always").apply()
+            refreshSettings()
+        }
+
+        val upd = card("التحديثات")
+        action(upd, "فحص التحديثات", true) { checkUpdate(silent = false) }
+
+        val clear = card("سجل الشات")
+        action(clear, "مسح سجل الشات المحلي") {
+            AlertDialog.Builder(this)
+                .setTitle("مسح سجل الشات؟")
+                .setMessage("هيتمسح سجل المحادثة من التطبيق ده بس.")
+                .setPositiveButton("امسح") { _, _ ->
+                    history.clear(); saveHistory()
+                    messagesBox.removeAllViews()
+                    addBubble("assistant", "اتمسح السجل يا جلبي 🦚 محادثة جديدة.")
+                    toast("اتمسح سجل الشات")
+                }
+                .setNegativeButton("إلغاء", null)
+                .show()
+        }
+        panel.addView(View(this), LinearLayout.LayoutParams(-1, 0, 1f))
+        panel.addView(TextView(this).apply {
+            text = "إعدادات النموذج والتنفيذ محفوظة وبتتدار من مكانها، والتطبيق ده واجهة بس."
+            textSize = 13f
+            setTextColor(Color.rgb(150, 150, 160))
+            gravity = Gravity.CENTER
+        })
+        return panel
     }
 
     // ---------- network: agent + tools live on the laptop ----------
@@ -630,7 +775,7 @@ class MainActivity : Activity() {
                     else -> "متصل باللاب وجاهز للتنفيذ"
                 }
             } catch (_: Exception) {
-                "مش واصل للاب — شغّل Tailscale"
+                "غير متصل دلوقتي"
             }
             runOnUiThread { statusView.text = text }
         }
@@ -677,10 +822,13 @@ class MainActivity : Activity() {
                     messages.put(JSONObject().put("role", role).put("content", text))
                 }
                 val body = httpPost("$server/agent/chat",
-                    JSONObject().put("messages", messages).toString(), 1_800_000)
+                    JSONObject().put("messages", messages)
+                        .put("approval_mode",
+                            prefs.getString(KEY_APPROVAL, "sensitive"))
+                        .toString(), 1_800_000)
                 reply = renderAgentResult(JSONObject(body), bubble)
             } catch (_: Exception) {
-                reply = "مش قادر أوصل لوكيل اللاب دلوقتي. اتأكد إن اللاب مفتوح وTailscale شغال، وجرّب تاني."
+                reply = "مش قادر أوصل لوكيل اللاب دلوقتي. جرّب تاني بعد شوية."
                 runOnUiThread { bubble.text = reply }
             }
             finishBusy(reply)
@@ -762,7 +910,7 @@ class MainActivity : Activity() {
                     }
                 } finally { poller.interrupt() }
             } catch (_: Exception) {
-                finalText = "مش قادر أوصل لمنظومة اللاب دلوقتي. اتأكد إن اللاب مفتوح وTailscale شغال."
+                finalText = "مش قادر أوصل لمنظومة اللاب دلوقتي. جرّب تاني بعد شوية."
             }
             runOnUiThread { bubble.text = finalText }
             finishBusy(finalText)
@@ -853,6 +1001,7 @@ class MainActivity : Activity() {
     companion object {
         private const val KEY_SERVER = "server"
         private const val KEY_HISTORY = "history"
+        private const val KEY_APPROVAL = "approval_mode"
         const val DEFAULT_SERVER = "http://100.111.86.87:8080"
         private val BLACK = Color.rgb(5, 5, 5)
         private val DARK = Color.rgb(38, 38, 38)
