@@ -161,12 +161,12 @@ jobs:
         shell: bash
         run: |
           set +e
-          uv run python -m pytest -q -m "not live" -x --tb=short > /tmp/failing.txt 2>&1
+          uv run python -m pytest -q tests/test_channels_manager.py::test_approval_is_asked_in_the_chat_and_answered_with_a_word --tb=long -s -o log_cli=true --log-cli-level=DEBUG > /tmp/failing.txt 2>&1
           echo "### the failing test" >> "$GITHUB_STEP_SUMMARY"
           echo '```' >> "$GITHUB_STEP_SUMMARY"
-          tail -n 60 /tmp/failing.txt >> "$GITHUB_STEP_SUMMARY"
+          tail -n 120 /tmp/failing.txt >> "$GITHUB_STEP_SUMMARY"
           echo '```' >> "$GITHUB_STEP_SUMMARY"
-          grep -nE "^(FAILED|ERROR)|^E |Error|assert" /tmp/failing.txt | head -40 | while IFS= read -r line; do
+          grep -nE "approval|Approval|sentinel|deny|allow|Traceback|Error|error|assert|WARN|failed" /tmp/failing.txt | head -60 | while IFS= read -r line; do
             echo "::error title=pytest::$(printf '%s' "$line" | sed -e 's/%/%25/g' -e 's/\r/%0D/g')"
           done
           exit 0
