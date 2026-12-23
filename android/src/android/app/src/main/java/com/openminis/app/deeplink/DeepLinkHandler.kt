@@ -211,7 +211,6 @@ object DeepLinkHandler {
             "soul" -> DeepLinkAction.OpenSettingsScreen(Routes.SOUL) // Peacock Mythos: the name pill links here
             "avatar", "face" -> DeepLinkAction.OpenSettingsScreen(io.github.peacockmythos.ui.avatar.ROUTE_AVATAR_STUDIO) // Peacock Mythos: the avatar studio
             "media" -> DeepLinkAction.OpenSettingsScreen(io.github.peacockmythos.ui.media.ROUTE_MEDIA_MODELS) // Peacock Mythos: image & video models
-            "models" -> DeepLinkAction.OpenSettingsScreen(io.github.peacockmythos.ui.models.ROUTE_MODELS) // Peacock Mythos: Settings → Models
             "hands", "screen" -> DeepLinkAction.OpenSettingsScreen(io.github.peacockmythos.ui.hands.ROUTE_HANDS) // Peacock Mythos: the screen as a hand
             "computers", "pc" -> DeepLinkAction.OpenSettingsScreen(io.github.peacockmythos.ui.reach.ROUTE_COMPUTERS) // Peacock Mythos: the account's computers
             "cloud", "devices" -> DeepLinkAction.OpenSettingsScreen(io.github.peacockmythos.ui.cloud.ROUTE_CLOUD_ACCOUNT) // Peacock Mythos: the account and its devices on the hub

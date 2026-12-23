@@ -649,37 +649,6 @@ fun AppNavigation(
                 onOpenMediaModels = { navController.safeNavigate(io.github.peacockmythos.ui.media.ROUTE_MEDIA_MODELS) },
             )
         }
-        // Peacock Mythos: Settings → Models — the four slots (chat, the screen, pictures, clips), each
-        // row a picker; and the "Use it for" card after a provider of the person's own is saved.
-        composable(io.github.peacockmythos.ui.models.ROUTE_MODELS) {
-            io.github.peacockmythos.ui.models.ModelsScreen(
-                onBack = { navController.safePopBackStack() },
-                onPick = { slot -> navController.safeNavigate(io.github.peacockmythos.ui.models.modelPickRoute(slot)) },
-                onAddProvider = { navController.safeNavigate(Routes.ADD_PROVIDER) },
-                onOpenMedia = { navController.safeNavigate(io.github.peacockmythos.ui.media.ROUTE_MEDIA_MODELS) },
-            )
-        }
-        composable(
-            route = io.github.peacockmythos.ui.models.ROUTE_MODEL_PICK,
-            arguments = listOf(navArgument("slot") { type = NavType.StringType }),
-        ) { backStackEntry ->
-            val slot = io.github.peacockmythos.models.ModelSlots.Slot.byKey(backStackEntry.arguments?.getString("slot")) ?: return@composable
-            io.github.peacockmythos.ui.models.SlotPickerScreen(
-                slot = slot,
-                onBack = { navController.safePopBackStack() },
-                onAddProvider = { navController.safeNavigate(Routes.ADD_PROVIDER) },
-            )
-        }
-        composable(
-            route = io.github.peacockmythos.ui.models.ROUTE_USE_IT_FOR,
-            arguments = listOf(navArgument("instanceId") { type = NavType.StringType }),
-        ) { backStackEntry ->
-            val instanceId = backStackEntry.arguments?.getString("instanceId") ?: return@composable
-            io.github.peacockmythos.ui.models.UseItForScreen(
-                instanceId = instanceId,
-                onDone = { navController.safePopBackStack() },
-            )
-        }
         // Peacock Mythos: the three models — chat, image, video — and what stops without each.
         composable(io.github.peacockmythos.ui.media.ROUTE_MEDIA_MODELS) {
             io.github.peacockmythos.ui.media.MediaModelsScreen(
@@ -732,7 +701,7 @@ fun AppNavigation(
                 onBack = { navController.safePopBackStack() },
                 onOpenProviders = { navController.safeNavigate(Routes.PROVIDER_LIST) },
                 onOpenShizuku = { navController.safeNavigate(Routes.SHIZUKU) }, // Peacock Mythos: background screen setup
-                onOpenHandsModel = { navController.safeNavigate(io.github.peacockmythos.ui.models.modelPickRoute(io.github.peacockmythos.models.ModelSlots.Slot.HANDS)) },
+                onOpenHandsModel = {}, // frontend-only: the model picker screens are gone
             )
         }
         // Peacock Mythos: the account's computers, and how one joins.
@@ -835,7 +804,7 @@ fun AppNavigation(
                 onSoulClick = { navController.safeNavigate(Routes.SOUL) },
                 onSystemFilesClick = { navController.safeNavigate(io.github.peacockmythos.ui.sysfiles.ROUTE_SYSTEM_FILES) }, // Peacock Mythos
                 onAvatarClick = { navController.safeNavigate(io.github.peacockmythos.ui.avatar.ROUTE_AVATAR_STUDIO) }, // Peacock Mythos
-                onModelsClick = { navController.safeNavigate(io.github.peacockmythos.ui.models.ROUTE_MODELS) }, // Peacock Mythos
+                onModelsClick = {}, // frontend-only: the model screens are gone
                 onCloudClick = { navController.safeNavigate(io.github.peacockmythos.ui.cloud.ROUTE_CLOUD_ACCOUNT) }, // Peacock Mythos
                 onHandsClick = { navController.safeNavigate(io.github.peacockmythos.ui.hands.ROUTE_HANDS) }, // Peacock Mythos
                 onDataControlsClick = { navController.safeNavigate(io.github.peacockmythos.ui.cloud.ROUTE_DATA_CONTROLS) }, // Peacock Mythos
@@ -1124,7 +1093,7 @@ fun AppNavigation(
             AddProviderScreen(
                 providerRepository = providerRepository,
                 onBack = { navController.safePopBackStack() },
-                onSaved = { io.github.peacockmythos.ui.models.UseItFor.afterProviderSaved(navController, providerRepository, nmBefore) }, // Peacock Mythos
+                onSaved = {}, // frontend-only: the "use it for" card is gone
                 preset = backStackEntry.arguments?.getString("preset"), // Peacock Mythos
             )
         }
@@ -1147,7 +1116,7 @@ fun AppNavigation(
                 onVoiceServiceClick = { id ->
                     navController.safeNavigate(Routes.shadowVoiceDetail(id))
                 },
-                onKeyAdded = { id -> io.github.peacockmythos.ui.models.UseItFor.open(navController, id) }, // Peacock Mythos: the "Use it for" card
+                onKeyAdded = {}, // frontend-only: the "use it for" card is gone
             )
         }
 

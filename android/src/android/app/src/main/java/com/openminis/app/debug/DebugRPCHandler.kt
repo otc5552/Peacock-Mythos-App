@@ -109,14 +109,6 @@ class DebugRPCHandler(private val context: Context) {
             "debug.screenshot.get" -> handleScreenshotGet(params)
             "debug.screenshot.clear" -> JSONObject().put("cleared", DebugScreenshotRing.clearAll())
 
-            // Browser
-            "debug.browser.listTabs" -> BrowserDebugMethods.listTabs(context)
-            "debug.browser.pageInfo" -> BrowserDebugMethods.pageInfo(context, params)
-            "debug.browser.executeJS" -> BrowserDebugMethods.executeJS(context, params)
-            "debug.browser.getReadable" -> BrowserDebugMethods.getReadable(context, params)
-            "debug.browser.getText" -> BrowserDebugMethods.getText(context, params)
-            "debug.browser.screenshot" -> BrowserDebugMethods.screenshot(context, params)
-
             // Provider (read)
             "provider.types" -> ProviderDebugMethods.types()
             "provider.instances.list" -> ProviderDebugMethods.instancesList(context, params)
