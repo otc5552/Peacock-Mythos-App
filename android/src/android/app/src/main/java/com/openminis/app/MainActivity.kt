@@ -237,7 +237,7 @@ class MainActivity : Activity() {
             layoutParams = LinearLayout.LayoutParams(-1, -2)
                 .apply { setMargins(dp(12), dp(4), dp(12), dp(6)) }
         }
-        composer.addView(circleButton("＋", 44) { quickActions() })
+        composer.addView(circleButton("＋", 44) { plusMenu() })
         input = EditText(this).apply {
             hint = "مراسلة"
             textSize = 17f
@@ -428,6 +428,73 @@ class MainActivity : Activity() {
             }.show()
     }
 
+    private fun plusMenu() {
+        val labels = arrayOf(
+            "🖼 إرفاق صورة أو ملف", "📷 الكاميرا", "📍 إرسال موقعي",
+            "👤 جهة اتصال", "📅 حدث في التقويم", "⚙️ تنفيذ من اللاب")
+        AlertDialog.Builder(this)
+            .setTitle("إضافة")
+            .setItems(labels) { _, which ->
+                when (which) {
+                    0 -> {
+                        if (Build.VERSION.SDK_INT >= 33) requestPermissions(
+                            arrayOf(Manifest.permission.READ_MEDIA_IMAGES), 7)
+                        val intent = Intent(Intent.ACTION_GET_CONTENT)
+                            .setType("*/*")
+                            .addCategory(Intent.CATEGORY_OPENABLE)
+                        @Suppress("DEPRECATION")
+                        startActivityForResult(intent, 43)
+                    }
+                    1 -> {
+                        requestPermissions(arrayOf(Manifest.permission.CAMERA), 7)
+                        @Suppress("DEPRECATION")
+                        startActivityForResult(
+                            Intent(android.provider.MediaStore.ACTION_IMAGE_CAPTURE), 44)
+                    }
+                    2 -> sendLocation()
+                    3 -> {
+                        requestPermissions(
+                            arrayOf(Manifest.permission.READ_CONTACTS), 7)
+                        @Suppress("DEPRECATION")
+                        startActivityForResult(Intent(Intent.ACTION_PICK,
+                            android.provider.ContactsContract.Contacts.CONTENT_URI), 45)
+                    }
+                    4 -> {
+                        requestPermissions(
+                            arrayOf(Manifest.permission.WRITE_CALENDAR), 7)
+                        val intent = Intent(Intent.ACTION_INSERT)
+                            .setData(android.provider.CalendarContract.Events.CONTENT_URI)
+                            .putExtra(android.provider.CalendarContract.Events.TITLE,
+                                "موعد من Peacock")
+                        startActivity(intent)
+                    }
+                    5 -> quickActions()
+                }
+            }.show()
+    }
+
+    private fun sendLocation() {
+        if (checkSelfPermission(Manifest.permission.ACCESS_FINE_LOCATION) !=
+            PackageManager.PERMISSION_GRANTED) {
+            requestPermissions(
+                arrayOf(Manifest.permission.ACCESS_FINE_LOCATION), 7)
+            toast("فعّل صلاحية الموقع وبعدين جرّب تاني")
+            return
+        }
+        try {
+            val lm = getSystemService(LOCATION_SERVICE)
+                as android.location.LocationManager
+            val loc = lm.getLastKnownLocation(
+                android.location.LocationManager.GPS_PROVIDER)
+                ?: lm.getLastKnownLocation(
+                    android.location.LocationManager.NETWORK_PROVIDER)
+            if (loc != null) {
+                input.setText("موقعي الحالي: ${loc.latitude}, ${loc.longitude} — ")
+                input.setSelection(input.text.length)
+            } else toast("الموقع لسه مش جاهز، شغّل GPS وجرّب تاني")
+        } catch (_: Exception) { toast("مش قادر أقرأ الموقع دلوقتي") }
+    }
+
     private fun voiceInput() {
         try {
             val intent = Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH).apply {
@@ -453,6 +520,34 @@ class MainActivity : Activity() {
                 input.setText(said)
                 input.setSelection(said.length)
             }
+        }
+        if (resultCode == RESULT_OK && requestCode == 43) {
+            val uri = data?.data
+            if (uri != null) {
+                input.setText("أرفقت ملف من التليفون، حلّله وقولي أهم ما فيه")
+                toast("اترفق الملف، اكتب طلبك وابعته")
+            }
+        }
+        if (resultCode == RESULT_OK && requestCode == 44) {
+            input.setText("صوّرت صورة من الكاميرا، حلّلها وقولي شايف ايه")
+            toast("اتصورت، اكتب طلبك وابعته")
+        }
+        if (resultCode == RESULT_OK && requestCode == 45) {
+            val uri = data?.data
+            var name = ""
+            if (uri != null) {
+                try {
+                    contentResolver.query(uri, null, null, null, null)?.use { c ->
+                        if (c.moveToFirst()) {
+                            val idx = c.getColumnIndex(
+                                android.provider.ContactsContract.Contacts.DISPLAY_NAME)
+                            if (idx >= 0) name = c.getString(idx) ?: ""
+                        }
+                    }
+                } catch (_: Exception) { }
+            }
+            input.setText("جهة الاتصال اللي اخترتها: $name — ")
+            input.setSelection(input.text.length)
         }
     }
 
@@ -506,6 +601,32 @@ class MainActivity : Activity() {
                 setPadding(0, dp(5), 0, 0)
             })
             val out = s.optString("output").trim()
+            val fileMatch = Regex("FILE:([^\\n]+)").find(out)
+            if (fileMatch != null) {
+                val fname = fileMatch.groupValues[1].trim()
+                card.addView(Button(this).apply {
+                    text = "⬇️ فتح / تحميل $fname"
+                    textSize = 14f
+                    setTextColor(Color.WHITE)
+                    background = rounded(MUSTARD, 16)
+                    layoutParams = LinearLayout.LayoutParams(-1, -2)
+                        .apply { setMargins(0, dp(6), 0, dp(2)) }
+                    setOnClickListener {
+                        startActivity(Intent(Intent.ACTION_VIEW,
+                            Uri.parse("$server/agent/file?name=" +
+                                Uri.encode(fname))))
+                    }
+                })
+            }
+            if (out.contains("SOURCES:")) {
+                card.addView(TextView(this).apply {
+                    text = "🔗 المصادر:\n" + out.substringAfter("SOURCES:").trim()
+                    textSize = 12.5f
+                    setTextColor(GOLD_LIGHT)
+                    setTextIsSelectable(true)
+                    setPadding(dp(8), dp(4), dp(8), dp(4))
+                })
+            }
             if (out.isNotEmpty()) card.addView(TextView(this).apply {
                 text = out.take(700)
                 textSize = 12f
@@ -732,6 +853,47 @@ class MainActivity : Activity() {
             prefs.edit().putString(KEY_APPROVAL, "always").apply()
             refreshSettings()
         }
+
+        val perms = card("صلاحيات التليفون")
+        perms.addView(TextView(this).apply {
+            text = "كل صلاحية لاستخدام واضح بس، وتقدر تقفلها أي وقت من إعدادات أندرويد."
+            textSize = 13.5f
+            setTextColor(Color.rgb(190, 190, 200))
+            setPadding(0, dp(6), 0, 0)
+        })
+        fun perm(label: String, why: String, permission: String?) {
+            perms.addView(TextView(this).apply {
+                text = "$label — $why"
+                textSize = 14.5f
+                setTextColor(Color.rgb(230, 230, 238))
+                setPadding(0, dp(10), 0, 0)
+            })
+            action(perms, "تفعيل $label") {
+                if (permission != null && Build.VERSION.SDK_INT >= 23) {
+                    requestPermissions(arrayOf(permission), 7)
+                }
+                try {
+                    startActivity(Intent(
+                        android.provider.Settings.ACTION_APPLICATION_DETAILS_SETTINGS,
+                        Uri.parse("package:$packageName")))
+                } catch (_: Exception) { }
+            }
+        }
+        perm("الإشعارات", "تنبيهك لما مهمة تخلص أو تحتاج موافقتك",
+            Manifest.permission.POST_NOTIFICATIONS)
+        perm("الميكروفون", "الإملاء الصوتي من زر الميكروفون",
+            Manifest.permission.RECORD_AUDIO)
+        perm("الكاميرا", "تصوير وإرفاق صورة من زر +",
+            Manifest.permission.CAMERA)
+        perm("الصور والملفات", "إرفاق صورة أو ملف من زر +",
+            if (Build.VERSION.SDK_INT >= 33) Manifest.permission.READ_MEDIA_IMAGES
+            else Manifest.permission.READ_EXTERNAL_STORAGE)
+        perm("الموقع", "إرسال موقعك الحالي لما تطلب من زر +",
+            Manifest.permission.ACCESS_FINE_LOCATION)
+        perm("جهات الاتصال", "اختيار جهة اتصال وإرسالها للوكيل من زر +",
+            Manifest.permission.READ_CONTACTS)
+        perm("التقويم", "إضافة حدث لما تطلب من زر +",
+            Manifest.permission.WRITE_CALENDAR)
 
         val upd = card("التحديثات")
         action(upd, "فحص التحديثات", true) { checkUpdate(silent = false) }
