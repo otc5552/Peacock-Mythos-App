@@ -30,9 +30,13 @@ class RemoteTaskReply(private val deviceId: String) {
                 // in place, so a slow turn reads as work rather than a frozen screen.
                 val text = body.optString("text")
                 if (text.isBlank()) return
-                val toolId = "$deviceId:${body.optString("tool")}"
+                val tool = body.optString("tool")
+                val toolId = "$deviceId:$tool"
+                // The runtime names the tool, not the call, so match the card that is
+                // still running for that tool; an empty name falls back to the call id.
                 val index = blocks.indexOfFirst {
-                    it.id == toolId && it.kind == "tool_use" && it.toolStatus == ToolBlockStatus.RUNNING
+                    it.kind == "tool_use" && it.toolStatus == ToolBlockStatus.RUNNING &&
+                        (it.id == toolId || (tool.isNotBlank() && it.toolName == tool))
                 }
                 blocks = if (index >= 0) {
                     blocks.toMutableList().also { it[index] = it[index].copy(toolTitle = text) }
