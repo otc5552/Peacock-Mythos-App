@@ -33,6 +33,25 @@ Every step writes one line to `logs/toolrt/<date>.jsonl`: the stage, the tool, t
 attempt, the error code, the duration. Those lines are also the training data a later
 LoRA would use.
 
+## The one endpoint the phone talks to
+
+The runtime serves an OpenAI-compatible chat endpoint on its own port
+(`runtime_host:runtime_port`, `127.0.0.1:8787` by default):
+
+- `GET /v1/models` lists **one** model, named `Peacock Mythos`. There is no picker
+  because there is nothing to pick.
+- `POST /v1/chat/completions` takes the messages the app already sends and answers in
+  the standard shape. With `"stream": true` it answers in server-sent events, and the
+  runtime's status lines ride in that same stream as a `peacock_status` field on an
+  otherwise empty chunk, so there is no second channel to keep in sync.
+- `GET /v1/files` lists what a turn produced: name, content type, size, and a `large`
+  flag above 8 MB so the phone shows the size before it downloads anything.
+  `GET /v1/files/<name>` fetches one, and a name can never resolve outside the store.
+
+Everything behind that endpoint stays on the laptop: the router, the model swap, the
+tool loop and the permission model. The phone sends a message and receives words, the
+same way it would with any hosted chat API.
+
 ## Two models, one name
 
 The general model is the one that is good at tool calls, and it keeps that job: chat,
