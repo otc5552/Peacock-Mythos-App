@@ -152,6 +152,19 @@ jobs:
         if: env.RUN == 'true'
         run: uv run python -m pytest -q -m "not live"
 
+      # TEMPORARY, removed before the merge: the Actions log needs a signed-in session,
+      # so the failure lines come back as annotations, which the API returns without one.
+      - name: Diagnostic · the failing test, as annotations
+        if: failure() && env.RUN == 'true' && matrix.os == 'ubuntu-latest' && matrix.python-version == '3.12'
+        shell: bash
+        run: |
+          set +e
+          uv run python -m pytest -q -m "not live" --tb=line > /tmp/failing.txt 2>&1
+          grep -E "^FAILED|^ERROR" /tmp/failing.txt | head -20 | while IFS= read -r line; do
+            echo "::error title=pytest::$(printf '%s' "$line" | sed -e 's/%/%25/g' -e 's/\r/%0D/g')"
+          done
+          exit 0
+
       - name: Package builds and installs
         if: env.RUN == 'true' && (matrix.os == 'ubuntu-latest' && matrix.python-version == '3.12')
         shell: bash
