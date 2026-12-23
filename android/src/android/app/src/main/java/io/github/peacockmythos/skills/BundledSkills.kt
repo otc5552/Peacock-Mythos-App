@@ -26,6 +26,7 @@ object BundledSkills {
         Bundled("peacock-github", "peacock_mythos/peacock-github.md", "2.0.0"),
         Bundled("peacock-social", "peacock_mythos/peacock-social.md", "2.0.0"),
         Bundled("peacock-notifications", "peacock_mythos/peacock-notifications.md", "1.0.0"),
+        Bundled("peacock-ecosystem", "peacock_mythos/peacock-ecosystem.md", "1.0.0"),
     )
 
     fun read(context: Context, bundled: Bundled): String =

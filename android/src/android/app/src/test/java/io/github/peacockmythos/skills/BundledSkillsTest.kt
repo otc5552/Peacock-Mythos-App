@@ -32,6 +32,13 @@ class BundledSkillsTest {
     }
 
     @Test
+    fun ecosystemSkillShipsBundled() {
+        val eco = BundledSkills.ALL.single { it.id == "peacock-ecosystem" }
+        assertEquals("peacock_mythos/peacock-ecosystem.md", eco.asset)
+        assertEquals(BundledSkills.ALL.size, BundledSkills.ALL.map { it.id }.toSet().size)
+    }
+
+    @Test
     fun userOwnedSkillWithBundledNameIsNeverUpgraded() {
         for (source in listOf(
             SkillRepository.ImportSource.FILE,
