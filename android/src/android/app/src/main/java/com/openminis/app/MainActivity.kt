@@ -280,6 +280,8 @@ class MainActivity : Activity() {
         drawer.visibility = View.GONE
         frame.addView(drawer, FrameLayout.LayoutParams(
             (resources.displayMetrics.widthPixels * 0.84).toInt(), -1, Gravity.END))
+        sectionPanel = buildSection()
+        frame.addView(sectionPanel, FrameLayout.LayoutParams(-1, -1))
         settingsPanel = buildSettings()
         frame.addView(settingsPanel, FrameLayout.LayoutParams(-1, -1))
         return frame
@@ -332,6 +334,11 @@ class MainActivity : Activity() {
             toast("اكتب هدف المشروع وابعته، المنظومة هتبنيه على اللاب")
             input.requestFocus()
         })
+        panel.addView(item("📰", "الموجز") { openSection("feed") })
+        panel.addView(item("💡", "الأفكار") { openSection("ideas") })
+        panel.addView(item("✅", "الأهداف") { openSection("goals") })
+        panel.addView(item("🗂", "المكتبة") { openSection("library") })
+        panel.addView(item("🧾", "سجل النشاط") { openSection("activity") })
         panel.addView(item("⚙️", "إعدادات الواجهة") { toggleSettings(true) })
         panel.addView(TextView(this).apply {
             text = "كل قسم هنا بيتنفذ فعلًا من اللاب أو من التطبيق."
@@ -680,6 +687,185 @@ class MainActivity : Activity() {
         history.clear(); saveHistory()
         messagesBox.removeAllViews()
         addBubble("assistant", "محادثة جديدة  🦚 اكتب طلبك وهنفّذ من اللاب.")
+    }
+
+    // ---------- real sections from the laptop backend ----------
+
+    private lateinit var sectionPanel: LinearLayout
+    private lateinit var sectionTitle: TextView
+    private lateinit var sectionBody: LinearLayout
+
+    private fun toggleSection(section: String?) {
+        if (!::sectionPanel.isInitialized) return
+        sectionPanel.visibility = if (section == null) View.GONE else View.VISIBLE
+    }
+
+    private fun buildSection(): LinearLayout {
+        val panel = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            setBackgroundColor(BLACK)
+            setPadding(dp(18), dp(20), dp(18), dp(14))
+            visibility = View.GONE
+        }
+        val head = LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER_VERTICAL
+        }
+        head.addView(circleButton("→", 48) { toggleSection(null) })
+        sectionTitle = TextView(this).apply {
+            textSize = 23f
+            setTextColor(Color.WHITE)
+            typeface = Typeface.DEFAULT_BOLD
+            setPadding(dp(10), 0, 0, 0)
+        }
+        head.addView(sectionTitle)
+        panel.addView(head)
+        sectionBody = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding(0, dp(12), 0, 0)
+        }
+        panel.addView(ScrollView(this).apply { addView(sectionBody) },
+            LinearLayout.LayoutParams(-1, 0, 1f))
+        return panel
+    }
+
+    private fun sectionCard(title: String, detail: String,
+                            actionLabel: String? = null,
+                            action: (() -> Unit)? = null) {
+        val card = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            background = rounded(DARK, 20)
+            setPadding(dp(15), dp(12), dp(15), dp(12))
+            layoutParams = LinearLayout.LayoutParams(-1, -2)
+                .apply { setMargins(0, dp(5), 0, dp(5)) }
+        }
+        card.addView(TextView(this).apply {
+            text = title
+            textSize = 16f
+            setTextColor(Color.WHITE)
+            typeface = Typeface.DEFAULT_BOLD
+        })
+        if (detail.isNotBlank()) card.addView(TextView(this).apply {
+            text = detail
+            textSize = 14f
+            setTextColor(Color.rgb(205, 205, 215))
+            setPadding(0, dp(5), 0, 0)
+        })
+        if (actionLabel != null && action != null) {
+            card.addView(Button(this).apply {
+                text = actionLabel
+                textSize = 14.5f
+                setTextColor(Color.WHITE)
+                background = rounded(MUSTARD, 16)
+                layoutParams = LinearLayout.LayoutParams(-1, -2)
+                    .apply { setMargins(0, dp(9), 0, 0) }
+                setOnClickListener { action() }
+            })
+        }
+        sectionBody.addView(card)
+    }
+
+    private fun openSection(section: String) {
+        toggleDrawer(false)
+        toggleSection(section)
+        sectionTitle.text = when (section) {
+            "feed" -> "📰 الموجز"
+            "ideas" -> "💡 الأفكار"
+            "goals" -> "✅ الأهداف"
+            "library" -> "🗂 المكتبة"
+            else -> "🧾 سجل النشاط"
+        }
+        sectionBody.removeAllViews()
+        sectionCard("بيحمّل من اللاب…", "")
+        io.execute {
+            try {
+                val o = JSONObject(httpGet("$server/app/$section", 15_000))
+                val items = o.optJSONArray("items") ?: JSONArray()
+                runOnUiThread {
+                    sectionBody.removeAllViews()
+                    if (section == "goals") {
+                        sectionCard("هدف جديد", "اكتب هدفك واحفظه على اللاب",
+                            "➕ إضافة هدف") { addGoalDialog() }
+                    }
+                    if (items.length() == 0) {
+                        sectionCard("فاضي لسه",
+                            "مفيش محتوى هنا دلوقتي، هيظهر لما يبقى فيه شغل أو ملفات أو أهداف.")
+                    }
+                    for (i in 0 until items.length()) {
+                        val item = items.optJSONObject(i)
+                        if (item == null) {
+                            sectionCard(items.optString(i), "")
+                            continue
+                        }
+                        when (section) {
+                            "feed" -> sectionCard(
+                                item.optString("kind") + ": " + item.optString("title"),
+                                item.optString("detail"))
+                            "ideas" -> sectionCard(item.optString("title"),
+                                item.optString("detail"), "▶ تنفيذ الفكرة") {
+                                toggleSection(null)
+                                sendText(item.optString("prompt"))
+                            }
+                            "goals" -> sectionCard(
+                                (if (item.optBoolean("done")) "✅ " else "🎯 ") +
+                                    item.optString("title"),
+                                item.optString("detail"),
+                                if (item.optBoolean("done")) "إرجاع كهدف نشط"
+                                else "تعليم كمنجز") {
+                                goalAction(item.optString("id"))
+                            }
+                            "library" -> sectionCard(item.optString("name"),
+                                "الحجم: ${item.optLong("size")} بايت",
+                                "⬇️ فتح / تحميل") {
+                                startActivity(Intent(Intent.ACTION_VIEW,
+                                    Uri.parse("$server/agent/file?name=" +
+                                        Uri.encode(item.optString("name")))))
+                            }
+                            else -> sectionCard(item.optString("title"), "")
+                        }
+                    }
+                }
+            } catch (_: Exception) {
+                runOnUiThread {
+                    sectionBody.removeAllViews()
+                    sectionCard("مش واصل للاب", "جرّب تاني بعد شوية.")
+                }
+            }
+        }
+    }
+
+    private fun addGoalDialog() {
+        val field = EditText(this).apply { hint = "هدفك ايه؟" }
+        AlertDialog.Builder(this)
+            .setTitle("هدف جديد")
+            .setView(field)
+            .setPositiveButton("حفظ") { _, _ ->
+                val title = field.text.toString().trim()
+                if (title.isNotEmpty()) io.execute {
+                    try {
+                        httpPost("$server/app/goals", JSONObject()
+                            .put("action", "add").put("title", title)
+                            .toString(), 15_000)
+                        runOnUiThread { openSection("goals") }
+                    } catch (_: Exception) {
+                        runOnUiThread { toast("مش قادر أحفظ الهدف دلوقتي") }
+                    }
+                }
+            }
+            .setNegativeButton("إلغاء", null)
+            .show()
+    }
+
+    private fun goalAction(id: String) {
+        io.execute {
+            try {
+                httpPost("$server/app/goals", JSONObject()
+                    .put("action", "toggle").put("id", id).toString(), 15_000)
+                runOnUiThread { openSection("goals") }
+            } catch (_: Exception) {
+                runOnUiThread { toast("مش قادر أحدّث الهدف دلوقتي") }
+            }
+        }
     }
 
     // ---------- interface settings: general only, no internals ----------
