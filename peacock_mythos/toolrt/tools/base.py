@@ -46,6 +46,8 @@ class ToolContext:
     secret: SecretGetter = _env_secret
     browser: Any = None
     permissions: PermissionModel = field(default_factory=PermissionModel)
+    #: per-turn scratch space, such as the project index built on first use
+    cache: dict[str, Any] = field(default_factory=dict)
 
     def client(self, timeout: float = 30.0) -> httpx.AsyncClient:
         return httpx.AsyncClient(timeout=timeout, transport=self.transport)

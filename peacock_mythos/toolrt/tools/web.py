@@ -66,9 +66,9 @@ async def _web_search(ctx: ToolContext, args: dict[str, Any]) -> str:
     from peacock_mythos.search import WebSearchProvider
 
     provider = WebSearchProvider(SearchSettings())
-    results = await provider.search(query, limit=limit)
+    results, note = await provider.search(query, max_results=limit)
     if not results:
-        return f"no results for {query!r}"
+        return f"no results for {query!r}" + (f" ({note})" if note else "")
     lines = []
     for item in results:
         lines.append(f"- {item.title}\n  {item.url}\n  {item.snippet[:200]}")

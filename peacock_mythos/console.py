@@ -108,6 +108,13 @@ class ConsoleUI:
             for r in reasons:
                 self.console.print(Text(f"     · {r}", style="red"))
 
+    def on_runtime_status(self, text: str, tool: str = "") -> None:
+        """One line about what the local runtime is doing, printed while it does it."""
+        if self.quiet:
+            return
+        line = f"  · {text}" if not tool or tool in text else f"  · {tool}: {text}"
+        self.console.print(Text(line, style="dim italic"), soft_wrap=True)
+
     def info(self, message: str) -> None:
         self.console.print(Text(message, style="dim"))
 

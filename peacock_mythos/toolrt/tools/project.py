@@ -172,10 +172,10 @@ async def _project_search(ctx: ToolContext, args: dict[str, Any]) -> str:
         raise ValueError(
             "project_roots is empty in toolrt.json, so no project files are indexed yet"
         )
-    index = getattr(ctx, "_project_index", None)
-    if index is None:
+    index = ctx.cache.get("project_index")
+    if not isinstance(index, ProjectIndex):
         index = ProjectIndex(roots, ctx.config.project_max_files).build()
-        ctx._project_index = index  # cached for the life of the turn
+        ctx.cache["project_index"] = index  # built once, reused for the turn
     query = str(args.get("query") or "").strip()
     if not query:
         raise ValueError("query is required")

@@ -118,13 +118,14 @@ class GmailClient:
             if message.is_multipart():
                 for part in message.walk():
                     if part.get_content_type() == "text/plain":
-                        body = part.get_payload(decode=True).decode(
-                            part.get_content_charset() or "utf-8", "replace"
-                        )
+                        raw_part = part.get_payload(decode=True)
+                        if isinstance(raw_part, bytes):
+                            body = raw_part.decode(part.get_content_charset() or "utf-8", "replace")
                         break
             else:
-                payload = message.get_payload(decode=True) or b""
-                body = payload.decode(message.get_content_charset() or "utf-8", "replace")
+                raw_body = message.get_payload(decode=True)
+                if isinstance(raw_body, bytes):
+                    body = raw_body.decode(message.get_content_charset() or "utf-8", "replace")
             header = (
                 f"From: {_decode(message.get('From'))}\n"
                 f"To: {_decode(message.get('To'))}\n"
