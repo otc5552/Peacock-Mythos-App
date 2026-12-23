@@ -70,7 +70,7 @@ class MainActivity : Activity() {
         loadHistory()
         if (history.isEmpty()) {
             addBubble("assistant",
-                "أهلًا يا جلبي 🦚 أنا Peacock Mythos 4.5، شغال من اللاب وبنفّذ أوامر فعلًا: ملفات وأوامر وبحث ومنظومة. اكتب طلبك، والأمر الحساس هيظهرلك بطاقة موافقة قبل ما يتنفذ.")
+                "أهلًا  🦚 أنا Peacock Mythos 4.5، شغال من اللاب وبنفّذ أوامر فعلًا: ملفات وأوامر وبحث ومنظومة. اكتب طلبك، والأمر الحساس هيظهرلك بطاقة موافقة قبل ما يتنفذ.")
         } else {
             history.forEach { (role, text) -> addBubble(role, text) }
         }
@@ -132,8 +132,8 @@ class MainActivity : Activity() {
         val header = FrameLayout(this).apply { setPadding(dp(12), dp(10), dp(12), 0) }
         val leftBtns = LinearLayout(this).apply {
             orientation = LinearLayout.HORIZONTAL
-            addView(circleButton("🎁") { quickActions() })
-            addView(circleButton("☎") { checkHealth(); toast("بفحص حالة اللاب…") })
+            addView(circleButton("✏️") { newChat() })
+            addView(circleButton("⚙️") { toggleSettings(true) })
         }
         header.addView(leftBtns, FrameLayout.LayoutParams(-2, -2, Gravity.START or Gravity.TOP))
         header.addView(circleButton("☰") { toggleDrawer(true) },
@@ -266,32 +266,7 @@ class MainActivity : Activity() {
         composer.addView(sendButton)
         root.addView(composer)
 
-        // Bottom navigation
-        val nav = LinearLayout(this).apply {
-            orientation = LinearLayout.HORIZONTAL
-            gravity = Gravity.CENTER
-            setPadding(dp(8), dp(2), dp(8), dp(8))
-        }
-        listOf(
-            "💬" to null,
-            "📰" to "اعرض موجز اليوم: حالة اللاب والمنظومة وآخر مهام وذاكرة Peacock",
-            "💡" to "اقترح 3 أفكار عملية تزوّد دخل الطاووس للبرمجة من بوتات وخدمات، مرتبة بالأسرع تنفيذًا",
-            "✅" to "اعرض أهدافي ومهامي المحفوظة في ذاكرة Peacock على اللاب",
-            "🦚" to "اعرض حالة شبكة Peacock: اللاب والتليفون والبوتات المتصلة"
-        ).forEach { (icon, prompt) ->
-            nav.addView(Button(this).apply {
-                text = icon
-                textSize = 21f
-                setBackgroundColor(Color.TRANSPARENT)
-                minWidth = 0; minimumWidth = 0
-                layoutParams = LinearLayout.LayoutParams(0, -2, 1f)
-                setOnClickListener {
-                    if (prompt == null) scroll.post { scroll.fullScroll(View.FOCUS_DOWN) }
-                    else sendText(prompt)
-                }
-            })
-        }
-        root.addView(nav)
+
         frame.addView(root)
 
         // Drawer + scrim
@@ -345,31 +320,21 @@ class MainActivity : Activity() {
                 setOnClickListener { toggleDrawer(false); action() }
             }
         panel.addView(item("💬", "دردشة أساسية", true) { })
-        panel.addView(item("📰", "الموجز") {
-            sendText("اعرض موجز اليوم: حالة اللاب والمنظومة وآخر مهام وذاكرة Peacock") })
-        panel.addView(item("💡", "الأفكار") {
-            sendText("اقترح 3 أفكار عملية تزوّد دخل الطاووس للبرمجة، مرتبة بالأسرع تنفيذًا") })
-        panel.addView(item("✅", "الأهداف") {
-            sendText("اعرض أهدافي ومهامي المحفوظة في ذاكرة Peacock على اللاب") })
-        panel.addView(item("🦚", "شبكة Peacock") {
-            sendText("اعرض حالة شبكة Peacock: اللاب والتليفون والبوتات المتصلة") })
-        panel.addView(TextView(this).apply {
-            text = "المزيد"
-            textSize = 13f
-            setTextColor(Color.rgb(150, 150, 160))
-            setPadding(0, dp(16), 0, dp(4))
-        })
-        panel.addView(item("🗂", "المكتبة") {
-            sendText("اعرض ملفات ومشاريع Peacock على اللاب") })
-        panel.addView(item("🔌", "الروابط") {
-            sendText("اعرض الروابط المتصلة: GitHub وGmail وفيسبوك وواتساب على اللاب وحالة كل واحد") })
-        panel.addView(item("➕", "إنشاء مساحة") {
+        panel.addView(item("✏️", "محادثة جديدة") { newChat() })
+        panel.addView(item("🧠", "الذاكرة") {
+            sendText("استرجع من ذاكرتك أهم المعلومات المحفوظة عني وعن مشاريعي واعرضها") })
+        panel.addView(item("📁", "ملفاتي على اللاب") {
+            sendText("اعرض ملفات سطح مكتب اللاب") })
+        panel.addView(item("🐙", "GitHub") {
+            sendText("افحص مستودعاتي على GitHub من اللاب واعرض آخر نشاط") })
+        panel.addView(item("🏗", "مشروع معقد") {
             ecoMode = true
             toast("اكتب هدف المشروع وابعته، المنظومة هتبنيه على اللاب")
             input.requestFocus()
         })
+        panel.addView(item("⚙️", "إعدادات الواجهة") { toggleSettings(true) })
         panel.addView(TextView(this).apply {
-            text = "الدردشات الجانبية\nستظهر هنا إذا بدأت دردشة جانبية."
+            text = "كل قسم هنا بيتنفذ فعلًا من اللاب أو من التطبيق."
             textSize = 14f
             setTextColor(Color.rgb(170, 170, 180))
             setPadding(0, dp(18), 0, dp(10))
@@ -501,7 +466,7 @@ class MainActivity : Activity() {
                 putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL,
                     RecognizerIntent.LANGUAGE_MODEL_FREE_FORM)
                 putExtra(RecognizerIntent.EXTRA_LANGUAGE, "ar-EG")
-                putExtra(RecognizerIntent.EXTRA_PROMPT, "اتكلم يا جلبي")
+                putExtra(RecognizerIntent.EXTRA_PROMPT, "اتكلم")
             }
             @Suppress("DEPRECATION")
             startActivityForResult(intent, 42)
@@ -714,7 +679,7 @@ class MainActivity : Activity() {
         if (busy) return
         history.clear(); saveHistory()
         messagesBox.removeAllViews()
-        addBubble("assistant", "محادثة جديدة يا جلبي 🦚 اكتب طلبك وهنفّذ من اللاب.")
+        addBubble("assistant", "محادثة جديدة  🦚 اكتب طلبك وهنفّذ من اللاب.")
     }
 
     // ---------- interface settings: general only, no internals ----------
@@ -906,7 +871,7 @@ class MainActivity : Activity() {
                 .setPositiveButton("امسح") { _, _ ->
                     history.clear(); saveHistory()
                     messagesBox.removeAllViews()
-                    addBubble("assistant", "اتمسح السجل يا جلبي 🦚 محادثة جديدة.")
+                    addBubble("assistant", "اتمسح السجل  🦚 محادثة جديدة.")
                     toast("اتمسح سجل الشات")
                 }
                 .setNegativeButton("إلغاء", null)
@@ -951,7 +916,7 @@ class MainActivity : Activity() {
     }
 
     private fun sendText(text: String) {
-        if (busy) { toast("استنى الرد الحالي يخلص يا جلبي"); return }
+        if (busy) { toast("استنى الرد الحالي يخلص "); return }
         busy = true
         sendButton.isEnabled = false
         history.add("user" to text)
