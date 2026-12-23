@@ -169,6 +169,19 @@ jobs:
           grep -nE "approval|Approval|sentinel|deny|allow|Traceback|Error|error|assert|WARN|failed" /tmp/failing.txt | head -60 | while IFS= read -r line; do
             echo "::error title=pytest::$(printf '%s' "$line" | sed -e 's/%/%25/g' -e 's/\r/%0D/g')"
           done
+          # the same test on main's own tree, in this same runner: is the failure the branch?
+          git fetch --depth=1 origin main
+          git worktree add -f /tmp/main-tree FETCH_HEAD >/dev/null 2>&1
+          if [ -d /tmp/main-tree ]; then
+            uv venv --python 3.12 /tmp/mainvenv >/dev/null 2>&1
+            ( cd /tmp/main-tree && uv pip install --python /tmp/mainvenv -e ".[dev]" >/dev/null 2>&1 )
+            ( cd /tmp/main-tree && /tmp/mainvenv/bin/python -m pytest -q tests/test_channels_manager.py::test_approval_is_asked_in_the_chat_and_answered_with_a_word --tb=line > /tmp/main-tree.txt 2>&1 )
+            tail -3 /tmp/main-tree.txt | while IFS= read -r line; do
+              echo "::error title=main-tree::$(printf '%s' "$line" | sed -e 's/%/%25/g' -e 's/\r/%0D/g')"
+            done
+          else
+            echo "::error title=main-tree::could not check out main"
+          fi
           exit 0
 
       - name: Package builds and installs
