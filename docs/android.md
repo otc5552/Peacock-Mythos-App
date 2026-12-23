@@ -52,6 +52,11 @@ the installed build next to the newest release (`nanomuse.cn/dl/index.json` firs
 repository's GitHub Releases second: *Latest 0.1.x, you have it* / *0.1.x is out, tap to
 update*) and offers the download.
 
+The APK CI builds and publishes is the `debug` build type, and since the app became a
+frontend it is minified and resource-shrunk there (`build.gradle.kts`), so what ships is
+not an unminified build. The workflow prints the APK's size and its ten heaviest entries
+on every run, under **APK size**.
+
 ## Install
 
 1. Download `Peacock Mythos-<version>-arm64.apk` from the
