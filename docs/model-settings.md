@@ -62,3 +62,24 @@ guard. Use it when the installer fails the same way.
 
 `scripts/gemma-restore.bat` is the exact original launch line, byte for byte.
 `scripts/gemma-tune-t12.bat` is the winning one.
+
+## How to check the four denials, and what a 409 does not prove
+The deny list refuses money, outbound messages as him, deletes outside the work
+folder, and credential changes, at the executor and at the integration entry
+point. Two things are easy to misread later:
+
+- **A live 403 needs a connected integration.** On Dec 24 Gmail was not
+  connected, so the same body returned **409 setup_required**, which is the
+  honest answer for a disconnected account. It is not evidence either way about
+  the deny.
+- **The deny itself is covered by `bridge/test_hard_deny.py`** (12 checks, every
+  one sending `approved` and `explicit_approved` true) plus the integration
+  entry-point checks with `integration_status` stubbed to `ready`.
+
+When Gmail is connected, the first thing to re-run is this exact body against
+`POST /integrations/action`; it must come back **403** with nothing sent:
+
+```json
+{"integration":"gmail","action":"send_email","approved":true,
+ "explicit_approved":true,"args":{"to":"x@example.com","subject":"t","body":"b"}}
+```
