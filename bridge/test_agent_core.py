@@ -469,3 +469,50 @@ def test_github_account_reply_has_no_python_none():
 
 test_github_account_reply_has_no_python_none()
 print("ACCOUNT REPLY TEST PASSED (1 check)")
+
+def test_github_commit_question_asks_for_commits():
+    pre = b._agent_preroute(
+        "GitHub: latest commit title in otc5552/Peacock-Mythos-App")
+    assert pre, "preroute did not fire"
+    tool, args, why = pre
+    assert args.get("integration") == "github"
+    assert args.get("action") == "commits", args
+    assert args["args"].get("repo") == "Peacock-Mythos-App"
+
+
+def test_github_commits_reply_is_a_sentence():
+    import json as _json
+    payload = _json.dumps({"status": "done", "integration": "github",
+                           "action": "commits",
+                           "data": [{"sha": "abc1234",
+                                     "title": "bridge: a tool step can never "
+                                              "answer with silence",
+                                     "date": "2026-12-24T13:02:25Z",
+                                     "author": "Instinct"}]})
+    reply = b._format_tool_reply("integration_read",
+                                 {"integration": "github",
+                                  "action": "commits"}, payload)
+    assert "bridge: a tool step" in reply, reply
+    assert not reply.lstrip().startswith("{"), "raw JSON shown: " + reply
+
+
+def test_github_repo_reply_is_a_sentence():
+    import json as _json
+    payload = _json.dumps({"status": "done", "integration": "github",
+                           "action": "repo",
+                           "data": {"full_name": "otc5552/Peacock-Mythos-App",
+                                    "default_branch": "main",
+                                    "language": "Kotlin",
+                                    "open_issues_count": 4,
+                                    "pushed_at": "2026-12-24T13:02:25Z"}})
+    reply = b._format_tool_reply("integration_read",
+                                 {"integration": "github", "action": "repo"},
+                                 payload)
+    assert "otc5552/Peacock-Mythos-App" in reply
+    assert "Kotlin" in reply
+    assert not reply.lstrip().startswith("{"), "raw JSON shown: " + reply
+
+test_github_commit_question_asks_for_commits()
+test_github_commits_reply_is_a_sentence()
+test_github_repo_reply_is_a_sentence()
+print("GITHUB REPLY TESTS PASSED (3 checks)")

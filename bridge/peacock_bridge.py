@@ -3517,11 +3517,16 @@ def _agent_preroute(text):
                     {"integration": "github", "action": "my_repos",
                      "args": {}}, "قراءة مستودعات GitHub")
         if repo_m and "github.com" not in t:
+            commits = bool(re.search(
+                r"commit|كوميت|كومت|آخر\s+تعديل|اخر\s+تعديل|latest\s+change",
+                t, re.I))
             return ("integration_read",
-                    {"integration": "github", "action": "repo",
+                    {"integration": "github",
+                     "action": "commits" if commits else "repo",
                      "args": {"owner": repo_m.group(1),
                               "repo": repo_m.group(2)}},
-                    "قراءة مستودع GitHub")
+                    "قراءة كوميتات GitHub" if commits
+                    else "قراءة مستودع GitHub")
     if re.search(r"ملخص\s+(?:استباقي|اليوم|الحالة)|proactive\s+digest",
                  t, re.I):
         return ("proactive_digest", {}, "إنشاء ملخص استباقي")
@@ -3626,6 +3631,22 @@ def _format_tool_reply_inner(tool, args, result):
                         f"({inner.get('name') or ''}) — "
                         f"مستودعات: {inner.get('public_repos') or 0} عامة، "
                         f"{inner.get('total_private_repos') or 0} خاصة")
+            if action == "commits" and isinstance(inner, list):
+                if not inner:
+                    return "مفيش كوميتات في المستودع ده."
+                lines = ["آخر كوميتات:"]
+                for c in inner[:5]:
+                    lines.append(f"- {c.get('title') or '(بدون عنوان)'}"
+                                 f" — {c.get('author') or ''}"
+                                 f" | {(c.get('date') or '')[:10]}"
+                                 f" | {c.get('sha') or ''}")
+                return "\n".join(lines)
+            if action == "repo" and isinstance(inner, dict):
+                return (f"المستودع {inner.get('full_name') or ''} — "
+                        f"فرع {inner.get('default_branch') or 'main'}، "
+                        f"لغة {inner.get('language') or 'غير معروفة'}، "
+                        f"مشاكل مفتوحة {inner.get('open_issues_count') or 0}، "
+                        f"آخر تحديث {str(inner.get('pushed_at') or '')[:10]}")
             if isinstance(inner, list):
                 lines = ["مستودعات GitHub:"]
                 for r in inner[:20]:
@@ -6451,11 +6472,12 @@ def _github_read(action, args):
                 quote_plus(str(args.get("query") or "")) + "&per_page=10")
     elif action == "user_repos":
         path = f"users/{owner}/repos?per_page=30&sort=updated"
-    elif action in ("repo", "issues", "pulls"):
+    elif action in ("repo", "issues", "pulls", "commits"):
         if not repo:
             return 400, {"error": "repo required"}
         suffix = {"repo": "", "issues": "/issues?state=open&per_page=20",
-                  "pulls": "/pulls?state=open&per_page=20"}[action]
+                  "pulls": "/pulls?state=open&per_page=20",
+                  "commits": "/commits?per_page=5"}[action]
         path = f"repos/{owner}/{repo}{suffix}"
     else:
         return 400, {"error": f"unknown github read {action}"}
@@ -6471,6 +6493,18 @@ def _github_read(action, args):
         return code, {"status": "error", "integration": "github",
                       "action": action, "auth_method": method,
                       "upstream": data}
+    if action == "commits" and isinstance(data, list):
+        data = [{"sha": (c.get("sha") or "")[:7],
+                 "title": ((c.get("commit") or {}).get("message") or "")
+                 .splitlines()[0][:200],
+                 "date": ((c.get("commit") or {}).get("author") or {})
+                 .get("date"),
+                 "author": ((c.get("commit") or {}).get("author") or {})
+                 .get("name")}
+                for c in data if isinstance(c, dict)]
+        return 200, {"status": "done", "integration": "github",
+                     "action": action, "authenticated": method != "none",
+                     "auth_method": method, "data": data}
     if action == "account" and isinstance(data, dict):
         data = {k: data.get(k) for k in
                 ("login", "name", "html_url", "public_repos",
