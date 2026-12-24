@@ -1788,11 +1788,17 @@ class MainActivity : Activity() {
     }
 
     private fun renderAgentResult(o: JSONObject, bubble: TextView): String {
-        val reply = o.optString("reply").ifBlank { "مفيش رد. جرّب تاني." }
+        // Fall back AFTER sanitising, not before: sanitizeUiText strips URLs
+        // and paths, so a reply that was only a URL or a path became an empty
+        // bubble under a green step card, which reads as a freeze. A step
+        // card with no words under it is never an acceptable outcome.
+        val raw = o.optString("reply")
+        val clean = sanitizeUiText(raw)
+        val reply = clean.ifBlank { "مفيش رد من الأداة. جرّب تاني." }
         val steps = o.optJSONArray("steps")
         val approval = o.optJSONObject("approval")
         runOnUiThread {
-            bubble.text = sanitizeUiText(reply)
+            bubble.text = reply
             addStepsCard(steps)
             if (approval != null) addApprovalCard(approval, approval.optString("why"))
         }
