@@ -2,7 +2,7 @@
 # with the same checks the installer makes: pinned hash, compile, backup,
 # stop only the pid the heartbeat names, restart, report.
 $ErrorActionPreference = 'Stop'
-$expected = '906f767873d8b3cf03d37ae8225142e78402a140fba3e136fb8a6b96209c6606'
+$expected = '77bd9aa0cd75af15cd8caf785371856f8a19b589713101b9d51172ba4fb4db66'
 $src = 'C:\Users\Public\b-new.py'
 $dir = Join-Path $env:USERPROFILE 'LaptopBridge'
 $target = Join-Path $dir 'bridge.py'

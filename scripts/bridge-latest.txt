@@ -775,7 +775,31 @@ def _path_tokens(cmd_text):
     return out
 
 
+# Folders that hold this machine's secrets or its launch settings. The deny is
+# on the FOLDER, by resolved path, so renaming a file inside it changes nothing.
+# GemmaAutostart\config.json alone is a map to the api key file and the studio
+# secret, so the whole folder is out, not just the file names that look secret.
+PROTECTED_DIRS = [
+    Path(os.environ.get("LOCALAPPDATA", "")) / "GemmaAutostart",
+    Path(os.environ.get("USERPROFILE", "")) / ".unsloth" / "studio" / "auth",
+    Path(os.environ.get("USERPROFILE", "")) / ".unsloth" / "studio" / "run",
+]
+
+
+def _in_protected_dir(resolved):
+    for d in PROTECTED_DIRS:
+        try:
+            if str(d) and str(d) != "." and Path(resolved).resolve().relative_to(
+                    d.resolve()) is not None:
+                return True
+        except (ValueError, OSError):
+            continue
+    return False
+
+
 def _is_program_dir_path(resolved):
+    if _in_protected_dir(resolved):
+        return True
     try:
         Path(resolved).resolve().relative_to(BASE_DIR.resolve())
         return True
