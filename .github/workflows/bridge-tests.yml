@@ -1,0 +1,48 @@
+name: Bridge tests
+
+# The laptop bridge (bridge/peacock_bridge.py) is what the phone actually talks
+# to: consent levels, stop-all, memory, the scheduler, integrations, proactive
+# rules, documents. Its three suites are standalone scripts that need no model
+# and no network beyond loopback, and until now nothing ran them on a push.
+# They run here on every change to bridge/ so a regression fails a check instead
+# of reaching the phone.
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "bridge/**"
+      - ".github/workflows/bridge-tests.yml"
+  pull_request:
+    paths:
+      - "bridge/**"
+      - ".github/workflows/bridge-tests.yml"
+  workflow_dispatch:
+
+concurrency:
+  group: bridge-tests-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  bridge:
+    name: bridge · py3.12
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      # The documents suite opens the files it writes with LibreOffice when it is
+      # installed and says so when it is not; the writer is checked either way.
+      - name: LibreOffice for the document check
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq --no-install-recommends libreoffice-writer libreoffice-calc libreoffice-impress || true
+      - name: Agent core — consent A-D, stop-all, memory, scheduler
+        run: python3 bridge/test_agent_core.py
+      - name: Platform — integrations, proactive rules, specialists, Google OAuth
+        run: python3 bridge/test_platform.py
+      - name: Documents — Word, Excel, PowerPoint, PDF with Arabic
+        run: python3 bridge/test_documents_tools.py
