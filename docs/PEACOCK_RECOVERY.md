@@ -201,3 +201,27 @@ itself. If it is never shut down, everything keeps running.
 - Backend source of truth is now also in `bridge/peacock_bridge.py` with `bridge/rag_tools.jsonl` and tests; deploy by copying both beside the running bridge and restarting its scheduled task. No secrets in the repo.
 - gh CLI portable lives in `PeacockBridge/bin/gh.exe` on the laptop; if its token expires, the user re-authorizes in the visible window (`gh auth login -h github.com -p https -w`) and account reads resume. Never paste tokens in chat.
 - Deep search uses local RustXNG on 127.0.0.1:29483 first, then DDG/Bing fallback.
+
+## GitHub account link — permanent (2026-12-24)
+- Owner approved device authorization personally on 2026-12-24;
+  GitHub reported the device connected.
+- gh CLI portable: `C:\Users\smartech\PeacockBridge\bin\gh.exe`.
+  Logged in to github.com as otc5552, token stored in the Windows
+  keyring (never in GitHub/chat/logs), scopes gist/read:org/repo,
+  git protocol https, non-expiring token requested.
+- Portable Git for Windows 2.56.1.windows.2 (official signed
+  PortableGit) lives in `C:\Users\smartech\PeacockBridge\git`;
+  its `cmd` folder is on the user PATH.
+- `gh auth setup-git` done: git credential helper for github.com
+  and gist.github.com points at gh, so git operations reuse the
+  saved login without asking again.
+- Verified in a fresh interactive process after setup:
+  `gh auth status` exit 0 (keyring), `gh api user` returns
+  otc5552, repo list returns 30 repos including 12 private.
+- Bridge integration status: github `ready`, connected true,
+  auth_method `gh_cli`. Read/draft first; write level C; delete D.
+- Note: gh keyring access works in the owner's interactive
+  Windows session (where the bridge runs). A plain SSH session may
+  report the token invalid because it cannot reach the same
+  keyring context — do not re-login for that; verify through an
+  interactive scheduled task instead.
