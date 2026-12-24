@@ -455,3 +455,17 @@ test_failed_integration_never_returns_silence()
 test_empty_tool_payload_still_answers()
 test_failed_tool_result_is_marked_error()
 print("GUARD TESTS PASSED (3 checks)")
+
+def test_github_account_reply_has_no_python_none():
+    import json as _json
+    payload = _json.dumps({"status": "done", "integration": "github",
+                           "action": "account",
+                           "data": {"login": "otc5552", "name": "Mostafa",
+                                    "public_repos": 18,
+                                    "total_private_repos": None}})
+    reply = b._format_tool_reply("integration_read", {}, payload)
+    assert "None" not in reply, "python None leaked into Arabic: " + reply
+    assert "18" in reply and "0" in reply
+
+test_github_account_reply_has_no_python_none()
+print("ACCOUNT REPLY TEST PASSED (1 check)")

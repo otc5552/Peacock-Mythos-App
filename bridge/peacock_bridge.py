@@ -3624,8 +3624,8 @@ def _format_tool_reply_inner(tool, args, result):
             if action == "account":
                 return (f"حساب GitHub: {inner.get('login')} "
                         f"({inner.get('name') or ''}) — "
-                        f"مستودعات: {inner.get('public_repos')} عامة، "
-                        f"{inner.get('total_private_repos', '؟')} خاصة")
+                        f"مستودعات: {inner.get('public_repos') or 0} عامة، "
+                        f"{inner.get('total_private_repos') or 0} خاصة")
             if isinstance(inner, list):
                 lines = ["مستودعات GitHub:"]
                 for r in inner[:20]:
