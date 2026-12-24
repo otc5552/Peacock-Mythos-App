@@ -779,11 +779,23 @@ def _path_tokens(cmd_text):
 # on the FOLDER, by resolved path, so renaming a file inside it changes nothing.
 # GemmaAutostart\config.json alone is a map to the api key file and the studio
 # secret, so the whole folder is out, not just the file names that look secret.
+def _home():
+    return Path(os.environ.get("USERPROFILE") or Path.home())
+
+
+def _local_appdata():
+    return Path(os.environ.get("LOCALAPPDATA")
+                or (_home() / "AppData" / "Local"))
+
+
 PROTECTED_DIRS = [
-    Path(os.environ.get("LOCALAPPDATA", "")) / "GemmaAutostart",
-    Path(os.environ.get("USERPROFILE", "")) / ".unsloth" / "studio" / "auth",
-    Path(os.environ.get("USERPROFILE", "")) / ".unsloth" / "studio" / "run",
+    _local_appdata() / "GemmaAutostart",
+    _home() / ".unsloth" / "studio" / "auth",
+    _home() / ".unsloth" / "studio" / "run",
 ]
+# Belt for the same folders: if a path cannot be resolved (a different drive
+# mapping, a short name), the folder name in the command still refuses it.
+PROTECTED_HINTS = ("gemmaautostart", ".unsloth\\studio", ".unsloth/studio")
 
 
 def _in_protected_dir(resolved):
@@ -876,6 +888,8 @@ def _touches_program_dir(cmd_text, cwd_path):
 
 def touches_sensitive(cmd_text, cwd_path):
     low = str(cmd_text or "").lower().replace("/", "\\")
+    if any(h in low for h in PROTECTED_HINTS):
+        return True
     # A bare file name is not evidence on its own: other programs on this
     # machine have their own config.json (the model autostart does), and
     # blocking every file with that name costs the owner real work while
