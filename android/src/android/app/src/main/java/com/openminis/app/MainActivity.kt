@@ -1440,6 +1440,38 @@ class MainActivity : Activity() {
                     .show()
             }
         })
+        val tokenStatus = TextView(this).apply {
+            text = ""
+            textSize = 14f
+            setTextColor(Color.rgb(200, 200, 120))
+            setPadding(0, dp(8), 0, 0)
+        }
+        tok.addView(tokenStatus)
+        tok.addView(Button(this).apply {
+            text = "اختبر الرمز"
+            setTextColor(Color.WHITE)
+            background = rounded(DARK, 16)
+            setOnClickListener {
+                if (accessToken().isEmpty()) {
+                    tokenStatus.text = "مفيش رمز محفوظ."
+                    return@setOnClickListener
+                }
+                io.execute {
+                    val msg = try {
+                        val code = httpGetWithCode("$server/agent/status", 8_000).first
+                        when (code) {
+                            200 -> "الرمز مقبول — البريدج بيقبله ✅"
+                            401 -> "الرمز مرفوض — البريدج بيطلب رمز تاني ❌"
+                            403 -> "مرفوض: الجهاز مش على الشبكة المسموحة"
+                            else -> "رد غير متوقع من البريدج: $code"
+                        }
+                    } catch (_: Exception) {
+                        "مش قادر أوصل للبريدج دلوقتي"
+                    }
+                    runOnUiThread { tokenStatus.text = msg }
+                }
+            }
+        })
         panel.addView(tok, LinearLayout.LayoutParams(-1, -2).apply { setMargins(0, 0, 0, dp(12)) })
 
         val upd = card("التحديثات")
@@ -1771,6 +1803,58 @@ class MainActivity : Activity() {
         }
     }
 
+    /** ينزّل الـAPK بنفسه ويسلّمه لشاشة التثبيت لما يخلص.
+     *  قبل كده كان بيفتح متصفح ويقفل، والمستخدم يفضل يدور على الملف. */
+    private fun downloadUpdate(url: String) {
+        try {
+            val dm = getSystemService(Context.DOWNLOAD_SERVICE) as android.app.DownloadManager
+            val req = android.app.DownloadManager.Request(Uri.parse(url)).apply {
+                setTitle("Peacock Mythos")
+                setMimeType("application/vnd.android.package-archive")
+                setNotificationVisibility(
+                    android.app.DownloadManager.Request.VISIBILITY_VISIBLE_NOTIFY_COMPLETED)
+                setDestinationInExternalFilesDir(this@MainActivity,
+                    android.os.Environment.DIRECTORY_DOWNLOADS, "peacock-mythos-update.apk")
+            }
+            val id = dm.enqueue(req)
+            val receiver = object : android.content.BroadcastReceiver() {
+                override fun onReceive(ctx: Context?, intent: Intent?) {
+                    if (intent?.getLongExtra(
+                            android.app.DownloadManager.EXTRA_DOWNLOAD_ID, -1L) != id) return
+                    try { unregisterReceiver(this) } catch (_: Exception) { }
+                    val uri = dm.getUriForDownloadedFile(id)
+                    if (uri == null) {
+                        toast("التنزيل وقف. افتح الرابط في المتصفح لو حصل تاني.")
+                        return
+                    }
+                    try {
+                        startActivity(Intent(Intent.ACTION_VIEW).apply {
+                            setDataAndType(uri, "application/vnd.android.package-archive")
+                            addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION or
+                                Intent.FLAG_ACTIVITY_NEW_TASK)
+                        })
+                    } catch (_: Exception) {
+                        toast("التنزيل خلص. افتح الملف من مجلد التنزيلات.")
+                    }
+                }
+            }
+            val filter = android.content.IntentFilter(
+                android.app.DownloadManager.ACTION_DOWNLOAD_COMPLETE)
+            if (Build.VERSION.SDK_INT >= 33)
+                registerReceiver(receiver, filter, Context.RECEIVER_EXPORTED)
+            else
+                registerReceiver(receiver, filter)
+            toast("بيتنزّل… شاشة التثبيت هتفتح لوحدها لما يخلص")
+        } catch (_: Exception) {
+            try {
+                startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url)))
+                toast("فتحت الرابط في المتصفح. نزّل الملف وافتحه من التنزيلات.")
+            } catch (_: Exception) {
+                toast("مش قادر أفتح رابط التحديث")
+            }
+        }
+    }
+
     // ---------- updates: same GitHub Releases path ----------
 
     private fun checkUpdate(silent: Boolean) {
@@ -1804,10 +1888,8 @@ class MainActivity : Activity() {
                     runOnUiThread {
                         AlertDialog.Builder(this)
                             .setTitle("في تحديث جديد")
-                            .setMessage("إصدار $bestTag جاهز. التثبيت فوق النسخة الحالية من غير حذف.")
-                            .setPositiveButton("تنزيل") { _, _ ->
-                                startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url)))
-                            }
+                            .setMessage("إصدار $bestTag جاهز. هينزل في التنزيلات، وأول ما يخلص هيفتحلك شاشة التثبيت — توافق عليها زي أي تحديث، وبيتثبت فوق النسخة الحالية من غير حذف.")
+                            .setPositiveButton("تنزيل") { _, _ -> downloadUpdate(url) }
                             .setNegativeButton("بعدين", null)
                             .show()
                     }

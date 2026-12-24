@@ -1,0 +1,17 @@
+2026-12-24 12:52:20 bridge starting on :18080
+2026-12-24 12:52:20 SCHEDULER thread started poll=5.0s tasks=0
+2026-12-24 12:52:20 BG workers started n=2
+2026-12-24 12:52:20 PROACTIVE default rules seeded (daily digest + task follow-up, disable via /proactive/rules/enable)
+2026-12-24 12:53:04 bridge starting on :18081
+2026-12-24 12:53:04 SCHEDULER thread started poll=5.0s tasks=0
+2026-12-24 12:53:04 BG workers started n=2
+2026-12-24 12:53:09 DENIED-TOKEN 127.0.0.1 GET /agent/status
+2026-12-24 12:53:09 DENIED-TOKEN 127.0.0.1 GET /agent/status
+2026-12-24 12:53:09 DENIED-TOKEN 127.0.0.1 POST /agent/chat
+2026-12-24 12:53:29 BG recovered after restart: ['bg-f24f97a803']
+2026-12-24 12:53:29 EVENT bg_recovered severity=info title='مهام خلفية استؤنفت بعد إعادة تشغيل'
+2026-12-24 12:53:29 EVENT digest severity=info title='ملخص استباقي'
+2026-12-24 12:53:29 EVENT bg_done severity=success title='مهمة خلفية خلصت: بعد ريستارت'
+2026-12-24 12:53:46 bridge starting on :18082
+2026-12-24 12:53:46 SCHEDULER thread started poll=5.0s tasks=0
+2026-12-24 12:53:46 BG workers started n=2
