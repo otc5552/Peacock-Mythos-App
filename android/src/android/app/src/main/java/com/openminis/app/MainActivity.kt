@@ -1397,6 +1397,52 @@ class MainActivity : Activity() {
         perm("التقويم", "إضافة حدث لما تطلب من زر +",
             Manifest.permission.WRITE_CALENDAR)
 
+        val tok = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            background = rounded(DARK, 18)
+            setPadding(dp(16), dp(14), dp(16), dp(14))
+        }
+        tok.addView(TextView(this).apply {
+            text = "🔑 رمز الاتصال"
+            textSize = 17f
+            setTextColor(Color.WHITE)
+            typeface = Typeface.DEFAULT_BOLD
+        })
+        tok.addView(TextView(this).apply {
+            text = if (accessToken().isEmpty())
+                "مش متسجل. الرمز بيتعمل مرة واحدة على اللابتوب في " +
+                    ".peacock-mythos\\bridge-token، وبعد ما يتسجل هنا التطبيق " +
+                    "بيبعت مع كل طلب."
+            else "متسجل — التطبيق بيبعته مع كل طلب."
+            textSize = 14f
+            setTextColor(Color.rgb(170, 170, 180))
+            setPadding(0, dp(6), 0, dp(10))
+        })
+        tok.addView(Button(this).apply {
+            text = "إدخال الرمز"
+            setTextColor(Color.WHITE)
+            background = rounded(GOLD, 16)
+            setOnClickListener {
+                val field = EditText(this@MainActivity).apply {
+                    hint = "الصق الرمز هنا"
+                    inputType = InputType.TYPE_CLASS_TEXT
+                }
+                AlertDialog.Builder(this@MainActivity)
+                    .setTitle("رمز الاتصال")
+                    .setView(field)
+                    .setPositiveButton("حفظ") { _, _ ->
+                        prefs.edit()
+                            .putString(KEY_TOKEN, field.text.toString().trim())
+                            .apply()
+                        toast("اتحفظ الرمز")
+                        toggleSettings(true)
+                    }
+                    .setNegativeButton("إلغاء", null)
+                    .show()
+            }
+        })
+        panel.addView(tok, LinearLayout.LayoutParams(-1, -2).apply { setMargins(0, 0, 0, dp(12)) })
+
         val upd = card("التحديثات")
         action(upd, "فحص التحديثات", true) { checkUpdate(silent = false) }
 
@@ -1777,6 +1823,18 @@ class MainActivity : Activity() {
 
     // ---------- tiny HTTP helpers ----------
 
+    /** The bridge's access token, when one has been entered. The laptop creates it
+     *  once at ~/.peacock-mythos/bridge-token and refuses every endpoint that can
+     *  run something until it arrives in X-Peacock-Token. Empty means the bridge
+     *  is still running with the token check off, which is how older builds work. */
+    private fun accessToken(): String =
+        (prefs.getString(KEY_TOKEN, "") ?: "").trim()
+
+    private fun applyAuth(conn: HttpURLConnection) {
+        val token = accessToken()
+        if (token.isNotEmpty()) conn.setRequestProperty("X-Peacock-Token", token)
+    }
+
     private fun open(url: String, readTimeoutMs: Int): HttpURLConnection =
         (URL(url).openConnection() as HttpURLConnection).apply {
             connectTimeout = 10_000
@@ -1785,12 +1843,14 @@ class MainActivity : Activity() {
             doOutput = true
             setRequestProperty("Content-Type", "application/json; charset=utf-8")
             setRequestProperty("Authorization", "Bearer peacock-frontend")
+            applyAuth(this)
         }
 
     private fun httpGet(url: String, timeoutMs: Int): String {
         val conn = (URL(url).openConnection() as HttpURLConnection).apply {
             connectTimeout = 8_000
             readTimeout = timeoutMs
+            applyAuth(this)
         }
         if (conn.responseCode !in 200..299)
             throw RuntimeException("HTTP ${conn.responseCode}")
@@ -1803,6 +1863,7 @@ class MainActivity : Activity() {
         val conn = (URL(url).openConnection() as HttpURLConnection).apply {
             connectTimeout = 8_000
             readTimeout = timeoutMs
+            applyAuth(this)
         }
         val code = conn.responseCode
         val stream = if (code in 200..299) conn.inputStream else conn.errorStream
@@ -1825,6 +1886,7 @@ class MainActivity : Activity() {
         private const val KEY_SERVER = "server"
         private const val KEY_HISTORY = "history"
         private const val KEY_APPROVAL = "approval_mode"
+        private const val KEY_TOKEN = "access_token"
         private const val KEY_NOTIF_ASKED = "notif_asked"
         private const val KEY_SEEN_EVENTS = "seen_events"
         private const val KEY_EVENTS_SEEDED = "events_seeded"
