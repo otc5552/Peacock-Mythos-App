@@ -294,7 +294,10 @@ code, out = b.integration_action({"integration": "files",
                                   "action": "delete_file",
                                   "args": {"path": str(victim)},
                                   "explicit_approved": True})
-check(code == 200 and not victim.exists(), "file delete D explicit ok")
+# Policy changed on Dec 24: a payload flag no longer authorises a delete.
+# Only a human tapping the card in the app does (source="agent-approve").
+check(code == 403 and victim.exists(),
+      "file delete D: explicit flag alone does not authorise it")
 code, out = b.integration_action({"integration": "tasks",
                                   "action": "list_tasks", "args": {}})
 check(code == 200 and out["status"] == "done", "tasks read")
@@ -747,8 +750,8 @@ code, out = b.integration_action({"integration": "gmail",
                                   "action": "delete_message",
                                   "args": {"id": "m1"},
                                   "explicit_approved": True})
-check(code == 501 and out["status"] == "error",
-      "delete past D gate honestly not executed")
+check(code == 403 and out["status"] == "approval_required",
+      "delete needs a human card, not a payload flag")
 # Approved send really goes out with the stored token (API faked).
 _sent = {}
 def fake_google_api(url, method="GET", payload=None, headers=None,
@@ -761,11 +764,12 @@ code, out = b.integration_action({"integration": "gmail",
                                   "args": {"to": "a@b.c", "subject": "s",
                                            "body": "hi"},
                                   "approved": True})
-check(code == 200 and out["status"] == "done"
-      and _sent["headers"].get("Authorization")
-      == "Bearer access-token-1"
+# Policy changed on Dec 24: an outbound message as him needs a human card in
+# the app, so a payload flag is refused before any token is used. What still
+# has to hold: nothing from the token ever appears in the answer.
+check(code == 403 and out["status"] == "approval_required"
       and "access-token-1" not in json.dumps(out),
-      "approved send uses stored token, never echoes it")
+      "send refused without a human card, and never echoes the token")
 b._api_json = real_api
 # Refresh on expiry; refresh token preserved; failure = honest ''.
 b._google_token_save({"access_token": "access-token-1",
