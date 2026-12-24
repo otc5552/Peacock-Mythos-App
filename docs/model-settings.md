@@ -24,12 +24,34 @@ A real 60-token answer: **35-50 s** (60 / ~1.5 tok/s plus prefill), against
 6+ minutes before. A greeting is answered without the model at all (fast path),
 measured at 2-329 ms.
 
-## Not persisted yet
-These flags are produced by Unsloth Studio's launcher, not by
-`GemmaAutostart\config.json` (that file has no thread or draft fields). So a
-reboot puts the machine back on `-t 6` + draft. To make it durable either set
-it in Studio's own settings, or add a logon task that re-applies the line when
-it sees `-t 6`.
+## How it stays fast across a reboot
+The flags come from Unsloth Studio's launcher, not from
+`GemmaAutostart\config.json` (that file has no thread or draft fields), so a
+reboot brings the old line back. `scripts/keep-model-fast.ps1` runs at logon
+from the Startup folder and does exactly one thing: if the model came back on
+the slow line, it restarts it with `-t 12` and no draft. It waits up to five
+minutes for the model to appear, logs every run to
+`C:\Users\SmarTech\PeacockBridge\keep-model-fast.log`, and if the launch line
+is not the one it expects it leaves it alone and logs that instead.
+
+First run on Dec 24 logged `already fast (pid 26028); nothing done`.
+
+Remove it with:
+```
+del "C:\Users\SmarTech\AppData\Roaming\Microsoft\Windows\Start Menu\Programs\Startup\Peacock-KeepModelFast.lnk"
+del C:\Users\SmarTech\PeacockBridge\keep-model-fast.ps1
+```
+(`schtasks` was tried first and refused: creating an onlogon task needs
+elevation, the Startup folder does not.)
+
+## The installer that failed, and the swap that worked
+`install-bridge-update.ps1` could not update the bridge on this machine:
+its download step wrote to `%TEMP%` and `Get-FileHash` then failed to read that
+file, so the run refused at the hash check. The same URL downloads fine with
+`Invoke-WebRequest` to a plain path. `scripts/swap-bridge.ps1` does the same
+job from a file already on disk (pinned hash, compile check, backup, stop only
+the pid the heartbeat names, restart) and is what actually shipped the narrowed
+guard. Use it when the installer fails the same way.
 
 `scripts/gemma-restore.bat` is the exact original launch line, byte for byte.
 `scripts/gemma-tune-t12.bat` is the winning one.
