@@ -22,16 +22,36 @@ if ($py) {
 }
 Copy-Item $target ($target + '.bak') -Force
 Copy-Item $tmp $target -Force
+# Stop only the process that runs THIS file. Matched by its script path, never
+# by a substring another program can also match: peacock_bridge.py is a
+# different program (the backend the app talks to) and must keep running.
+# start.bat launches "python bridge.py" from this folder, so a bare file name
+# is the normal case; when the command line does carry a path, it has to be
+# this folder's copy.
+$dirLc = $dir.ToLower()
 $killed = 0
-Get-CimInstance Win32_Process | Where-Object { $_.CommandLine -like '*\bridge.py*' -and $_.ProcessId -ne $PID } | ForEach-Object {
-    Stop-Process -Id $_.ProcessId -Force -ErrorAction SilentlyContinue
-    $killed = $killed + 1
+$skippedPeacock = 0
+Get-CimInstance Win32_Process | Where-Object {
+    $_.ProcessId -ne $PID -and $_.CommandLine
+} | ForEach-Object {
+    $cl = $_.CommandLine.ToLower()
+    if ($cl.Contains('peacock_bridge')) { $skippedPeacock = $skippedPeacock + 1; return }
+    if ($cl -match '(^|[\\/"\s])bridge\.py("|\s|$)') {
+        $ours = $true
+        if ($cl -match '([a-z]:\\[^"]*)\\bridge\.py') { $ours = ($matches[1] -eq $dirLc) }
+        if ($ours) {
+            Stop-Process -Id $_.ProcessId -Force -ErrorAction SilentlyContinue
+            $killed = $killed + 1
+        }
+    }
 }
 Start-Sleep 3
 Start-Process -FilePath (Join-Path $dir 'start.bat')
 Start-Sleep 12
 $hb = Join-Path $dir 'heartbeat.txt'
 $after = if (Test-Path $hb) { Get-Content $hb -Raw } else { 'no heartbeat yet' }
+$peacockAlive = @(Get-CimInstance Win32_Process | Where-Object {
+    $_.CommandLine -and $_.CommandLine.ToLower().Contains('peacock_bridge') }).Count
 
 # --- the knowledge pack the model reads for client work --------------------
 $ragSha = '03ff31d5f302234a283d39c6494c823a3fc199807ffcdb1945dab06b03bbba0b'
@@ -47,4 +67,4 @@ try {
     } else { Write-Output 'RAG pack hash mismatch, left alone' }
 } catch { Write-Output ('RAG pack download failed: ' + $_.Exception.Message) }
 
-Write-Output ('DONE sha=' + $sha.Substring(0, 12) + ' killed=' + $killed + ' heartbeat=' + $after)
+Write-Output ('DONE sha=' + $sha.Substring(0, 12) + ' killed=' + $killed + ' peacock_alive=' + $peacockAlive + ' peacock_untouched=' + $skippedPeacock + ' heartbeat=' + $after)
