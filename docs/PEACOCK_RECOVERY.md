@@ -225,3 +225,18 @@ itself. If it is never shut down, everything keeps running.
   report the token invalid because it cannot reach the same
   keyring context — do not re-login for that; verify through an
   interactive scheduled task instead.
+
+## Laptop bridge always-on (2026-12-24)
+- Root cause of repeated silence: the console could pause (QuickEdit
+  text selection) or a poll could hang while the process stayed alive,
+  so a process-existence watchdog saw nothing wrong.
+- bridge.py now disables QuickEdit, guards every poll cycle with
+  try/except so one bad item cannot kill the loop, and writes
+  `state/heartbeat.txt` every cycle.
+- PeacockForeverWatchdog (every minute, indefinitely) restarts
+  laptop-bridge when the process is gone OR the heartbeat is stale
+  for more than 420 seconds.
+- Kill test verified 2026-12-24: process killed, watchdog revived it
+  within about a minute and the heartbeat resumed.
+- Backups on the laptop: bridge.py.bak-heartbeat and
+  peacock-forever-watchdog.ps1.bak-heartbeat. No secrets here.
