@@ -56,6 +56,7 @@ class MainActivity : Activity() {
     private lateinit var drawer: View
     private lateinit var scrim: View
     private val io = Executors.newSingleThreadExecutor()
+    private val mainHandler = android.os.Handler(android.os.Looper.getMainLooper())
     private val history = mutableListOf<Pair<String, String>>()
     @Volatile private var busy = false
     private var ecoMode = false
@@ -1802,7 +1803,19 @@ class MainActivity : Activity() {
     /** Agent chat: the model decides tools and executes them;
      *  sensitive actions come back as an approval card. */
     private fun runAgent() {
-        val bubble = addBubble("assistant", "يفكر…")
+        // The answer can take 30-50s on his laptop, so the bubble counts the
+        // seconds from the first frame: a still "thinking" looks hung.
+        val bubble = addBubble("assistant", "بيفكر… 0ث")
+        val startedAt = System.currentTimeMillis()
+        val ticker = object : Runnable {
+            override fun run() {
+                if (!busy) return
+                val secs = ((System.currentTimeMillis() - startedAt) / 1000).toInt()
+                bubble.text = "بيفكر… " + secs + "ث"
+                mainHandler.postDelayed(this, 1000)
+            }
+        }
+        mainHandler.post(ticker)
         io.execute {
             var reply = ""
             try {
