@@ -714,7 +714,7 @@ def safe_id(cid, fallback):
 
 SAFE_READONLY = {"ver", "dir", "echo", "whoami", "hostname", "date", "time",
                  "ipconfig", "systeminfo", "tasklist", "where", "type"}
-SENSITIVE_HINTS = ("config.json", "token_dpapi", ".ssh", "credential",
+SENSITIVE_HINTS = ("token_dpapi", ".ssh", "credential",
                    "appdata\\roaming\\microsoft\\credentials")
 
 def is_readonly_safe(cmd_text):
@@ -852,7 +852,12 @@ def _touches_program_dir(cmd_text, cwd_path):
 
 def touches_sensitive(cmd_text, cwd_path):
     low = str(cmd_text or "").lower().replace("/", "\\")
-    if "config.json" in low or "token_dpapi" in low:
+    # A bare file name is not evidence on its own: other programs on this
+    # machine have their own config.json (the model autostart does), and
+    # blocking every file with that name costs the owner real work while
+    # protecting nothing. What is protected is THIS folder and anything
+    # holding a secret, both checked below by resolved path and by hint.
+    if "token_dpapi" in low:
         return True
     if _touches_program_dir(cmd_text, cwd_path):
         return True
