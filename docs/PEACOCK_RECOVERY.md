@@ -240,3 +240,27 @@ itself. If it is never shut down, everything keeps running.
   within about a minute and the heartbeat resumed.
 - Backups on the laptop: bridge.py.bak-heartbeat and
   peacock-forever-watchdog.ps1.bak-heartbeat. No secrets here.
+
+## Bridge lineage settled (2026-12-24 14:40)
+Two fixes for the bridge's silence were built in parallel, and for about fifteen
+minutes the laptop ran one while the repository held the other. They disagreed
+about one thing that mattered: where the heartbeat lives. The watchdog reads
+`state/heartbeat.txt`; one build wrote only `heartbeat.txt` at the root, so the
+watchdog treated a live bridge as dead and restarted it on a one-minute cycle.
+
+The one file is `otc5552/laptop-bridge` main (`bridge.py`, `start.bat`). It now:
+- writes the heartbeat to **both** `state/heartbeat.txt` (watchdog) and
+  `heartbeat.txt` (a human running a read-only `type`);
+- disables console QuickEdit, so selecting text in the window cannot pause the
+  process and look dead;
+- guards every command and every poll cycle, so one bad item cannot end the loop;
+- denies a command that needs a human when there is no interactive window,
+  instead of blocking the queue on `input()`;
+- restarts the loop in-process after an unexpected crash (`supervised_loop`),
+  and `start.bat` restarts the process itself with a five-second pause;
+- keeps `adb` and `emulator` unattended (every segment must start with them, no
+  pipe or redirect), because the daily work depends on them.
+
+Do not patch a second copy on the machine. Change the repository and replace the
+file with it, or the two will drift again. The older variant survives only as
+`bridge.py.bak` / `bridge.py.bak-heartbeat` on the laptop, as a rollback.
