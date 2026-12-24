@@ -55,4 +55,44 @@ class PeacockUiLogicTest {
         assertFalse(MainActivity.sanitizeUiText("على السيرفر")
             .contains("سيرفر"))
     }
+
+    @Test fun approvalDecisionIsOnceAndPermanent() {
+        assertFalse(MainActivity.isApprovalDecided("a1", ""))
+        val once = MainActivity.withApprovalDecided("", "a1")
+        assertTrue(MainActivity.isApprovalDecided("a1", once))
+        // Recording the same decision again changes nothing.
+        assertEquals(once, MainActivity.withApprovalDecided(once, "a1"))
+        val twice = MainActivity.withApprovalDecided(once, "b2")
+        assertTrue(MainActivity.isApprovalDecided("a1", twice))
+        assertTrue(MainActivity.isApprovalDecided("b2", twice))
+        assertFalse(MainActivity.isApprovalDecided("", twice))
+        assertFalse(MainActivity.isApprovalDecided("a", twice))
+    }
+
+    @Test fun eventHeadingsCoverBackendSpellings() {
+        assertEquals("✍️ كتابة آمنة تمت",
+            MainActivity.eventHeading("approved_write_notice", "info"))
+        assertEquals("⚠️ محتاج موافقتك",
+            MainActivity.eventHeading("approval_pending", "approval"))
+        assertEquals("❌ مهمة فشلت",
+            MainActivity.eventHeading("task_failed", "error"))
+        assertEquals("✅ مهمة اكتملت",
+            MainActivity.eventHeading("job_finished", "success"))
+    }
+
+    @Test fun sanitizeStripsEveryInternalWordForm() {
+        for (raw in listOf(
+                "شغال على اللابتوب", "من اللاب", "لاب", "على السيرفرات",
+                "the laptop and the Server", "backend at 100.111.86.87:8080",
+                "خوادم Peacock")) {
+            val out = MainActivity.sanitizeUiText(raw)
+            assertFalse(raw, out.contains("لاب"))
+            assertFalse(raw, out.contains("سيرفر"))
+            assertFalse(raw, out.lowercase().contains("laptop"))
+            assertFalse(raw, out.lowercase().contains("server"))
+            assertFalse(raw, out.contains("100.111"))
+        }
+        // A word merely containing the letters is left alone.
+        assertEquals("قلاب", MainActivity.sanitizeUiText("قلاب"))
+    }
 }

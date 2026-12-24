@@ -196,3 +196,8 @@ itself. If it is never shut down, everything keeps running.
   reboot, sign-in, then model, bridges, RustXNG and emulators all
   back with no manual step. Auto-logon is not enabled, so after a
   reboot the owner signs in once and the rest is automatic.
+
+## 2026-12-24 recovery additions
+- Backend source of truth is now also in `bridge/peacock_bridge.py` with `bridge/rag_tools.jsonl` and tests; deploy by copying both beside the running bridge and restarting its scheduled task. No secrets in the repo.
+- gh CLI portable lives in `PeacockBridge/bin/gh.exe` on the laptop; if its token expires, the user re-authorizes in the visible window (`gh auth login -h github.com -p https -w`) and account reads resume. Never paste tokens in chat.
+- Deep search uses local RustXNG on 127.0.0.1:29483 first, then DDG/Bing fallback.

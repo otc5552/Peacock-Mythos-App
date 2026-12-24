@@ -42,3 +42,9 @@ quality, full restart recovery of every background worker.
   20 events, Drive list 12 files — all `done`.
 - Note: calendar list has no timeMin filter yet, so it returns old
   events first; add upcoming-only filtering next.
+
+## 2026-12-24 document/tools/memory fix
+- Word/Excel/PowerPoint/PDF create, edit, read and verify with stdlib generators; deterministic routing, no model-written tool commands.
+- Tool-call leak parser, chat memory save/recall, Gmail subject/from/date/snippet, Calendar upcoming only, GitHub account via logged-in gh CLI when authorized (otherwise setup_required), RustXNG deep search, tool RAG (20 chunks), quiet proactive defaults.
+- Tests: documents/tools 76, platform 167, agent core 93, all passing. Live on the laptop: identity and memory instant, four documents created and verified, Gmail/Calendar real reads, deep search official sources. GitHub account read pending user re-authorization of gh on the laptop.
+- Android: settings scroll, approval card single-decision, notifications, visible-text sanitization. Unit tests added; CI build is the compile proof.

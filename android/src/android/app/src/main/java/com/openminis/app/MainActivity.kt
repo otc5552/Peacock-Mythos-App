@@ -124,6 +124,20 @@ class MainActivity : Activity() {
             .show()
     }
 
+    @Deprecated("Deprecated in Java")
+    override fun onRequestPermissionsResult(requestCode: Int,
+            permissions: Array<out String>, grantResults: IntArray) {
+        super.onRequestPermissionsResult(requestCode, permissions, grantResults)
+        // Reflect the real permission state in settings immediately.
+        if (::settingsPanel.isInitialized &&
+            settingsPanel.visibility == View.VISIBLE) refreshSettings()
+        if (permissions.contains(Manifest.permission.POST_NOTIFICATIONS) &&
+            grantResults.firstOrNull() == PackageManager.PERMISSION_GRANTED) {
+            createNotificationChannel()
+            io.execute { pollEventsOnce() }
+        }
+    }
+
     // ---------- UI: black + gold, like the reference layout ----------
 
     private fun dp(v: Int): Int = (v * resources.displayMetrics.density).toInt()
@@ -403,11 +417,11 @@ class MainActivity : Activity() {
     }
 
     private fun toast(msg: String) =
-        Toast.makeText(this, msg, Toast.LENGTH_SHORT).show()
+        Toast.makeText(this, sanitizeUiText(msg), Toast.LENGTH_SHORT).show()
 
     private fun quickActions() {
         val labels = arrayOf(
-            "🖥 الحالة", "🐙 افحص GitHub", "📁 ملفات سطح المكتب",
+            "🖥 الحالة", "🐙 افحص GitHub", "📁 ملفاتي",
             "🔍 بحث في الويب", "🏗 مشروع معقد بالمنظومة", "⚙️ إعدادات الواجهة")
         AlertDialog.Builder(this)
             .setTitle("تنفيذ")
@@ -561,7 +575,7 @@ class MainActivity : Activity() {
     private fun addBubble(role: String, text: String): TextView {
         val mine = role == "user"
         val bubble = TextView(this).apply {
-            this.text = text
+            this.text = sanitizeUiText(text)
             textSize = 16.5f
             setTextColor(Color.WHITE)
             setTextIsSelectable(true)
@@ -602,7 +616,7 @@ class MainActivity : Activity() {
                 "done" -> "✅"; "error" -> "❌"; else -> "⏳"
             }
             card.addView(TextView(this).apply {
-                text = "$mark ${s.optString("summary")}"
+                text = "$mark ${sanitizeUiText(s.optString("summary"))}"
                 textSize = 14f
                 setTextColor(Color.rgb(235, 230, 215))
                 setPadding(0, dp(5), 0, 0)
@@ -612,7 +626,7 @@ class MainActivity : Activity() {
             if (fileMatch != null) {
                 val fname = fileMatch.groupValues[1].trim()
                 card.addView(Button(this).apply {
-                    text = "⬇️ فتح / تحميل $fname"
+                    text = "⬇️ فتح / تحميل ${sanitizeUiText(fname)}"
                     textSize = 14f
                     setTextColor(Color.WHITE)
                     background = rounded(MUSTARD, 16)
@@ -627,7 +641,8 @@ class MainActivity : Activity() {
             }
             if (out.contains("SOURCES:")) {
                 card.addView(TextView(this).apply {
-                    text = "🔗 المصادر:\n" + out.substringAfter("SOURCES:").trim()
+                    text = "🔗 المصادر:\n" +
+                        sanitizeUiText(out.substringAfter("SOURCES:").trim())
                     textSize = 12.5f
                     setTextColor(GOLD_LIGHT)
                     setTextIsSelectable(true)
@@ -635,7 +650,7 @@ class MainActivity : Activity() {
                 })
             }
             if (out.isNotEmpty()) card.addView(TextView(this).apply {
-                text = out.take(700)
+                text = sanitizeUiText(out.take(700))
                 textSize = 12f
                 setTextColor(Color.rgb(170, 165, 150))
                 setTextIsSelectable(true)
@@ -656,6 +671,10 @@ class MainActivity : Activity() {
      */
     private fun addApprovalCard(approval: JSONObject, why: String) {
         val id = approval.optString("id")
+        // A decision already made (even in an earlier session) never
+        // shows its card again.
+        if (isApprovalDecided(id, prefs.getString(KEY_DECIDED_APPROVALS, "") ?: ""))
+            return
         val explicit = isExplicitApproval(
             approval.optString("level"), approval.optBoolean("requires_explicit"))
         val card = LinearLayout(this).apply {
@@ -714,7 +733,23 @@ class MainActivity : Activity() {
                 .apply { setMargins(dp(4), 0, dp(4), 0) }
         }
         var armed = false
+        var decided = false
+        fun finish(approved: Boolean, explicitFlag: Boolean) {
+            if (decided) return  // no double tap, ever
+            decided = true
+            approveBtn.isEnabled = false; rejectBtn.isEnabled = false
+            approveBtn.setOnClickListener(null)
+            rejectBtn.setOnClickListener(null)
+            if (id.isNotBlank()) prefs.edit().putString(
+                KEY_DECIDED_APPROVALS,
+                withApprovalDecided(
+                    prefs.getString(KEY_DECIDED_APPROVALS, "") ?: "", id)).apply()
+            // Card disappears for good once decided.
+            messagesBox.removeView(card)
+            decideApproval(id, approved = approved, explicit = explicitFlag)
+        }
         approveBtn.setOnClickListener {
+            if (decided) return@setOnClickListener
             if (explicit && !armed) {
                 // Step 1 of 2: arm only, nothing is sent yet.
                 armed = true
@@ -725,13 +760,11 @@ class MainActivity : Activity() {
                 approveBtn.background =
                     rounded(Color.rgb(200, 40, 30), 20)
             } else {
-                approveBtn.isEnabled = false; rejectBtn.isEnabled = false
-                decideApproval(id, approved = true, explicit = explicit)
+                finish(approved = true, explicitFlag = explicit)
             }
         }
         rejectBtn.setOnClickListener {
-            approveBtn.isEnabled = false; rejectBtn.isEnabled = false
-            decideApproval(id, approved = false, explicit = false)
+            finish(approved = false, explicitFlag = false)
         }
         row.addView(approveBtn); row.addView(rejectBtn)
         card.addView(row)
@@ -830,7 +863,7 @@ class MainActivity : Activity() {
         })
         if (actionLabel != null && action != null) {
             card.addView(Button(this).apply {
-                text = actionLabel
+                text = sanitizeUiText(actionLabel)
                 textSize = 14.5f
                 setTextColor(Color.WHITE)
                 background = rounded(MUSTARD, 16)
@@ -902,7 +935,8 @@ class MainActivity : Activity() {
                                     Uri.parse("$server/agent/file?name=" +
                                         Uri.encode(item.optString("name")))))
                             }
-                            else -> sectionCard(item.optString("title"), "")
+                            else -> sectionCard(item.optString("title"),
+                                item.optString("detail"))
                         }
                     }
                 }
@@ -996,9 +1030,9 @@ class MainActivity : Activity() {
                         listOf("done", "error", "failed")) ecoPast.add(t)
                     else ecoActive.add(t)
                 }
-                sectionCard("🟢 مهام نشطة (${active.size + ecoActive.size})", "")
-                if (active.isEmpty() && ecoActive.isEmpty())
-                    sectionCard("مفيش مهام نشطة دلوقتي", "")
+                if (active.isNotEmpty() || ecoActive.isNotEmpty())
+                    sectionCard(
+                        "🟢 مهام نشطة (${active.size + ecoActive.size})", "")
                 active.forEach { t ->
                     sectionCard("⏰ " + t.optString("name").ifBlank { "مهمة مجدولة" },
                         "الحالة: " + taskStatusAr(t.optString("status")) +
@@ -1013,9 +1047,9 @@ class MainActivity : Activity() {
                         ecoResume(t.optString("id"))
                     }
                 }
-                sectionCard("🕘 مهام سابقة (${past.size + ecoPast.size})", "")
-                if (past.isEmpty() && ecoPast.isEmpty())
-                    sectionCard("مفيش مهام سابقة لسه", "")
+                if (past.isNotEmpty() || ecoPast.isNotEmpty())
+                    sectionCard(
+                        "🕘 مهام سابقة (${past.size + ecoPast.size})", "")
                 past.forEach { t ->
                     sectionCard("⏰ " + t.optString("name").ifBlank { "مهمة مجدولة" },
                         "الحالة: " + taskStatusAr(t.optString("status")) +
@@ -1139,7 +1173,7 @@ class MainActivity : Activity() {
 
     /**
      * Google linking: the backend opens Google's official consent
-     * page in the laptop browser (the callback must land there);
+     * page in a browser (the callback must land there);
      * the owner approves personally. No password/code/token is
      * ever typed in the app or chat.
      */
@@ -1172,7 +1206,7 @@ class MainActivity : Activity() {
 
     // ---------- interface settings: general only, no internals ----------
 
-    private lateinit var settingsPanel: LinearLayout
+    private lateinit var settingsPanel: View
     private lateinit var settingsStatus: TextView
     private lateinit var approvalModeView: TextView
     private lateinit var notifView: TextView
@@ -1205,12 +1239,11 @@ class MainActivity : Activity() {
         }
     }
 
-    private fun buildSettings(): LinearLayout {
+    private fun buildSettings(): View {
         val panel = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             setBackgroundColor(BLACK)
             setPadding(dp(20), dp(22), dp(20), dp(16))
-            visibility = View.GONE
         }
         val head = LinearLayout(this).apply {
             orientation = LinearLayout.HORIZONTAL
@@ -1288,15 +1321,21 @@ class MainActivity : Activity() {
         }
         notif.addView(notifView)
         action(notif, "تفعيل الإشعارات") {
-            if (Build.VERSION.SDK_INT >= 33) {
+            if (Build.VERSION.SDK_INT >= 33 &&
+                checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) !=
+                PackageManager.PERMISSION_GRANTED) {
+                // Android 13+ runtime permission first; opening system
+                // settings at the same time would bury this dialog.
                 requestPermissions(
                     arrayOf(Manifest.permission.POST_NOTIFICATIONS), 7)
+            } else {
+                try {
+                    startActivity(Intent(
+                        android.provider.Settings.ACTION_APP_NOTIFICATION_SETTINGS)
+                        .putExtra(android.provider.Settings.EXTRA_APP_PACKAGE,
+                            packageName))
+                } catch (_: Exception) { }
             }
-            try {
-                startActivity(Intent(
-                    android.provider.Settings.ACTION_APP_NOTIFICATION_SETTINGS)
-                    .putExtra(android.provider.Settings.EXTRA_APP_PACKAGE, packageName))
-            } catch (_: Exception) { }
         }
 
         val appr = card("الموافقة على التنفيذ")
@@ -1330,14 +1369,21 @@ class MainActivity : Activity() {
                 setPadding(0, dp(10), 0, 0)
             })
             action(perms, "تفعيل $label") {
-                if (permission != null && Build.VERSION.SDK_INT >= 23) {
+                val needsRuntime = permission != null &&
+                    Build.VERSION.SDK_INT >= 23 &&
+                    !(permission == Manifest.permission.POST_NOTIFICATIONS &&
+                        Build.VERSION.SDK_INT < 33) &&
+                    checkSelfPermission(permission) !=
+                        PackageManager.PERMISSION_GRANTED
+                if (needsRuntime && permission != null) {
                     requestPermissions(arrayOf(permission), 7)
+                } else {
+                    try {
+                        startActivity(Intent(
+                            android.provider.Settings.ACTION_APPLICATION_DETAILS_SETTINGS,
+                            Uri.parse("package:$packageName")))
+                    } catch (_: Exception) { }
                 }
-                try {
-                    startActivity(Intent(
-                        android.provider.Settings.ACTION_APPLICATION_DETAILS_SETTINGS,
-                        Uri.parse("package:$packageName")))
-                } catch (_: Exception) { }
             }
         }
         perm("الإشعارات", "تنبيهك لما مهمة تخلص أو تحتاج موافقتك",
@@ -1375,7 +1421,14 @@ class MainActivity : Activity() {
             setTextColor(Color.rgb(150, 150, 160))
             gravity = Gravity.CENTER
         })
-        return panel
+        // Whole settings page scrolls, so every card (including phone
+        // permissions) is reachable on small screens.
+        return ScrollView(this).apply {
+            setBackgroundColor(BLACK)
+            isFillViewport = true
+            visibility = View.GONE
+            addView(panel)
+        }
     }
 
     // ---------- real phone notifications from backend events ----------
@@ -1583,7 +1636,8 @@ class MainActivity : Activity() {
 
     private fun decideApproval(id: String, approved: Boolean,
                                explicit: Boolean = false) {
-        if (busy) return
+        // Never drop a decision: the single-thread io queue runs it
+        // after any in-flight work instead of losing the tap.
         busy = true
         sendButton.isEnabled = false
         val bubble = addBubble("assistant",
@@ -1615,7 +1669,7 @@ class MainActivity : Activity() {
         val steps = o.optJSONArray("steps")
         val approval = o.optJSONObject("approval")
         runOnUiThread {
-            bubble.text = reply
+            bubble.text = sanitizeUiText(reply)
             addStepsCard(steps)
             if (approval != null) addApprovalCard(approval, approval.optString("why"))
         }
@@ -1640,9 +1694,10 @@ class MainActivity : Activity() {
                             val progress = last?.optJSONObject("progress")?.toString() ?: ""
                             val mins = (System.currentTimeMillis() - startedAt) / 60_000
                             runOnUiThread {
-                                bubble.text = "المنظومة شغالة… عدّى $mins دقيقة" +
+                                bubble.text = sanitizeUiText(
+                                    "المنظومة شغالة… عدّى $mins دقيقة" +
                                     if (progress.isNotBlank() && progress != "{}")
-                                        "\nالتقدم: $progress" else ""
+                                        "\nالتقدم: $progress" else "")
                             }
                         } catch (_: InterruptedException) { return@Thread }
                         catch (_: Exception) { }
@@ -1666,7 +1721,7 @@ class MainActivity : Activity() {
             } catch (_: Exception) {
                 finalText = "مش متصل دلوقتي. جرّب تاني بعد شوية."
             }
-            runOnUiThread { bubble.text = finalText }
+            runOnUiThread { bubble.text = sanitizeUiText(finalText) }
             finishBusy(finalText)
         }
     }
@@ -1774,6 +1829,7 @@ class MainActivity : Activity() {
         private const val KEY_SEEN_EVENTS = "seen_events"
         private const val KEY_EVENTS_SEEDED = "events_seeded"
         private const val KEY_EVENTS_CURSOR = "events_cursor"
+        private const val KEY_DECIDED_APPROVALS = "decided_approvals"
         private const val CHANNEL_EVENTS = "peacock_events"
         const val DEFAULT_SERVER = "http://100.111.86.87:8080"
         private val BLACK = Color.rgb(5, 5, 5)
@@ -1808,6 +1864,18 @@ class MainActivity : Activity() {
             } catch (_: Exception) { null }
         }
 
+        /** True when this approval id was already decided once. */
+        fun isApprovalDecided(id: String, decidedCsv: String): Boolean =
+            id.isNotBlank() && decidedCsv.split(",").contains(id)
+
+        /** Append an id to the decided set, capped, no duplicates. */
+        fun withApprovalDecided(decidedCsv: String, id: String): String {
+            if (id.isBlank() || isApprovalDecided(id, decidedCsv))
+                return decidedCsv
+            val ids = decidedCsv.split(",").filter { it.isNotBlank() } + id
+            return ids.takeLast(200).joinToString(",")
+        }
+
         /** Level D needs the separate explicit two-step card. */
         fun isExplicitApproval(level: String, requiresExplicit: Boolean): Boolean =
             requiresExplicit || level.trim().uppercase() == "D"
@@ -1821,14 +1889,13 @@ class MainActivity : Activity() {
         fun eventHeading(type: String, severity: String): String? {
             val t = type.trim().lowercase()
             return when {
-                t == "safe_write" || t == "approved_write" ||
-                    t == "write_notice" -> "✍️ كتابة آمنة تمت"
-                t == "approval_required" -> "⚠️ محتاج موافقتك"
-                t.endsWith("_done") || t == "task_completed" ||
-                    t == "task_done" || t == "completed" ->
+                t.contains("approval") -> "⚠️ محتاج موافقتك"
+                t.contains("write") -> "✍️ كتابة آمنة تمت"
+                t.endsWith("_done") || t.contains("completed") ||
+                    t.contains("finished") || t == "success" ->
                     "✅ مهمة اكتملت"
-                t.endsWith("_error") || t.endsWith("_failed") ||
-                    t == "task_failed" || t == "failed" ->
+                t.contains("error") || t.contains("failed") ||
+                    t == "failure" ->
                     "❌ مهمة فشلت"
                 t.endsWith("_blocked") -> "⚠️ مهمة وقفت ومحتاجة قرارك"
                 severity == "error" -> "❌ حصلت مشكلة في مهمة"
@@ -1862,7 +1929,7 @@ class MainActivity : Activity() {
                 "blocked" -> "وقفت ومحتاجة قرارك"
                 "pending", "queued" -> "في الانتظار"
                 "" -> "غير معروفة"
-                else -> status
+                else -> sanitizeUiText(status)
             }
 
         /**
@@ -1874,10 +1941,22 @@ class MainActivity : Activity() {
             var t = raw
             t = t.replace(Regex("[A-Za-z]:\\\\[^\\s'\"]+"), "")
             t = t.replace(Regex("https?://[^\\s]+"), "")
-            t = t.replace("على اللاب", "").replace("اللاب توب", "Peacock")
-                .replace("اللاب", "Peacock").replace("لابتوب", "Peacock")
-                .replace("السيرفر", "Peacock").replace("سيرفر", "Peacock")
-                .replace("الخادم", "Peacock")
+            t = t.replace(Regex("\\b\\d{1,3}(\\.\\d{1,3}){3}(:\\d+)?\\b"), "")
+            t = t.replace(
+                Regex("(?i)\\b(laptops?|servers?|localhost|backend)\\b"),
+                "Peacock")
+            // Longest Arabic forms first so no tail survives.
+            for (word in listOf(
+                    "اللابتوبات", "اللابتوب", "لابتوبات", "لابتوب",
+                    "اللاب توب", "لاب توب", "السيرفرات", "سيرفرات",
+                    "السيرفر", "سيرفر", "الخوادم", "الخادم", "خوادم")) {
+                t = t.replace(word, "Peacock")
+            }
+            t = t.replace("على اللاب", "").replace("اللاب", "Peacock")
+            // Standalone لاب only, never inside another Arabic word.
+            t = t.replace(
+                Regex("(?<![\\u0600-\\u06FF])لاب(?![\\u0600-\\u06FF])"),
+                "Peacock")
             return t.replace(Regex("[ \\t]{2,}"), " ").trim()
         }
 
