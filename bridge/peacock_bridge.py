@@ -7041,6 +7041,16 @@ def integration_action(payload):
                                   f"(مستوى {level})؛ ما اتنفذش حاجة."}
     if agents_stopped():
         return 423, {"status": "stopped", "error": "agents stopped"}
+    denied = _hard_deny_integration(iid, action,
+                                    source=str(payload.get("source") or ""),
+                                    args=args)
+    # Only when the integration is actually ready: an unconnected one must
+    # answer setup_required, which is the truth, not "needs approval".
+    if denied and (integration_status(iid) or {}).get("status") == "ready":
+        audit(f"INTEGRATION HARD-DENY {iid}/{action}: {denied}")
+        return 403, {"status": "approval_required", "approval_required": True,
+                     "requires_explicit": True, "error": denied,
+                     "integration": iid, "action": action}
     try:
         code, out = _integration_execute(iid, action, args, level)
     except Exception as e:
