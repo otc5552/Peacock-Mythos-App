@@ -1555,6 +1555,55 @@ class MainActivity : Activity() {
                 .setNegativeButton("إلغاء", null)
                 .show()
         }
+        // Deterministic runner: no model in the loop. One command, one result,
+        // exactly as typed. Deployments and fixes must not depend on the model
+        // deciding to cooperate.
+        val tools = card("🛠 تشغيل أمر على اللابتوب")
+        tools.addView(TextView(this).apply {
+            text = "بينفّذ الأمر زي ما هو، من غير ما الموديل يتدخل."
+            textSize = 13f
+            setTextColor(Color.rgb(150, 150, 160))
+            setPadding(0, dp(4), 0, dp(2))
+        })
+        action(tools, "اكتب أمر وشغّله", gold = true) {
+            val field = EditText(this).apply {
+                hint = "powershell -NoProfile -Command ..."
+                setTextColor(Color.WHITE)
+                setHintTextColor(Color.rgb(140, 140, 150))
+                setSingleLine(false)
+                minLines = 2
+            }
+            AlertDialog.Builder(this)
+                .setTitle("تشغيل أمر على اللابتوب")
+                .setView(field)
+                .setPositiveButton("شغّل") { _, _ ->
+                    val cmd = field.text.toString().trim()
+                    if (cmd.isEmpty()) {
+                        toast("اكتب الأمر الأول")
+                    } else {
+                        io.execute {
+                            val out = try {
+                                val body = JSONObject().put("command", cmd)
+                                    .put("approved", true).toString()
+                                val r = httpPost("$server/eco/tool", body, 300_000)
+                                val o = JSONObject(r)
+                                val text = o.optString("stdout")
+                                    .ifBlank { o.optString("reply") }
+                                    .ifBlank { o.toString() }
+                                "تم ✅\n" + text.take(1500)
+                            } catch (e: Exception) {
+                                "فشل: " + (e.message ?: e.javaClass.simpleName)
+                            }
+                            runOnUiThread {
+                                addBubble("assistant", sanitizeUiText(out))
+                                toggleSettings(false)
+                            }
+                        }
+                    }
+                }
+                .setNegativeButton("إلغاء", null)
+                .show()
+        }
         panel.addView(View(this), LinearLayout.LayoutParams(-1, 0, 1f))
         panel.addView(TextView(this).apply {
             text = "كل حاجة بتتدار تلقائيًا، وانت بس اطلب ووافق على الحساس."
