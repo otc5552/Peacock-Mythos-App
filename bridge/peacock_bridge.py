@@ -3159,7 +3159,7 @@ KNOWN_TOOLS = {
     "memory_update", "memory_delete", "browser_open", "accounts_status",
     "integrations_status", "integration_read", "integration_draft",
     "integration_send", "integration_delete", "events_list",
-    "scheduler_create", "schedule_list",
+    "scheduler_create", "schedule_list", "notify",
     "proactive_digest", "bg_task_create", "specialists_status", "phone_do",
     "install_program",
 }
@@ -3326,6 +3326,7 @@ _TOOL_DOCS = {
     "events_list": 'events_list {} proactive notifications.',
     "scheduler_create": 'scheduler_create {"tool":"laptop_shell","args":{...},"delay_seconds":3600,"name":"تذكير"} ينفّذ أداة بعد وقت محدّد - للتذكير قول للمستخدم إنه اتجدول بس بعد ما الأداة ترجع.\n',
     "schedule_list": 'schedule_list {} يعرض المهام المجدولة.\n',
+    "notify": 'notify {"title":"...","detail":"...","kind":"reminder"} يبعت إشعار للتطبيق على تليفونه. استخدمه جوه scheduler_create للتذكير.\n',
     "proactive_digest": 'proactive_digest {} status summary.',
     "bg_task_create": 'bg_task_create {"kind":"deep_search|tool|eco|digest","title":"...","payload":{}} background task.',
     "specialists_status": 'specialists_status {} specialists + queue.',
@@ -3819,7 +3820,7 @@ _TOOL_LEVELS = {
     "memory_save": "B", "create_document": "B", "browser_open": "B",
     "read_document": "A", "edit_document": "C",
     "integration_draft": "B", "proactive_digest": "B",
-    "bg_task_create": "B", "scheduler_create": "B",
+    "bg_task_create": "B", "scheduler_create": "B", "notify": "B",
     "memory_update": "C", "integration_send": "C",
     "memory_delete": "D", "integration_delete": "D",
 }
@@ -4287,6 +4288,14 @@ def _agent_run_tool(tool, args, approved=False, explicit_approved=False,
             return (f"error: permission {gate['decision']} "
                     f"(level {gate['level']}): {gate['reason']}")
     audit(f"AGENT-TOOL {tool}: {str(args)[:300]!r}")
+    if tool == "notify":
+        title = str(args.get("title") or "").strip()
+        if not title:
+            return "error: empty title"
+        ev = emit_event(str(args.get("kind") or "reminder"), title,
+                        str(args.get("detail") or ""),
+                        severity=str(args.get("severity") or "info"))
+        return "اتبعت إشعار للتطبيق: " + ev["title"]
     if tool == "scheduler_create":
         code, out = schedule_create(args)
         if code >= 400:
