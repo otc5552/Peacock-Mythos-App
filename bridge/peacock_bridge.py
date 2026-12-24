@@ -1503,6 +1503,10 @@ def eco_tool(payload):
                      "permission": gate,
                      "error": "action needs user approval first "
                               f"(level {gate['level']})"}
+    denied = hard_deny("laptop_shell", {"command": cmd}, source="eco-tool")
+    if denied:
+        audit(f"ECO-TOOL HARD-DENY: {denied}")
+        return 403, {"error": "refused - " + denied}
     audit(f"ECO-TOOL run level={gate['level']} "
           f"approved={bool(payload.get('approved'))} "
           f"explicit={explicit}: {cmd!r}")
@@ -4271,6 +4275,52 @@ def _agent_summary(tool, args):
         return "عرض الوكلاء المتخصصين وطابور المهام"
     return tool
 
+# --- The four things that never run unattended ---------------------------
+# "approved": true is just a field: anything that can reach this port can set
+# it. These four categories are therefore refused here, where the tool runs,
+# whatever the payload claims. The only way through is a human tapping the
+# card in the app, which arrives as source="agent-approve".
+_MONEY_RE = re.compile(
+    r"\b(pay|payment|checkout|purchase|buy|order|book|booking|subscribe|"
+    r"subscription|stripe|paypal|card number|cvv|iban|instapay|fawry)\b", re.I)
+_DELETE_RE = re.compile(r"\b(del|erase|rmdir|rd|rm|remove-item)\b", re.I)
+_CRED_RE = re.compile(
+    r"\b(password|passwd|credential|api[_-]?key|token|secret|net user|"
+    r"setx|reg add|ssh-keygen)\b", re.I)
+_PATH_RE = re.compile(r"[A-Za-z]:\\[^\s\"']+|/[\w./-]+")
+
+def _inside_work(path):
+    try:
+        Path(path).resolve().relative_to((HOME / "PeacockBridge").resolve())
+        return True
+    except Exception:
+        return False
+
+def hard_deny(tool, args, source=""):
+    """Return a reason string when this action is one of the four, else None."""
+    if str(source) == "agent-approve":
+        return None          # a human tapped the card in the app
+    tool = str(tool or "")
+    a = args if isinstance(args, dict) else {}
+    cmd = str(a.get("command") or "")
+    blob = cmd + " " + str(a.get("path") or "") + " " + str(a.get("url") or "")
+    if tool in ("pay", "payment", "checkout", "purchase", "book", "booking"):
+        return "money: payments and bookings need a human approval in the app"
+    if tool == "integration_send":
+        return "send: sending as him needs a human approval in the app"
+    if tool == "integration_delete":
+        return "delete: deletes need a human approval in the app"
+    if _MONEY_RE.search(blob):
+        return "money: payments, purchases and card details never run unattended"
+    if _CRED_RE.search(blob):
+        return ("credentials: changing passwords, tokens or keys never runs "
+                "unattended")
+    if _DELETE_RE.search(cmd):
+        targets = _PATH_RE.findall(cmd)
+        if not targets or any(not _inside_work(t) for t in targets):
+            return "delete: deleting outside the work folder never runs unattended"
+    return None
+
 def _agent_run_tool(tool, args, approved=False, explicit_approved=False,
                     source="agent", gate_checked=False):
     """Execute one agent tool. The consent gate + stop-all run here too,
@@ -4280,6 +4330,10 @@ def _agent_run_tool(tool, args, approved=False, explicit_approved=False,
     if agents_stopped():
         audit(f"AGENT-TOOL blocked by stop-all: {tool}")
         return "error: agents stopped (stop-all engaged); resume first"
+    denied = hard_deny(tool, args, source)
+    if denied:
+        audit(f"AGENT-TOOL HARD-DENY {tool}: {denied}")
+        return "error: refused - " + denied
     if not gate_checked:
         gate = permission_check(tool, args, approved=approved,
                                 explicit_approved=explicit_approved,
@@ -4786,7 +4840,8 @@ def agent_approve(payload):
         result = _agent_run_tool(pending["tool"], pending["args"],
                                  approved=True,
                                  explicit_approved=explicit,
-                                 gate_checked=True)
+                                 gate_checked=True,
+                                 source="agent-approve")
     except Exception as e:
         result = f"error: {e}"
     step["status"] = "done" if not result.startswith("error") else "error"
@@ -8633,6 +8688,11 @@ class H(BaseHTTPRequestHandler):
             cmd = ""
         if not cmd:
             self._send(400, {"error": "empty command"}); return
+        denied = hard_deny("laptop_shell", {"command": cmd},
+                           source="agent-command")
+        if denied:
+            self._send(403, {"error": "refused - " + denied})
+            return
         shell = cmd
         for pat, mapped in INTENTS:
             if re.search(pat, cmd, re.I) and not re.search(r"[;|&<>`$()]", cmd):

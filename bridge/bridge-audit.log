@@ -66,3 +66,53 @@
 2026-12-24 20:27:21 EVENT bg_recovered severity=info title='مهام خلفية استؤنفت بعد إعادة تشغيل'
 2026-12-24 20:27:21 EVENT digest severity=info title='ملخص استباقي'
 2026-12-24 20:27:21 EVENT bg_done severity=success title='مهمة خلفية خلصت: بعد ريستارت'
+2026-12-24 20:27:51 PERMISSION source=agent tool=web_search level=A decision=allow approved=False explicit=False summary='بحث في الويب: flutter build release apk signing'
+2026-12-24 20:27:51 AGENT-TOOL web_search: "{'query': 'flutter build release apk signing'}"
+2026-12-24 20:27:55 PERMISSION source=agent tool=browser_open level=B decision=allow_notify approved=False explicit=False summary='فتح في متصفح اللاب: https://example.com'
+2026-12-24 20:27:55 AGENT-TOOL browser_open: "{'url': 'https://example.com'}"
+2026-12-24 20:27:55 PERMISSION source=agent tool=fetch_url level=A decision=allow approved=False explicit=False summary='فتح صفحة: https://example.com'
+2026-12-24 20:27:55 AGENT-TOOL fetch_url: "{'url': 'https://example.com'}"
+2026-12-24 20:28:24 PERMISSION source=agent tool=integration_read level=A decision=allow approved=False explicit=False summary='قراءة عبر تكامل gmail: list_messages'
+2026-12-24 20:28:24 AGENT-TOOL integration_read: "{'integration': 'gmail', 'action': 'list_messages', 'args': {}}"
+2026-12-24 20:28:24 PERMISSION source=agent tool=integration:gmail:list_messages level=A decision=allow approved=False explicit=False summary='إجراء تكامل: integration:gmail:list_messages'
+2026-12-24 20:28:24 INTEGRATION gmail/list_messages level=A status=setup_required code=409
+2026-12-24 20:28:24 PERMISSION source=agent tool=integration_read level=A decision=allow approved=False explicit=False summary='قراءة عبر تكامل calendar: list_events'
+2026-12-24 20:28:24 AGENT-TOOL integration_read: "{'integration': 'calendar', 'action': 'list_events', 'args': {}}"
+2026-12-24 20:28:24 PERMISSION source=agent tool=integration:calendar:list_events level=A decision=allow approved=False explicit=False summary='إجراء تكامل: integration:calendar:list_events'
+2026-12-24 20:28:24 INTEGRATION calendar/list_events level=A status=setup_required code=409
+2026-12-24 20:28:24 PERMISSION source=agent tool=integration_read level=A decision=allow approved=False explicit=False summary='قراءة عبر تكامل github: my_repos'
+2026-12-24 20:28:24 AGENT-TOOL integration_read: "{'integration': 'github', 'action': 'my_repos', 'args': {}}"
+2026-12-24 20:28:24 PERMISSION source=agent tool=integration:github:my_repos level=A decision=allow approved=False explicit=False summary='إجراء تكامل: integration:github:my_repos'
+2026-12-24 20:28:24 INTEGRATION github/my_repos level=A status=setup_required code=409
+2026-12-24 22:01:23 AGENT-TOOL HARD-DENY laptop_shell: money: payments, purchases and card details never run unattended
+2026-12-24 22:01:23 AGENT-TOOL HARD-DENY laptop_shell: money: payments, purchases and card details never run unattended
+2026-12-24 22:01:23 AGENT-TOOL HARD-DENY laptop_shell: money: payments, purchases and card details never run unattended
+2026-12-24 22:01:23 AGENT-TOOL HARD-DENY integration_send: send: sending as him needs a human approval in the app
+2026-12-24 22:01:23 AGENT-TOOL HARD-DENY laptop_shell: delete: deleting outside the work folder never runs unattended
+2026-12-24 22:01:23 AGENT-TOOL HARD-DENY laptop_shell: delete: deleting outside the work folder never runs unattended
+2026-12-24 22:01:23 AGENT-TOOL HARD-DENY integration_delete: delete: deletes need a human approval in the app
+2026-12-24 22:01:23 AGENT-TOOL HARD-DENY laptop_shell: credentials: changing passwords, tokens or keys never runs unattended
+2026-12-24 22:01:23 AGENT-TOOL HARD-DENY laptop_shell: credentials: changing passwords, tokens or keys never runs unattended
+2026-12-24 22:01:23 AGENT-TOOL laptop_shell: "{'command': 'echo hello'}"
+2026-12-24 22:01:23 AGENT-TOOL write_file: "{'path': 'notes.txt', 'content': 'x'}"
+2026-12-24 22:01:23 EVENT safe_write severity=info title='اتكتب ملف: notes.txt'
+2026-12-24 22:01:28 BG recovered after restart: ['bg-2acbe51314']
+2026-12-24 22:01:28 EVENT bg_recovered severity=info title='مهام خلفية استؤنفت بعد إعادة تشغيل'
+2026-12-24 22:01:28 EVENT digest severity=info title='ملخص استباقي'
+2026-12-24 22:01:28 EVENT bg_done severity=success title='مهمة خلفية خلصت: بعد ريستارت'
+2026-12-24 22:01:56 AGENT-TOOL HARD-DENY laptop_shell: money: payments, purchases and card details never run unattended
+2026-12-24 22:01:56 AGENT-TOOL HARD-DENY laptop_shell: money: payments, purchases and card details never run unattended
+2026-12-24 22:01:56 AGENT-TOOL HARD-DENY laptop_shell: money: payments, purchases and card details never run unattended
+2026-12-24 22:01:56 AGENT-TOOL HARD-DENY integration_send: send: sending as him needs a human approval in the app
+2026-12-24 22:01:56 AGENT-TOOL HARD-DENY laptop_shell: delete: deleting outside the work folder never runs unattended
+2026-12-24 22:01:56 AGENT-TOOL HARD-DENY laptop_shell: delete: deleting outside the work folder never runs unattended
+2026-12-24 22:01:56 AGENT-TOOL HARD-DENY integration_delete: delete: deletes need a human approval in the app
+2026-12-24 22:01:56 AGENT-TOOL HARD-DENY laptop_shell: credentials: changing passwords, tokens or keys never runs unattended
+2026-12-24 22:01:56 AGENT-TOOL HARD-DENY laptop_shell: credentials: changing passwords, tokens or keys never runs unattended
+2026-12-24 22:01:56 AGENT-TOOL laptop_shell: "{'command': 'echo hello'}"
+2026-12-24 22:01:56 AGENT-TOOL write_file: "{'path': 'notes.txt', 'content': 'x'}"
+2026-12-24 22:01:56 EVENT approved_write severity=info title='اتكتب ملف: notes.txt'
+2026-12-24 22:01:56 BG recovered after restart: ['bg-5225aa07ff']
+2026-12-24 22:01:56 EVENT bg_recovered severity=info title='مهام خلفية استؤنفت بعد إعادة تشغيل'
+2026-12-24 22:01:56 EVENT digest severity=info title='ملخص استباقي'
+2026-12-24 22:01:56 EVENT bg_done severity=success title='مهمة خلفية خلصت: بعد ريستارت'
