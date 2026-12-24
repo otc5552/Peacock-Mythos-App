@@ -36,6 +36,13 @@ is not the one it expects it leaves it alone and logs that instead.
 
 First run on Dec 24 logged `already fast (pid 26028); nothing done`.
 
+What this project puts on his machine, in one place:
+- `C:\Users\SmarTech\PeacockBridge\keep-model-fast.ps1` (the script above)
+- `...\Start Menu\Programs\Startup\Peacock-KeepModelFast.lnk` (its Startup shortcut)
+- `C:\Users\SMarTech\PeacockBridge\keep-model-fast.log` (its log)
+- `C:\Users\SMarTech\LaptopBridge\bridge.py` + `.bak` (the queue bridge, updated by the installer or swap-bridge.ps1)
+- `C:\Users\SMarTech\PeacockBridge\peacock_bridge.py` + `.bak` (the backend the app talks to)
+
 Remove it with:
 ```
 del "C:\Users\SmarTech\AppData\Roaming\Microsoft\Windows\Start Menu\Programs\Startup\Peacock-KeepModelFast.lnk"
