@@ -4,7 +4,7 @@
 # authentication, so there is no 401 to hit. The sha256 below is the one this
 # mirror was published with; anything else is refused untouched.
 $ErrorActionPreference = 'Stop'
-$expected = 'c81c408ec8a576183cc6190e92932bf1f09f5c7fa0749eaa233a3d7d9021714c'
+$expected = 'c7c7b30c49f438c595c9d329d42d99f752f364f30c9b760802bc68039b0a528b'
 $url = 'https://cdn.jsdelivr.net/gh/otc5552/Peacock-Mythos-App@main/scripts/bridge-latest.txt'
 $dir = Join-Path $env:USERPROFILE 'LaptopBridge'
 $target = Join-Path $dir 'bridge.py'

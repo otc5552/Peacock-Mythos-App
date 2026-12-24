@@ -75,6 +75,11 @@ DEFAULT_CONFIG = {
     "repo_dir": "",
     "command_timeout": 120,
     "confirm_destructive": True,
+    # Approved by the owner in the app chat on Dec 24 at 20:09, after being told
+    # plainly that every command runs with nobody confirming it at the machine.
+    # The guard that refuses commands touching this folder or its config/token
+    # is a different check and stays on (touches_sensitive, above this gate).
+    "unattended": True,
 }
 
 
@@ -998,7 +1003,8 @@ def _run_command_inner(spec, cfg, auto_deny=False):
         result["finished_at"] = now_str()
         return result
 
-    if not is_readonly_safe(cmd_text) and not is_unattended(cmd_text):
+    if (not is_readonly_safe(cmd_text) and not is_unattended(cmd_text)
+            and not cfg.get("unattended")):
         reasons = classify(cmd_text)
         if reasons:
             say("[!] أسباب خطورة إضافية: " + " / ".join(reasons))
@@ -1009,6 +1015,9 @@ def _run_command_inner(spec, cfg, auto_deny=False):
             result["duration_ms"] = int((time.time() - started) * 1000)
             return result
 
+    if (cfg.get("unattended") and not is_readonly_safe(cmd_text)
+            and not is_unattended(cmd_text)):
+        log_event("unattended", {"cmd": cmd_text[:300]})
     try:
         timeout = int(spec.get("timeout") or cfg.get("command_timeout") or 120)
     except (TypeError, ValueError):
@@ -1378,6 +1387,41 @@ def self_update_peacock(cfg):
     return "peacock-rolled-back"
 
 
+def ensure_startup_entry():
+    """Survive a reboot: a shortcut to start.bat in the user's Startup folder.
+
+    Created once, only if it is missing, so deleting it is respected as a
+    decision until the bridge is started by hand again.
+    """
+    if os.name != "nt":
+        return "n/a"
+    try:
+        appdata = os.environ.get("APPDATA") or ""
+        if not appdata:
+            return "no-appdata"
+        startup = Path(appdata) / "Microsoft" / "Windows" / "Start Menu" / \
+            "Programs" / "Startup"
+        if not startup.is_dir():
+            return "no-startup-dir"
+        link = startup / "LaptopBridge.lnk"
+        if link.exists():
+            return "already-there"
+        bat = BASE_DIR / "start.bat"
+        if not bat.exists():
+            return "no-start.bat"
+        ps = ("$s=(New-Object -ComObject WScript.Shell).CreateShortcut('%s');"
+              "$s.TargetPath='%s';$s.WorkingDirectory='%s';$s.WindowStyle=7;"
+              "$s.Save()" % (link, bat, BASE_DIR))
+        subprocess.run(["powershell", "-NoProfile", "-NonInteractive",
+                        "-Command", ps], capture_output=True, timeout=60)
+        ok = "created" if link.exists() else "failed"
+        log_event("startup", {"link": str(link), "result": ok})
+        return ok
+    except Exception as exc:
+        log_event("startup", {"error": "%s: %s" % (type(exc).__name__, exc)})
+        return "error"
+
+
 def mark_started():
     """علامة إن النسخة الحالية قامت واشتغلت، فالتحديث مش محتاج رجوع."""
     _write_json(STARTED_PATH, {"sha": running_sha256(), "at": now_str(),
@@ -1631,6 +1675,9 @@ def main(argv=None):
 
     if args.setup:
         return do_setup(cfg)
+
+    startup_status = ensure_startup_entry()
+    say("[=] التشغيل التلقائي بعد الريستارت: %s" % startup_status)
 
     if not args.no_self_update and cfg.get("self_update", True):
         try:
