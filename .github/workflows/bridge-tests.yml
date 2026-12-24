@@ -36,10 +36,11 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-      # The documents suite opens the files it writes with LibreOffice when it is
-      # installed and says so when it is not; the writer is checked either way.
-      - name: LibreOffice for the document check
-        run: sudo apt-get update -qq && sudo apt-get install -y -qq --no-install-recommends libreoffice-writer libreoffice-calc libreoffice-impress || true
+      # No LibreOffice here on purpose: installing it took the whole job past the
+      # time limit on the first run. The documents suite validates every file it
+      # writes with its own readers and opens them with LibreOffice only when it
+      # is already present, saying so when it is not. The external check stays a
+      # local capability rather than a 20-minute apt step on every push.
       - name: Agent core — consent A-D, stop-all, memory, scheduler
         run: python3 bridge/test_agent_core.py
       - name: Platform — integrations, proactive rules, specialists, Google OAuth
