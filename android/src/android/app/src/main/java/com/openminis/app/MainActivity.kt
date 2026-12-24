@@ -1397,6 +1397,52 @@ class MainActivity : Activity() {
         perm("التقويم", "إضافة حدث لما تطلب من زر +",
             Manifest.permission.WRITE_CALENDAR)
 
+        val srv = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            background = rounded(DARK, 18)
+            setPadding(dp(16), dp(14), dp(16), dp(14))
+        }
+        srv.addView(TextView(this).apply {
+            text = "🖥 عنوان اللابتوب"
+            textSize = 17f
+            setTextColor(Color.WHITE)
+            typeface = Typeface.DEFAULT_BOLD
+        })
+        srv.addView(TextView(this).apply {
+            text = server
+            textSize = 14f
+            setTextColor(Color.rgb(170, 170, 180))
+            setPadding(0, dp(6), 0, dp(10))
+        })
+        srv.addView(Button(this).apply {
+            text = "تغيير العنوان"
+            setTextColor(Color.WHITE)
+            background = rounded(DARK, 16)
+            setOnClickListener {
+                val field = EditText(this@MainActivity).apply {
+                    hint = "http://100.x.x.x:8080"
+                    inputType = InputType.TYPE_TEXT_VARIATION_URI
+                    setText(server)
+                }
+                AlertDialog.Builder(this@MainActivity)
+                    .setTitle("عنوان اللابتوب")
+                    .setMessage("العنوان اللي البريدج شغال عليه. لو الـIP اتغير على الشبكة، غيّره هنا.")
+                    .setView(field)
+                    .setPositiveButton("حفظ") { _, _ ->
+                        // normalizeServer fills in http:// and drops a trailing /v1;
+                        // an empty field falls back to the default address.
+                        val v = normalizeServer(field.text.toString())
+                        prefs.edit().putString(KEY_SERVER, v).apply()
+                        toast("اتحفظ. بعيد الاتصال.")
+                        toggleSettings(true)
+                        checkHealth()
+                    }
+                    .setNegativeButton("إلغاء", null)
+                    .show()
+            }
+        })
+        panel.addView(srv, LinearLayout.LayoutParams(-1, -2).apply { setMargins(0, 0, 0, dp(12)) })
+
         val tok = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             background = rounded(DARK, 18)
