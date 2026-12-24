@@ -17,3 +17,11 @@
 2026-12-24 12:53:46 BG workers started n=2
 2026-12-24 19:20:30 PERMISSION source=agent tool=phone_do level=A decision=allow approved=False explicit=False summary='phone_do'
 2026-12-24 19:20:30 AGENT-TOOL phone_do: "{'action': 'screen'}"
+2026-12-24 19:38:39 BG recovered after restart: ['bg-0e5d43bcc5']
+2026-12-24 19:38:39 EVENT bg_recovered severity=info title='مهام خلفية استؤنفت بعد إعادة تشغيل'
+2026-12-24 19:38:39 EVENT digest severity=info title='ملخص استباقي'
+2026-12-24 19:38:39 EVENT bg_done severity=success title='مهمة خلفية خلصت: بعد ريستارت'
+2026-12-24 19:39:59 BG recovered after restart: ['bg-6e20462154']
+2026-12-24 19:39:59 EVENT bg_recovered severity=info title='مهام خلفية استؤنفت بعد إعادة تشغيل'
+2026-12-24 19:39:59 EVENT digest severity=info title='ملخص استباقي'
+2026-12-24 19:39:59 EVENT bg_done severity=success title='مهمة خلفية خلصت: بعد ريستارت'

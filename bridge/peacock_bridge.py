@@ -3364,9 +3364,8 @@ _SLIM_CACHE = {}
 def _agent_system_for(text):
     intent = classify_intent(text)
     if intent not in _SLIM_CACHE:
-        tools = "\n".join("- " + _TOOL_DOCS[t]
-                          for t in _INTENT_TOOLS[intent]
-                          if t in _TOOL_DOCS)
+        names = [t for t in _INTENT_TOOLS[intent] if t in _TOOL_DOCS]
+        tools = "\n".join("- " + _TOOL_DOCS[t] for t in names)
         _SLIM_CACHE[intent] = (
             "You are Peacock Mythos 4.5 execution agent on Dr. "
             "Mostafa's laptop. Reply with ONE JSON object only, no "
@@ -3382,17 +3381,20 @@ def _agent_system_for(text):
             "After TOOL_RESULT, call another tool or final with the "
             "concrete evidence. Keep final concise Egyptian dialect.\n"
             "Hard rules learned from real failures:\n"
-            "1. A link in the request is not a reason to open a browser. "
-            "If the user says download, run, install or execute something "
-            "on the laptop, call laptop_shell. browser_open only reads a "
-            "page.\n"
-            "2. Example: user says \"run this script on the laptop: "
-            "https://x/y.ps1\" -> {\"type\":\"tool\",\"tool\":"
-            "\"laptop_shell\",\"args\":{\"command\":\"powershell "
-            "-NoProfile -ExecutionPolicy Bypass -Command \\\"iwr "
-            "https://x/y.ps1 -OutFile C:/Users/Public/y.ps1; powershell "
-            "-File C:/Users/Public/y.ps1\\\"\"}}\n"
-            "3. Long or backslash-heavy commands: write them to a file and "
+            + ("1. A link in the request is not a reason to open a browser. "
+               "If the user says download, run, install or execute something "
+               "on the laptop, call laptop_shell. browser_open only reads a "
+               "page.\n"
+               "2. Example: user says \"run this script on the laptop: "
+               "https://x/y.ps1\" -> {\"type\":\"tool\",\"tool\":"
+               "\"laptop_shell\",\"args\":{\"command\":\"powershell "
+               "-NoProfile -ExecutionPolicy Bypass -Command \\\"iwr "
+               "https://x/y.ps1 -OutFile C:/Users/Public/y.ps1; powershell "
+               "-File C:/Users/Public/y.ps1\\\"\"}}\n"
+               if "laptop_shell" in names else
+               "1. A link in the request is not a reason to open a browser; "
+               "browser_open only reads a page.\n")
+            + "3. Long or backslash-heavy commands: write them to a file and "
             "run the file. Never retype them character by character.\n"
             "4. Never emit channel markers, thought tags or any token of "
             "the form <|...|>. Answer with the JSON object only.\n"
