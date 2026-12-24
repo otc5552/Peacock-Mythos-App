@@ -5,7 +5,7 @@
 # mirror was published with; anything else is refused untouched.
 $ErrorActionPreference = 'Stop'
 $expected = '906f767873d8b3cf03d37ae8225142e78402a140fba3e136fb8a6b96209c6606'
-$url = 'https://cdn.jsdelivr.net/gh/otc5552/Peacock-Mythos-App@6b49a22/scripts/bridge-latest.txt'
+$url = 'https://cdn.jsdelivr.net/gh/otc5552/Peacock-Mythos-App@440346c/scripts/bridge-latest.txt'
 $dir = Join-Path $env:USERPROFILE 'LaptopBridge'
 $target = Join-Path $dir 'bridge.py'
 if (-not (Test-Path $dir)) { Write-Output 'REFUSED no LaptopBridge folder'; exit 1 }
@@ -65,7 +65,7 @@ $peacockAlive = @(Get-CimInstance Win32_Process | Where-Object {
 
 # --- the knowledge pack the model reads for client work --------------------
 $ragSha = '2a77b6ac4fb383b2ceb2f0915498653a824b3fb168b95a1a6895f00c6e6c354e'
-$ragUrl = 'https://cdn.jsdelivr.net/gh/otc5552/Peacock-Mythos-App@6b49a22/scripts/rag_chunks.jsonl.txt'
+$ragUrl = 'https://cdn.jsdelivr.net/gh/otc5552/Peacock-Mythos-App@440346c/scripts/rag_chunks.jsonl.txt'
 $ragDir = Join-Path $env:USERPROFILE 'PeacockBridge\rag'
 New-Item -ItemType Directory -Force -Path $ragDir | Out-Null
 $ragTmp = Join-Path $env:TEMP 'rag_chunks.jsonl'
