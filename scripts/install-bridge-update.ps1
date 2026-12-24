@@ -22,26 +22,36 @@ if ($py) {
 }
 Copy-Item $target ($target + '.bak') -Force
 Copy-Item $tmp $target -Force
-# Stop only the process that runs THIS file. Matched by its script path, never
-# by a substring another program can also match: peacock_bridge.py is a
-# different program (the backend the app talks to) and must keep running.
-# start.bat launches "python bridge.py" from this folder, so a bare file name
-# is the normal case; when the command line does carry a path, it has to be
-# this folder's copy.
-$dirLc = $dir.ToLower()
-$killed = 0
-$skippedPeacock = 0
-Get-CimInstance Win32_Process | Where-Object {
-    $_.ProcessId -ne $PID -and $_.CommandLine
-} | ForEach-Object {
-    $cl = $_.CommandLine.ToLower()
-    if ($cl.Contains('peacock_bridge')) { $skippedPeacock = $skippedPeacock + 1; return }
-    if ($cl -match '(^|[\\/"\s])bridge\.py("|\s|$)') {
-        $ours = $true
-        if ($cl -match '([a-z]:\\[^"]*)\\bridge\.py') { $ours = ($matches[1] -eq $dirLc) }
-        if ($ours) {
-            Stop-Process -Id $_.ProcessId -Force -ErrorAction SilentlyContinue
-            $killed = $killed + 1
+# Stop exactly one process: the pid the bridge published in its own heartbeat.
+# No search over processes and no name patterns - the pid comes from the
+# bridge's own claim about itself, and it is stopped only if it is still a
+# python process and its command line is not peacock_bridge (the backend the
+# app talks to, which must keep running). start.bat launches
+#   cd /d "%~dp0"  then  "%PY%" bridge.py
+# so its command line carries no folder path; requiring one would mean never
+# stopping it and starting a second copy on top.
+$hbPath = Join-Path $dir 'heartbeat.txt'
+$targetPid = 0
+if (Test-Path $hbPath) {
+    try { $targetPid = [int]((Get-Content $hbPath -Raw | ConvertFrom-Json).pid) } catch { $targetPid = 0 }
+}
+$stoppedPid = 'none'
+$stopWhy = 'no pid in heartbeat'
+if ($targetPid -gt 0) {
+    $proc = Get-CimInstance Win32_Process -Filter ('ProcessId=' + $targetPid) -ErrorAction SilentlyContinue
+    $cl = ''
+    if ($proc -and $proc.CommandLine) { $cl = $proc.CommandLine.ToLower() }
+    if (-not $proc) { $stopWhy = 'pid ' + $targetPid + ' is not running' }
+    elseif ($proc.Name -notlike 'python*') { $stopWhy = 'pid ' + $targetPid + ' image is ' + $proc.Name }
+    elseif ($cl.Contains('peacock_bridge')) { $stopWhy = 'pid ' + $targetPid + ' is the peacock backend' }
+    else {
+        Stop-Process -Id $targetPid -Force -ErrorAction SilentlyContinue
+        Start-Sleep 2
+        if (Get-CimInstance Win32_Process -Filter ('ProcessId=' + $targetPid) -ErrorAction SilentlyContinue) {
+            $stopWhy = 'pid ' + $targetPid + ' refused to stop'
+        } else {
+            $stoppedPid = [string]$targetPid
+            $stopWhy = 'stopped pid ' + $targetPid + ' (' + $proc.Name + ')'
         }
     }
 }
@@ -67,4 +77,8 @@ try {
     } else { Write-Output 'RAG pack hash mismatch, left alone' }
 } catch { Write-Output ('RAG pack download failed: ' + $_.Exception.Message) }
 
-Write-Output ('DONE sha=' + $sha.Substring(0, 12) + ' killed=' + $killed + ' peacock_alive=' + $peacockAlive + ' peacock_untouched=' + $skippedPeacock + ' heartbeat=' + $after)
+$line = 'DONE sha=' + $sha.Substring(0, 12) + ' stopped_pid=' + $stoppedPid + ' why=' + $stopWhy + ' peacock_alive=' + $peacockAlive + ' heartbeat=' + $after
+Write-Output $line
+# This run stops the process that would otherwise carry its output back, so the
+# result is also written next to the bridge: read it with  type ..\update.log
+try { Add-Content -Path (Join-Path $dir 'update.log') -Value ((Get-Date -Format s) + ' ' + $line) } catch { }
