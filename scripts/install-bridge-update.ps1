@@ -5,7 +5,7 @@
 # mirror was published with; anything else is refused untouched.
 $ErrorActionPreference = 'Stop'
 $expected = 'c81c408ec8a576183cc6190e92932bf1f09f5c7fa0749eaa233a3d7d9021714c'
-$url = 'https://cdn.jsdelivr.net/gh/otc5552/Peacock-Mythos-App@main/scripts/bridge-latest.py'
+$url = 'https://cdn.jsdelivr.net/gh/otc5552/Peacock-Mythos-App@main/scripts/bridge-latest.txt'
 $dir = Join-Path $env:USERPROFILE 'LaptopBridge'
 $target = Join-Path $dir 'bridge.py'
 if (-not (Test-Path $dir)) { Write-Output 'REFUSED no LaptopBridge folder'; exit 1 }
