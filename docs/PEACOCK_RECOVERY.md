@@ -264,3 +264,22 @@ The one file is `otc5552/laptop-bridge` main (`bridge.py`, `start.bat`). It now:
 Do not patch a second copy on the machine. Change the repository and replace the
 file with it, or the two will drift again. The older variant survives only as
 `bridge.py.bak` / `bridge.py.bak-heartbeat` on the laptop, as a rollback.
+
+## 2026-12-24 bridge verification fix
+
+- Root cause of the bridge going silent: the forever watchdog read
+  `LaptopBridge\state\heartbeat.txt` while the bridge wrote
+  `LaptopBridge\heartbeat.txt`, so it killed a healthy bridge every cycle and
+  spawned duplicate `start.bat` consoles. The watchdog now reads the root
+  heartbeat file (the bridge also writes the state copy), kills stale
+  consoles before starting, and its file was de-duplicated to one copy.
+- Local-yes confirmation now waits at most 300 seconds and heartbeats while
+  waiting, so a pending confirmation cannot hang the queue or look dead.
+- `start.bat` is ASCII-only and discovers the uv Python install instead of
+  hard-coding one version. Replacement was verified before install: seven
+  required functions present and size over 40000 bytes, with `.bak2` kept.
+- Verified live: exactly one bridge instance, heartbeat advancing, pending
+  test issue executed and closed, queue empty. Peacock v1.0.204 installed over
+  v1.0.200 on the HessaTest emulator (versionCode 1204) and opened connected;
+  the update dialog for a newer release can block taps until dismissed.
+  No secrets in this document.
