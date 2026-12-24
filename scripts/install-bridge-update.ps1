@@ -10,7 +10,20 @@ $dir = Join-Path $env:USERPROFILE 'LaptopBridge'
 $target = Join-Path $dir 'bridge.py'
 $cfgPath = Join-Path $dir 'config.json'
 if (-not (Test-Path $cfgPath)) { Write-Output 'REFUSED no config.json'; exit 1 }
-$token = (Get-Content $cfgPath -Raw | ConvertFrom-Json).token
+$raw = Get-Content $cfgPath -Raw | ConvertFrom-Json
+$token = $raw.token
+if (-not $token -and $raw.token_dpapi) {
+    # The bridge never stores the token in the clear: it keeps it DPAPI-encrypted
+    # for the current Windows user. Reading .token alone gave an empty string and
+    # the API answered 401.
+    Add-Type -AssemblyName System.Security
+    $enc = [Convert]::FromBase64String($raw.token_dpapi)
+    $plain = [Security.Cryptography.ProtectedData]::Unprotect(
+        $enc, $null,
+        [Security.Cryptography.DataProtectionScope]::CurrentUser)
+    $token = [Text.Encoding]::UTF8.GetString($plain)
+}
+if (-not $token) { Write-Output 'REFUSED no usable token in config.json'; exit 1 }
 $headers = @{ Authorization = "Bearer $token"; Accept = 'application/vnd.github+json' }
 $r = Invoke-RestMethod 'https://api.github.com/repos/otc5552/laptop-bridge/contents/bridge.py?ref=main' -Headers $headers
 $bytes = [Convert]::FromBase64String($r.content)
