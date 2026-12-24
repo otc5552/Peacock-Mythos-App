@@ -1915,10 +1915,14 @@ class MainActivity : Activity() {
             else
                 registerReceiver(receiver, filter)
             toast("بيتنزّل… شاشة التثبيت هتفتح لوحدها لما يخلص")
-        } catch (_: Exception) {
+        } catch (e: Exception) {
+            // Silently falling back to a browser hid a real reason: some
+            // devices have no DownloadManager at all. Say which it is.
+            val why = e.message ?: e.javaClass.simpleName
+            android.util.Log.w("PeacockUpdate", "in-app download failed: $why")
             try {
                 startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url)))
-                toast("فتحت الرابط في المتصفح. نزّل الملف وافتحه من التنزيلات.")
+                toast("التنزيل من التطبيق مش متاح هنا ($why). فتحت الرابط في المتصفح.")
             } catch (_: Exception) {
                 toast("مش قادر أفتح رابط التحديث")
             }
@@ -2159,6 +2163,12 @@ class MainActivity : Activity() {
          */
         fun sanitizeUiText(raw: String): String {
             var t = raw
+            // A small model sometimes leaks its own control tokens into the
+            // answer (<|channel>thought<channel|>...). That is not an answer,
+            // and it used to reach the screen as a wall of noise.
+            if (t.contains("<|channel") || t.contains("<channel|")) {
+                return "الرد اتقطع من الموديل. ابعت الطلب تاني."
+            }
             t = t.replace(Regex("[A-Za-z]:\\\\[^\\s'\"]+"), "")
             t = t.replace(Regex("https?://[^\\s]+"), "")
             t = t.replace(Regex("\\b\\d{1,3}(\\.\\d{1,3}){3}(:\\d+)?\\b"), "")
