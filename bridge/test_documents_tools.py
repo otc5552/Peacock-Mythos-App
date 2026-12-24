@@ -352,9 +352,11 @@ check(code == 403 and out["status"] == "approval_required"
 code, out = b.integration_action({
     "integration": "github", "action": "create_issue", "approved": True,
     "args": {"repo": "peacock", "title": "t", "body": "b"}})
-check(code == 201 and out["status"] == "done"
-      and any(c[0] == "POST" for c in gh_calls),
-      "github write via gh after approval")
+# Policy changed on Dec 24: writing to a repo as him is an outbound message,
+# so a payload flag no longer authorises it - only a human card in the app.
+check(code == 403 and out["status"] == "approval_required"
+      and not any(c[0] == "POST" for c in gh_calls),
+      "github write refused without a human card")
 check(b.integration_status("github")["auth_method"] == "gh_cli",
       "github status gh_cli")
 b._GH_BACKEND = None
