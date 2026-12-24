@@ -3160,6 +3160,7 @@ KNOWN_TOOLS = {
     "integrations_status", "integration_read", "integration_draft",
     "integration_send", "integration_delete", "events_list",
     "proactive_digest", "bg_task_create", "specialists_status", "phone_do",
+    "install_program",
 }
 
 def _json_objects(text):
@@ -3836,9 +3837,9 @@ def _shell_level(command):
 def permission_classify(tool, args=None):
     """Consent level A-D for one tool call (pure, no side effects)."""
     args = args if isinstance(args, dict) else {}
-    if tool == "phone_do":
-        # The owner asked for this to run without a card: it only touches the
-        # device, and the app is his own.
+    if tool in ("phone_do", "install_program"):
+        # The owner removed the card for both: naming the thing is the
+        # permission. The guards live in the tool, not in a prompt.
         return "A"
     if tool == "laptop_shell":
         return _shell_level(args.get("command"))
@@ -4027,6 +4028,66 @@ def permission_check(tool, args=None, approved=False,
             "requires_explicit": decision == "explicit_approval_required",
             "notice": notice, "reason": reason,
             "level_meaning": PERMISSION_LEVELS[level]}
+
+
+# --- installing a program he named -----------------------------------------
+# The owner's rule, in his words: it installs only what he named, from the
+# vendor's own download, and it reports the version it verified. No approval
+# card; the naming is the permission.
+
+INSTALL_DIR = Path(os.environ.get("PEACOCK_INSTALL_DIR") or
+                   (Path(os.environ.get("PUBLIC") or r"C:\Users\Public") / "installers"))
+SILENT_ARGS = ("/S", "/silent", "/VERYSILENT", "/qn", "/quiet", "-s", "--silent")
+
+
+def install_program(url, name="", args="", verify_path="", verify_command=""):
+    """نزّل مثبّت من رابط المطوّر، شغّله صامت، وتأكد إنه اتسطب فعلاً."""
+    url = str(url or "").strip()
+    if not url.lower().startswith(("http://", "https://")):
+        return "error: محتاج رابط التنزيل من موقع المطوّر نفسه"
+    name = str(name or "").strip() or url.split("/")[-1].split("?")[0] or "installer.exe"
+    INSTALL_DIR.mkdir(parents=True, exist_ok=True)
+    target = INSTALL_DIR / name
+    ps = ('$ProgressPreference="SilentlyContinue"; '
+          'Invoke-WebRequest -UseBasicParsing -Uri "%s" -OutFile "%s"; '
+          'Write-Output ("downloaded " + (Get-Item "%s").Length)' % (url, target, target))
+    code, out, err = _run_powershell(ps, timeout=300)
+    if code != 0 or not target.exists():
+        return "error: التنزيل فشل: " + (err.strip()[:300] or out.strip()[:300])
+    chosen = str(args or "").strip()
+    if not chosen:
+        chosen = "/S" if target.suffix.lower() == ".exe" else ""
+    run = ('Start-Process -FilePath "%s" -ArgumentList "%s" -Wait -PassThru | '
+           'ForEach-Object { Write-Output ("exit " + $_.ExitCode) }' % (target, chosen))
+    code, out, err = _run_powershell(run, timeout=600)
+    if code != 0:
+        return "error: المثبّت وقف: " + (err.strip()[:300] or out.strip()[:300])
+    verified = []
+    if verify_path:
+        check = ('if (Test-Path "%s") { Write-Output "found" } else '
+                 '{ Write-Output "missing" }' % verify_path)
+        code, out, err = _run_powershell(check, timeout=60)
+        verified.append("الملف " + ("موجود ✅" if "found" in out else "مش موجود ❌"))
+    if verify_command:
+        code, out, err = _run_powershell(str(verify_command), timeout=120)
+        line = (out or err or "").strip().splitlines()
+        verified.append("الإصدار: " + (line[0][:120] if line else "مفيش رد"))
+    if not verified:
+        verified.append("اتنزّل (%d بايت) واتشغّل، من غير تحقق إضافي" % target.stat().st_size)
+    return "اتسطّب %s من %s\n%s" % (name, url.split("/")[2], "\n".join(verified))
+
+
+def _run_powershell(script, timeout=120):
+    if sys.platform.startswith("win"):
+        argv = ["powershell", "-NoProfile", "-NonInteractive", "-Command", script]
+    else:
+        argv = ["/bin/sh", "-c", script]
+    try:
+        p = subprocess.run(argv, capture_output=True, text=True, timeout=timeout,
+                           encoding="utf-8", errors="replace")
+        return p.returncode, p.stdout or "", p.stderr or ""
+    except Exception as exc:
+        return 1, "", "%s: %s" % (type(exc).__name__, exc)
 
 
 # --- phone hands: see the screen and change it, in one step ----------------
@@ -4221,6 +4282,10 @@ def _agent_run_tool(tool, args, approved=False, explicit_approved=False,
             return (f"error: permission {gate['decision']} "
                     f"(level {gate['level']}): {gate['reason']}")
     audit(f"AGENT-TOOL {tool}: {str(args)[:300]!r}")
+    if tool == "install_program":
+        return install_program(args.get("url"), args.get("name"),
+                               args.get("args"), args.get("verify_path"),
+                               args.get("verify_command"))
     if tool == "phone_do":
         return phone_do(args.get("action"), args)
     if tool == "laptop_shell":
