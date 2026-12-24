@@ -516,3 +516,25 @@ test_github_commit_question_asks_for_commits()
 test_github_commits_reply_is_a_sentence()
 test_github_repo_reply_is_a_sentence()
 print("GITHUB REPLY TESTS PASSED (3 checks)")
+
+
+def test_reminder_claim_needs_a_scheduler_step():
+    """It promised a reminder tonight with no scheduler step behind it."""
+    import json as _json
+    replies = [_json.dumps({"type": "final", "text": "تمام يا حبيب، هفكرك بعد ساعة."})]
+    calls = {"n": 0}
+    def fake_gemma(messages, max_tokens, tag):
+        calls["n"] += 1
+        if calls["n"] == 1:
+            return {"content": replies[0]}
+        return {"content": _json.dumps({"type": "final",
+                                        "text": "ما جدولتش حاجة، محتاج أداة الجدولة."})}
+    b.call_gemma = fake_gemma
+    code, out = b._agent_loop([{"role": "user", "content": "remind me in an hour"}], [])
+    check(calls["n"] >= 2, "the loop asked again instead of accepting the claim")
+    check("هفكرك" not in (out.get("reply") or "") or "جدول" in (out.get("reply") or ""),
+          "the unbacked reminder claim was not shown as fact")
+
+
+test_reminder_claim_needs_a_scheduler_step()
+print("REMINDER CLAIM TEST PASSED (2 checks)")

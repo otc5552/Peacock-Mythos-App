@@ -4492,6 +4492,14 @@ def _agent_loop(messages, steps, approval_mode="sensitive"):
             elif re.search(r"حفظتها|حفظت المعلومة|saved.*memory", text,
                            re.I) and "memory_save" not in done_tools:
                 claim = "memory"
+            elif re.search(r"هفكرك|هفكّرك|هذكرك|فكرتك|remind\s+you|"
+                           r"i will remind|تم\s+الجدولة|scheduled\s+it",
+                           text, re.I) and not (
+                    done_tools & {"scheduler_create", "bg_task_create"}):
+                # It said "I will remind you" tonight with no scheduler step
+                # behind it. A promise about the future is a claim like any
+                # other and needs the tool to have actually run.
+                claim = "reminder"
             if claim and retries < 2:
                 retries += 1
                 messages = messages + [
