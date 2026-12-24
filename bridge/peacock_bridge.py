@@ -3087,6 +3087,17 @@ def deterministic_chat_reply(text):
                          "مصطفى أحمد فرغلي إبراهيم. أقدر أنفذ أوامر "
                          "وأعمل ملفات وأفتكر معلوماتك وأبحث لك.",
                 "steps": []}
+    # A greeting costs nothing: answering it through the model costs a full
+    # prefill plus generation (measured 68-165s on his laptop) for a line that
+    # is the same every time.
+    if len(t.split()) <= 4 and re.fullmatch(
+            r"\s*(?:مرحبا|مرحباً|أهلا|أهلاً|اهلا|هاي|هلا|هالو|السلام عليكم|ازيك|إزيك|"
+            r"اخبارك|أخبارك|"
+            r"صباح الخير|صباح النور|مساء الخير|مساء النور|hi|hello|hey|yo)"
+            r"[\s!.,،؟?]*", t, re.I):
+        return {"reply": "أهلاً بيك! أنا Peacock Mythos 4.5. اطلب أي حاجة: "
+                         "ملف، بحث، أمر على اللاب، أو افتكر معلومة.",
+                "steps": []}
     # Test-word save before recall: "افتكر إن كلمة الاختبار هي X".
     if re.search(r"كلمة\s+الاختبار\s*(?:هي|:|=)\s*\S+", t):
         entry, _explicit = capture_chat_memory(t)
