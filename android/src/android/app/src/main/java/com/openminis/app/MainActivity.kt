@@ -623,8 +623,8 @@ class MainActivity : Activity() {
             })
             val out = s.optString("output").trim()
             val fileMatch = Regex("FILE:([^\\n]+)").find(out)
+            val fname = fileMatch?.groupValues?.get(1)?.trim().orEmpty()
             if (fileMatch != null) {
-                val fname = fileMatch.groupValues[1].trim()
                 card.addView(Button(this).apply {
                     text = "⬇️ فتح / تحميل ${sanitizeUiText(fname)}"
                     textSize = 14f
@@ -649,7 +649,25 @@ class MainActivity : Activity() {
                     setPadding(dp(8), dp(4), dp(8), dp(4))
                 })
             }
-            if (out.isNotEmpty()) card.addView(TextView(this).apply {
+            if (fileMatch != null) {
+                // A file step carries machine lines: FILE:, verified=true,
+                // path: C:\... The path is stripped by sanitizeUiText, so the
+                // card used to read "path: " with nothing after it. Say what
+                // happened in one line and leave the machine text out.
+                val sizeMatch = Regex("(\\d+)\\s*bytes").find(out)
+                val sizeText = sizeMatch?.groupValues?.get(1)
+                    ?.let { "$it بايت" }.orEmpty()
+                val verified = out.contains("verified=true")
+                card.addView(TextView(this).apply {
+                    text = "تم إنشاء $fname" +
+                        (if (sizeText.isNotEmpty()) " ($sizeText)" else "") +
+                        (if (verified) " والتحقق منه" else "")
+                    textSize = 12.5f
+                    setTextColor(Color.rgb(170, 165, 150))
+                    setTextIsSelectable(true)
+                    setPadding(dp(8), dp(2), dp(8), dp(4))
+                })
+            } else if (out.isNotEmpty()) card.addView(TextView(this).apply {
                 text = sanitizeUiText(out.take(700))
                 textSize = 12f
                 setTextColor(Color.rgb(170, 165, 150))
@@ -1935,14 +1953,22 @@ class MainActivity : Activity() {
                 }
                 val current = packageManager.getPackageInfo(packageName, 0)
                     .longVersionCode.toInt()
-                if (bestTag != null && bestCode > current && bestUrl != null) {
+                val skipped = prefs.getString(KEY_SKIPPED_UPDATE, "") ?: ""
+                if (bestTag != null && bestCode > current && bestUrl != null
+                    && bestTag != skipped) {
                     val url = bestUrl
                     runOnUiThread {
                         AlertDialog.Builder(this)
                             .setTitle("في تحديث جديد")
                             .setMessage("إصدار $bestTag جاهز. هينزل في التنزيلات، وأول ما يخلص هيفتحلك شاشة التثبيت — توافق عليها زي أي تحديث، وبيتثبت فوق النسخة الحالية من غير حذف.")
                             .setPositiveButton("تنزيل") { _, _ -> downloadUpdate(url) }
-                            .setNegativeButton("بعدين", null)
+                            .setNegativeButton("بعدين") { _, _ ->
+                                // "بعدين" means later, not "ask me again the
+                                // next time the app resumes".
+                                prefs.edit()
+                                    .putString(KEY_SKIPPED_UPDATE, bestTag)
+                                    .apply()
+                            }
                             .show()
                     }
                 } else if (!silent) {
@@ -2016,6 +2042,7 @@ class MainActivity : Activity() {
     companion object {
         private const val KEY_SERVER = "server"
         private const val KEY_HISTORY = "history"
+        private const val KEY_SKIPPED_UPDATE = "update_skipped_tag"
         private const val KEY_APPROVAL = "approval_mode"
         private const val KEY_TOKEN = "access_token"
         private const val KEY_NOTIF_ASKED = "notif_asked"
