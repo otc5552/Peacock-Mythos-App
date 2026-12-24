@@ -134,3 +134,110 @@
 2026-12-24 22:07:03 INTEGRATION HARD-DENY github/delete_repo: delete: deletes need a human approval in the app
 2026-12-24 22:07:03 PERMISSION source=integration tool=integration:tasks:list_tasks level=A decision=allow approved=False explicit=False summary='إجراء تكامل: integration:tasks:list_tasks'
 2026-12-24 22:07:03 INTEGRATION tasks/list_tasks level=A status=done code=200
+2026-12-24 22:07:39 AGENT-TOOL HARD-DENY laptop_shell: money: payments, purchases and card details never run unattended
+2026-12-24 22:07:39 AGENT-TOOL HARD-DENY laptop_shell: money: payments, purchases and card details never run unattended
+2026-12-24 22:07:39 AGENT-TOOL HARD-DENY laptop_shell: money: payments, purchases and card details never run unattended
+2026-12-24 22:07:39 AGENT-TOOL HARD-DENY integration_send: send: sending as him needs a human approval in the app
+2026-12-24 22:07:39 AGENT-TOOL HARD-DENY laptop_shell: delete: deleting outside the work folder never runs unattended
+2026-12-24 22:07:39 AGENT-TOOL HARD-DENY laptop_shell: delete: deleting outside the work folder never runs unattended
+2026-12-24 22:07:39 AGENT-TOOL HARD-DENY integration_delete: delete: deletes need a human approval in the app
+2026-12-24 22:07:39 AGENT-TOOL HARD-DENY laptop_shell: credentials: changing passwords, tokens or keys never runs unattended
+2026-12-24 22:07:39 AGENT-TOOL HARD-DENY laptop_shell: credentials: changing passwords, tokens or keys never runs unattended
+2026-12-24 22:07:39 AGENT-TOOL laptop_shell: "{'command': 'echo hello'}"
+2026-12-24 22:07:39 AGENT-TOOL write_file: "{'path': 'notes.txt', 'content': 'x'}"
+2026-12-24 22:07:39 EVENT approved_write severity=info title='اتكتب ملف: notes.txt'
+2026-12-24 22:07:39 INTEGRATION HARD-DENY gmail/send_email: send: sending as him needs a human approval in the app
+2026-12-24 22:07:39 INTEGRATION HARD-DENY github/create_issue: send: sending as him needs a human approval in the app
+2026-12-24 22:07:39 INTEGRATION HARD-DENY gmail/delete_message: delete: deletes need a human approval in the app
+2026-12-24 22:07:39 INTEGRATION HARD-DENY github/delete_repo: delete: deletes need a human approval in the app
+2026-12-24 22:07:39 PERMISSION source=integration tool=integration:tasks:list_tasks level=A decision=allow approved=False explicit=False summary='إجراء تكامل: integration:tasks:list_tasks'
+2026-12-24 22:07:39 INTEGRATION tasks/list_tasks level=A status=done code=200
+2026-12-24 22:08:02 AGENT-TOOL HARD-DENY laptop_shell: money: payments, purchases and card details never run unattended
+2026-12-24 22:08:02 AGENT-TOOL HARD-DENY laptop_shell: money: payments, purchases and card details never run unattended
+2026-12-24 22:08:02 AGENT-TOOL HARD-DENY laptop_shell: money: payments, purchases and card details never run unattended
+2026-12-24 22:08:02 AGENT-TOOL HARD-DENY integration_send: send: sending as him needs a human approval in the app
+2026-12-24 22:08:02 AGENT-TOOL HARD-DENY laptop_shell: delete: deleting outside the work folder never runs unattended
+2026-12-24 22:08:02 AGENT-TOOL HARD-DENY laptop_shell: delete: deleting outside the work folder never runs unattended
+2026-12-24 22:08:02 AGENT-TOOL HARD-DENY integration_delete: delete: deletes need a human approval in the app
+2026-12-24 22:08:02 AGENT-TOOL HARD-DENY laptop_shell: credentials: changing passwords, tokens or keys never runs unattended
+2026-12-24 22:08:02 AGENT-TOOL HARD-DENY laptop_shell: credentials: changing passwords, tokens or keys never runs unattended
+2026-12-24 22:08:02 AGENT-TOOL laptop_shell: "{'command': 'echo hello'}"
+2026-12-24 22:08:02 AGENT-TOOL write_file: "{'path': 'notes.txt', 'content': 'x'}"
+2026-12-24 22:08:02 EVENT approved_write severity=info title='اتكتب ملف: notes.txt'
+2026-12-24 22:08:02 PERMISSION source=integration tool=integration:gmail:send_email level=C decision=allow approved=True explicit=True summary='إجراء تكامل: integration:gmail:send_email'
+2026-12-24 22:08:02 INTEGRATION gmail/send_email level=C status=setup_required code=409
+2026-12-24 22:08:02 EVENT integration_setup_required severity=warning title='gmail/send_email: setup_required'
+2026-12-24 22:08:32 AGENT-TOOL HARD-DENY laptop_shell: money: payments, purchases and card details never run unattended
+2026-12-24 22:08:32 AGENT-TOOL HARD-DENY laptop_shell: money: payments, purchases and card details never run unattended
+2026-12-24 22:08:32 AGENT-TOOL HARD-DENY laptop_shell: money: payments, purchases and card details never run unattended
+2026-12-24 22:08:32 AGENT-TOOL HARD-DENY integration_send: send: sending as him needs a human approval in the app
+2026-12-24 22:08:32 AGENT-TOOL HARD-DENY laptop_shell: delete: deleting outside the work folder never runs unattended
+2026-12-24 22:08:32 AGENT-TOOL HARD-DENY laptop_shell: delete: deleting outside the work folder never runs unattended
+2026-12-24 22:08:32 AGENT-TOOL HARD-DENY integration_delete: delete: deletes need a human approval in the app
+2026-12-24 22:08:32 AGENT-TOOL HARD-DENY laptop_shell: credentials: changing passwords, tokens or keys never runs unattended
+2026-12-24 22:08:32 AGENT-TOOL HARD-DENY laptop_shell: credentials: changing passwords, tokens or keys never runs unattended
+2026-12-24 22:08:32 AGENT-TOOL laptop_shell: "{'command': 'echo hello'}"
+2026-12-24 22:08:32 AGENT-TOOL write_file: "{'path': 'notes.txt', 'content': 'x'}"
+2026-12-24 22:08:32 EVENT approved_write severity=info title='اتكتب ملف: notes.txt'
+2026-12-24 22:08:32 BG recovered after restart: ['bg-b50d3a4cdd']
+2026-12-24 22:08:32 EVENT bg_recovered severity=info title='مهام خلفية استؤنفت بعد إعادة تشغيل'
+2026-12-24 22:08:32 EVENT digest severity=info title='ملخص استباقي'
+2026-12-24 22:08:32 EVENT bg_done severity=success title='مهمة خلفية خلصت: بعد ريستارت'
+2026-12-24 22:10:10 AGENT-TOOL HARD-DENY laptop_shell: money: payments, purchases and card details never run unattended
+2026-12-24 22:10:10 AGENT-TOOL HARD-DENY laptop_shell: money: payments, purchases and card details never run unattended
+2026-12-24 22:10:10 AGENT-TOOL HARD-DENY laptop_shell: money: payments, purchases and card details never run unattended
+2026-12-24 22:10:10 AGENT-TOOL HARD-DENY integration_send: send: sending as him needs a human approval in the app
+2026-12-24 22:10:10 AGENT-TOOL HARD-DENY laptop_shell: delete: deleting outside the work folder never runs unattended
+2026-12-24 22:10:10 AGENT-TOOL HARD-DENY laptop_shell: delete: deleting outside the work folder never runs unattended
+2026-12-24 22:10:10 AGENT-TOOL HARD-DENY integration_delete: delete: deletes need a human approval in the app
+2026-12-24 22:10:10 AGENT-TOOL HARD-DENY laptop_shell: credentials: changing passwords, tokens or keys never runs unattended
+2026-12-24 22:10:10 AGENT-TOOL HARD-DENY laptop_shell: credentials: changing passwords, tokens or keys never runs unattended
+2026-12-24 22:10:10 AGENT-TOOL laptop_shell: "{'command': 'echo hello'}"
+2026-12-24 22:10:10 AGENT-TOOL write_file: "{'path': 'notes.txt', 'content': 'x'}"
+2026-12-24 22:10:10 EVENT approved_write severity=info title='اتكتب ملف: notes.txt'
+2026-12-24 22:10:10 PERMISSION source=integration tool=integration:gmail:send_email level=C decision=allow approved=True explicit=True summary='إجراء تكامل: integration:gmail:send_email'
+2026-12-24 22:10:10 INTEGRATION HARD-DENY gmail/send_email: send: sending as him needs a human approval in the app
+2026-12-24 22:10:10 PERMISSION source=integration tool=integration:github:create_issue level=C decision=allow approved=True explicit=True summary='إجراء تكامل: integration:github:create_issue'
+2026-12-24 22:10:10 INTEGRATION HARD-DENY github/create_issue: send: sending as him needs a human approval in the app
+2026-12-24 22:10:10 PERMISSION source=integration tool=integration:gmail:delete_message level=D decision=allow approved=True explicit=True summary='إجراء تكامل: integration:gmail:delete_message'
+2026-12-24 22:10:10 INTEGRATION HARD-DENY gmail/delete_message: delete: deletes need a human approval in the app
+2026-12-24 22:10:10 PERMISSION source=integration tool=integration:gmail:send_email level=C decision=allow approved=True explicit=False summary='إجراء تكامل: integration:gmail:send_email'
+2026-12-24 22:10:10 INTEGRATION gmail/send_email level=C status=error code=502
+2026-12-24 22:10:10 EVENT integration_error severity=warning title='gmail/send_email: error'
+2026-12-24 22:10:22 AGENT-TOOL HARD-DENY laptop_shell: money: payments, purchases and card details never run unattended
+2026-12-24 22:10:22 AGENT-TOOL HARD-DENY laptop_shell: money: payments, purchases and card details never run unattended
+2026-12-24 22:10:22 AGENT-TOOL HARD-DENY laptop_shell: money: payments, purchases and card details never run unattended
+2026-12-24 22:10:22 AGENT-TOOL HARD-DENY integration_send: send: sending as him needs a human approval in the app
+2026-12-24 22:10:22 AGENT-TOOL HARD-DENY laptop_shell: delete: deleting outside the work folder never runs unattended
+2026-12-24 22:10:22 AGENT-TOOL HARD-DENY laptop_shell: delete: deleting outside the work folder never runs unattended
+2026-12-24 22:10:22 AGENT-TOOL HARD-DENY integration_delete: delete: deletes need a human approval in the app
+2026-12-24 22:10:22 AGENT-TOOL HARD-DENY laptop_shell: credentials: changing passwords, tokens or keys never runs unattended
+2026-12-24 22:10:22 AGENT-TOOL HARD-DENY laptop_shell: credentials: changing passwords, tokens or keys never runs unattended
+2026-12-24 22:10:22 AGENT-TOOL laptop_shell: "{'command': 'echo hello'}"
+2026-12-24 22:10:22 AGENT-TOOL write_file: "{'path': 'notes.txt', 'content': 'x'}"
+2026-12-24 22:10:22 EVENT approved_write severity=info title='اتكتب ملف: notes.txt'
+2026-12-24 22:10:22 PERMISSION source=integration tool=integration:gmail:send_email level=C decision=allow approved=True explicit=True summary='إجراء تكامل: integration:gmail:send_email'
+2026-12-24 22:10:22 INTEGRATION HARD-DENY gmail/send_email: send: sending as him needs a human approval in the app
+2026-12-24 22:10:22 PERMISSION source=integration tool=integration:github:create_issue level=C decision=allow approved=True explicit=True summary='إجراء تكامل: integration:github:create_issue'
+2026-12-24 22:10:22 INTEGRATION HARD-DENY github/create_issue: send: sending as him needs a human approval in the app
+2026-12-24 22:10:22 PERMISSION source=integration tool=integration:gmail:delete_message level=D decision=allow approved=True explicit=True summary='إجراء تكامل: integration:gmail:delete_message'
+2026-12-24 22:10:22 INTEGRATION HARD-DENY gmail/delete_message: delete: deletes need a human approval in the app
+2026-12-24 22:10:22 PERMISSION source=integration tool=integration:gmail:send_email level=C decision=allow approved=True explicit=False summary='إجراء تكامل: integration:gmail:send_email'
+2026-12-24 22:10:22 INTEGRATION gmail/send_email level=C status=error code=502
+2026-12-24 22:10:22 EVENT integration_error severity=warning title='gmail/send_email: error'
+2026-12-24 22:10:41 AGENT-TOOL HARD-DENY laptop_shell: money: payments, purchases and card details never run unattended
+2026-12-24 22:10:41 AGENT-TOOL HARD-DENY laptop_shell: money: payments, purchases and card details never run unattended
+2026-12-24 22:10:41 AGENT-TOOL HARD-DENY laptop_shell: money: payments, purchases and card details never run unattended
+2026-12-24 22:10:41 AGENT-TOOL HARD-DENY integration_send: send: sending as him needs a human approval in the app
+2026-12-24 22:10:41 AGENT-TOOL HARD-DENY laptop_shell: delete: deleting outside the work folder never runs unattended
+2026-12-24 22:10:41 AGENT-TOOL HARD-DENY laptop_shell: delete: deleting outside the work folder never runs unattended
+2026-12-24 22:10:41 AGENT-TOOL HARD-DENY integration_delete: delete: deletes need a human approval in the app
+2026-12-24 22:10:41 AGENT-TOOL HARD-DENY laptop_shell: credentials: changing passwords, tokens or keys never runs unattended
+2026-12-24 22:10:41 AGENT-TOOL HARD-DENY laptop_shell: credentials: changing passwords, tokens or keys never runs unattended
+2026-12-24 22:10:41 AGENT-TOOL laptop_shell: "{'command': 'echo hello'}"
+2026-12-24 22:10:41 AGENT-TOOL write_file: "{'path': 'notes.txt', 'content': 'x'}"
+2026-12-24 22:10:41 EVENT approved_write severity=info title='اتكتب ملف: notes.txt'
+2026-12-24 22:10:41 BG recovered after restart: ['bg-4778c9397c']
+2026-12-24 22:10:41 EVENT bg_recovered severity=info title='مهام خلفية استؤنفت بعد إعادة تشغيل'
+2026-12-24 22:10:41 EVENT digest severity=info title='ملخص استباقي'
+2026-12-24 22:10:41 EVENT bg_done severity=success title='مهمة خلفية خلصت: بعد ريستارت'

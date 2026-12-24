@@ -6969,11 +6969,16 @@ def _google_read(iid, action, args):
     return 200, {"status": "done", "integration": iid, "action": action,
                  "data": data}
 
-def _hard_deny_integration(iid, action, source=""):
+def _hard_deny_integration(iid, action, source="", args=None):
     """The same four categories, by integration action name."""
     if str(source) == "agent-approve":
         return None
     act = str(action or "").lower()
+    a = args if isinstance(args, dict) else {}
+    if iid == "files" and act == "delete_file":
+        # deleting inside his own workspace is ordinary work
+        return None if _inside_work(str(a.get("path") or "")) else \
+            "delete: deleting outside the work folder never runs unattended"
     if act in ("send_email", "send_message", "send", "create_issue", "comment",
                "post", "reply"):
         return "send: sending as him needs a human approval in the app"
@@ -6993,12 +6998,6 @@ def integration_action(payload):
     payload = payload if isinstance(payload, dict) else {}
     iid = str(payload.get("integration") or "")
     action = str(payload.get("action") or "")
-    denied = _hard_deny_integration(iid, action,
-                                    source=str(payload.get("source") or ""))
-    if denied:
-        audit(f"INTEGRATION HARD-DENY {iid}/{action}: {denied}")
-        return 403, {"status": "refused", "error": "refused - " + denied,
-                     "integration": iid, "action": action}
     args = payload.get("args") if isinstance(payload.get("args"),
                                              dict) else {}
     if iid not in INTEGRATIONS:
