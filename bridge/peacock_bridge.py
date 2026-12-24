@@ -3552,7 +3552,25 @@ def _agent_preroute(text):
                 "حذف ملف — محتاج موافقة")
     return None
 
-def _format_tool_reply(tool, args, result):
+def _integration_error_reply(data):
+    """A failed integration call must say what failed, in Arabic."""
+    up = data.get("upstream") if isinstance(data, dict) else None
+    reason = ""
+    if isinstance(up, dict):
+        reason = str(up.get("message") or up.get("error") or "")
+    reason = reason or str((data or {}).get("error") or "")
+    iid = str((data or {}).get("integration") or "التكامل")
+    low = reason.lower()
+    if "not found" in low or "404" in low:
+        return ("ما قدرتش أقرأ من " + iid + ": الحاجة مش موجودة أو مش "
+                "متاحة للحساب المربوط (404). راجع الاسم أو صلاحية الوصول.")
+    if "bad credentials" in low or "401" in low or "unauthorized" in low:
+        return ("ما قدرتش أقرأ من " + iid + ": الحساب مش متوثّق (401). "
+                "محتاج تسجيل دخول صالح.")
+    return ("ما قدرتش أقرأ من " + iid + ": " + (reason[:300] or "سبب غير معروف"))
+
+
+def _format_tool_reply_inner(tool, args, result):
     """Deterministic user reply from a verified tool result."""
     result = str(result or "")
     if result.startswith("error"):
@@ -3573,6 +3591,9 @@ def _format_tool_reply(tool, args, result):
             return ("ده مش مربوط لسه، فما نفذتش حاجة. " +
                     str(data.get("detail_ar") or "") + "\n" +
                     str(data.get("setup_steps_ar") or ""))
+        if data.get("status") == "error" or (
+                not data.get("data") and data.get("error")):
+            return _integration_error_reply(data)
         inner = data.get("data") or {}
         iid, action = data.get("integration"), data.get("action")
         if iid == "gmail":
@@ -3638,6 +3659,29 @@ def _format_tool_reply(tool, args, result):
         except Exception:
             return result[:1500]
     return sanitize_final_text(result)[:4000] or result[:4000]
+
+
+_EMPTY_REPLIES = {"", "{}", "[]", "null", "none", "undefined"}
+
+
+def _format_tool_reply(tool, args, result):
+    """Never hand the phone an empty answer after a tool step.
+
+    A tool can fail, return no data, or return a payload the formatter has
+    nothing to say about. Any of those used to come back as "" or "{}", which
+    the app rendered as a step card with silence under it. Silence reads as
+    a freeze, so fall back to a plain sentence that says nothing was read.
+    """
+    try:
+        text = _format_tool_reply_inner(tool, args, result)
+    except Exception as e:
+        audit(f"AGENT reply-format failed tool={tool}: {type(e).__name__}: {e}")
+        text = ""
+    text = str(text or "").strip()
+    if text.lower() in _EMPTY_REPLIES:
+        return ("الأداة " + str(tool) + " رجعت من غير بيانات مفيدة، فما فيش "
+                "حاجة أقولها عن نتيجتها. جرّب تطلبها تاني بصيغة أوضح.")
+    return text
 
 
 # --- Agent chat: model decides tools, laptop executes, phone approves ---
@@ -4245,6 +4289,26 @@ def _approval_response(messages, steps, tool, args, why, gate,
                               "requires_explicit":
                                   gate["requires_explicit"]}}
 
+def _tool_result_failed(result):
+    """True when a tool result is an error, including integration errors.
+
+    Integration reads answer HTTP failures with a JSON body
+    {"status": "error", ...}, which does not start with "error", so the step
+    used to be shown as a green success while nothing had been read.
+    """
+    text = str(result or "").lstrip()
+    if text.startswith("error"):
+        return True
+    if text.startswith("{"):
+        try:
+            data = json.loads(text)
+        except Exception:
+            return False
+        if isinstance(data, dict):
+            return data.get("status") in ("error", "setup_required")
+    return False
+
+
 def _agent_loop(messages, steps, approval_mode="sensitive"):
     retries = 0
     for _ in range(8):
@@ -4335,7 +4399,7 @@ def _agent_loop(messages, steps, approval_mode="sensitive"):
             result = _agent_run_tool(tool, args, gate_checked=True)
         except Exception as e:
             result = f"error: {e}"
-        step["status"] = "done" if not result.startswith("error") else "error"
+        step["status"] = "error" if _tool_result_failed(result) else "done"
         step["output"] = result[:2000]
         if agents_stopped():
             return _stopped_reply(steps)
@@ -4406,8 +4470,8 @@ def agent_chat(payload):
                           _agent_run_tool(tool, args, gate_checked=True))
             except Exception as e:
                 result = f"error: {e}"
-            step["status"] = "done" if not result.startswith("error") \
-                else "error"
+            step["status"] = "error" if _tool_result_failed(result) \
+                else "done"
             step["output"] = result[:2000]
             return 200, {"status": "done", "steps": [step],
                          "deterministic": True,

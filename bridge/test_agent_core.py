@@ -419,3 +419,39 @@ finally:
     b.stop_scheduler()
 
 print(f"ALL AGENT CORE TESTS PASSED ({CHECKS} checks)")
+
+
+def test_failed_integration_never_returns_silence():
+    """A 404 from an integration used to reach the phone as "{}"."""
+    import json as _json
+    payload = _json.dumps({
+        "status": "error", "integration": "github", "action": "repo",
+        "auth_method": "none",
+        "upstream": {"message": "Not Found"}})
+    reply = b._format_tool_reply(
+        "integration_read", {"integration": "github"}, payload)
+    assert reply.strip(), "empty reply after a failed tool"
+    assert reply.strip() != "{}", "raw empty JSON reached the user"
+    assert "github" in reply
+    assert "404" in reply or "مش موجودة" in reply
+
+
+def test_empty_tool_payload_still_answers():
+    reply = b._format_tool_reply("integration_read", {}, "{}")
+    assert reply.strip() and reply.strip() != "{}"
+
+
+def test_failed_tool_result_is_marked_error():
+    assert b._tool_result_failed("error: boom")
+    assert b._tool_result_failed(
+        '{"status": "error", "integration": "github"}')
+    assert b._tool_result_failed(
+        '{"status": "setup_required"}')
+    assert not b._tool_result_failed('{"status": "done"}')
+    assert not b._tool_result_failed("created cap1.txt")
+
+# The guard tests are plain functions; run them in this script too.
+test_failed_integration_never_returns_silence()
+test_empty_tool_payload_still_answers()
+test_failed_tool_result_is_marked_error()
+print("GUARD TESTS PASSED (3 checks)")
