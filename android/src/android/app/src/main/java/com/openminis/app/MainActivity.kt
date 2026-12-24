@@ -1410,9 +1410,8 @@ class MainActivity : Activity() {
         })
         tok.addView(TextView(this).apply {
             text = if (accessToken().isEmpty())
-                "مش متسجل. الرمز بيتعمل مرة واحدة على اللابتوب في " +
-                    ".peacock-mythos\\bridge-token، وبعد ما يتسجل هنا التطبيق " +
-                    "بيبعت مع كل طلب."
+"مش متسجل. الصق رمز الاتصال هنا، وبعد ما يتسجل التطبيق " +
+                    "بيبعته مع كل طلب."
             else "متسجل — التطبيق بيبعته مع كل طلب."
             textSize = 14f
             setTextColor(Color.rgb(170, 170, 180))
@@ -1425,7 +1424,7 @@ class MainActivity : Activity() {
             setOnClickListener {
                 val field = EditText(this@MainActivity).apply {
                     hint = "الصق الرمز هنا"
-                    inputType = InputType.TYPE_CLASS_TEXT
+                    inputType = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_VARIATION_PASSWORD
                 }
                 AlertDialog.Builder(this@MainActivity)
                     .setTitle("رمز الاتصال")
@@ -1823,10 +1822,8 @@ class MainActivity : Activity() {
 
     // ---------- tiny HTTP helpers ----------
 
-    /** The bridge's access token, when one has been entered. The laptop creates it
-     *  once at ~/.peacock-mythos/bridge-token and refuses every endpoint that can
-     *  run something until it arrives in X-Peacock-Token. Empty means the bridge
-     *  is still running with the token check off, which is how older builds work. */
+    /** Access token, when one has been entered. Sent as X-Peacock-Token;
+     *  empty means no token header is sent. */
     private fun accessToken(): String =
         (prefs.getString(KEY_TOKEN, "") ?: "").trim()
 
