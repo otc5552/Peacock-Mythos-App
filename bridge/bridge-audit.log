@@ -116,3 +116,21 @@
 2026-12-24 22:01:56 EVENT bg_recovered severity=info title='مهام خلفية استؤنفت بعد إعادة تشغيل'
 2026-12-24 22:01:56 EVENT digest severity=info title='ملخص استباقي'
 2026-12-24 22:01:56 EVENT bg_done severity=success title='مهمة خلفية خلصت: بعد ريستارت'
+2026-12-24 22:07:03 AGENT-TOOL HARD-DENY laptop_shell: money: payments, purchases and card details never run unattended
+2026-12-24 22:07:03 AGENT-TOOL HARD-DENY laptop_shell: money: payments, purchases and card details never run unattended
+2026-12-24 22:07:03 AGENT-TOOL HARD-DENY laptop_shell: money: payments, purchases and card details never run unattended
+2026-12-24 22:07:03 AGENT-TOOL HARD-DENY integration_send: send: sending as him needs a human approval in the app
+2026-12-24 22:07:03 AGENT-TOOL HARD-DENY laptop_shell: delete: deleting outside the work folder never runs unattended
+2026-12-24 22:07:03 AGENT-TOOL HARD-DENY laptop_shell: delete: deleting outside the work folder never runs unattended
+2026-12-24 22:07:03 AGENT-TOOL HARD-DENY integration_delete: delete: deletes need a human approval in the app
+2026-12-24 22:07:03 AGENT-TOOL HARD-DENY laptop_shell: credentials: changing passwords, tokens or keys never runs unattended
+2026-12-24 22:07:03 AGENT-TOOL HARD-DENY laptop_shell: credentials: changing passwords, tokens or keys never runs unattended
+2026-12-24 22:07:03 AGENT-TOOL laptop_shell: "{'command': 'echo hello'}"
+2026-12-24 22:07:03 AGENT-TOOL write_file: "{'path': 'notes.txt', 'content': 'x'}"
+2026-12-24 22:07:03 EVENT approved_write severity=info title='اتكتب ملف: notes.txt'
+2026-12-24 22:07:03 INTEGRATION HARD-DENY gmail/send_email: send: sending as him needs a human approval in the app
+2026-12-24 22:07:03 INTEGRATION HARD-DENY github/create_issue: send: sending as him needs a human approval in the app
+2026-12-24 22:07:03 INTEGRATION HARD-DENY gmail/delete_message: delete: deletes need a human approval in the app
+2026-12-24 22:07:03 INTEGRATION HARD-DENY github/delete_repo: delete: deletes need a human approval in the app
+2026-12-24 22:07:03 PERMISSION source=integration tool=integration:tasks:list_tasks level=A decision=allow approved=False explicit=False summary='إجراء تكامل: integration:tasks:list_tasks'
+2026-12-24 22:07:03 INTEGRATION tasks/list_tasks level=A status=done code=200

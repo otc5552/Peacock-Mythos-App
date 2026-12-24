@@ -6969,6 +6969,20 @@ def _google_read(iid, action, args):
     return 200, {"status": "done", "integration": iid, "action": action,
                  "data": data}
 
+def _hard_deny_integration(iid, action, source=""):
+    """The same four categories, by integration action name."""
+    if str(source) == "agent-approve":
+        return None
+    act = str(action or "").lower()
+    if act in ("send_email", "send_message", "send", "create_issue", "comment",
+               "post", "reply"):
+        return "send: sending as him needs a human approval in the app"
+    if act.startswith("delete") or act in ("remove", "trash", "unlink"):
+        return "delete: deletes need a human approval in the app"
+    if act in ("pay", "payment", "checkout", "purchase", "book", "booking"):
+        return "money: payments and bookings need a human approval in the app"
+    return None
+
 def integration_action(payload):
     """Execute one integration action through the A-D gate.
 
@@ -6979,6 +6993,12 @@ def integration_action(payload):
     payload = payload if isinstance(payload, dict) else {}
     iid = str(payload.get("integration") or "")
     action = str(payload.get("action") or "")
+    denied = _hard_deny_integration(iid, action,
+                                    source=str(payload.get("source") or ""))
+    if denied:
+        audit(f"INTEGRATION HARD-DENY {iid}/{action}: {denied}")
+        return 403, {"status": "refused", "error": "refused - " + denied,
+                     "integration": iid, "action": action}
     args = payload.get("args") if isinstance(payload.get("args"),
                                              dict) else {}
     if iid not in INTEGRATIONS:

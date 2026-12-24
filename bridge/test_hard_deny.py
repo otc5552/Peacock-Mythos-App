@@ -64,3 +64,17 @@ check(b.hard_deny("integration_send", {"integration": "gmail"}, "agent-approve")
       "the app's own approval path is not blocked")
 
 print("ALL HARD-DENY TESTS PASSED (%d checks)" % CHECKS)
+
+# the integration entry point has its own action names, so it is checked there
+# too - this is the hole the first version left: a gmail send went through it
+for iid, act in (("gmail", "send_email"), ("github", "create_issue"),
+                 ("gmail", "delete_message"), ("github", "delete_repo")):
+    code, out = b.integration_action({"integration": iid, "action": act,
+                                      "approved": True, "explicit_approved": True,
+                                      "args": {}})
+    check(code == 403 and out["status"] == "refused",
+          "%s/%s refused at the integration entry point: %s" % (iid, act, code))
+code, out = b.integration_action({"integration": "tasks", "action": "list_tasks",
+                                  "args": {}})
+check(code != 403, "a read action still goes through")
+print("INTEGRATION ENTRY-POINT CHECKS PASSED")
