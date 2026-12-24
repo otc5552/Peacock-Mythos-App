@@ -32,4 +32,19 @@ Start-Process -FilePath (Join-Path $dir 'start.bat')
 Start-Sleep 12
 $hb = Join-Path $dir 'heartbeat.txt'
 $after = if (Test-Path $hb) { Get-Content $hb -Raw } else { 'no heartbeat yet' }
+
+# --- the knowledge pack the model reads for client work --------------------
+$ragSha = '03ff31d5f302234a283d39c6494c823a3fc199807ffcdb1945dab06b03bbba0b'
+$ragUrl = 'https://cdn.jsdelivr.net/gh/otc5552/Peacock-Mythos-App@main/scripts/rag_chunks.jsonl.txt'
+$ragDir = Join-Path $env:USERPROFILE 'PeacockBridge\rag'
+New-Item -ItemType Directory -Force -Path $ragDir | Out-Null
+$ragTmp = Join-Path $env:TEMP 'rag_chunks.jsonl'
+try {
+    Invoke-WebRequest -UseBasicParsing $ragUrl -OutFile $ragTmp
+    if ((Get-FileHash $ragTmp -Algorithm SHA256).Hash.ToLower() -eq $ragSha) {
+        Copy-Item $ragTmp (Join-Path $ragDir 'rag_chunks.jsonl') -Force
+        Write-Output 'RAG pack deployed'
+    } else { Write-Output 'RAG pack hash mismatch, left alone' }
+} catch { Write-Output ('RAG pack download failed: ' + $_.Exception.Message) }
+
 Write-Output ('DONE sha=' + $sha.Substring(0, 12) + ' killed=' + $killed + ' heartbeat=' + $after)

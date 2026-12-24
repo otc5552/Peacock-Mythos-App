@@ -15,3 +15,5 @@
 2026-12-24 12:53:46 bridge starting on :18082
 2026-12-24 12:53:46 SCHEDULER thread started poll=5.0s tasks=0
 2026-12-24 12:53:46 BG workers started n=2
+2026-12-24 19:20:30 PERMISSION source=agent tool=phone_do level=A decision=allow approved=False explicit=False summary='phone_do'
+2026-12-24 19:20:30 AGENT-TOOL phone_do: "{'action': 'screen'}"

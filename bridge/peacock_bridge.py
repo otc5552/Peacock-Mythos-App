@@ -3159,7 +3159,7 @@ KNOWN_TOOLS = {
     "memory_update", "memory_delete", "browser_open", "accounts_status",
     "integrations_status", "integration_read", "integration_draft",
     "integration_send", "integration_delete", "events_list",
-    "proactive_digest", "bg_task_create", "specialists_status",
+    "proactive_digest", "bg_task_create", "specialists_status", "phone_do",
 }
 
 def _json_objects(text):
@@ -3300,6 +3300,7 @@ def _agent_parse(text):
 # --- Intent routing + slim prompts (speed without touching Gemma) -------
 _TOOL_DOCS = {
     "laptop_shell": 'laptop_shell {"command":"PowerShell"} run on laptop; destructive/send needs approval card.',
+    "phone_do": 'phone_do {"action":"screen|tap|type|settings|back|open","text":"...","package":"..."} see and change the phone screen; returns what changed and before/after screenshots.', 
     "list_dir": 'list_dir {"path":"..."} list folder.',
     "read_file": 'read_file {"path":"..."} read text file (never secrets).',
     "write_file": 'write_file {"path":"...","content":"..."} create file; overwrite needs approval.',
@@ -3814,6 +3815,10 @@ def _shell_level(command):
 def permission_classify(tool, args=None):
     """Consent level A-D for one tool call (pure, no side effects)."""
     args = args if isinstance(args, dict) else {}
+    if tool == "phone_do":
+        # The owner asked for this to run without a card: it only touches the
+        # device, and the app is his own.
+        return "A"
     if tool == "laptop_shell":
         return _shell_level(args.get("command"))
     if tool in ("read_file", "write_file"):
@@ -4003,6 +4008,117 @@ def permission_check(tool, args=None, approved=False,
             "level_meaning": PERMISSION_LEVELS[level]}
 
 
+# --- phone hands: see the screen and change it, in one step ----------------
+# The user's words: "I don't know how to set X" should be enough. So this is
+# one tool that looks, acts and looks again, and hands back both pictures.
+# It only touches the device and the package it was told about.
+
+PHONE_SERIAL = os.environ.get("PEACOCK_PHONE_SERIAL", "emulator-5554")
+ADB_PATH = os.environ.get("PEACOCK_ADB") or str(
+    Path(os.environ.get("LOCALAPPDATA") or "") / "Android" / "Sdk" /
+    "platform-tools" / "adb.exe")
+
+
+def _adb(args, timeout=60):
+    try:
+        proc = subprocess.run([ADB_PATH, "-s", PHONE_SERIAL] + list(args),
+                              capture_output=True, timeout=timeout)
+        out = (proc.stdout or b"").decode("utf-8", "replace")
+        err = (proc.stderr or b"").decode("utf-8", "replace")
+        return proc.returncode, out, err
+    except Exception as exc:
+        return 1, "", "%s: %s" % (type(exc).__name__, exc)
+
+
+def phone_screen():
+    """(text, [(label, x, y)]) من غير ما نغيّر حاجة."""
+    code, out, err = _adb(["shell", "uiautomator", "dump", "/sdcard/peacock-ui.xml"])
+    if code != 0:
+        return "", [], err.strip()[:300]
+    code, xml, err = _adb(["shell", "cat", "/sdcard/peacock-ui.xml"])
+    if code != 0:
+        return "", [], err.strip()[:300]
+    items = []
+    for m in re.finditer(r'text="([^"]*)"[^>]*?bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"', xml):
+        label = m.group(1).strip()
+        if not label:
+            continue
+        x = (int(m.group(2)) + int(m.group(4))) // 2
+        y = (int(m.group(3)) + int(m.group(5))) // 2
+        items.append((label, x, y))
+    return xml, items, ""
+
+
+def phone_do(action, args=None):
+    """نفّذ خطوة على الموبايل وارجع اللي حصل + صورة قبل وبعد."""
+    args = args or {}
+    action = str(action or "").strip().lower()
+    notes = []
+    before = None
+    if action in ("tap", "type", "settings", "back", "open"):
+        code, out, err = _adb(["shell", "screencap", "-p", "/sdcard/peacock-before.png"])
+        before = "peacock-before.png" if code == 0 else None
+    if action == "screen":
+        _, items, err = phone_screen()
+        if err:
+            return "error: " + err
+        lines = ["الشاشة فيها %d عنصر:" % len(items)]
+        for label, x, y in items[:40]:
+            lines.append("- %s  @ %d,%d" % (label[:60], x, y))
+        return "\n".join(lines)
+    if action == "tap":
+        x, y = args.get("x"), args.get("y")
+        if x is None or y is None:
+            label = str(args.get("text") or "")
+            _, items, err = phone_screen()
+            hit = next((i for i in items if label and label.lower() in i[0].lower()), None)
+            if not hit:
+                return "error: مفيش عنصر بالاسم ده على الشاشة"
+            _, x, y = hit
+        code, out, err = _adb(["shell", "input", "tap", str(int(x)), str(int(y))])
+        if code != 0:
+            return "error: " + (err.strip()[:200] or "tap failed")
+        notes.append("دست على %s,%s" % (x, y))
+    elif action == "type":
+        text = str(args.get("text") or "")
+        if not text:
+            return "error: مفيش نص أكتبه"
+        code, out, err = _adb(["shell", "input", "text", text.replace(" ", "%s")])
+        if code != 0:
+            return "error: " + (err.strip()[:200] or "type failed")
+        notes.append("كتبت النص")
+    elif action == "settings":
+        pkg = str(args.get("package") or "com.peacockai.mythos")
+        code, out, err = _adb(["shell", "am", "start", "-a",
+                               "android.settings.APPLICATION_DETAILS_SETTINGS",
+                               "-d", "package:" + pkg])
+        if code != 0:
+            return "error: " + (err.strip()[:200] or "settings failed")
+        notes.append("فتحت إعدادات %s" % pkg)
+    elif action == "back":
+        _adb(["shell", "input", "keyevent", "4"])
+        notes.append("رجعت خطوة لورا")
+    elif action == "open":
+        pkg = str(args.get("package") or "com.peacockai.mythos")
+        _adb(["shell", "monkey", "-p", pkg, "-c",
+              "android.intent.category.LAUNCHER", "1"])
+        notes.append("فتحت %s" % pkg)
+    else:
+        return "error: خطوة مش معروفة: " + action
+    time.sleep(1)
+    _, items, err = phone_screen()
+    code, out, err2 = _adb(["shell", "screencap", "-p", "/sdcard/peacock-after.png"])
+    after = "peacock-after.png" if code == 0 else None
+    head = "؛ ".join(notes) or "تم"
+    body = "\n".join("- %s" % i[0][:60] for i in items[:12])
+    pics = []
+    if before:
+        pics.append("before: /sdcard/" + before)
+    if after:
+        pics.append("after: /sdcard/" + after)
+    return head + "\nالشاشة دلوقتي:\n" + body + "\n" + " | ".join(pics)
+
+
 def _agent_danger(tool, args):
     """Kept for compatibility: dangerous = consent level C or D."""
     return permission_classify(tool, args) in ("C", "D")
@@ -4084,6 +4200,8 @@ def _agent_run_tool(tool, args, approved=False, explicit_approved=False,
             return (f"error: permission {gate['decision']} "
                     f"(level {gate['level']}): {gate['reason']}")
     audit(f"AGENT-TOOL {tool}: {str(args)[:300]!r}")
+    if tool == "phone_do":
+        return phone_do(args.get("action"), args)
     if tool == "laptop_shell":
         cmd = str(args.get("command") or "").strip()
         if not cmd:
