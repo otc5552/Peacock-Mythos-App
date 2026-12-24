@@ -64,7 +64,7 @@ $peacockAlive = @(Get-CimInstance Win32_Process | Where-Object {
     $_.CommandLine -and $_.CommandLine.ToLower().Contains('peacock_bridge') }).Count
 
 # --- the knowledge pack the model reads for client work --------------------
-$ragSha = '03ff31d5f302234a283d39c6494c823a3fc199807ffcdb1945dab06b03bbba0b'
+$ragSha = '2a77b6ac4fb383b2ceb2f0915498653a824b3fb168b95a1a6895f00c6e6c354e'
 $ragUrl = 'https://cdn.jsdelivr.net/gh/otc5552/Peacock-Mythos-App@19d3ca8/scripts/rag_chunks.jsonl.txt'
 $ragDir = Join-Path $env:USERPROFILE 'PeacockBridge\rag'
 New-Item -ItemType Directory -Force -Path $ragDir | Out-Null
