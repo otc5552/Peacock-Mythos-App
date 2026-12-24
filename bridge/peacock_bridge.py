@@ -23,7 +23,7 @@ served by Unsloth Studio on 127.0.0.1:8888 and reads the inference
 key from the GemmaAutostart key file at request time (never logged).
 Stdlib only. Env overrides: PEACOCK_BRIDGE_PORT, MYTHOS_URL, MYTHOS_API_KEY.
 """
-import ipaddress, json, math, os, re, ssl, subprocess, sys, threading, time, urllib.request, urllib.error, uuid
+import hmac, ipaddress, json, math, os, re, ssl, subprocess, sys, threading, time, urllib.request, urllib.error, uuid
 from collections import Counter
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
@@ -312,6 +312,58 @@ def allowed(ip):
     except ValueError:
         return False
     return a.is_loopback or a in TAILSCALE
+
+# --- Access token -----------------------------------------------------------
+# The phone sends a shared secret on every request. Without it, anything else
+# on the tailnet (or any process on this machine) could call the endpoints
+# that run shell commands. The token lives in a 0600 file beside the rest of
+# the bridge state and is never logged. Enforcement is off until the app that
+# sends the header is installed, so an update never locks the owner out of a
+# phone that is one version behind: set PEACOCK_REQUIRE_TOKEN=1 to turn it on.
+BRIDGE_TOKEN_FILE = Path(
+    os.environ.get("PEACOCK_BRIDGE_TOKEN_FILE") or (HOME / ".peacock-mythos" / "bridge-token"))
+REQUIRE_TOKEN = os.environ.get("PEACOCK_REQUIRE_TOKEN", "").strip().lower() in ("1", "true", "yes", "on")
+_TOKEN_CACHE = {"value": None}
+
+
+def bridge_token(create=True):
+    """The shared secret the phone must send; created once, 0600, never logged."""
+    if _TOKEN_CACHE["value"]:
+        return _TOKEN_CACHE["value"]
+    try:
+        if BRIDGE_TOKEN_FILE.exists():
+            t = BRIDGE_TOKEN_FILE.read_text(encoding="utf-8").strip()
+            if len(t) >= 24:
+                _TOKEN_CACHE["value"] = t
+                return t
+    except OSError:
+        return ""
+    if not create:
+        return ""
+    try:
+        import secrets as _secrets
+        BRIDGE_TOKEN_FILE.parent.mkdir(parents=True, exist_ok=True)
+        t = _secrets.token_urlsafe(32)
+        BRIDGE_TOKEN_FILE.write_text(t + "\n", encoding="utf-8")
+        try:
+            os.chmod(BRIDGE_TOKEN_FILE, 0o600)
+        except OSError:
+            pass
+        _TOKEN_CACHE["value"] = t
+        return t
+    except OSError:
+        return ""
+
+
+def request_token(headers):
+    given = (headers.get("X-Peacock-Token") or "").strip()
+    if given:
+        return given
+    auth = headers.get("Authorization") or ""
+    if auth.lower().startswith("bearer "):
+        return auth[7:].strip()
+    return ""
+
 
 def audit(msg):
     try:
@@ -7575,7 +7627,22 @@ class H(BaseHTTPRequestHandler):
         self.send_header("Content-Length", str(len(body)))
         self.end_headers()
         self.wfile.write(body)
-    def _guard(self):
+    def _guard(self, exempt=False):
+        if not allowed(self.client_address[0]):
+            audit(f"DENIED {self.client_address[0]} {self.command} "
+                  f"{self.path.split('?')[0]}")
+            self._send(403, {"error": "Peacock Bridge: Tailscale clients only"})
+            return False
+        if REQUIRE_TOKEN and not exempt:
+            want = bridge_token(create=True)
+            given = request_token(self.headers)
+            if want and not hmac.compare_digest(given, want):
+                audit(f"DENIED-TOKEN {self.client_address[0]} {self.command} "
+                      f"{self.path.split('?')[0]}")
+                self._send(401, {"error": "Peacock Bridge: access token required",
+                                 "how": "send the token from %s in X-Peacock-Token"
+                                        % BRIDGE_TOKEN_FILE})
+                return False
         if allowed(self.client_address[0]):
             return True
         # Path only, never the query: an OAuth callback query carries
@@ -7585,8 +7652,9 @@ class H(BaseHTTPRequestHandler):
         self._send(403, {"error": "Peacock Bridge: Tailscale clients only"})
         return False
     def do_GET(self):
-        if not self._guard(): return
         _route = self.path.split("?")[0].rstrip("/")
+        if not self._guard(exempt=_route in ("/health", "/integrations/google/callback")):
+            return
         if _route == "/integrations/google/start":
             code, out = google_oauth_start(self.server.server_port)
             if code == 200 and "redirect=1" in self.path:
