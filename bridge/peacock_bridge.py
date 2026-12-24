@@ -3159,6 +3159,7 @@ KNOWN_TOOLS = {
     "memory_update", "memory_delete", "browser_open", "accounts_status",
     "integrations_status", "integration_read", "integration_draft",
     "integration_send", "integration_delete", "events_list",
+    "scheduler_create", "schedule_list",
     "proactive_digest", "bg_task_create", "specialists_status", "phone_do",
     "install_program",
 }
@@ -3323,6 +3324,8 @@ _TOOL_DOCS = {
     "integration_send": 'integration_send {"integration":"gmail|github","action":"send_email|create_issue","args":{}} send/edit (C approval).',
     "integration_delete": 'integration_delete {...} delete (D explicit approval).',
     "events_list": 'events_list {} proactive notifications.',
+    "scheduler_create": 'scheduler_create {"tool":"laptop_shell","args":{...},"delay_seconds":3600,"name":"تذكير"} ينفّذ أداة بعد وقت محدّد - للتذكير قول للمستخدم إنه اتجدول بس بعد ما الأداة ترجع.\n',
+    "schedule_list": 'schedule_list {} يعرض المهام المجدولة.\n',
     "proactive_digest": 'proactive_digest {} status summary.',
     "bg_task_create": 'bg_task_create {"kind":"deep_search|tool|eco|digest","title":"...","payload":{}} background task.',
     "specialists_status": 'specialists_status {} specialists + queue.',
@@ -3812,11 +3815,11 @@ _TOOL_LEVELS = {
     "fetch_url": "A", "ecosystem_status": "A", "deep_search": "A",
     "memory_recall": "A", "accounts_status": "A",
     "integrations_status": "A", "integration_read": "A",
-    "events_list": "A", "specialists_status": "A",
+    "events_list": "A", "specialists_status": "A", "schedule_list": "A",
     "memory_save": "B", "create_document": "B", "browser_open": "B",
     "read_document": "A", "edit_document": "C",
     "integration_draft": "B", "proactive_digest": "B",
-    "bg_task_create": "B",
+    "bg_task_create": "B", "scheduler_create": "B",
     "memory_update": "C", "integration_send": "C",
     "memory_delete": "D", "integration_delete": "D",
 }
@@ -4284,6 +4287,23 @@ def _agent_run_tool(tool, args, approved=False, explicit_approved=False,
             return (f"error: permission {gate['decision']} "
                     f"(level {gate['level']}): {gate['reason']}")
     audit(f"AGENT-TOOL {tool}: {str(args)[:300]!r}")
+    if tool == "scheduler_create":
+        code, out = schedule_create(args)
+        if code >= 400:
+            return "error: " + str(out.get("error") or out)
+        task = out.get("task") or {}
+        when = time.strftime("%Y-%m-%d %H:%M",
+                             time.localtime(task.get("next_run") or 0))
+        return ("اتجدول: %s هيتنفّذ %s (المهمة %s)"
+                % (task.get("name"), when, task.get("id")))
+    if tool == "schedule_list":
+        tasks = schedule_list()
+        if not tasks:
+            return "مفيش مهام مجدولة."
+        return "\n".join("- %s | %s | %s | %s" % (
+            t.get("id"), t.get("name"),
+            time.strftime("%Y-%m-%d %H:%M", time.localtime(t.get("next_run") or 0)),
+            t.get("status")) for t in tasks[:20])
     if tool == "install_program":
         return install_program(args.get("url"), args.get("name"),
                                args.get("args"), args.get("verify_path"),

@@ -29,3 +29,14 @@
 2026-12-24 19:45:21 PERMISSION source=eco-tool tool=laptop_shell level=A decision=allow approved=True explicit=False summary='تشغيل أمر على اللاب: echo runner-ok'
 2026-12-24 19:45:21 PERMISSION source=eco-tool tool=laptop_shell level=D decision=explicit_approval_required approved=True explicit=False summary='تشغيل أمر على اللاب: del C:\\temp\\x.txt'
 2026-12-24 19:45:21 PERMISSION source=eco-tool tool=laptop_shell level=D decision=explicit_approval_required approved=True explicit=False summary='تشغيل أمر على اللاب: format c:'
+2026-12-24 20:26:30 PERMISSION source=agent tool=scheduler_create level=C decision=approval_required approved=False explicit=False summary='scheduler_create'
+2026-12-24 20:26:30 PERMISSION source=agent tool=schedule_list level=C decision=approval_required approved=False explicit=False summary='schedule_list'
+2026-12-24 20:26:34 PERMISSION source=agent tool=scheduler_create level=B decision=allow_notify approved=False explicit=False summary='scheduler_create'
+2026-12-24 20:26:34 AGENT-TOOL scheduler_create: "{'tool': 'web_search', 'args': {'query': 'cairo weather'}, 'delay_seconds': 5, 'name': 'تذكير تجربة'}"
+2026-12-24 20:26:34 SCHEDULER created sched-002896eb20 tool=web_search level=A next_run=1798136799 interval=None
+2026-12-24 20:26:34 PERMISSION source=agent tool=schedule_list level=A decision=allow approved=False explicit=False summary='schedule_list'
+2026-12-24 20:26:34 AGENT-TOOL schedule_list: '{}'
+2026-12-24 20:26:36 BG recovered after restart: ['bg-53341b0f66']
+2026-12-24 20:26:36 EVENT bg_recovered severity=info title='مهام خلفية استؤنفت بعد إعادة تشغيل'
+2026-12-24 20:26:36 EVENT digest severity=info title='ملخص استباقي'
+2026-12-24 20:26:36 EVENT bg_done severity=success title='مهمة خلفية خلصت: بعد ريستارت'
