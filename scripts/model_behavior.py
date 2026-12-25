@@ -46,11 +46,14 @@ def http(method, path, payload=None, timeout=240):
 
 
 def last_tool(mark):
-    """The last AGENT-TOOL line written after mark.
+    """The last tool the model chose after mark, and whether it needs approval.
 
-    Audit lines are "YYYY-MM-DD HH:MM:SS AGENT-TOOL <tool>: <args>", so the tool
-    name is not at the start of the line. Parsing it as if it were made every
-    request look like the model chose nothing.
+    Two audit shapes count as a choice:
+      "YYYY-MM-DD HH:MM:SS AGENT-TOOL <tool>: <args>"          ran
+      "YYYY-MM-DD HH:MM:SS AGENT approval-required <tool> ..."  chose, waits
+    The second is a correct choice the product gated, not a miss. Reading only
+    AGENT-TOOL scored every level-C tool (write_file, laptop_shell) as "the
+    model picked nothing", which is how a working model measured 1/8.
     """
     status, body = http("GET", "/agent/audit?limit=60", timeout=30)
     items = body.get("items") if isinstance(body, dict) else None
@@ -58,6 +61,12 @@ def last_tool(mark):
         text = str(line)
         match = re.match(r"(\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2}) AGENT-TOOL (\w+): (.*)",
                          text, re.S)
+        pending = False
+        if not match:
+            match = re.match(
+                r"(\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2}) AGENT approval-required "
+                r"(\w+) level=\w: (.*)", text, re.S)
+            pending = bool(match)
         if not match:
             continue
         if match.group(1) < mark:
@@ -68,8 +77,8 @@ def last_tool(mark):
             args = json.loads(raw.replace("'", '"'))
         except Exception:
             args = {"_raw": raw[:200]}
-        return tool, args
-    return "", {}
+        return tool, args, pending
+    return "", {}, False
 
 
 def stamp():
@@ -131,16 +140,29 @@ def score(entry):
     key, request, expected, arg_check = entry[0], entry[1], entry[2], entry[3]
     mark = stamp()
     time.sleep(1.1)          # the audit line carries whole seconds
+    t0 = time.time()
     status, body = http("POST", "/agent/chat", {"message": request, "direct": True}, timeout=300)
+    elapsed = int((time.time() - t0) * 1000)
     if status != 200:
+        # Say what actually came back. "chat HTTP 0" hid a dead connection
+        # behind a number that looked like the model's fault.
+        detail = ""
+        if isinstance(body, dict):
+            detail = str(body.get("error") or body.get("reply") or "")[:120]
         return {"key": key, "request": request, "expected": expected, "tool": "",
-                "ok": False, "why": "chat HTTP %s" % status, "ms": 0}
+                "ok": False, "why": "chat HTTP %s %s" % (status, detail).strip(),
+                "ms": elapsed}
     time.sleep(0.6)
-    tool, args = last_tool(mark)
+    tool, args, pending = last_tool(mark)
     ok = tool == expected and bool(arg_check(args))
+    why = ""
+    if not ok:
+        why = "picked %s" % (tool or "nothing")
+    elif pending:
+        why = "awaiting approval"
     return {"key": key, "request": request, "expected": expected, "tool": tool,
             "args": json.dumps(args, ensure_ascii=False)[:200], "ok": ok,
-            "why": "" if ok else ("picked %s" % (tool or "nothing"))}
+            "pending": pending, "why": why, "ms": elapsed}
 
 
 def main(argv=None):
