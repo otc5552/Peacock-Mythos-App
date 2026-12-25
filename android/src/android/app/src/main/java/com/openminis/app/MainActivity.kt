@@ -90,8 +90,16 @@ class MainActivity : Activity() {
         // the laptop: `adb shell am start -n com.peacockai.mythos/.MainActivity
         // --es prompt "..."` types that request and sends it. Only an intent
         // that carries the extra can trigger it, so a normal launch is unchanged.
-        intent?.getStringExtra("prompt")?.let { p ->
-            if (p.isNotBlank()) input.postDelayed({ input.setText(p); send() }, 1200)
+        // A pending request can arrive two ways: an intent extra (a short
+        // ASCII prompt survives `am start`) or a preference the harness wrote
+        // (Arabic does not survive the adb shell, which split "اقرأ الملف" into
+        // a package name - measured 21:35). The preference is read first.
+        val pendingPref = prefs.getString(KEY_PENDING_PROMPT, "") ?: ""
+        val pendingIntent = intent?.getStringExtra("prompt") ?: ""
+        val pending = pendingPref.ifBlank { pendingIntent }
+        if (pending.isNotBlank()) {
+            prefs.edit().putString(KEY_PENDING_PROMPT, "").apply()
+            input.postDelayed({ input.setText(pending); send() }, 1200)
         }
     }
 
@@ -2123,6 +2131,7 @@ class MainActivity : Activity() {
         private const val KEY_SKIPPED_UPDATE = "update_skipped_tag"
         private const val KEY_APPROVAL = "approval_mode"
         private const val KEY_TOKEN = "access_token"
+        private const val KEY_PENDING_PROMPT = "pending_prompt"
         private const val KEY_NOTIF_ASKED = "notif_asked"
         private const val KEY_SEEN_EVENTS = "seen_events"
         private const val KEY_EVENTS_SEEDED = "events_seeded"
