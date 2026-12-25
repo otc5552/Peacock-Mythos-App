@@ -3536,8 +3536,11 @@ def _agent_preroute(text):
     # GitHub writes before anything else: "اعمل فرع على owner/repo" is not a
     # document request and not a repo read, and both of those would win below.
     repo_hit = re.search(r"([\w.-]+)/([\w.-]+)", t)
+    # "ريبو owner/repo" is how he says it; without these words the request fell
+    # through to the model, which searched the web for a private repo instead of
+    # reading it.
     if repo_hit and re.search(r"جيت\s*هب|github|pull\s*request|\bPR\b|فرع|"
-                              r"branch|commit|كوميت", t, re.I):
+                              r"branch|commit|كوميت|ريبو|مستودع|\brepo\b", t, re.I):
         owner, repo_name = repo_hit.group(1), repo_hit.group(2)
         if re.search(r"\bPR\b|pull\s*request|بول\s*ريكوست|طلب\s*دمج", t, re.I):
             head = re.search(r"(?:من|from)\s+([\w./-]+)", t)
@@ -3554,6 +3557,12 @@ def _agent_preroute(text):
                      "args": {"owner": owner, "repo": repo_name,
                               "branch": name.group(1) if name else "peacock-branch"}},
                     "إنشاء فرع على GitHub")
+        if re.search(r"ريبو|مستودع|\brepo\b", t, re.I) and not re.search(
+                r"فرع|branch|commit|\bPR\b|pull", t, re.I):
+            return ("integration_read",
+                    {"integration": "github", "action": "repo",
+                     "args": {"owner": owner, "repo": repo_name}},
+                    "قراءة مستودع GitHub")
         if re.search(r"commit|كوميت|كومت", t, re.I) and not re.search(
                 r"آخر|اخر|latest|اعرض|هات|اقرأ|اقرا|list|show", t, re.I):
             file_hit = re.search(r"([\w./-]+\.(?:txt|md|py|json))", t)
