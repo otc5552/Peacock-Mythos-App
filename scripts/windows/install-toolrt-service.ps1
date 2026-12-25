@@ -17,7 +17,7 @@ param(
     [string]$Mode = "install",
     [string]$Python = "python",
     [string]$Config = "",
-    [string]$ServiceName = "MythosPeacock45"
+    [string]$ServiceName = "PeacockMythos"
 )
 
 $ErrorActionPreference = "Stop"

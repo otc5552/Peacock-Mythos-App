@@ -18,7 +18,7 @@ from peacock_mythos.toolrt.config import (
 
 def test_defaults_are_the_design_and_carry_the_attribution():
     config = ToolRuntimeConfig()
-    assert config.model_name == "Mythos Peacock 4.5"
+    assert config.model_name == "Peacock Mythos"
     assert config.base_model == "Gemma 4 12B"
     assert config.license == "Apache-2.0"
     # llama.cpp degrades tool calling on heavy KV quantization, so the default is f16
@@ -38,7 +38,7 @@ def test_the_file_round_trips_exactly(tmp_path: Path):
     save_config(config, path)
     assert load_config(path) == config
     # and the file is plain JSON a person can edit by hand
-    assert json.loads(path.read_text(encoding="utf-8"))["model_name"] == "Mythos Peacock 4.5"
+    assert json.loads(path.read_text(encoding="utf-8"))["model_name"] == "Peacock Mythos"
 
 
 def test_the_server_command_is_built_from_the_file(tmp_path: Path):

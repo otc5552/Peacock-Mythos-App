@@ -8,6 +8,8 @@ All notable changes to nanoMuse. The format follows [Keep a Changelog](https://k
 
 ### Runtime
 
+- Added the runtime's own OpenAI-compatible endpoint: one model named Peacock Mythos on `/v1/models`, streaming chat completions in server-sent events with the runtime's status in the same stream, and the files a turn produced listed with their type and size and fetched only on request (Peacock Mythos).
+- Added the second model to the tool runtime and the router that picks between them: a general model that keeps the tool calls, and a coding model for code work, decided by an ordered, explainable rule (fenced code, a code file name, an error dump, a coding word in English or Arabic) that is written to the trace with the decision. One name is shown everywhere, `Peacock Mythos`; the base models and their Apache 2.0 notices live in the attribution the About screen reads. Added `models list`, `models pull` (resumable, with progress, verified before the rename) and `models check`, and a memory plan that keeps one model loaded on a 16 GB machine, swaps on demand under a lock, and loads nothing at boot (Peacock Mythos).
 - Added the tool runtime's tools and the permission model: web fetch with the SSRF guard, web search, a local project-file search that works offline, the app's own browser, GitHub, Gmail and Khamsat, each with a read, write or approval policy, and a knowledge page per tool that the runtime retrieves before the model chooses.
 - Added the local tool runtime (`peacock_mythos.toolrt`): the model is asked for one tool call at a time, the reply is pinned to a JSON schema, checked again here, and a bad call is retried with the real error. One `toolrt.json` holds every setting, a supervisor keeps the model server up, `scripts/windows/install-toolrt-service.ps1` installs it as a Windows service that starts before login, and `python -m peacock_mythos.toolrt check` proves the whole path on a new machine (Peacock Mythos).
 - Added a documents tool and skill: create, edit, read and export Word, PowerPoint, Excel and PDF files with Arabic right-to-left and English text, and compress or extract ZIP archives (Peacock Mythos).
@@ -19,7 +21,7 @@ All notable changes to nanoMuse. The format follows [Keep a Changelog](https://k
 ### Android
 
 - Added a same-WiFi path for a remote computer: when the relay cannot be reached, the phone finds the computer on the local network and sends the turn to it directly, with a token.
-- Added a status line for a remote computer's tool runtime: while a tool runs, the card's title says what the model is doing (choosing a tool, writing the arguments, rewriting them), and a turn with no tool shows one line that updates in place.
+- Added a status line for a remote computer's tool runtime: while a tool runs, the card's title says what the model is doing, and a turn with no tool shows one line that updates in place. The lines are Arabic and never name a model.
 ### iOS
 
 ### Project

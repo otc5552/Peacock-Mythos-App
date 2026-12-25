@@ -4,6 +4,11 @@
 run on their own laptop: it reads the config, proves it round-trips, asks the server how
 it feels, and (when the model is there) makes one constrained call so the whole path is
 exercised, not described.
+
+``models`` is the one command anyone needs for the two model files: ``list`` says what is
+on the disk and what is missing, ``pull`` downloads the missing one with a resume and a
+progress line, and ``check`` asks a loaded model how it feels. A person should never run
+a download by hand.
 """
 
 from __future__ import annotations
@@ -12,6 +17,8 @@ import argparse
 import asyncio
 import json
 import sys
+import time
+from collections.abc import Callable
 from datetime import date
 from pathlib import Path
 
@@ -23,8 +30,10 @@ from peacock_mythos.toolrt.config import (
     save_config,
 )
 from peacock_mythos.toolrt.loop import ToolRuntime
+from peacock_mythos.toolrt.models import ModelStore, PullError, human_bytes
 from peacock_mythos.toolrt.registry import ToolRegistry, ToolSpec
-from peacock_mythos.toolrt.supervisor import Supervisor, describe
+from peacock_mythos.toolrt.router import decide
+from peacock_mythos.toolrt.supervisor import describe
 
 
 def _parser() -> argparse.ArgumentParser:
@@ -45,6 +54,11 @@ def _parser() -> argparse.ArgumentParser:
     check.add_argument(
         "--offline", action="store_true", help="skip the parts that need the model server"
     )
+
+    models = sub.add_parser("models", help="the two model files: list, pull, check")
+    models.add_argument("action", choices=["list", "pull", "check"], help="what to do with them")
+    models.add_argument("key", nargs="?", help="general or code (default: both)")
+    models.add_argument("--verify", action="store_true", help="pull: hash the file after it lands")
     return parser
 
 
@@ -68,11 +82,18 @@ def main(argv: list[str] | None = None) -> int:
     if args.command == "serve":
         return _serve(config)
 
+    if args.command == "models":
+        return _models(config, args.action, args.key, verify=args.verify)
+
     return _check(config, path, offline=args.offline)
 
 
 def _serve(config: ToolRuntimeConfig) -> int:
-    """The service: the model server, its supervisor, and the same-WiFi endpoint."""
+    """The service: the two models under one host, and the same-WiFi endpoint.
+
+    Nothing is loaded at boot. The first turn loads the model it needs, so a laptop
+    that is on but not being asked anything is not holding eight gigabytes.
+    """
     import threading
 
     from peacock_mythos.toolrt import lan, service
@@ -94,11 +115,120 @@ def _serve(config: ToolRuntimeConfig) -> int:
                 "lan_token and runtime_token are empty, so the LAN endpoint stays off: "
                 "an open port on a shared WiFi is not a fallback"
             )
+    _start_http(config)
+    host = service.host_for(config)
     try:
-        Supervisor(config).run_forever(stop)
+        host.keep_alive(stop)
     finally:
         stop.set()
+        host.stop_all()
     return 0
+
+
+def _start_http(config: ToolRuntimeConfig) -> None:
+    """Serve the OpenAI-compatible endpoint on the runtime port, in this process.
+
+    This is the one address the phone is pointed at: it looks like a chat API, and the
+    router, the model swap and the tool loop all happen behind it.
+    """
+    import threading
+
+    import uvicorn
+
+    from peacock_mythos.toolrt.server import create_app
+
+    app = create_app(config)
+    server = uvicorn.Server(
+        uvicorn.Config(
+            app,
+            host=config.runtime_host,
+            port=config.runtime_port,
+            log_level="warning",
+            access_log=False,
+        )
+    )
+    thread = threading.Thread(target=server.run, name="toolrt-http", daemon=True)
+    thread.start()
+    print(f"the runtime is on http://{config.runtime_host}:{config.runtime_port}/v1")
+
+
+def _progress_printer(name: str) -> Callable[[int, int], None]:
+    """A download line about once a second, so a slow link still looks alive."""
+    at = [0.0]
+
+    def report(done: int, total: int) -> None:
+        now = time.monotonic()
+        if now - at[0] < 1.0 and done != total:
+            return
+        at[0] = now
+        if total:
+            share = 100.0 * done / total
+            print(
+                f"  {name}: {human_bytes(done)} of {human_bytes(total)} ({share:.1f}%)",
+                flush=True,
+            )
+        else:
+            print(f"  {name}: {human_bytes(done)}", flush=True)
+
+    return report
+
+
+def _models(
+    config: ToolRuntimeConfig, action: str, key: str | None, *, verify: bool = False
+) -> int:
+    """list, pull, or check the two model files. Never a hand-run download."""
+    store = ModelStore(config)
+    keys = [key] if key else list(store.specs())
+
+    if action == "list":
+        for status in store.statuses():
+            state = "ready" if status.present else "missing"
+            size = human_bytes(status.bytes_on_disk) if status.present else "-"
+            print(
+                f"{status.key:8} {state:8} {size:>10}  port {status.port}  "
+                f"{status.base_model} ({status.license})"
+            )
+            print(f"{'':8} {status.path}")
+            if not status.present:
+                print(f"{'':8} pull it with: models pull {status.key}")
+        return 0
+
+    if action == "pull":
+        for name in keys:
+            status = store.status(name)
+            if status.present and store.verify(name)[0]:
+                print(f"{name}: already there at {status.path}")
+                continue
+            print(f"{name}: pulling {status.source} ({human_bytes(status.expected_bytes)})")
+            try:
+                path = store.pull(name, progress=_progress_printer(name))
+            except (PullError, OSError) as e:
+                print(f"{name}: {e}", file=sys.stderr)
+                return 1
+            print(f"{name}: wrote {path}")
+            if verify:
+                ok, detail = store.verify(name)
+                print(f"{name}: {'verified' if ok else 'NOT verified'}: {detail}")
+                if not ok:
+                    return 1
+        return 0
+
+    # check: is the file right, and is that model answering on its port?
+    problems: list[str] = []
+    for name in keys:
+        status = store.status(name)
+        ok, detail = store.verify(name)
+        print(f"{name}: {detail}")
+        if not ok:
+            problems.append(f"{name}: {detail}")
+            continue
+        client = LlamaServerClient(config, model_key=name)
+        healthy = asyncio.run(client.health())
+        asyncio.run(client.aclose())
+        print(f"{name}: health {config.health_url_for(name)}: {'ok' if healthy else 'no answer'}")
+        if not healthy:
+            problems.append(f"{name}: not answering on port {status.port}")
+    return _report(problems)
 
 
 def _check(config: ToolRuntimeConfig, path: Path, *, offline: bool) -> int:
@@ -125,12 +255,21 @@ def _check(config: ToolRuntimeConfig, path: Path, *, offline: bool) -> int:
         problems.append("base_model and license must name the real model and its licence")
     else:
         print(f"attribution: {config.model_name} runs {config.base_model} ({config.license})")
+        for spec in config.model_specs().values():
+            print(f"  {spec.key}: {spec.base_model} ({spec.license}) on port {spec.port}")
+    print(
+        f"router: {decide(config, 'hello')} for a greeting, "
+        f"{decide(config, 'fix this traceback in main.py')} for a coding request"
+    )
 
     # 3. the command the supervisor would run
     argv = config.server_argv()
     print("server command: " + " ".join(argv))
     if not config.model_path:
-        problems.append("model_path is empty: the supervisor has nothing to start")
+        problems.append(
+            "model_path is empty: the host has nothing to start. Run "
+            "`models pull` to fetch both files, or set model_path in the config"
+        )
     elif not Path(config.model_path).expanduser().exists():
         print(f"note: {config.model_path} is not on this machine yet")
 

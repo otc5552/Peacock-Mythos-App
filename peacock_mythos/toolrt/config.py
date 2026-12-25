@@ -5,9 +5,12 @@ listens, what the runtime may do to a call, where the logs go, and how the proce
 comes back after a reboot. Nothing here depends on a previous run: delete the file
 and the defaults below rebuild it.
 
-The name in ``model_name`` is what the app shows. ``base_model`` and ``license`` are
-the attribution the licence asks for; the app's About screen reads them from here so
-the notice has exactly one home.
+The name in ``model_name`` is what the app shows: one name, "Peacock Mythos", for the
+whole runtime. Two models sit under it, each with its own job: a general one that is
+good at tool calls, and a coding one. Which one answers is the router's decision, and
+nobody is asked to choose. ``base_model``, ``license`` and the per-model
+``source_repo`` are the attribution the licences ask for; the About screen reads them
+from here so the notice has exactly one home.
 """
 
 from __future__ import annotations
@@ -25,15 +28,203 @@ ENV_CONFIG_PATH = "PEACOCK_MYTHOS_TOOLRT_CONFIG"
 PROGRAM_DATA_DIR = Path("C:/ProgramData/Mythos")
 
 Autostart = Literal["service", "task", "startup"]
+ModelKey = Literal["general", "code"]
+
+
+class ModelSpec(BaseModel):
+    """One model the runtime can load: what it is, where it lives, how it starts.
+
+    ``key`` is internal. Nothing here is ever shown as a model name: the app shows
+    :attr:`ToolRuntimeConfig.model_name`, one name for both, and the base model and
+    licence are attribution, read by the About screen and the notice file.
+    """
+
+    key: str
+    base_model: str
+    license: str = "Apache-2.0"
+    #: where a pull fetches it from: a Hugging Face repo and the file inside it
+    source_repo: str = ""
+    source_file: str = ""
+    model_path: str = ""
+    #: what the file should weigh; a pull checks it before the rename
+    size_bytes: int = 0
+    sha256: str = ""
+    port: int = 9931
+    ctx_size: int = 32768
+    kv_cache_type: str = "f16"
+    parallel: int = 1
+    extra_args: list[str] = Field(default_factory=list)
+    #: what it needs while loaded, for the memory plan and the docs
+    resident_bytes: int = 0
+    purpose: str = "general"
+
+
+class CodeModel(BaseModel):
+    """The coding model: same runtime, its own server, its own port.
+
+    Mellum2.1 is a mixture of experts, so the flag that makes it fit a small card is
+    ``--n-cpu-moe``: the expert weights stay in system memory and only the rest goes
+    to the GPU. ``-ncmoe`` takes a layer count; 99 is "all of them", which is what a
+    4 GB card needs. Lower it if the machine has a bigger card and the extra speed
+    matters.
+    """
+
+    base_model: str = "Mellum2.1 12B-A2.5B Thinking"
+    license: str = "Apache-2.0"
+    source_repo: str = "JetBrains/Mellum2.1-12B-A2.5B-Thinking-GGUF"
+    source_file: str = "Mellum2.1-12B-A2.5B-Thinking-Q4_K_M.gguf"
+    model_path: str = ""
+    size_bytes: int = 8_100_000_000
+    sha256: str = ""
+    port: int = 9932
+    ctx_size: int = 32768
+    kv_cache_type: str = "f16"
+    extra_args: list[str] = Field(default_factory=lambda: ["-ngl", "99", "-ncmoe", "99"])
+    #: 8.1 GB of weights plus about a gigabyte of KV cache at 32K
+    resident_bytes: int = 9_000_000_000
+    #: the sampling the model's card asks for, per model rather than global
+    temperature: float = 0.6
+    top_p: float = 0.95
+    top_k: int = 20
+    max_tokens: int = 2048
+
+
+class RouterConfig(BaseModel):
+    """How a request picks a model: deterministic, explainable, and overridable.
+
+    First match wins and the rule that matched is logged with the decision, so a
+    surprising answer can be traced to one line instead of a guess. ``force`` is the
+    override: "general" or "code", empty means decide normally.
+    """
+
+    enabled: bool = True
+    force: str = ""
+    #: a fenced block tagged with one of these is code
+    code_languages: list[str] = Field(
+        default_factory=lambda: [
+            "python",
+            "py",
+            "js",
+            "javascript",
+            "ts",
+            "typescript",
+            "kotlin",
+            "kt",
+            "java",
+            "go",
+            "rust",
+            "rs",
+            "c",
+            "cpp",
+            "c++",
+            "cs",
+            "csharp",
+            "rb",
+            "ruby",
+            "php",
+            "swift",
+            "sql",
+            "sh",
+            "bash",
+            "shell",
+            "yaml",
+            "yml",
+            "toml",
+            "dockerfile",
+            "gradle",
+            "html",
+            "css",
+            "json",
+            "xml",
+        ]
+    )
+    #: a file name ending like this is code
+    code_extensions: list[str] = Field(
+        default_factory=lambda: [
+            ".py",
+            ".js",
+            ".mjs",
+            ".ts",
+            ".tsx",
+            ".jsx",
+            ".kt",
+            ".kts",
+            ".java",
+            ".go",
+            ".rs",
+            ".c",
+            ".h",
+            ".cpp",
+            ".hpp",
+            ".cs",
+            ".rb",
+            ".php",
+            ".swift",
+            ".sql",
+            ".sh",
+            ".gradle",
+            ".toml",
+            ".yml",
+            ".yaml",
+        ]
+    )
+    #: words that ask for code work, in English and in Arabic
+    code_words: list[str] = Field(
+        default_factory=lambda: [
+            "code",
+            "function",
+            "class",
+            "refactor",
+            "debug",
+            "compile",
+            "stacktrace",
+            "unit test",
+            "endpoint",
+            "regex",
+            "api client",
+            "كود",
+            "برمج",
+            "برمجة",
+            "صلح",
+            "إصلاح",
+            "عدل",
+            "ريفاكتور",
+            "دالة",
+            "كلاس",
+            "كومبايل",
+            "ديبج",
+            "اختبار",
+        ]
+    )
+    #: a dump of a compiler or a runtime error is code, whatever else the request says
+    error_markers: list[str] = Field(
+        default_factory=lambda: [
+            "traceback (most recent call last)",
+            "syntaxerror",
+            "typeerror",
+            "modulenotfounderror",
+            "error ts",
+            "at java.",
+            "exception in thread",
+            "gradle",
+            "kotlinc",
+            "npm err",
+            "segmentation fault",
+            "panic:",
+        ]
+    )
 
 
 class ToolRuntimeConfig(BaseModel):
     """Every knob the runtime has. Defaults are the ones the design settled on."""
 
-    # what the app calls the model, and the attribution under it
-    model_name: str = "Mythos Peacock 4.5"
+    # what the app calls the model, and the attribution under it. One name for the
+    # whole runtime: a person never sees two models or picks one.
+    model_name: str = "Peacock Mythos"
     base_model: str = "Gemma 4 12B"
     license: str = "Apache-2.0"
+    #: where pulled model files live; empty means the default for this OS
+    models_dir: str = ""
 
     # the local server (llama-server), never the public internet
     base_url: str = "http://127.0.0.1:9931"
@@ -84,6 +275,8 @@ class ToolRuntimeConfig(BaseModel):
 
     # where the trace goes; one JSONL file per day
     log_dir: str = "logs/toolrt"
+    #: files a turn produced, for the phone to list and fetch; empty means beside the logs
+    files_dir: str = ""
     log_prompts: bool = False
 
     # the knowledge pack: one page per tool, retrieved before the model chooses
@@ -105,9 +298,19 @@ class ToolRuntimeConfig(BaseModel):
     khamsat_base_url: str = "https://khamsat.com"
     khamsat_user_agent: str = "PeacockMythos/1.0 (+https://github.com/nano-muse/nanoMuse)"
 
+    # the two models under the one name, and the memory plan that keeps them apart
+    code: CodeModel = Field(default_factory=CodeModel)
+    router: RouterConfig = Field(default_factory=RouterConfig)
+    #: one at a time: 16 GB cannot hold both at a working context, and swapping on
+    #: demand is slower but never thrashes. Set false on a machine with the memory.
+    one_model_at_a_time: bool = True
+    ram_budget_gb: float = 16.0
+    #: how long a model may take to answer its health endpoint before a swap gives up
+    load_timeout: float = 180.0
+
     # how it comes back after a reboot
     autostart: Autostart = "service"
-    service_name: str = "MythosPeacock45"
+    service_name: str = "PeacockMythos"
     health_path: str = "/health"
     health_interval: float = 10.0
     health_timeout: float = 5.0
@@ -170,6 +373,121 @@ class ToolRuntimeConfig(BaseModel):
     def chat_url(self) -> str:
         return self.base_url.rstrip("/") + "/v1/chat/completions"
 
+    # ---------------------------------------------------------------- the two models
+
+    def models_dir_path(self) -> Path:
+        """Where pulled files land: the setting, or the per-OS default."""
+        if self.models_dir:
+            return Path(self.models_dir).expanduser()
+        if os.name == "nt":
+            return PROGRAM_DATA_DIR / "models"
+        return Path.home() / ".peacock-mythos" / "models"
+
+    def general_path(self) -> Path:
+        if self.model_path:
+            return Path(self.model_path).expanduser()
+        return self.models_dir_path() / "gemma-4-12B-it-Q4_K_M.gguf"
+
+    def code_path(self) -> Path:
+        if self.code.model_path:
+            return Path(self.code.model_path).expanduser()
+        return self.models_dir_path() / self.code.source_file
+
+    def model_specs(self) -> dict[str, ModelSpec]:
+        """Both models as one shape, so list, pull and check never special-case."""
+        general = ModelSpec(
+            key="general",
+            base_model=self.base_model,
+            license=self.license,
+            source_repo="ggml-org/gemma-4-12B-it-GGUF",
+            source_file="gemma-4-12B-it-Q4_K_M.gguf",
+            model_path=str(self.general_path()),
+            size_bytes=0,
+            port=self.port,
+            ctx_size=self.ctx_size,
+            kv_cache_type=self.kv_cache_type,
+            parallel=self.parallel,
+            extra_args=list(self.extra_server_args),
+            resident_bytes=9_500_000_000,
+            purpose="general",
+        )
+        code = ModelSpec(
+            key="code",
+            base_model=self.code.base_model,
+            license=self.code.license,
+            source_repo=self.code.source_repo,
+            source_file=self.code.source_file,
+            model_path=str(self.code_path()),
+            size_bytes=self.code.size_bytes,
+            sha256=self.code.sha256,
+            port=self.code.port,
+            ctx_size=self.code.ctx_size,
+            kv_cache_type=self.code.kv_cache_type,
+            extra_args=list(self.code.extra_args),
+            resident_bytes=self.code.resident_bytes,
+            purpose="code",
+        )
+        return {"general": general, "code": code}
+
+    def spec(self, key: str) -> ModelSpec:
+        specs = self.model_specs()
+        if key not in specs:
+            raise ValueError(f"unknown model {key!r}; the runtime has {sorted(specs)}")
+        return specs[key]
+
+    def base_url_for(self, key: str) -> str:
+        if key == "general":
+            return self.base_url
+        return f"http://{self.host}:{self.code.port}"
+
+    def health_url_for(self, key: str) -> str:
+        return self.base_url_for(key).rstrip("/") + self.health_path
+
+    def chat_url_for(self, key: str) -> str:
+        return self.base_url_for(key).rstrip("/") + "/v1/chat/completions"
+
+    def server_argv_for(self, key: str, executable: str = "llama-server") -> list[str]:
+        """The command for one model. The general one keeps ``server_argv`` verbatim."""
+        if key == "general":
+            return self.server_argv(executable)
+        spec = self.spec("code")
+        argv = [
+            executable,
+            "--model",
+            spec.model_path,
+            "--host",
+            self.host,
+            "--port",
+            str(spec.port),
+            "--ctx-size",
+            str(spec.ctx_size),
+            "--cache-type-k",
+            spec.kv_cache_type,
+            "--cache-type-v",
+            spec.kv_cache_type,
+            "--parallel",
+            str(spec.parallel),
+            "--jinja",
+        ]
+        if self.api_key:
+            argv += ["--api-key", self.api_key]
+        argv += list(spec.extra_args)
+        return argv
+
+    def sampling_for(self, key: str) -> dict[str, float]:
+        """The sampling the model's own card asks for."""
+        if key == "code":
+            return {
+                "temperature": self.code.temperature,
+                "top_p": self.code.top_p,
+                "top_k": float(self.code.top_k),
+            }
+        return {
+            "temperature": self.temperature,
+            "top_p": self.top_p,
+            "top_k": float(self.top_k),
+        }
+
 
 def default_path() -> Path:
     """Where the file lives: the env override, else ProgramData on Windows, else config/."""
@@ -211,6 +529,10 @@ __all__ = [
     "CONFIG_NAME",
     "ENV_CONFIG_PATH",
     "PROGRAM_DATA_DIR",
+    "CodeModel",
+    "ModelKey",
+    "ModelSpec",
+    "RouterConfig",
     "ToolRuntimeConfig",
     "default_path",
     "load_config",
