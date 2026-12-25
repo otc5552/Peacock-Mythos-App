@@ -3471,6 +3471,21 @@ def _agent_preroute(text):
     t = (text or "").strip()
     if not t:
         return None
+    # An explicit path is a file, not a document. Without this, "اكتب ملف في
+    # المسار C:\...\a.txt ومحتواه X" became a create_document call whose
+    # content was the path itself - the file the caller asked for never existed.
+    path_hit = (re.search(r"([A-Za-z]:\\[^\s،,]+)", t)
+                or re.search(r"((?:/[\w.-]+){2,})", t))
+    if path_hit:
+        target = path_hit.group(1).rstrip("،,.")
+        if re.search(r"اكتب|اعمل|أنشئ|انشئ|حط|write|create|save", t, re.I):
+            body = re.search(r"(?:محتواه|محتوى|مكتوب\s+فيه|فيه|content)"
+                             r"\s*(?:بالظبط|بالضبط)?\s*[:：]?\s*([^،\n]+)", t, re.I)
+            value = body.group(1).strip() if body else ""
+            return ("write_file", {"path": target, "content": value},
+                    "كتابة ملف في المسار المطلوب")
+        if re.search(r"اقرأ|اقرا|اعرض|read|show|هات", t, re.I):
+            return ("read_file", {"path": target}, "قراءة الملف المطلوب")
     # A reminder is a scheduled notify, not a document. "اعمل تذكير" matches the
     # document rule below, and creating a file instead of a task is the exact
     # bug the parity check for capability 6 would find on his machine.

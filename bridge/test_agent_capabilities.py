@@ -73,9 +73,38 @@ def check_an_unknown_program_is_not_auto_opened():
         assert not (tool == "laptop_shell" and args.get("command", "").startswith("Start-Process")), got
 
 
+def check_an_explicit_path_is_a_file_not_a_document():
+    r"""The parity check writes to C:\Users\Public\parity\<name>.txt and then
+    looks for that exact file. Routing it to create_document made a document
+    whose content was the path, and the file never existed."""
+    got = route(r"اكتب ملف في المسار C:\Users\Public\parity\a.txt ومحتواه PARITY-FILE-OK-1، وبعد كده اقراه وقولّي محتواه.")
+    assert got, "an explicit path did not route"
+    tool, args, _why = got
+    assert tool == "write_file", tool
+    assert args["path"] == r"C:\Users\Public\parity\a.txt", args
+    assert args["content"] == "PARITY-FILE-OK-1", args
+
+
+def check_reading_an_explicit_path_is_read_file():
+    got = route(r"اقرأ الملف C:\Users\Public\parity\a.txt وقولّي محتواه")
+    assert got, "reading an explicit path did not route"
+    tool, args, _why = got
+    assert tool == "read_file" and args["path"].endswith("a.txt"), got
+
+
+def check_a_named_document_is_still_a_document():
+    got = route("اكتب ملف اسمه تقرير.docx فيه ملخص")
+    assert got, "a named document did not route"
+    tool, args, _why = got
+    assert tool == "create_document", tool
+
+
 CHECKS = [check_open_a_program, check_open_a_url, check_shell_output,
           check_read_a_page, check_a_reminder_is_scheduled_not_claimed,
-          check_write_and_read_a_file, check_an_unknown_program_is_not_auto_opened]
+          check_write_and_read_a_file, check_an_unknown_program_is_not_auto_opened,
+          check_an_explicit_path_is_a_file_not_a_document,
+          check_reading_an_explicit_path_is_read_file,
+          check_a_named_document_is_still_a_document]
 
 
 def main():
