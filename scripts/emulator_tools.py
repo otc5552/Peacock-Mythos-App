@@ -201,6 +201,7 @@ def main(argv=None):
     parser.add_argument("--adb", default="")
     parser.add_argument("--token-file", default="")
     parser.add_argument("--apk", default="app-debug.apk")
+    parser.add_argument("--server", default="")
     args = parser.parse_args(argv)
 
     if args.adb:
@@ -223,7 +224,7 @@ def main(argv=None):
             token = Path(args.token_file).read_text(encoding="utf-8").strip()
         except OSError as exc:
             print("token file:", exc)
-    server = os.environ.get("PEACOCK_SERVER", "").strip().rstrip("/")
+    server = (args.server or os.environ.get("PEACOCK_SERVER", "")).strip().rstrip("/")
     if not server:
         # Same query the app makes: the tunnel address is published only when
         # it starts or changes, so a relative window comes back empty.
