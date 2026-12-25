@@ -3471,6 +3471,37 @@ def _agent_preroute(text):
     t = (text or "").strip()
     if not t:
         return None
+    # A reminder is a scheduled notify, not a document. "اعمل تذكير" matches the
+    # document rule below, and creating a file instead of a task is the exact
+    # bug the parity check for capability 6 would find on his machine.
+    if re.search(r"تذكير|فكّرني|فكرني|remind", t, re.I):
+        delay = 120
+        span = re.search(r"(?:بعد|in)\s+(\d+)\s*"
+                         r"(ثانية|ثواني|دقيقة|دقايق|دقائق|ساعة|ساعات|"
+                         r"seconds?|minutes?|hours?)", t, re.I)
+        if span:
+            count = int(span.group(1))
+            unit = span.group(2).lower()
+            if unit.startswith(("ثانية", "ثواني", "second")):
+                delay = count
+            elif unit.startswith(("ساعة", "ساعات", "hour")):
+                delay = count * 3600
+            else:
+                delay = count * 60
+        return ("scheduler_create",
+                {"tool": "notify",
+                 "args": {"kind": "reminder", "title": t[:120],
+                          "detail": "تذكير من بيكوك"},
+                 "delay_seconds": delay, "name": t[:60]},
+                "جدولة تذكير")
+    # An explicit shell command, so "نفّذ الأمر echo X" is not left to the model.
+    shell = re.search(r"(?:نفّذ|نفذ|شغّل|شغل|run|execute)\s+"
+                      r"(?:الأمر|الامر|command)?\s*[:：]?\s*(.+)$", t, re.I)
+    if shell and re.search(r"\b(echo|dir|type|get-|whoami|hostname|ipconfig|"
+                           r"ver|pwd|python|git|ping|curl)\b",
+                           shell.group(1), re.I):
+        return ("laptop_shell", {"command": shell.group(1).strip()},
+                "تنفيذ أمر شل")
     # GitHub writes before anything else: "اعمل فرع على owner/repo" is not a
     # document request and not a repo read, and both of those would win below.
     repo_hit = re.search(r"([\w.-]+)/([\w.-]+)", t)
@@ -3662,6 +3693,18 @@ def _agent_preroute(text):
     if m and re.search(r"افتح|متصفح|open", t, re.I):
         return ("browser_open", {"url": m.group(0)},
                 "فتح الرابط في متصفح اللاب")
+    if m and re.search(r"اقرأ|اقرا|هات|قول|عنوان|محتوى|read|fetch|content|title",
+                       t, re.I):
+        return ("fetch_url", {"url": m.group(0)},
+                "قراءة محتوى الصفحة")
+    # A program, not a page: only the short allowlist below can be started this
+    # way, and anything else falls through to the normal shell rules.
+    prog = re.search(r"(?:افتح|شغّل|شغل|open|start)\s+(?:برنامج\s+|app\s+|"
+                     r"program\s+)?(notepad|calc|mspaint|explorer|winword|"
+                     r"excel|powerpnt|taskmgr|control)\b", t, re.I)
+    if prog:
+        return ("laptop_shell", {"command": "Start-Process " + prog.group(1).lower()},
+                "فتح برنامج على اللاب")
     if re.search(r"احذف|امسح|delete|remove", t, re.I):
         name_m2 = re.search(r"([\w.\-]+\.\w+)", t)
         return ("laptop_shell",
@@ -3910,8 +3953,17 @@ _TOOL_LEVELS = {
     "memory_delete": "D", "integration_delete": "D",
 }
 
+_OPEN_PROGRAM_RE = re.compile(
+    r"^\s*start-process\s+(notepad|calc|mspaint|explorer|winword|excel|"
+    r"powerpnt|taskmgr|control)\s*$", re.I)
+
+
 def _shell_level(command):
     cmd = str(command or "")
+    # Opening one of these is the "open a program" capability: benign, named,
+    # and reversible by closing the window. Anything else stays a C.
+    if _OPEN_PROGRAM_RE.match(cmd):
+        return "B"
     if _SENSITIVE_PATH_RE.search(cmd):
         return "D"
     if _SHELL_D_RE.search(cmd):
