@@ -6433,7 +6433,10 @@ class ChatViewModel(
             try {
                 when (val sent = client.chat(text, nmLaptopThreadId)) {
                     is com.openminis.app.laptop.LaptopResult.Failed -> {
-                        // The message stays in the chat; the turn is marked as not run.
+                        // The message stays in the chat, and it goes back in the box: a
+                        // laptop that is asleep or off the network must never cost him
+                        // what he typed. The line above it says why, in Arabic.
+                        _inputText.value = text
                         appendSystemInfo(sent.message, "error")
                         _canResume.value = true
                         return@launch
@@ -6447,6 +6450,7 @@ class ChatViewModel(
             } catch (cancelled: kotlinx.coroutines.CancellationException) {
                 throw cancelled
             } catch (error: Exception) {
+                _inputText.value = text
                 appendSystemInfo(
                     "مقدرتش أكمل الدور على اللاب: ${error.message ?: error.javaClass.simpleName}",
                     "error",

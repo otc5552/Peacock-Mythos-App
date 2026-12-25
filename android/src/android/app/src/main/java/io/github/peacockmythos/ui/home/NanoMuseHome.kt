@@ -192,11 +192,10 @@ fun NanoMuseHome(
         }
     }
 
-    // First run. Until the app has a model to talk to, the home is Muse's welcome screen with
-    // the three steps (provider → its models → the first conversation), not a chat that cannot
-    // answer. Gated on the provider config and the session list having loaded, so a returning
-    // user never sees the setup flash past before their providers are read.
-    val providerConfig by providerRepository.config.collectAsState()
+    // First run. Until the first conversation exists, the home is Muse's welcome screen with
+    // its two pages (what it is → the Hands permissions), not a chat with nothing in it. Gated
+    // on the config and the session list having loaded, so a returning user never sees the
+    // setup flash past before their conversations are read.
     val configLoaded by providerRepository.configLoaded.collectAsState()
     val sessions by chatRepository.observeSessions().collectAsState(initial = null)
     // contract C12: the account left and took the open chat with it (or the chat was deleted
@@ -214,15 +213,9 @@ fun NanoMuseHome(
         }
     }
     var setupDone by remember { mutableStateOf(FirstRunSetup.isDone(context)) }
-    // A provider of the person's own that could answer: enabled and holding a credential. The
-    // Cloud instance is the account, counted through `signedIn` below.
-    val cloudId = io.github.peacockmythos.cloud.NanoMuseCloud.instance(context)?.id
-    val hasProviders = remember(providerConfig) {
-        providerConfig.instances.any { it.id != cloudId && it.isEnabled && providerRepository.hasAnyCredential(it) }
-    }
-    val hasGroups = providerConfig.modelGroups.isNotEmpty()
-    // The flow flips when the sign-in lands (or the key is revoked); signed out with a key of
-    // one's own the chat stays, the sign-in is an invitation under Settings.
+    // The flow flips when the sign-in lands. The setup is for a phone with no conversation yet,
+    // never for a signed-out one: nothing here needs an account, and the model answers from the
+    // computer.
     val signedIn by io.github.peacockmythos.cloud.NanoMuseCloud.signedIn(context).collectAsState()
     val currentCloudAccount = io.github.peacockmythos.cloud.NanoMuseCloud.account(context)?.accountId
     var routeAccount by remember { mutableStateOf(currentCloudAccount) }
@@ -235,7 +228,7 @@ fun NanoMuseHome(
     }
     val phase = when {
         !configLoaded || sessions == null || signedIn == null -> HomePhase.LOADING
-        FirstRunSetup.needed(signedIn == true, hasProviders, sessions!!.isNotEmpty(), setupDone) -> HomePhase.SETUP
+        FirstRunSetup.needed(sessions!!.isNotEmpty(), setupDone) -> HomePhase.SETUP
         else -> HomePhase.HOME
     }
     // Once the chat has been shown the setup is over for good: an empty main chat is a draft
@@ -595,11 +588,9 @@ fun NanoMuseHome(
             HomePhase.SETUP -> FirstRunSetupScreen(
                 agentName = agentName,
                 signedIn = signedIn == true,
-                hasGroups = hasGroups,
-                hasProviders = hasProviders,
                 onSignIn = { navController.safeNavigate(io.github.peacockmythos.ui.cloud.ROUTE_CLOUD_SIGN_IN) },
-                onAddProvider = { navController.safeNavigate(Routes.ADD_PROVIDER) },
-                onSelectModels = { navController.safeNavigate(Routes.ONBOARDING_MODELS) },
+                // Pairing the laptop is the only setup there is; there is no provider to add
+                // and no model to pick.
                 onStart = { FirstRunSetup.markDone(context); setupDone = true },
                 onSettings = { navController.safeNavigate(Routes.SETTINGS) },
             )

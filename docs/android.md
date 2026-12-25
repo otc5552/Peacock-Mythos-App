@@ -93,8 +93,8 @@ update*) and offers the download.
    under it. The Cloud provider's own page (Settings → *Manage Providers*) follows the same
    rule; a provider of your own switched off there while the chat ran on it hands the chat
    to the next source, and when none is left a send says *No model can answer right now.
-   Choose one under Settings › Models.* A phone with a key of
-   its own works signed out: the welcome page offers *Use your own API key instead*. Running
+   Choose one under Settings › Models.* A phone with no account works
+   too: the welcome page asks for nothing but *Continue*, and the model answers from the computer. Running
    everything yourself with no account at all is the runtime's `cloud.required = false`.
 4. Optional: the two permissions that let the agent use your phone's apps (skippable and
    revocable). *Settings → Hands* keeps its row for the screen model, which opens the same
