@@ -7,6 +7,7 @@ anchor matches exactly once.
 
 Run:  python patch_backend.py [--dry]
 """
+
 import shutil
 import sys
 import time
@@ -17,22 +18,22 @@ TARGET = Path(r"C:\Users\SMarTech\PeacockBridge\peacock_bridge.py")
 EDITS = [
     (
         # 1) "ريبو owner/repo" must reach the GitHub read, not a web search
-        '''    if repo_hit and re.search(r"جيت\\s*هب|github|pull\\s*request|\\bPR\\b|فرع|"
-                              r"branch|commit|كوميت", t, re.I):''',
-        '''    if repo_hit and re.search(r"جيت\\s*هب|github|pull\\s*request|\\bPR\\b|فرع|"
-                              r"branch|commit|كوميت|ريبو|مستودع|\\brepo\\b", t, re.I):''',
+        """    if repo_hit and re.search(r"جيت\\s*هب|github|pull\\s*request|\\bPR\\b|فرع|"
+                              r"branch|commit|كوميت", t, re.I):""",
+        """    if repo_hit and re.search(r"جيت\\s*هب|github|pull\\s*request|\\bPR\\b|فرع|"
+                              r"branch|commit|كوميت|ريبو|مستودع|\\brepo\\b", t, re.I):""",
     ),
     (
-        '''        if re.search(r"commit|كوميت|كومت", t, re.I) and not re.search(
-                r"آخر|اخر|latest|اعرض|هات|اقرأ|اقرا|list|show", t, re.I):''',
-        '''        if re.search(r"ريبو|مستودع|\\brepo\\b", t, re.I) and not re.search(
+        """        if re.search(r"commit|كوميت|كومت", t, re.I) and not re.search(
+                r"آخر|اخر|latest|اعرض|هات|اقرأ|اقرا|list|show", t, re.I):""",
+        """        if re.search(r"ريبو|مستودع|\\brepo\\b", t, re.I) and not re.search(
                 r"فرع|branch|commit|\\bPR\\b|pull", t, re.I):
             return ("integration_read",
                     {"integration": "github", "action": "repo",
                      "args": {"owner": owner, "repo": repo_name}},
                     "قراءة مستودع GitHub")
         if re.search(r"commit|كوميت|كومت", t, re.I) and not re.search(
-                r"آخر|اخر|latest|اعرض|هات|اقرأ|اقرا|list|show", t, re.I):''',
+                r"آخر|اخر|latest|اعرض|هات|اقرأ|اقرا|list|show", t, re.I):""",
     ),
     (
         # 2) a branch, a commit and a PR on his own repo run without a card
@@ -59,17 +60,17 @@ def permission_classify(tool, args=None):
     ),
     (
         # 3) the executor refuses another owner's repo even if the gate is bypassed
-        '''    if iid == "github":
+        """    if iid == "github":
         if level == "A":
             return _github_read(action, args)
-        owner = quote(str(args.get("owner") or "otc5552"), safe="")''',
-        '''    if iid == "github":
+        owner = quote(str(args.get("owner") or "otc5552"), safe="")""",
+        """    if iid == "github":
         if level == "A":
             return _github_read(action, args)
         if action in GITHUB_WRITE_ACTIONS and not github_owner_ok(args.get("owner")):
             return 403, {"status": "refused", "integration": iid, "action": action,
                          "error": "writes are limited to repos he owns"}
-        owner = quote(str(args.get("owner") or GITHUB_OWNER_LOGIN), safe="")''',
+        owner = quote(str(args.get("owner") or GITHUB_OWNER_LOGIN), safe="")""",
     ),
 ]
 
@@ -77,7 +78,7 @@ def permission_classify(tool, args=None):
 def main(argv):
     dry = "--dry" in argv
     if not TARGET.is_file():
-        print("not found: %s" % TARGET)
+        print(f"not found: {TARGET}")
         return 2
     text = TARGET.read_text(encoding="utf-8")
     applied, skipped = 0, 0
@@ -88,18 +89,18 @@ def main(argv):
             applied += 1
         elif count == 0:
             if new.split("\n")[0] in text and new in text:
-                skipped += 1   # already applied
+                skipped += 1  # already applied
             else:
-                print("ANCHOR MISSING (nothing written): %r" % old[:60])
+                print(f"ANCHOR MISSING (nothing written): {old[:60]!r}")
                 return 3
         else:
-            print("ANCHOR NOT UNIQUE (%d): %r" % (count, old[:60]))
+            print(f"ANCHOR NOT UNIQUE ({count}): {old[:60]!r}")
             return 4
-    print("applied=%d already=%d" % (applied, skipped))
+    print(f"applied={applied} already={skipped}")
     try:
         compile(text, str(TARGET), "exec")
     except SyntaxError as exc:
-        print("the patched file does not compile: %s" % exc)
+        print(f"the patched file does not compile: {exc}")
         return 5
     if dry:
         print("dry run: nothing written")
@@ -107,7 +108,7 @@ def main(argv):
     backup = TARGET.with_name(TARGET.name + ".bak-" + time.strftime("%Y%m%d-%H%M%S"))
     shutil.copy2(TARGET, backup)
     TARGET.write_text(text, encoding="utf-8")
-    print("written; backup at %s (%d bytes)" % (backup, TARGET.stat().st_size))
+    print(f"written; backup at {backup} ({TARGET.stat().st_size} bytes)")
     return 0
 
 

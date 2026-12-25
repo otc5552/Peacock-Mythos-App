@@ -17,7 +17,11 @@ import java.net.URL
 object LaptopEndpoint {
 
     private const val TOPIC =
-        "https://ntfy.sh/peacock-tunnel-9f3c1a7b2e5d4c60/raw?poll=1&since=1h"
+        "https://ntfy.sh/peacock-tunnel-9f3c1a7b2e5d4c60/raw?poll=1&since=all"
+    // since=all, not a relative window: the address is published only when the
+    // tunnel starts or changes, so a quiet two-hour-old message is normal and
+    // a 1h window would come back empty and push the app back to the LAN
+    // address. The topic keeps about twelve hours of messages.
     private const val TTL_MS = 5 * 60 * 1000L
 
     @Volatile private var published: String? = null
