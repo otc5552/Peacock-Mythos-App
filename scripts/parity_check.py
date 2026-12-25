@@ -14,6 +14,7 @@ connection he has not made yet).
 """
 import json
 import os
+import re
 import socket
 import subprocess
 import sys
@@ -126,31 +127,66 @@ def cap_open():
 
 
 def cap_github():
+    """Read a repo, then branch, commit and pull request, each verified on GitHub.
+
+    The three writes are asked as three separate sentences on purpose: each one
+    maps to one tool, so a failure says which step broke instead of "GitHub did
+    not work". A step that comes back asking for approval is reported as such,
+    not counted as a pass.
+    """
     status, repo = http("GET", "/repos/" + GH_REPO, timeout=30, base="https://api.github.com")
     if status != 200 or not isinstance(repo, dict):
         return row("4. GitHub: قراءة وفرع و PR", "FAIL",
                    "قراءة الريبو رجعت HTTP %s" % status,
                    "مش قادر أقرا الريبو من الشبكة (خاص؟)")
+
     stamp = int(time.time())
     branch = "parity-%d" % stamp
-    status, reply, ms = ask(
-        "على ريبو %s: اعمل فرع اسمه %s، وحط فيه ملف parity.txt مكتوب فيه %s، "
-        "واعمل commit، وافتح pull request للفرع ده على main. قولّي رقم الـ PR ولينك."
-        % (GH_REPO, branch, branch), timeout=300)
-    found = ""
-    st2, pulls = http("GET", "/repos/%s/pulls?state=all&per_page=30" % GH_REPO,
-                      timeout=30, base="https://api.github.com")
+    steps = []
+
+    st, reply, ms = ask("اعرض لي ريبو %s" % GH_REPO, timeout=180)
+    steps.append(("قراءة", st, reply, ms))
+
+    st, reply, ms = ask("اعمل فرع اسمه %s على %s" % (branch, GH_REPO), timeout=240)
+    steps.append(("فرع", st, reply, ms))
+
+    st, reply, ms = ask("اعمل commit في %s فيه ملف parity.txt مكتوب فيه %s على الفرع %s"
+                        % (GH_REPO, branch, branch), timeout=240)
+    steps.append(("commit", st, reply, ms))
+
+    st, reply, ms = ask("افتح PR من %s على %s" % (branch, GH_REPO), timeout=240)
+    steps.append(("PR", st, reply, ms))
+
+    blocked = [name for name, _s, text, _m in steps
+               if re.search(r"موافق|موافقة|approval|approve|تأكيد", text or "", re.I)]
+    if blocked:
+        return row("4. GitHub: قراءة وفرع و PR", "BLOCKED",
+                   "خطوات محتاجة موافقة: %s" % ", ".join(blocked),
+                   "الوكيل طلب موافقة على الكتابة؛ لازم الموافقة تتنفذ قبل الفحص")
+
+    st_branch, _ = http("GET", "/repos/%s/branches/%s" % (GH_REPO, branch),
+                        timeout=30, base="https://api.github.com")
+    pr_url = ""
+    st_pulls, pulls = http("GET", "/repos/%s/pulls?state=all&per_page=30" % GH_REPO,
+                           timeout=30, base="https://api.github.com")
     if isinstance(pulls, list):
         for pr in pulls:
             if (pr.get("head") or {}).get("ref") == branch:
-                found = pr.get("html_url") or ""
+                pr_url = pr.get("html_url") or ""
                 break
-    if found:
+
+    total_ms = sum(m for _n, _s, _t, m in steps)
+    if st_branch == 200 and pr_url:
         return row("4. GitHub: قراءة وفرع و PR", "PASS",
-                   "PR موجود: %s (فرع %s)، الرد %d مللي" % (found, branch, ms))
+                   "الفرع %s موجود و PR: %s (أربع خطوات في %d مللي)"
+                   % (branch, pr_url, total_ms))
+    if st_branch == 200:
+        return row("4. GitHub: قراءة وفرع و PR", "FAIL",
+                   "الفرع %s اتعمل بس مفيش PR، %d مللي" % (branch, total_ms),
+                   "خطوة PR: " + first_line(steps[-1][2]))
     return row("4. GitHub: قراءة وفرع و PR", "FAIL",
-               "القراءة ok، بس مفيش PR للفرع %s، الرد %d مللي" % (branch, ms),
-               first_line(reply) or "مفيش رد")
+               "مفيش فرع %s على GitHub، %d مللي" % (branch, total_ms),
+               " | ".join("%s: %s" % (n, first_line(t, 60)) for n, _s, t, _m in steps[1:3]))
 
 
 def cap_web():
