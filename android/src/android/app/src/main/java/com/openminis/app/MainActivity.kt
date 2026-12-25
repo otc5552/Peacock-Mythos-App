@@ -3,6 +3,11 @@ package com.openminis.app
 import android.Manifest
 import android.app.Activity
 import android.app.AlertDialog
+import android.app.Notification
+import android.app.NotificationChannel
+import android.app.NotificationManager
+import android.app.PendingIntent
+import android.content.Context
 import android.content.Intent
 import android.content.SharedPreferences
 import android.content.pm.PackageManager
@@ -31,16 +36,14 @@ import java.net.URL
 import java.util.concurrent.Executors
 
 /**
- * Peacock Mythos 4.5 — frontend only, agent on the laptop.
+ * Peacock Mythos 4.5 — light Arabic RTL frontend.
  *
- * Black/gold Arabic RTL window in the layout the user asked for:
- * circular peacock avatar header, mustard user bubbles, dark grey
- * replies, rounded composer, bottom navigation and a side drawer.
- * Every message goes to Peacock Bridge /agent/chat on the laptop,
- * where the model decides tools and executes them there (shell,
- * files, web, ecosystem). Sensitive actions return an approval card
- * here and only run after the user taps approve. The only setting
- * on the phone is the server address.
+ * Black/gold window: circular peacock avatar header, mustard user
+ * bubbles, dark grey replies, rounded composer and a side drawer.
+ * Messages go to the agent API; sensitive actions return an approval
+ * card here and only run after the user approves. Level D actions
+ * (irreversible) need a separate explicit two-step confirmation.
+ * No internal addresses, hosts or secrets are ever shown in the UI.
  */
 class MainActivity : Activity() {
 
@@ -50,12 +53,15 @@ class MainActivity : Activity() {
     private lateinit var messagesBox: LinearLayout
     private lateinit var input: EditText
     private lateinit var sendButton: Button
-    private lateinit var drawer: LinearLayout
+    private lateinit var drawer: View
     private lateinit var scrim: View
     private val io = Executors.newSingleThreadExecutor()
+    private val mainHandler = android.os.Handler(android.os.Looper.getMainLooper())
     private val history = mutableListOf<Pair<String, String>>()
     @Volatile private var busy = false
     private var ecoMode = false
+    @Volatile private var eventsRunning = false
+    private var eventsThread: Thread? = null
 
     private val server: String
         get() = normalizeServer(prefs.getString(KEY_SERVER, DEFAULT_SERVER) ?: DEFAULT_SERVER)
@@ -70,11 +76,14 @@ class MainActivity : Activity() {
         loadHistory()
         if (history.isEmpty()) {
             addBubble("assistant",
-                "أهلًا  🦚 أنا Peacock Mythos 4.5، شغال من اللاب وبنفّذ أوامر فعلًا: ملفات وأوامر وبحث ومنظومة. اكتب طلبك، والأمر الحساس هيظهرلك بطاقة موافقة قبل ما يتنفذ.")
+                "أهلًا  🦚 أنا Peacock Mythos 4.5، بنفّذ أوامر فعلًا: ملفات وأوامر وبحث ومنظومة. اكتب طلبك، والأمر الحساس هيظهرلك بطاقة موافقة قبل ما يتنفذ.")
         } else {
             history.forEach { (role, text) -> addBubble(role, text) }
         }
+        createNotificationChannel()
         requestPhonePermissions()
+        explainNotificationsOnce()
+        startEventPolling()
         checkHealth()
         checkUpdate(silent = true)
     }
@@ -82,16 +91,52 @@ class MainActivity : Activity() {
     override fun onResume() {
         super.onResume()
         if (::statusView.isInitialized) checkHealth()
+        io.execute { pollEventsOnce() }
+    }
+
+    override fun onDestroy() {
+        eventsRunning = false
+        eventsThread?.interrupt()
+        super.onDestroy()
     }
 
     private fun requestPhonePermissions() {
+        // Microphone is requested at first use (voice button), not on
+        // launch, so it never collides with the notifications dialog.
+    }
+
+    /** Arabic explanation before the system notification prompt, once. */
+    private fun explainNotificationsOnce() {
         if (Build.VERSION.SDK_INT < 33) return
-        val wanted = mutableListOf<String>()
-        if (checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) !=
-            PackageManager.PERMISSION_GRANTED) wanted.add(Manifest.permission.POST_NOTIFICATIONS)
-        if (checkSelfPermission(Manifest.permission.RECORD_AUDIO) !=
-            PackageManager.PERMISSION_GRANTED) wanted.add(Manifest.permission.RECORD_AUDIO)
-        if (wanted.isNotEmpty()) requestPermissions(wanted.toTypedArray(), 7)
+        if (checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) ==
+            PackageManager.PERMISSION_GRANTED) return
+        if (prefs.getBoolean(KEY_NOTIF_ASKED, false)) return
+        prefs.edit().putBoolean(KEY_NOTIF_ASKED, true).apply()
+        AlertDialog.Builder(this)
+            .setTitle("🔔 إشعارات Peacock")
+            .setMessage("هنبعتلك إشعار على الموبايل لما: تتم كتابة آمنة، " +
+                "أو مهمة تخلص، أو مهمة تفشل، أو إجراء يحتاج موافقتك. " +
+                "تقدر تقفل الإشعارات أي وقت من إعدادات أندرويد.")
+            .setPositiveButton("فعّل الإشعارات") { _, _ ->
+                requestPermissions(
+                    arrayOf(Manifest.permission.POST_NOTIFICATIONS), 7)
+            }
+            .setNegativeButton("مش دلوقتي", null)
+            .show()
+    }
+
+    @Deprecated("Deprecated in Java")
+    override fun onRequestPermissionsResult(requestCode: Int,
+            permissions: Array<out String>, grantResults: IntArray) {
+        super.onRequestPermissionsResult(requestCode, permissions, grantResults)
+        // Reflect the real permission state in settings immediately.
+        if (::settingsPanel.isInitialized &&
+            settingsPanel.visibility == View.VISIBLE) refreshSettings()
+        if (permissions.contains(Manifest.permission.POST_NOTIFICATIONS) &&
+            grantResults.firstOrNull() == PackageManager.PERMISSION_GRANTED) {
+            createNotificationChannel()
+            io.execute { pollEventsOnce() }
+        }
     }
 
     // ---------- UI: black + gold, like the reference layout ----------
@@ -170,7 +215,7 @@ class MainActivity : Activity() {
             gravity = Gravity.CENTER
         })
         statusView = TextView(this).apply {
-            text = "بيتحقق من اللاب…"
+            text = "بيتحقق…"
             textSize = 12.5f
             setTextColor(Color.rgb(190, 190, 200))
             gravity = Gravity.CENTER
@@ -186,10 +231,10 @@ class MainActivity : Activity() {
             setPadding(dp(10), dp(8), dp(10), dp(2))
         }
         listOf(
-            "🖥 حالة اللاب" to "نفّذ على اللاب واعرض: التاريخ والوقت، اسم الجهاز، وحالة نموذج Peacock والذاكرة الحرة",
-            "🐙 افحص GitHub" to "افحص مستودعاتي على GitHub من اللاب واعرض آخر نشاط",
-            "📁 ملفات اللاب" to "اعرض ملفات سطح مكتب اللاب",
-            "🧠 المنظومة" to "اعرض حالة منظومة Peacock على اللاب: الذاكرة والمهام والمشاريع"
+            "🖥 الحالة" to "اعرض التاريخ والوقت وحالة Peacock",
+            "🐙 افحص GitHub" to "افحص مستودعاتي على GitHub واعرض آخر نشاط",
+            "📁 ملفاتي" to "اعرض ملفاتي",
+            "🧠 المنظومة" to "اعرض حالة Peacock: الذاكرة والمهام والمشاريع"
         ).forEach { (label, prompt) ->
             chips.addView(Button(this).apply {
                 text = label
@@ -212,7 +257,7 @@ class MainActivity : Activity() {
             setPadding(dp(14), dp(4), dp(14), dp(4))
             setOnClickListener {
                 ecoMode = !ecoMode
-                toast(if (ecoMode) "وضع المشروع المعقد: المنظومة هتخطط وتنفذ وتختبر على اللاب"
+                toast(if (ecoMode) "وضع المشروع المعقد: المنظومة هتخطط وتنفذ وتختبر"
                       else "رجعنا لوضع التنفيذ العادي")
             }
         })
@@ -287,7 +332,7 @@ class MainActivity : Activity() {
         return frame
     }
 
-    private fun buildDrawer(): LinearLayout {
+    private fun buildDrawer(): View {
         val panel = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             setBackgroundColor(BLACK)
@@ -300,16 +345,10 @@ class MainActivity : Activity() {
             typeface = Typeface.DEFAULT_BOLD
         })
         panel.addView(TextView(this).apply {
-            text = "علامات التبويب"
+            text = "الأقسام"
             textSize = 13f
             setTextColor(Color.rgb(150, 150, 160))
-            setPadding(0, dp(18), 0, dp(2))
-        })
-        panel.addView(TextView(this).apply {
-            text = "يمكنك إعادة الترتيب من خلال الضغط المطوّل"
-            textSize = 15f
-            setTextColor(Color.rgb(220, 220, 228))
-            setPadding(0, 0, 0, dp(12))
+            setPadding(0, dp(18), 0, dp(10))
         })
         fun item(icon: String, label: String, selected: Boolean = false,
                  action: () -> Unit): View =
@@ -325,13 +364,13 @@ class MainActivity : Activity() {
         panel.addView(item("✏️", "محادثة جديدة") { newChat() })
         panel.addView(item("🧠", "الذاكرة") {
             sendText("استرجع من ذاكرتك أهم المعلومات المحفوظة عني وعن مشاريعي واعرضها") })
-        panel.addView(item("📁", "ملفاتي على اللاب") {
-            sendText("اعرض ملفات سطح مكتب اللاب") })
+        panel.addView(item("📁", "ملفاتي") {
+            sendText("اعرض ملفاتي") })
         panel.addView(item("🐙", "GitHub") {
-            sendText("افحص مستودعاتي على GitHub من اللاب واعرض آخر نشاط") })
+            sendText("افحص مستودعاتي على GitHub واعرض آخر نشاط") })
         panel.addView(item("🏗", "مشروع معقد") {
             ecoMode = true
-            toast("اكتب هدف المشروع وابعته، المنظومة هتبنيه على اللاب")
+            toast("اكتب هدف المشروع وابعته، المنظومة هتبنيه")
             input.requestFocus()
         })
         panel.addView(item("📰", "الموجز") { openSection("feed") })
@@ -339,9 +378,11 @@ class MainActivity : Activity() {
         panel.addView(item("✅", "الأهداف") { openSection("goals") })
         panel.addView(item("🗂", "المكتبة") { openSection("library") })
         panel.addView(item("🧾", "سجل النشاط") { openSection("activity") })
+        panel.addView(item("🧩", "المهام") { openSection("tasks") })
+        panel.addView(item("🔌", "التكاملات") { openSection("integrations") })
         panel.addView(item("⚙️", "إعدادات الواجهة") { toggleSettings(true) })
         panel.addView(TextView(this).apply {
-            text = "كل قسم هنا بيتنفذ فعلًا من اللاب أو من التطبيق."
+            text = "كل قسم هنا بيتنفذ فعلًا."
             textSize = 14f
             setTextColor(Color.rgb(170, 170, 180))
             setPadding(0, dp(18), 0, dp(10))
@@ -368,7 +409,7 @@ class MainActivity : Activity() {
         })
         bottom.addView(circleButton("⚙️", 54) { toggleDrawer(false); toggleSettings(true) })
         panel.addView(bottom)
-        return panel
+        return ScrollView(this).apply { setBackgroundColor(BLACK); addView(panel) }
     }
 
     private fun toggleDrawer(open: Boolean) {
@@ -377,23 +418,23 @@ class MainActivity : Activity() {
     }
 
     private fun toast(msg: String) =
-        Toast.makeText(this, msg, Toast.LENGTH_SHORT).show()
+        Toast.makeText(this, sanitizeUiText(msg), Toast.LENGTH_SHORT).show()
 
     private fun quickActions() {
         val labels = arrayOf(
-            "🖥 حالة اللاب", "🐙 افحص GitHub", "📁 ملفات سطح المكتب",
+            "🖥 الحالة", "🐙 افحص GitHub", "📁 ملفاتي",
             "🔍 بحث في الويب", "🏗 مشروع معقد بالمنظومة", "⚙️ إعدادات الواجهة")
         AlertDialog.Builder(this)
-            .setTitle("تنفيذ من اللاب")
+            .setTitle("تنفيذ")
             .setItems(labels) { _, which ->
                 when (which) {
-                    0 -> sendText("نفّذ على اللاب واعرض: التاريخ والوقت، اسم الجهاز، وحالة نموذج Peacock والذاكرة الحرة")
-                    1 -> sendText("افحص مستودعاتي على GitHub من اللاب واعرض آخر نشاط")
-                    2 -> sendText("اعرض ملفات سطح مكتب اللاب")
+                    0 -> sendText("اعرض التاريخ والوقت وحالة Peacock")
+                    1 -> sendText("افحص مستودعاتي على GitHub واعرض آخر نشاط")
+                    2 -> sendText("اعرض ملفاتي")
                     3 -> { input.setText("ابحث في الويب عن: ")
                            input.setSelection(input.text.length); input.requestFocus() }
                     4 -> { ecoMode = true
-                           toast("اكتب هدف المشروع وابعته، المنظومة هتبنيه على اللاب")
+                           toast("اكتب هدف المشروع وابعته، المنظومة هتبنيه")
                            input.requestFocus() }
                     5 -> toggleSettings(true)
                 }
@@ -402,36 +443,28 @@ class MainActivity : Activity() {
 
     private fun plusMenu() {
         val labels = arrayOf(
-            "🖼 إرفاق صورة أو ملف", "📷 الكاميرا", "📍 إرسال موقعي",
-            "👤 جهة اتصال", "📅 حدث في التقويم", "⚙️ تنفيذ من اللاب")
+            "📄 إرفاق ملف نصي", "📍 إرسال موقعي",
+            "👤 جهة اتصال", "📅 حدث في التقويم", "⚙️ تنفيذ")
         AlertDialog.Builder(this)
             .setTitle("إضافة")
             .setItems(labels) { _, which ->
                 when (which) {
                     0 -> {
-                        if (Build.VERSION.SDK_INT >= 33) requestPermissions(
-                            arrayOf(Manifest.permission.READ_MEDIA_IMAGES), 7)
                         val intent = Intent(Intent.ACTION_GET_CONTENT)
-                            .setType("*/*")
+                            .setType("text/*")
                             .addCategory(Intent.CATEGORY_OPENABLE)
                         @Suppress("DEPRECATION")
                         startActivityForResult(intent, 43)
                     }
-                    1 -> {
-                        requestPermissions(arrayOf(Manifest.permission.CAMERA), 7)
-                        @Suppress("DEPRECATION")
-                        startActivityForResult(
-                            Intent(android.provider.MediaStore.ACTION_IMAGE_CAPTURE), 44)
-                    }
-                    2 -> sendLocation()
-                    3 -> {
+                    1 -> sendLocation()
+                    2 -> {
                         requestPermissions(
                             arrayOf(Manifest.permission.READ_CONTACTS), 7)
                         @Suppress("DEPRECATION")
                         startActivityForResult(Intent(Intent.ACTION_PICK,
                             android.provider.ContactsContract.Contacts.CONTENT_URI), 45)
                     }
-                    4 -> {
+                    3 -> {
                         requestPermissions(
                             arrayOf(Manifest.permission.WRITE_CALENDAR), 7)
                         val intent = Intent(Intent.ACTION_INSERT)
@@ -440,7 +473,7 @@ class MainActivity : Activity() {
                                 "موعد من Peacock")
                         startActivity(intent)
                     }
-                    5 -> quickActions()
+                    4 -> quickActions()
                 }
             }.show()
     }
@@ -468,6 +501,12 @@ class MainActivity : Activity() {
     }
 
     private fun voiceInput() {
+        if (checkSelfPermission(Manifest.permission.RECORD_AUDIO) !=
+            PackageManager.PERMISSION_GRANTED) {
+            requestPermissions(arrayOf(Manifest.permission.RECORD_AUDIO), 7)
+            toast("فعّل صلاحية الميكروفون للإملاء الصوتي وبعدين جرّب تاني")
+            return
+        }
         try {
             val intent = Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH).apply {
                 putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL,
@@ -496,13 +535,24 @@ class MainActivity : Activity() {
         if (resultCode == RESULT_OK && requestCode == 43) {
             val uri = data?.data
             if (uri != null) {
-                input.setText("أرفقت ملف من التليفون، حلّله وقولي أهم ما فيه")
-                toast("اترفق الملف، اكتب طلبك وابعته")
+                // Real attach: the file's text goes into the composer so
+                // the agent actually receives it with the next message.
+                io.execute {
+                    val text = try {
+                        contentResolver.openInputStream(uri)?.bufferedReader()
+                            ?.use { it.readText().take(8000) }
+                    } catch (_: Exception) { null }
+                    runOnUiThread {
+                        if (text.isNullOrBlank()) {
+                            toast("مش قادر أقرأ الملف ده كنص")
+                        } else {
+                            input.setText("حلّل الملف ده وقولي أهم ما فيه:\n" + text)
+                            input.setSelection(input.text.length)
+                            toast("اترفق محتوى الملف، ابعته لما تجهز")
+                        }
+                    }
+                }
             }
-        }
-        if (resultCode == RESULT_OK && requestCode == 44) {
-            input.setText("صوّرت صورة من الكاميرا، حلّلها وقولي شايف ايه")
-            toast("اتصورت، اكتب طلبك وابعته")
         }
         if (resultCode == RESULT_OK && requestCode == 45) {
             val uri = data?.data
@@ -526,7 +576,7 @@ class MainActivity : Activity() {
     private fun addBubble(role: String, text: String): TextView {
         val mine = role == "user"
         val bubble = TextView(this).apply {
-            this.text = text
+            this.text = sanitizeUiText(text)
             textSize = 16.5f
             setTextColor(Color.WHITE)
             setTextIsSelectable(true)
@@ -556,7 +606,7 @@ class MainActivity : Activity() {
                 .apply { setMargins(0, dp(4), 0, dp(6)) }
         }
         card.addView(TextView(this).apply {
-            text = "⚙️ خطوات التنفيذ على اللاب"
+            text = "⚙️ خطوات التنفيذ"
             textSize = 14f
             setTextColor(GOLD_LIGHT)
             typeface = Typeface.DEFAULT_BOLD
@@ -567,17 +617,17 @@ class MainActivity : Activity() {
                 "done" -> "✅"; "error" -> "❌"; else -> "⏳"
             }
             card.addView(TextView(this).apply {
-                text = "$mark ${s.optString("summary")}"
+                text = "$mark ${sanitizeUiText(s.optString("summary"))}"
                 textSize = 14f
                 setTextColor(Color.rgb(235, 230, 215))
                 setPadding(0, dp(5), 0, 0)
             })
             val out = s.optString("output").trim()
             val fileMatch = Regex("FILE:([^\\n]+)").find(out)
+            val fname = fileMatch?.groupValues?.get(1)?.trim().orEmpty()
             if (fileMatch != null) {
-                val fname = fileMatch.groupValues[1].trim()
                 card.addView(Button(this).apply {
-                    text = "⬇️ فتح / تحميل $fname"
+                    text = "⬇️ فتح / تحميل ${sanitizeUiText(fname)}"
                     textSize = 14f
                     setTextColor(Color.WHITE)
                     background = rounded(MUSTARD, 16)
@@ -592,15 +642,34 @@ class MainActivity : Activity() {
             }
             if (out.contains("SOURCES:")) {
                 card.addView(TextView(this).apply {
-                    text = "🔗 المصادر:\n" + out.substringAfter("SOURCES:").trim()
+                    text = "🔗 المصادر:\n" +
+                        sanitizeUiText(out.substringAfter("SOURCES:").trim())
                     textSize = 12.5f
                     setTextColor(GOLD_LIGHT)
                     setTextIsSelectable(true)
                     setPadding(dp(8), dp(4), dp(8), dp(4))
                 })
             }
-            if (out.isNotEmpty()) card.addView(TextView(this).apply {
-                text = out.take(700)
+            if (fileMatch != null) {
+                // A file step carries machine lines: FILE:, verified=true,
+                // path: C:\... The path is stripped by sanitizeUiText, so the
+                // card used to read "path: " with nothing after it. Say what
+                // happened in one line and leave the machine text out.
+                val sizeMatch = Regex("(\\d+)\\s*bytes").find(out)
+                val sizeText = sizeMatch?.groupValues?.get(1)
+                    ?.let { "$it بايت" }.orEmpty()
+                val verified = out.contains("verified=true")
+                card.addView(TextView(this).apply {
+                    text = "تم إنشاء $fname" +
+                        (if (sizeText.isNotEmpty()) " ($sizeText)" else "") +
+                        (if (verified) " والتحقق منه" else "")
+                    textSize = 12.5f
+                    setTextColor(Color.rgb(170, 165, 150))
+                    setTextIsSelectable(true)
+                    setPadding(dp(8), dp(2), dp(8), dp(4))
+                })
+            } else if (out.isNotEmpty()) card.addView(TextView(this).apply {
+                text = sanitizeUiText(out.take(700))
                 textSize = 12f
                 setTextColor(Color.rgb(170, 165, 150))
                 setTextIsSelectable(true)
@@ -611,50 +680,110 @@ class MainActivity : Activity() {
         scroll.post { scroll.fullScroll(View.FOCUS_DOWN) }
     }
 
-    /** Approval card: sensitive action runs only after explicit tap. */
+    /**
+     * Approval card. Level C: one explicit tap. Level D (irreversible
+     * delete / payment / sensitive): a visually distinct red card with
+     * a plain-Arabic risk explanation and TWO steps — "أنا موافق
+     * صراحة" first, then a separate final confirmation. Rejecting at
+     * any step stops execution. Only the final step sends
+     * explicit_approved=true (with confirm_level="D") to the backend.
+     */
     private fun addApprovalCard(approval: JSONObject, why: String) {
+        val id = approval.optString("id")
+        // A decision already made (even in an earlier session) never
+        // shows its card again.
+        if (isApprovalDecided(id, prefs.getString(KEY_DECIDED_APPROVALS, "") ?: ""))
+            return
+        val explicit = isExplicitApproval(
+            approval.optString("level"), approval.optBoolean("requires_explicit"))
         val card = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
-            background = rounded(Color.rgb(34, 24, 6), 22, GOLD)
+            background = if (explicit)
+                rounded(Color.rgb(46, 10, 10), 22, Color.rgb(220, 60, 50))
+            else rounded(Color.rgb(34, 24, 6), 22, GOLD)
             setPadding(dp(16), dp(13), dp(16), dp(13))
             layoutParams = LinearLayout.LayoutParams(-1, -2)
                 .apply { setMargins(0, dp(5), 0, dp(7)) }
         }
         card.addView(TextView(this).apply {
-            text = "⚠️ محتاج موافقتك قبل التنفيذ"
+            text = if (explicit)
+                "⛔ موافقة صريحة منفصلة — إجراء لا يمكن التراجع عنه"
+            else "⚠️ محتاج موافقتك قبل التنفيذ"
             textSize = 16f
-            setTextColor(GOLD_LIGHT)
+            setTextColor(if (explicit) Color.rgb(255, 150, 140) else GOLD_LIGHT)
             typeface = Typeface.DEFAULT_BOLD
         })
+        if (explicit) card.addView(TextView(this).apply {
+            text = "ده إجراء خطير: حذف نهائي أو دفع أو حاجة حساسة، " +
+                "ومش هينفع نرجع فيه بعد التنفيذ. اقرأ التفاصيل كويس، " +
+                "وموافقتك هنا منفصلة عن أي موافقة عادية."
+            textSize = 14.5f
+            setTextColor(Color.rgb(255, 215, 210))
+            setPadding(0, dp(6), 0, 0)
+        })
         card.addView(TextView(this).apply {
-            text = approval.optString("summary") +
-                if (why.isNotBlank()) "\n$why" else ""
+            text = sanitizeUiText(approval.optString("summary")) +
+                if (why.isNotBlank()) "\n" + sanitizeUiText(why) else ""
             textSize = 15f
             setTextColor(Color.WHITE)
             setPadding(0, dp(6), 0, dp(10))
         })
+        val status = TextView(this).apply {
+            textSize = 13.5f
+            setTextColor(Color.rgb(255, 190, 180))
+            visibility = View.GONE
+            setPadding(0, 0, 0, dp(8))
+        }
+        card.addView(status)
         val row = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
         val approveBtn = Button(this).apply {
-            text = "✅ وافق ونفّذ"
+            text = if (explicit) "أنا موافق صراحة" else "✅ وافق ونفّذ"
             setTextColor(Color.WHITE)
-            background = rounded(MUSTARD, 20)
+            background = rounded(
+                if (explicit) Color.rgb(150, 35, 28) else MUSTARD, 20)
             layoutParams = LinearLayout.LayoutParams(0, -2, 1f)
                 .apply { setMargins(dp(4), 0, dp(4), 0) }
         }
         val rejectBtn = Button(this).apply {
-            text = "⛔ ارفض"
+            text = "⛔ ارفض ووقّف"
             setTextColor(Color.WHITE)
             background = rounded(Color.rgb(70, 70, 78), 20)
             layoutParams = LinearLayout.LayoutParams(0, -2, 1f)
                 .apply { setMargins(dp(4), 0, dp(4), 0) }
         }
-        approveBtn.setOnClickListener {
+        var armed = false
+        var decided = false
+        fun finish(approved: Boolean, explicitFlag: Boolean) {
+            if (decided) return  // no double tap, ever
+            decided = true
             approveBtn.isEnabled = false; rejectBtn.isEnabled = false
-            decideApproval(approval.optString("id"), true)
+            approveBtn.setOnClickListener(null)
+            rejectBtn.setOnClickListener(null)
+            if (id.isNotBlank()) prefs.edit().putString(
+                KEY_DECIDED_APPROVALS,
+                withApprovalDecided(
+                    prefs.getString(KEY_DECIDED_APPROVALS, "") ?: "", id)).apply()
+            // Card disappears for good once decided.
+            messagesBox.removeView(card)
+            decideApproval(id, approved = approved, explicit = explicitFlag)
+        }
+        approveBtn.setOnClickListener {
+            if (decided) return@setOnClickListener
+            if (explicit && !armed) {
+                // Step 1 of 2: arm only, nothing is sent yet.
+                armed = true
+                status.text = "خطوة أخيرة: دوس «تأكيد نهائي» عشان يتنفذ، " +
+                    "أو «ارفض ووقّف» عشان يتلغي خالص."
+                status.visibility = View.VISIBLE
+                approveBtn.text = "⛔ تأكيد نهائي: نفّذ"
+                approveBtn.background =
+                    rounded(Color.rgb(200, 40, 30), 20)
+            } else {
+                finish(approved = true, explicitFlag = explicit)
+            }
         }
         rejectBtn.setOnClickListener {
-            approveBtn.isEnabled = false; rejectBtn.isEnabled = false
-            decideApproval(approval.optString("id"), false)
+            finish(approved = false, explicitFlag = false)
         }
         row.addView(approveBtn); row.addView(rejectBtn)
         card.addView(row)
@@ -686,10 +815,10 @@ class MainActivity : Activity() {
         if (busy) return
         history.clear(); saveHistory()
         messagesBox.removeAllViews()
-        addBubble("assistant", "محادثة جديدة  🦚 اكتب طلبك وهنفّذ من اللاب.")
+        addBubble("assistant", "محادثة جديدة  🦚 اكتب طلبك وهنفّذ.")
     }
 
-    // ---------- real sections from the laptop backend ----------
+    // ---------- real sections from the agent backend ----------
 
     private lateinit var sectionPanel: LinearLayout
     private lateinit var sectionTitle: TextView
@@ -740,20 +869,20 @@ class MainActivity : Activity() {
                 .apply { setMargins(0, dp(5), 0, dp(5)) }
         }
         card.addView(TextView(this).apply {
-            text = title
+            text = sanitizeUiText(title)
             textSize = 16f
             setTextColor(Color.WHITE)
             typeface = Typeface.DEFAULT_BOLD
         })
         if (detail.isNotBlank()) card.addView(TextView(this).apply {
-            text = detail
+            text = sanitizeUiText(detail)
             textSize = 14f
             setTextColor(Color.rgb(205, 205, 215))
             setPadding(0, dp(5), 0, 0)
         })
         if (actionLabel != null && action != null) {
             card.addView(Button(this).apply {
-                text = actionLabel
+                text = sanitizeUiText(actionLabel)
                 textSize = 14.5f
                 setTextColor(Color.WHITE)
                 background = rounded(MUSTARD, 16)
@@ -773,10 +902,14 @@ class MainActivity : Activity() {
             "ideas" -> "💡 الأفكار"
             "goals" -> "✅ الأهداف"
             "library" -> "🗂 المكتبة"
+            "tasks" -> "🧩 المهام"
+            "integrations" -> "🔌 التكاملات"
             else -> "🧾 سجل النشاط"
         }
         sectionBody.removeAllViews()
-        sectionCard("بيحمّل من اللاب…", "")
+        sectionCard("بيحمّل…", "")
+        if (section == "tasks") { openTasks(); return }
+        if (section == "integrations") { openIntegrations(); return }
         io.execute {
             try {
                 val o = JSONObject(httpGet("$server/app/$section", 15_000))
@@ -784,7 +917,7 @@ class MainActivity : Activity() {
                 runOnUiThread {
                     sectionBody.removeAllViews()
                     if (section == "goals") {
-                        sectionCard("هدف جديد", "اكتب هدفك واحفظه على اللاب",
+                        sectionCard("هدف جديد", "اكتب هدفك واحفظه",
                             "➕ إضافة هدف") { addGoalDialog() }
                     }
                     if (items.length() == 0) {
@@ -821,14 +954,15 @@ class MainActivity : Activity() {
                                     Uri.parse("$server/agent/file?name=" +
                                         Uri.encode(item.optString("name")))))
                             }
-                            else -> sectionCard(item.optString("title"), "")
+                            else -> sectionCard(item.optString("title"),
+                                item.optString("detail"))
                         }
                     }
                 }
             } catch (_: Exception) {
                 runOnUiThread {
                     sectionBody.removeAllViews()
-                    sectionCard("مش واصل للاب", "جرّب تاني بعد شوية.")
+                    sectionCard("مش متصل", "جرّب تاني بعد شوية.")
                 }
             }
         }
@@ -868,9 +1002,230 @@ class MainActivity : Activity() {
         }
     }
 
+    /**
+     * Tasks: real state only — scheduled tasks and complex-project
+     * tasks, split active/past, with pause/resume where the backend
+     * supports it, plus the emergency stop-all / resume.
+     */
+    private fun openTasks() {
+        io.execute {
+            val status = try {
+                JSONObject(httpGet("$server/agent/status", 10_000))
+            } catch (_: Exception) { null }
+            val scheduled = try {
+                JSONObject(httpGet("$server/scheduler/tasks", 10_000))
+                    .optJSONArray("tasks") ?: JSONArray()
+            } catch (_: Exception) { JSONArray() }
+            val eco = try {
+                JSONObject(httpGet("$server/eco/status", 10_000))
+                    .optJSONArray("eco_tasks") ?: JSONArray()
+            } catch (_: Exception) { JSONArray() }
+            runOnUiThread {
+                sectionBody.removeAllViews()
+                if (status == null && scheduled.length() == 0 &&
+                    eco.length() == 0) {
+                    sectionCard("مش متصل", "جرّب تاني بعد شوية.")
+                    return@runOnUiThread
+                }
+                val stopped = status?.optBoolean("stopped") == true
+                sectionCard(
+                    if (stopped) "⛔ كل الوكلاء واقفين" else "✅ الوكلاء شغالين",
+                    if (stopped) "مفيش مهام جديدة هتتنفذ لحد ما تستأنف."
+                    else "تقدر توقف كل حاجة فورًا في أي وقت.",
+                    if (stopped) "▶ استئناف الكل" else "⛔ إيقاف الكل فورًا") {
+                    agentStopResume(stopped)
+                }
+                val active = mutableListOf<JSONObject>()
+                val past = mutableListOf<JSONObject>()
+                for (i in 0 until scheduled.length()) {
+                    val t = scheduled.optJSONObject(i) ?: continue
+                    if (t.optBoolean("enabled")) active.add(t) else past.add(t)
+                }
+                val ecoActive = mutableListOf<JSONObject>()
+                val ecoPast = mutableListOf<JSONObject>()
+                for (i in 0 until eco.length()) {
+                    val t = eco.optJSONObject(i) ?: continue
+                    if (t.optString("status") in
+                        listOf("done", "error", "failed")) ecoPast.add(t)
+                    else ecoActive.add(t)
+                }
+                if (active.isNotEmpty() || ecoActive.isNotEmpty())
+                    sectionCard(
+                        "🟢 مهام نشطة (${active.size + ecoActive.size})", "")
+                active.forEach { t ->
+                    sectionCard("⏰ " + t.optString("name").ifBlank { "مهمة مجدولة" },
+                        "الحالة: " + taskStatusAr(t.optString("status")) +
+                            " — اتنفذت ${t.optInt("run_count")} مرة",
+                        "⏸ إيقاف مؤقت") { schedulerEnable(t.optString("id"), false) }
+                }
+                ecoActive.forEach { t ->
+                    sectionCard("🏗 " + t.optString("goal").take(120),
+                        "الحالة: " + taskStatusAr(t.optString("status")),
+                        if (t.optString("project_id").isNotBlank())
+                            "▶ استئناف المهمة" else null) {
+                        ecoResume(t.optString("id"))
+                    }
+                }
+                if (past.isNotEmpty() || ecoPast.isNotEmpty())
+                    sectionCard(
+                        "🕘 مهام سابقة (${past.size + ecoPast.size})", "")
+                past.forEach { t ->
+                    sectionCard("⏰ " + t.optString("name").ifBlank { "مهمة مجدولة" },
+                        "الحالة: " + taskStatusAr(t.optString("status")) +
+                            " — اتنفذت ${t.optInt("run_count")} مرة",
+                        "▶ استئناف") { schedulerEnable(t.optString("id"), true) }
+                }
+                ecoPast.forEach { t ->
+                    sectionCard("🏗 " + t.optString("goal").take(120),
+                        "الحالة: " + taskStatusAr(t.optString("status")))
+                }
+            }
+        }
+    }
+
+    private fun agentStopResume(currentlyStopped: Boolean) {
+        io.execute {
+            try {
+                httpPost(
+                    if (currentlyStopped) "$server/agent/resume"
+                    else "$server/agent/stop-all",
+                    JSONObject().toString(), 15_000)
+                runOnUiThread {
+                    toast(if (currentlyStopped) "استؤنف الشغل"
+                          else "اتوقف كل حاجة فورًا")
+                    openSection("tasks")
+                }
+            } catch (_: Exception) {
+                runOnUiThread { toast("مش قادر أنفّذ دلوقتي، جرّب تاني") }
+            }
+        }
+    }
+
+    private fun schedulerEnable(id: String, enabled: Boolean) {
+        io.execute {
+            try {
+                httpPost("$server/scheduler/enable",
+                    JSONObject().put("id", id).put("enabled", enabled)
+                        .toString(), 15_000)
+                runOnUiThread { openSection("tasks") }
+            } catch (_: Exception) {
+                runOnUiThread { toast("مش قادر أحدّث المهمة دلوقتي") }
+            }
+        }
+    }
+
+    private fun ecoResume(id: String) {
+        toast("المهمة بتستأنف، هتاخد وقتها…")
+        io.execute {
+            try {
+                httpPost("$server/eco/resume",
+                    JSONObject().put("id", id).toString(), 7_200_000)
+                runOnUiThread { toast("المهمة خلّصت مرحلتها"); openSection("tasks") }
+            } catch (_: Exception) {
+                runOnUiThread { toast("المهمة وقفت، شوف حالتها في المهام") }
+            }
+        }
+    }
+
+    /**
+     * Integrations: real status only (مربوط / يحتاج إعداد), never any
+     * secret. Defensive: tries the documented app endpoint, then the
+     * agent one; if neither answers, says so honestly and shows no
+     * invented list.
+     */
+    private fun openIntegrations() {
+        io.execute {
+            var items: JSONArray? = null
+            for (path in listOf("/app/integrations", "/agent/integrations")) {
+                try {
+                    val (code, body) = httpGetWithCode("$server$path", 10_000)
+                    if (code in 200..299) {
+                        val o = JSONObject(body)
+                        items = o.optJSONArray("integrations")
+                            ?: o.optJSONArray("items") ?: JSONArray()
+                        break
+                    }
+                } catch (_: Exception) { }
+            }
+            val found = items
+            runOnUiThread {
+                sectionBody.removeAllViews()
+                if (found == null) {
+                    sectionCard("حالة التكاملات مش متاحة دلوقتي",
+                        "مش قادر أجيب الحالة الحقيقية، فمش هعرض قائمة " +
+                            "مش مؤكدة. جرّب تاني بعد شوية.")
+                    return@runOnUiThread
+                }
+                if (found.length() == 0) {
+                    sectionCard("مفيش تكاملات معرّفة لسه", "")
+                    return@runOnUiThread
+                }
+                for (i in 0 until found.length()) {
+                    val item = found.optJSONObject(i) ?: continue
+                    // Whitelist display fields only: name/status/detail.
+                    // Anything secret-shaped from the backend is dropped.
+                    val id = item.optString("id")
+                    val name = item.optString("name_ar")
+                        .ifBlank { item.optString("name") }
+                        .ifBlank { id }
+                    val detail = item.optString("status_detail_ar")
+                        .ifBlank { item.optString("detail") }
+                        .ifBlank { item.optString("setup_hint") }
+                    val google = id in setOf("gmail", "calendar", "drive")
+                    val needsSetup =
+                        item.optString("status") == "setup_required"
+                    sectionCard(
+                        integrationStatusAr(item.optString("status")) +
+                            " — " + name,
+                        detail,
+                        if (google && needsSetup) "🔗 اربط Google"
+                        else null) {
+                        if (google && needsSetup) connectGoogle()
+                    }
+                }
+                sectionCard("تسجيل الدخول بنفسك",
+                    "أي تكامل يحتاج إعداد، تسجيل دخوله بيتم بنفسك " +
+                        "ومش هنطلب منك كلمة سر أو كود في الشات أبدًا.")
+            }
+        }
+    }
+
+    /**
+     * Google linking: the backend opens Google's official consent
+     * page in a browser (the callback must land there);
+     * the owner approves personally. No password/code/token is
+     * ever typed in the app or chat.
+     */
+    private fun connectGoogle() {
+        toast("بنجهز شاشة موافقة Google…")
+        io.execute {
+            val msg = try {
+                val body = httpPost(
+                    "$server/integrations/google/start",
+                    "{\"open_browser\":true}", 20_000)
+                JSONObject(body).optString("detail_ar")
+                    .ifBlank { "وافق بنفسك على شاشة Google الرسمية" }
+            } catch (e: Exception) {
+                // 409 setup_required carries the one remaining step.
+                val raw = e.message ?: ""
+                val json = raw.substringAfter(": ", "")
+                try {
+                    JSONObject(json).optString("detail_ar")
+                        .ifBlank { "الربط لسه محتاج إعداد Google الأول" }
+                } catch (_: Exception) {
+                    "الربط لسه محتاج إعداد Google الأول"
+                }
+            }
+            runOnUiThread {
+                toast(msg)
+                openIntegrations()
+            }
+        }
+    }
+
     // ---------- interface settings: general only, no internals ----------
 
-    private lateinit var settingsPanel: LinearLayout
+    private lateinit var settingsPanel: View
     private lateinit var settingsStatus: TextView
     private lateinit var approvalModeView: TextView
     private lateinit var notifView: TextView
@@ -890,25 +1245,24 @@ class MainActivity : Activity() {
             checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) ==
             PackageManager.PERMISSION_GRANTED)
             "الإشعارات: مفعّلة" else "الإشعارات: مش مفعّلة"
-        settingsStatus.text = "الاتصال: بيتحقق…"
+        settingsStatus.text = "بيتحقق…"
         io.execute {
             val text = try {
                 val o = JSONObject(httpGet("$server/health", 8_000))
                 val loaded = o.optBoolean("gemma_loaded", false)
                 if (o.optBoolean("ok", false) && loaded)
-                    "الاتصال: متصل ✅\nالنموذج: Peacock Mythos 4.5 — جاهز"
-                else "الاتصال: متصل، والنموذج بيجهّز…"
-            } catch (_: Exception) { "الاتصال: غير متصل ❌" }
+                    "متصل ✅"
+                else "متصل، بيجهّز…"
+            } catch (_: Exception) { "غير متصل ❌" }
             runOnUiThread { settingsStatus.text = text }
         }
     }
 
-    private fun buildSettings(): LinearLayout {
+    private fun buildSettings(): View {
         val panel = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             setBackgroundColor(BLACK)
             setPadding(dp(20), dp(22), dp(20), dp(16))
-            visibility = View.GONE
         }
         val head = LinearLayout(this).apply {
             orientation = LinearLayout.HORIZONTAL
@@ -960,17 +1314,25 @@ class MainActivity : Activity() {
             })
         }
 
-        val conn = card("الاتصال والنموذج")
+        val conn = card("الحالة")
         settingsStatus = TextView(this).apply {
-            text = "الاتصال: بيتحقق…"
+            text = "بيتحقق…"
             textSize = 15f
             setTextColor(Color.rgb(220, 220, 228))
             setPadding(0, dp(6), 0, 0)
         }
         conn.addView(settingsStatus)
-        action(conn, "اختبار الاتصال", true) { refreshSettings(); checkHealth() }
+        action(conn, "تحديث الحالة", true) { refreshSettings(); checkHealth() }
 
         val notif = card("الإشعارات")
+        notif.addView(TextView(this).apply {
+            text = "إشعار على الموبايل لما تتم كتابة آمنة، أو مهمة " +
+                "تخلص، أو مهمة تفشل، أو إجراء يحتاج موافقتك. " +
+                "كل حدث بيوصلك مرة واحدة بس."
+            textSize = 13.5f
+            setTextColor(Color.rgb(190, 190, 200))
+            setPadding(0, dp(6), 0, 0)
+        })
         notifView = TextView(this).apply {
             textSize = 15f
             setTextColor(Color.rgb(220, 220, 228))
@@ -978,15 +1340,21 @@ class MainActivity : Activity() {
         }
         notif.addView(notifView)
         action(notif, "تفعيل الإشعارات") {
-            if (Build.VERSION.SDK_INT >= 33) {
+            if (Build.VERSION.SDK_INT >= 33 &&
+                checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) !=
+                PackageManager.PERMISSION_GRANTED) {
+                // Android 13+ runtime permission first; opening system
+                // settings at the same time would bury this dialog.
                 requestPermissions(
                     arrayOf(Manifest.permission.POST_NOTIFICATIONS), 7)
+            } else {
+                try {
+                    startActivity(Intent(
+                        android.provider.Settings.ACTION_APP_NOTIFICATION_SETTINGS)
+                        .putExtra(android.provider.Settings.EXTRA_APP_PACKAGE,
+                            packageName))
+                } catch (_: Exception) { }
             }
-            try {
-                startActivity(Intent(
-                    android.provider.Settings.ACTION_APP_NOTIFICATION_SETTINGS)
-                    .putExtra(android.provider.Settings.EXTRA_APP_PACKAGE, packageName))
-            } catch (_: Exception) { }
         }
 
         val appr = card("الموافقة على التنفيذ")
@@ -1020,31 +1388,156 @@ class MainActivity : Activity() {
                 setPadding(0, dp(10), 0, 0)
             })
             action(perms, "تفعيل $label") {
-                if (permission != null && Build.VERSION.SDK_INT >= 23) {
+                val needsRuntime = permission != null &&
+                    Build.VERSION.SDK_INT >= 23 &&
+                    !(permission == Manifest.permission.POST_NOTIFICATIONS &&
+                        Build.VERSION.SDK_INT < 33) &&
+                    checkSelfPermission(permission) !=
+                        PackageManager.PERMISSION_GRANTED
+                if (needsRuntime && permission != null) {
                     requestPermissions(arrayOf(permission), 7)
+                } else {
+                    try {
+                        startActivity(Intent(
+                            android.provider.Settings.ACTION_APPLICATION_DETAILS_SETTINGS,
+                            Uri.parse("package:$packageName")))
+                    } catch (_: Exception) { }
                 }
-                try {
-                    startActivity(Intent(
-                        android.provider.Settings.ACTION_APPLICATION_DETAILS_SETTINGS,
-                        Uri.parse("package:$packageName")))
-                } catch (_: Exception) { }
             }
         }
         perm("الإشعارات", "تنبيهك لما مهمة تخلص أو تحتاج موافقتك",
             Manifest.permission.POST_NOTIFICATIONS)
         perm("الميكروفون", "الإملاء الصوتي من زر الميكروفون",
             Manifest.permission.RECORD_AUDIO)
-        perm("الكاميرا", "تصوير وإرفاق صورة من زر +",
-            Manifest.permission.CAMERA)
-        perm("الصور والملفات", "إرفاق صورة أو ملف من زر +",
-            if (Build.VERSION.SDK_INT >= 33) Manifest.permission.READ_MEDIA_IMAGES
-            else Manifest.permission.READ_EXTERNAL_STORAGE)
         perm("الموقع", "إرسال موقعك الحالي لما تطلب من زر +",
             Manifest.permission.ACCESS_FINE_LOCATION)
         perm("جهات الاتصال", "اختيار جهة اتصال وإرسالها للوكيل من زر +",
             Manifest.permission.READ_CONTACTS)
         perm("التقويم", "إضافة حدث لما تطلب من زر +",
             Manifest.permission.WRITE_CALENDAR)
+
+        val srv = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            background = rounded(DARK, 18)
+            setPadding(dp(16), dp(14), dp(16), dp(14))
+        }
+        srv.addView(TextView(this).apply {
+            text = "🖥 عنوان اللابتوب"
+            textSize = 17f
+            setTextColor(Color.WHITE)
+            typeface = Typeface.DEFAULT_BOLD
+        })
+        srv.addView(TextView(this).apply {
+            text = server
+            textSize = 14f
+            setTextColor(Color.rgb(170, 170, 180))
+            setPadding(0, dp(6), 0, dp(10))
+        })
+        srv.addView(Button(this).apply {
+            text = "تغيير العنوان"
+            setTextColor(Color.WHITE)
+            background = rounded(DARK, 16)
+            setOnClickListener {
+                val field = EditText(this@MainActivity).apply {
+                    hint = "http://100.x.x.x:8080"
+                    inputType = InputType.TYPE_TEXT_VARIATION_URI
+                    setText(server)
+                }
+                AlertDialog.Builder(this@MainActivity)
+                    .setTitle("عنوان اللابتوب")
+                    .setMessage("العنوان اللي البريدج شغال عليه. لو الـIP اتغير على الشبكة، غيّره هنا.")
+                    .setView(field)
+                    .setPositiveButton("حفظ") { _, _ ->
+                        // normalizeServer fills in http:// and drops a trailing /v1;
+                        // an empty field falls back to the default address.
+                        val v = normalizeServer(field.text.toString())
+                        prefs.edit().putString(KEY_SERVER, v).apply()
+                        toast("اتحفظ. بعيد الاتصال.")
+                        toggleSettings(true)
+                        checkHealth()
+                    }
+                    .setNegativeButton("إلغاء", null)
+                    .show()
+            }
+        })
+        panel.addView(srv, LinearLayout.LayoutParams(-1, -2).apply { setMargins(0, 0, 0, dp(12)) })
+
+        val tok = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            background = rounded(DARK, 18)
+            setPadding(dp(16), dp(14), dp(16), dp(14))
+        }
+        tok.addView(TextView(this).apply {
+            text = "🔑 رمز الاتصال"
+            textSize = 17f
+            setTextColor(Color.WHITE)
+            typeface = Typeface.DEFAULT_BOLD
+        })
+        tok.addView(TextView(this).apply {
+            text = if (accessToken().isEmpty())
+"مش متسجل. الصق رمز الاتصال هنا، وبعد ما يتسجل التطبيق " +
+                    "بيبعته مع كل طلب."
+            else "متسجل — التطبيق بيبعته مع كل طلب."
+            textSize = 14f
+            setTextColor(Color.rgb(170, 170, 180))
+            setPadding(0, dp(6), 0, dp(10))
+        })
+        tok.addView(Button(this).apply {
+            text = "إدخال الرمز"
+            setTextColor(Color.WHITE)
+            background = rounded(GOLD, 16)
+            setOnClickListener {
+                val field = EditText(this@MainActivity).apply {
+                    hint = "الصق الرمز هنا"
+                    inputType = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_VARIATION_PASSWORD
+                }
+                AlertDialog.Builder(this@MainActivity)
+                    .setTitle("رمز الاتصال")
+                    .setView(field)
+                    .setPositiveButton("حفظ") { _, _ ->
+                        prefs.edit()
+                            .putString(KEY_TOKEN, field.text.toString().trim())
+                            .apply()
+                        toast("اتحفظ الرمز")
+                        toggleSettings(true)
+                    }
+                    .setNegativeButton("إلغاء", null)
+                    .show()
+            }
+        })
+        val tokenStatus = TextView(this).apply {
+            text = ""
+            textSize = 14f
+            setTextColor(Color.rgb(200, 200, 120))
+            setPadding(0, dp(8), 0, 0)
+        }
+        tok.addView(tokenStatus)
+        tok.addView(Button(this).apply {
+            text = "اختبر الرمز"
+            setTextColor(Color.WHITE)
+            background = rounded(DARK, 16)
+            setOnClickListener {
+                if (accessToken().isEmpty()) {
+                    tokenStatus.text = "مفيش رمز محفوظ."
+                    return@setOnClickListener
+                }
+                io.execute {
+                    val msg = try {
+                        val code = httpGetWithCode("$server/agent/status", 8_000).first
+                        when (code) {
+                            200 -> "الرمز مقبول — البريدج بيقبله ✅"
+                            401 -> "الرمز مرفوض — البريدج بيطلب رمز تاني ❌"
+                            403 -> "مرفوض: الجهاز مش على الشبكة المسموحة"
+                            else -> "رد غير متوقع من البريدج: $code"
+                        }
+                    } catch (_: Exception) {
+                        "مش قادر أوصل للبريدج دلوقتي"
+                    }
+                    runOnUiThread { tokenStatus.text = msg }
+                }
+            }
+        })
+        panel.addView(tok, LinearLayout.LayoutParams(-1, -2).apply { setMargins(0, 0, 0, dp(12)) })
 
         val upd = card("التحديثات")
         action(upd, "فحص التحديثات", true) { checkUpdate(silent = false) }
@@ -1063,17 +1556,201 @@ class MainActivity : Activity() {
                 .setNegativeButton("إلغاء", null)
                 .show()
         }
+        // Deterministic runner: no model in the loop. One command, one result,
+        // exactly as typed. Deployments and fixes must not depend on the model
+        // deciding to cooperate.
+        val tools = card("🛠 تشغيل أمر على اللابتوب")
+        tools.addView(TextView(this).apply {
+            text = "بينفّذ الأمر زي ما هو، من غير ما الموديل يتدخل."
+            textSize = 13f
+            setTextColor(Color.rgb(150, 150, 160))
+            setPadding(0, dp(4), 0, dp(2))
+        })
+        action(tools, "اكتب أمر وشغّله", gold = true) {
+            val field = EditText(this).apply {
+                hint = "powershell -NoProfile -Command ..."
+                setTextColor(Color.WHITE)
+                setHintTextColor(Color.rgb(140, 140, 150))
+                setSingleLine(false)
+                minLines = 2
+            }
+            AlertDialog.Builder(this)
+                .setTitle("تشغيل أمر على اللابتوب")
+                .setView(field)
+                .setPositiveButton("شغّل") { _, _ ->
+                    val cmd = field.text.toString().trim()
+                    if (cmd.isEmpty()) {
+                        toast("اكتب الأمر الأول")
+                    } else {
+                        io.execute {
+                            val out = try {
+                                val body = JSONObject().put("command", cmd)
+                                    .put("approved", true).toString()
+                                val r = httpPost("$server/eco/tool", body, 300_000)
+                                val o = JSONObject(r)
+                                val text = o.optString("stdout")
+                                    .ifBlank { o.optString("reply") }
+                                    .ifBlank { o.toString() }
+                                "تم ✅\n" + text.take(1500)
+                            } catch (e: Exception) {
+                                "فشل: " + (e.message ?: e.javaClass.simpleName)
+                            }
+                            runOnUiThread {
+                                addBubble("assistant", sanitizeUiText(out))
+                                toggleSettings(false)
+                            }
+                        }
+                    }
+                }
+                .setNegativeButton("إلغاء", null)
+                .show()
+        }
         panel.addView(View(this), LinearLayout.LayoutParams(-1, 0, 1f))
         panel.addView(TextView(this).apply {
-            text = "إعدادات النموذج والتنفيذ محفوظة وبتتدار من مكانها، والتطبيق ده واجهة بس."
+            text = "كل حاجة بتتدار تلقائيًا، وانت بس اطلب ووافق على الحساس."
             textSize = 13f
             setTextColor(Color.rgb(150, 150, 160))
             gravity = Gravity.CENTER
         })
-        return panel
+        // Whole settings page scrolls, so every card (including phone
+        // permissions) is reachable on small screens.
+        return ScrollView(this).apply {
+            setBackgroundColor(BLACK)
+            isFillViewport = true
+            visibility = View.GONE
+            addView(panel)
+        }
     }
 
-    // ---------- network: agent + tools live on the laptop ----------
+    // ---------- real phone notifications from backend events ----------
+
+    private fun createNotificationChannel() {
+        if (Build.VERSION.SDK_INT < 26) return
+        val channel = NotificationChannel(
+            CHANNEL_EVENTS, "إشعارات Peacock",
+            NotificationManager.IMPORTANCE_DEFAULT).apply {
+            description = "كتابة آمنة، إكمال أو فشل مهمة، وطلبات موافقة"
+        }
+        (getSystemService(Context.NOTIFICATION_SERVICE)
+            as NotificationManager).createNotificationChannel(channel)
+    }
+
+    /**
+     * Lightweight polling of GET /agent/events while the app process
+     * is alive. Defensive by design: a 404 (endpoint not deployed
+     * yet) or any error only backs off quietly — it never crashes,
+     * never spams, and each event id notifies at most once (seen ids
+     * persist across restarts). The first successful poll seeds the
+     * seen set without notifying, so old events don't flood in.
+     */
+    private fun startEventPolling() {
+        if (eventsRunning) return
+        eventsRunning = true
+        eventsThread = Thread {
+            var delayMs = 5_000L
+            while (eventsRunning) {
+                try { Thread.sleep(delayMs) }
+                catch (_: InterruptedException) { break }
+                if (!eventsRunning) break
+                delayMs = pollEventsOnce()
+            }
+        }.apply { isDaemon = true; start() }
+    }
+
+    /** Returns the delay before the next poll. */
+    @Synchronized
+    private fun pollEventsOnce(): Long {
+        val cursor = prefs.getString(KEY_EVENTS_CURSOR, "") ?: ""
+        val url = "$server/agent/events?limit=30" +
+            if (cursor.isNotBlank()) "&since=" + Uri.encode(cursor) else ""
+        val (code, body) = try {
+            httpGetWithCode(url, 10_000)
+        } catch (_: Exception) { return 120_000L }
+        if (code == 404) return 600_000L  // not deployed yet: quiet backoff
+        if (code !in 200..299) return 120_000L
+        val events = try {
+            val trimmed = body.trim()
+            if (trimmed.startsWith("[")) JSONArray(trimmed)
+            else {
+                val o = JSONObject(trimmed)
+                o.optJSONArray("events") ?: o.optJSONArray("items")
+                    ?: JSONArray()
+            }
+        } catch (_: Exception) { return 120_000L }
+
+        val seeded = prefs.getBoolean(KEY_EVENTS_SEEDED, false)
+        val seen = mutableSetOf<String>()
+        try {
+            val arr = JSONArray(prefs.getString(KEY_SEEN_EVENTS, "[]"))
+            for (i in 0 until arr.length()) seen.add(arr.optString(i))
+        } catch (_: Exception) { }
+        var newestCursor = cursor
+        for (i in 0 until events.length()) {
+            val e = events.optJSONObject(i) ?: continue
+            val key = eventKey(
+                e.optString("id").ifBlank { e.optString("event_id") },
+                e.optString("type").ifBlank { e.optString("kind") },
+                e.optString("title"),
+                e.optString("ts").ifBlank { e.optString("created_at") })
+            val stamp = e.optString("ts")
+                .ifBlank { e.optString("created_at") }
+            if (stamp > newestCursor) newestCursor = stamp
+            if (key in seen) continue
+            seen.add(key)
+            if (!seeded) continue
+            val heading = eventHeading(
+                e.optString("type").ifBlank { e.optString("kind") },
+                e.optString("severity")) ?: continue
+            val title = sanitizeUiText(e.optString("title"))
+            val detail = sanitizeUiText(
+                e.optString("body").ifBlank {
+                    e.optString("detail").ifBlank { e.optString("message") }
+                })
+            notifyEvent(heading, listOf(title, detail)
+                .filter { it.isNotBlank() }.joinToString("\n"), key)
+        }
+        val capped = JSONArray()
+        seen.toList().takeLast(300).forEach { capped.put(it) }
+        prefs.edit()
+            .putString(KEY_SEEN_EVENTS, capped.toString())
+            .putBoolean(KEY_EVENTS_SEEDED, true)
+            .putString(KEY_EVENTS_CURSOR, newestCursor)
+            .apply()
+        return 45_000L
+    }
+
+    private fun notifyEvent(heading: String, body: String, key: String) {
+        if (Build.VERSION.SDK_INT >= 33 &&
+            checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) !=
+            PackageManager.PERMISSION_GRANTED) return
+        try {
+            val intent = Intent(this, MainActivity::class.java).apply {
+                flags = Intent.FLAG_ACTIVITY_SINGLE_TOP or
+                    Intent.FLAG_ACTIVITY_CLEAR_TOP
+            }
+            val pending = PendingIntent.getActivity(
+                this, key.hashCode(), intent,
+                PendingIntent.FLAG_UPDATE_CURRENT or
+                    PendingIntent.FLAG_IMMUTABLE)
+            @Suppress("DEPRECATION")
+            val builder = if (Build.VERSION.SDK_INT >= 26)
+                Notification.Builder(this, CHANNEL_EVENTS)
+            else Notification.Builder(this)
+            val notification = builder
+                .setSmallIcon(android.R.drawable.stat_notify_chat)
+                .setContentTitle(heading)
+                .setContentText(body.take(140))
+                .setStyle(Notification.BigTextStyle().bigText(body.take(600)))
+                .setContentIntent(pending)
+                .setAutoCancel(true)
+                .build()
+            (getSystemService(Context.NOTIFICATION_SERVICE)
+                as NotificationManager)
+                .notify(key.hashCode(), notification)
+        } catch (_: Exception) { }
+    }
+
+    // ---------- network ----------
 
     private fun checkHealth() {
         io.execute {
@@ -1082,10 +1759,10 @@ class MainActivity : Activity() {
                 val loaded = o.optBoolean("gemma_loaded", false)
                 val running = o.optJSONObject("queue")?.optBoolean("running", false) == true
                 when {
-                    !o.optBoolean("ok", false) -> "⚠️ اللاب رد بس فيه مشكلة"
-                    !loaded -> "النموذج بيحمّل على اللاب…"
-                    running -> "شغال على اللاب وبيرد دلوقتي"
-                    else -> "متصل باللاب وجاهز للتنفيذ"
+                    !o.optBoolean("ok", false) -> "⚠️ فيه مشكلة، جرّب تاني"
+                    !loaded -> "بيجهّز…"
+                    running -> "بينفّذ دلوقتي"
+                    else -> "متصل وجاهز"
                 }
             } catch (_: Exception) {
                 "غير متصل دلوقتي"
@@ -1123,10 +1800,22 @@ class MainActivity : Activity() {
         }
     }
 
-    /** Agent chat: laptop model decides tools, executes there,
+    /** Agent chat: the model decides tools and executes them;
      *  sensitive actions come back as an approval card. */
     private fun runAgent() {
-        val bubble = addBubble("assistant", "بيفكر وبينفّذ على اللاب…")
+        // The answer can take 30-50s on his laptop, so the bubble counts the
+        // seconds from the first frame: a still "thinking" looks hung.
+        val bubble = addBubble("assistant", "بيفكر… 0ث")
+        val startedAt = System.currentTimeMillis()
+        val ticker = object : Runnable {
+            override fun run() {
+                if (!busy) return
+                val secs = ((System.currentTimeMillis() - startedAt) / 1000).toInt()
+                bubble.text = "بيفكر… " + secs + "ث"
+                mainHandler.postDelayed(this, 1000)
+            }
+        }
+        mainHandler.post(ticker)
         io.execute {
             var reply = ""
             try {
@@ -1141,28 +1830,37 @@ class MainActivity : Activity() {
                         .toString(), 1_800_000)
                 reply = renderAgentResult(JSONObject(body), bubble)
             } catch (_: Exception) {
-                reply = "مش قادر أوصل لوكيل اللاب دلوقتي. جرّب تاني بعد شوية."
+                reply = "مش متصل دلوقتي. جرّب تاني بعد شوية."
                 runOnUiThread { bubble.text = reply }
             }
             finishBusy(reply)
         }
     }
 
-    private fun decideApproval(id: String, approved: Boolean) {
-        if (busy) return
+    private fun decideApproval(id: String, approved: Boolean,
+                               explicit: Boolean = false) {
+        // Never drop a decision: the single-thread io queue runs it
+        // after any in-flight work instead of losing the tap.
         busy = true
         sendButton.isEnabled = false
         val bubble = addBubble("assistant",
-            if (approved) "تمام، بنفّذ على اللاب…" else "تمام، بوقف التنفيذ…")
+            if (approved) "تمام، بينفّذ…" else "تمام، بوقف التنفيذ…")
         io.execute {
             var reply = ""
             try {
+                val payload = JSONObject().put("id", id)
+                    .put("approved", approved)
+                if (approved && explicit) {
+                    // Level D: separate explicit approval, as the
+                    // backend consent engine expects.
+                    payload.put("explicit_approved", true)
+                    payload.put("confirm_level", "D")
+                }
                 val body = httpPost("$server/agent/approve",
-                    JSONObject().put("id", id).put("approved", approved).toString(),
-                    1_800_000)
+                    payload.toString(), 1_800_000)
                 reply = renderAgentResult(JSONObject(body), bubble)
             } catch (_: Exception) {
-                reply = "مش قادر أوصل للاب عشان أكمل القرار. جرّب تاني."
+                reply = "مش متصل عشان أكمل القرار. جرّب تاني."
                 runOnUiThread { bubble.text = reply }
             }
             finishBusy(reply)
@@ -1170,7 +1868,13 @@ class MainActivity : Activity() {
     }
 
     private fun renderAgentResult(o: JSONObject, bubble: TextView): String {
-        val reply = o.optString("reply").ifBlank { "اللاب رد من غير نص." }
+        // Fall back AFTER sanitising, not before: sanitizeUiText strips URLs
+        // and paths, so a reply that was only a URL or a path became an empty
+        // bubble under a green step card, which reads as a freeze. A step
+        // card with no words under it is never an acceptable outcome.
+        val raw = o.optString("reply")
+        val clean = sanitizeUiText(raw)
+        val reply = clean.ifBlank { "مفيش رد من الأداة. جرّب تاني." }
         val steps = o.optJSONArray("steps")
         val approval = o.optJSONObject("approval")
         runOnUiThread {
@@ -1181,9 +1885,9 @@ class MainActivity : Activity() {
         return reply
     }
 
-    /** Complex project: ecosystem on the laptop plans/executes/tests. */
+    /** Complex project: the ecosystem plans/executes/tests. */
     private fun runEcosystem(goal: String) {
-        val bubble = addBubble("assistant", "المنظومة بدأت على اللاب: تخطيط وتنفيذ واختبار ومراجعة…")
+        val bubble = addBubble("assistant", "المنظومة بدأت: تخطيط وتنفيذ واختبار ومراجعة…")
         io.execute {
             var finalText = ""
             try {
@@ -1199,9 +1903,10 @@ class MainActivity : Activity() {
                             val progress = last?.optJSONObject("progress")?.toString() ?: ""
                             val mins = (System.currentTimeMillis() - startedAt) / 60_000
                             runOnUiThread {
-                                bubble.text = "المنظومة شغالة على اللاب… عدّى $mins دقيقة" +
+                                bubble.text = sanitizeUiText(
+                                    "المنظومة شغالة… عدّى $mins دقيقة" +
                                     if (progress.isNotBlank() && progress != "{}")
-                                        "\nالتقدم: $progress" else ""
+                                        "\nالتقدم: $progress" else "")
                             }
                         } catch (_: InterruptedException) { return@Thread }
                         catch (_: Exception) { }
@@ -1219,14 +1924,70 @@ class MainActivity : Activity() {
                     finalText = when {
                         summary.isNotBlank() -> summary
                         status == "done" -> "المنظومة خلّصت من غير ملخص."
-                        else -> "المنظومة وقفت بحالة: $status — تقدر تكملها من اللاب."
+                        else -> "المنظومة وقفت بحالة: $status — تقدر تكملها."
                     }
                 } finally { poller.interrupt() }
             } catch (_: Exception) {
-                finalText = "مش قادر أوصل لمنظومة اللاب دلوقتي. جرّب تاني بعد شوية."
+                finalText = "مش متصل دلوقتي. جرّب تاني بعد شوية."
             }
-            runOnUiThread { bubble.text = finalText }
+            runOnUiThread { bubble.text = sanitizeUiText(finalText) }
             finishBusy(finalText)
+        }
+    }
+
+    /** ينزّل الـAPK بنفسه ويسلّمه لشاشة التثبيت لما يخلص.
+     *  قبل كده كان بيفتح متصفح ويقفل، والمستخدم يفضل يدور على الملف. */
+    private fun downloadUpdate(url: String) {
+        try {
+            val dm = getSystemService(Context.DOWNLOAD_SERVICE) as android.app.DownloadManager
+            val req = android.app.DownloadManager.Request(Uri.parse(url)).apply {
+                setTitle("Peacock Mythos")
+                setMimeType("application/vnd.android.package-archive")
+                setNotificationVisibility(
+                    android.app.DownloadManager.Request.VISIBILITY_VISIBLE_NOTIFY_COMPLETED)
+                setDestinationInExternalFilesDir(this@MainActivity,
+                    android.os.Environment.DIRECTORY_DOWNLOADS, "peacock-mythos-update.apk")
+            }
+            val id = dm.enqueue(req)
+            val receiver = object : android.content.BroadcastReceiver() {
+                override fun onReceive(ctx: Context?, intent: Intent?) {
+                    if (intent?.getLongExtra(
+                            android.app.DownloadManager.EXTRA_DOWNLOAD_ID, -1L) != id) return
+                    try { unregisterReceiver(this) } catch (_: Exception) { }
+                    val uri = dm.getUriForDownloadedFile(id)
+                    if (uri == null) {
+                        toast("التنزيل وقف. افتح الرابط في المتصفح لو حصل تاني.")
+                        return
+                    }
+                    try {
+                        startActivity(Intent(Intent.ACTION_VIEW).apply {
+                            setDataAndType(uri, "application/vnd.android.package-archive")
+                            addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION or
+                                Intent.FLAG_ACTIVITY_NEW_TASK)
+                        })
+                    } catch (_: Exception) {
+                        toast("التنزيل خلص. افتح الملف من مجلد التنزيلات.")
+                    }
+                }
+            }
+            val filter = android.content.IntentFilter(
+                android.app.DownloadManager.ACTION_DOWNLOAD_COMPLETE)
+            if (Build.VERSION.SDK_INT >= 33)
+                registerReceiver(receiver, filter, Context.RECEIVER_EXPORTED)
+            else
+                registerReceiver(receiver, filter)
+            toast("بيتنزّل… شاشة التثبيت هتفتح لوحدها لما يخلص")
+        } catch (e: Exception) {
+            // Silently falling back to a browser hid a real reason: some
+            // devices have no DownloadManager at all. Say which it is.
+            val why = e.message ?: e.javaClass.simpleName
+            android.util.Log.w("PeacockUpdate", "in-app download failed: $why")
+            try {
+                startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url)))
+                toast("التنزيل من التطبيق مش متاح هنا ($why). فتحت الرابط في المتصفح.")
+            } catch (_: Exception) {
+                toast("مش قادر أفتح رابط التحديث")
+            }
         }
     }
 
@@ -1258,16 +2019,22 @@ class MainActivity : Activity() {
                 }
                 val current = packageManager.getPackageInfo(packageName, 0)
                     .longVersionCode.toInt()
-                if (bestTag != null && bestCode > current && bestUrl != null) {
+                val skipped = prefs.getString(KEY_SKIPPED_UPDATE, "") ?: ""
+                if (bestTag != null && bestCode > current && bestUrl != null
+                    && bestTag != skipped) {
                     val url = bestUrl
                     runOnUiThread {
                         AlertDialog.Builder(this)
                             .setTitle("في تحديث جديد")
-                            .setMessage("إصدار $bestTag جاهز. التثبيت فوق النسخة الحالية من غير حذف.")
-                            .setPositiveButton("تنزيل") { _, _ ->
-                                startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url)))
+                            .setMessage("إصدار $bestTag جاهز. هينزل في التنزيلات، وأول ما يخلص هيفتحلك شاشة التثبيت — توافق عليها زي أي تحديث، وبيتثبت فوق النسخة الحالية من غير حذف.")
+                            .setPositiveButton("تنزيل") { _, _ -> downloadUpdate(url) }
+                            .setNegativeButton("بعدين") { _, _ ->
+                                // "بعدين" means later, not "ask me again the
+                                // next time the app resumes".
+                                prefs.edit()
+                                    .putString(KEY_SKIPPED_UPDATE, bestTag)
+                                    .apply()
                             }
-                            .setNegativeButton("بعدين", null)
                             .show()
                     }
                 } else if (!silent) {
@@ -1281,6 +2048,16 @@ class MainActivity : Activity() {
 
     // ---------- tiny HTTP helpers ----------
 
+    /** Access token, when one has been entered. Sent as X-Peacock-Token;
+     *  empty means no token header is sent. */
+    private fun accessToken(): String =
+        (prefs.getString(KEY_TOKEN, "") ?: "").trim()
+
+    private fun applyAuth(conn: HttpURLConnection) {
+        val token = accessToken()
+        if (token.isNotEmpty()) conn.setRequestProperty("X-Peacock-Token", token)
+    }
+
     private fun open(url: String, readTimeoutMs: Int): HttpURLConnection =
         (URL(url).openConnection() as HttpURLConnection).apply {
             connectTimeout = 10_000
@@ -1289,16 +2066,33 @@ class MainActivity : Activity() {
             doOutput = true
             setRequestProperty("Content-Type", "application/json; charset=utf-8")
             setRequestProperty("Authorization", "Bearer peacock-frontend")
+            applyAuth(this)
         }
 
     private fun httpGet(url: String, timeoutMs: Int): String {
         val conn = (URL(url).openConnection() as HttpURLConnection).apply {
             connectTimeout = 8_000
             readTimeout = timeoutMs
+            applyAuth(this)
         }
         if (conn.responseCode !in 200..299)
             throw RuntimeException("HTTP ${conn.responseCode}")
         return conn.inputStream.bufferedReader(Charsets.UTF_8).use { it.readText() }
+    }
+
+    /** GET that reports the status code instead of throwing on 4xx,
+     *  so optional endpoints (events/integrations) can 404 quietly. */
+    private fun httpGetWithCode(url: String, timeoutMs: Int): Pair<Int, String> {
+        val conn = (URL(url).openConnection() as HttpURLConnection).apply {
+            connectTimeout = 8_000
+            readTimeout = timeoutMs
+            applyAuth(this)
+        }
+        val code = conn.responseCode
+        val stream = if (code in 200..299) conn.inputStream else conn.errorStream
+        val body = stream?.bufferedReader(Charsets.UTF_8)?.use { it.readText() }
+            ?: ""
+        return code to body
     }
 
     private fun httpPost(url: String, json: String, readTimeoutMs: Int): String {
@@ -1314,7 +2108,15 @@ class MainActivity : Activity() {
     companion object {
         private const val KEY_SERVER = "server"
         private const val KEY_HISTORY = "history"
+        private const val KEY_SKIPPED_UPDATE = "update_skipped_tag"
         private const val KEY_APPROVAL = "approval_mode"
+        private const val KEY_TOKEN = "access_token"
+        private const val KEY_NOTIF_ASKED = "notif_asked"
+        private const val KEY_SEEN_EVENTS = "seen_events"
+        private const val KEY_EVENTS_SEEDED = "events_seeded"
+        private const val KEY_EVENTS_CURSOR = "events_cursor"
+        private const val KEY_DECIDED_APPROVALS = "decided_approvals"
+        private const val CHANNEL_EVENTS = "peacock_events"
         const val DEFAULT_SERVER = "http://100.111.86.87:8080"
         private val BLACK = Color.rgb(5, 5, 5)
         private val DARK = Color.rgb(38, 38, 38)
@@ -1346,6 +2148,108 @@ class MainActivity : Activity() {
                     else obj.optString("content").takeIf { it.isNotEmpty() }
                 textOf(delta) ?: textOf(choice.optJSONObject("message"))
             } catch (_: Exception) { null }
+        }
+
+        /** True when this approval id was already decided once. */
+        fun isApprovalDecided(id: String, decidedCsv: String): Boolean =
+            id.isNotBlank() && decidedCsv.split(",").contains(id)
+
+        /** Append an id to the decided set, capped, no duplicates. */
+        fun withApprovalDecided(decidedCsv: String, id: String): String {
+            if (id.isBlank() || isApprovalDecided(id, decidedCsv))
+                return decidedCsv
+            val ids = decidedCsv.split(",").filter { it.isNotBlank() } + id
+            return ids.takeLast(200).joinToString(",")
+        }
+
+        /** Level D needs the separate explicit two-step card. */
+        fun isExplicitApproval(level: String, requiresExplicit: Boolean): Boolean =
+            requiresExplicit || level.trim().uppercase() == "D"
+
+        /**
+         * Arabic notification heading for a backend event, or null
+         * for events that should not notify (unknown/internal).
+         * Covers safe writes (B), task completion, task failure and
+         * approval requests.
+         */
+        fun eventHeading(type: String, severity: String): String? {
+            val t = type.trim().lowercase()
+            return when {
+                t.contains("approval") -> "⚠️ محتاج موافقتك"
+                t.contains("write") -> "✍️ كتابة آمنة تمت"
+                t.endsWith("_done") || t.contains("completed") ||
+                    t.contains("finished") || t == "success" ->
+                    "✅ مهمة اكتملت"
+                t.contains("error") || t.contains("failed") ||
+                    t == "failure" ->
+                    "❌ مهمة فشلت"
+                t.endsWith("_blocked") -> "⚠️ مهمة وقفت ومحتاجة قرارك"
+                severity == "error" -> "❌ حصلت مشكلة في مهمة"
+                severity == "success" -> "✅ مهمة اكتملت"
+                else -> null
+            }
+        }
+
+        /** Stable dedup key for one event. */
+        fun eventKey(id: String, type: String, title: String, ts: String): String =
+            if (id.isNotBlank()) "id:$id"
+            else "h:" + listOf(type, title, ts).joinToString("|").hashCode()
+
+        /** Real integration status in Arabic; never invents "connected". */
+        fun integrationStatusAr(status: String): String =
+            when (status.trim().lowercase()) {
+                "connected", "ready", "ok", "active", "linked" -> "✅ مربوط"
+                "setup_required", "needs_setup", "not_connected",
+                "disconnected", "pending_setup" -> "⚠️ يحتاج إعداد"
+                "error", "failed" -> "❌ فيه مشكلة"
+                else -> "❔ الحالة غير معروفة"
+            }
+
+        fun taskStatusAr(status: String): String =
+            when (status.trim().lowercase()) {
+                "active" -> "نشطة"
+                "running" -> "شغالة دلوقتي"
+                "done", "completed" -> "اكتملت"
+                "error", "failed" -> "فشلت"
+                "disabled", "paused", "stopped" -> "واقفة"
+                "blocked" -> "وقفت ومحتاجة قرارك"
+                "pending", "queued" -> "في الانتظار"
+                "" -> "غير معروفة"
+                else -> sanitizeUiText(status)
+            }
+
+        /**
+         * Strip internal wording from anything shown to the user:
+         * host/device words, Windows paths and bare addresses never
+         * reach the UI, notifications or section cards.
+         */
+        fun sanitizeUiText(raw: String): String {
+            var t = raw
+            // A small model sometimes leaks its own control tokens into the
+            // answer (<|channel>thought<channel|>...). That is not an answer,
+            // and it used to reach the screen as a wall of noise.
+            if (t.contains("<|channel") || t.contains("<channel|")) {
+                return "الرد اتقطع من الموديل. ابعت الطلب تاني."
+            }
+            t = t.replace(Regex("[A-Za-z]:\\\\[^\\s'\"]+"), "")
+            t = t.replace(Regex("https?://[^\\s]+"), "")
+            t = t.replace(Regex("\\b\\d{1,3}(\\.\\d{1,3}){3}(:\\d+)?\\b"), "")
+            t = t.replace(
+                Regex("(?i)\\b(laptops?|servers?|localhost|backend)\\b"),
+                "Peacock")
+            // Longest Arabic forms first so no tail survives.
+            for (word in listOf(
+                    "اللابتوبات", "اللابتوب", "لابتوبات", "لابتوب",
+                    "اللاب توب", "لاب توب", "السيرفرات", "سيرفرات",
+                    "السيرفر", "سيرفر", "الخوادم", "الخادم", "خوادم")) {
+                t = t.replace(word, "Peacock")
+            }
+            t = t.replace("على اللاب", "").replace("اللاب", "Peacock")
+            // Standalone لاب only, never inside another Arabic word.
+            t = t.replace(
+                Regex("(?<![\\u0600-\\u06FF])لاب(?![\\u0600-\\u06FF])"),
+                "Peacock")
+            return t.replace(Regex("[ \\t]{2,}"), " ").trim()
         }
 
         fun versionCodeOf(tag: String): Int? {
