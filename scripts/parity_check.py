@@ -79,8 +79,16 @@ def cap_files():
     path = os.path.join(WORK, "parity_%d.txt" % stamp)
     token = "PARITY-FILE-OK-%d" % stamp
     status, reply, ms = ask(
-        "اكتب ملف في المسار %s ومحتواه بالظبط %s، وبعد كده اقراه وقولّي محتواه." % (path, token))
+        "اكتب ملف في المسار %s ومحتواه بالظبط %s" % (path, token))
     on_disk = os.path.exists(path)
+    # The read is a second, separate sentence: one sentence routes to one tool,
+    # and asking for both at once is how "it wrote and read it" got claimed
+    # without the read ever happening.
+    status_read, reply_read, ms_read = ask(
+        "اقرأ الملف %s وقولّي محتواه" % path, timeout=180) if on_disk else (0, "", 0)
+    if token in (reply_read or ""):
+        reply = reply_read
+        ms = ms + ms_read
     content = ""
     if on_disk:
         try:
@@ -101,7 +109,7 @@ def cap_files():
 
 def cap_shell():
     token = "PARITY-SHELL-%d" % int(time.time())
-    status, reply, ms = ask("نفّذ أمر الشل ده وقولّي ناتجه حرفيًا: echo %s" % token)
+    status, reply, ms = ask("نفّذ الأمر echo %s" % token)
     if token in reply:
         return row("2. تشغيل أمر وإرجاع ناتجه", "PASS", "الناتج فيه %s، %d مللي" % (token, ms))
     return row("2. تشغيل أمر وإرجاع ناتجه", "FAIL", "الرد مش فيه الناتج، %d مللي" % ms,
