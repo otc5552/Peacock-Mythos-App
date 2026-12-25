@@ -111,8 +111,16 @@ def wait_boot(limit=300):
 def launcher_activity():
     for cmd in (
         ["shell", "cmd", "package", "resolve-activity", "--brief", PKG],
-        ["shell", "cmd", "package", "resolve-activity", "--brief", "-c",
-         "android.intent.category.LAUNCHER", PKG],
+        [
+            "shell",
+            "cmd",
+            "package",
+            "resolve-activity",
+            "--brief",
+            "-c",
+            "android.intent.category.LAUNCHER",
+            PKG,
+        ],
     ):
         _, out, _ = adb(*cmd)
         for line in out.splitlines():
@@ -127,20 +135,23 @@ def write_prefs(token, server):
     xml = (
         "<?xml version='1.0' encoding='utf-8' standalone='yes' ?>\n"
         "<map>\n"
-        '    <string name="access_token">%s</string>\n'
-        '    <string name="server">%s</string>\n'
-        "</map>\n" % (token, server)
+        f'    <string name="access_token">{token}</string>\n'
+        f'    <string name="server">{server}</string>\n'
+        "</map>\n"
     )
     local = Path(tempfile.gettempdir()) / "peacock-prefs.xml"
     local.write_text(xml, encoding="utf-8")
     adb("push", str(local), "/data/local/tmp/peacock-prefs.xml")
-    adb("shell", "run-as", PKG, "mkdir", "-p",
-        "/data/data/%s/shared_prefs" % PKG)
-    rc, out, err = adb("shell", "run-as", PKG, "cp",
-                       "/data/local/tmp/peacock-prefs.xml",
-                       "/data/data/%s/shared_prefs/%s.xml" % (PKG, PREFS))
-    adb("shell", "run-as", PKG, "chmod", "660",
-        "/data/data/%s/shared_prefs/%s.xml" % (PKG, PREFS))
+    adb("shell", "run-as", PKG, "mkdir", "-p", f"/data/data/{PKG}/shared_prefs")
+    rc, out, err = adb(
+        "shell",
+        "run-as",
+        PKG,
+        "cp",
+        "/data/local/tmp/peacock-prefs.xml",
+        f"/data/data/{PKG}/shared_prefs/{PREFS}.xml",
+    )
+    adb("shell", "run-as", PKG, "chmod", "660", f"/data/data/{PKG}/shared_prefs/{PREFS}.xml")
     return rc == 0, (err or out).strip()[:200]
 
 
@@ -161,8 +172,7 @@ def shot(path):
     if SERIAL:
         cmd += ["-s", SERIAL]
     with open(path, "wb") as handle:
-        p = subprocess.run(cmd + ["exec-out", "screencap", "-p"],
-                           stdout=handle, timeout=120)
+        p = subprocess.run(cmd + ["exec-out", "screencap", "-p"], stdout=handle, timeout=120)
     return p.returncode == 0 and Path(path).stat().st_size > 1000
 
 
@@ -181,10 +191,12 @@ def run_case(activity, name, prompt, shots, wait_max):
             break
         time.sleep(5)
     time.sleep(2)
-    png = str(Path(shots) / ("%02d-%s.png" % (len(os.listdir(shots)) + 1, name)))
+    png = str(Path(shots) / f"{len(os.listdir(shots)) + 1:02d}-{name}.png")
     ok_shot = shot(png)
     after = screen_text()
-    failed = any(w in after for w in ("مش قادر", "مش هقدر", "فشل", "خطأ", "error", "HTTP 4", "HTTP 5"))
+    failed = any(
+        w in after for w in ("مش قادر", "مش هقدر", "فشل", "خطأ", "error", "HTTP 4", "HTTP 5")
+    )
     return {
         "tool": name,
         "prompt": prompt,
@@ -246,7 +258,7 @@ def main(argv=None):
         print("emulator did not boot")
         return 2
     rc, out, err = adb("install", "-r", args.apk, timeout=300)
-    print("install rc=%s %s" % (rc, (err or out).strip()[:200]))
+    print(f"install rc={rc} {(err or out).strip()[:200]}")
     ok, detail = write_prefs(token, server)
     print("prefs written:", ok, detail)
     activity = launcher_activity()
@@ -259,12 +271,11 @@ def main(argv=None):
             continue
         row = run_case(activity, name, prompt, args.shots, args.wait)
         rows.append(row)
-        print("%-18s %6ss %s" % (name, row["seconds"],
-                                 "FAILWORDS" if row["failed_words"] else "ok"), flush=True)
-        Path(args.out).write_text(json.dumps(rows, ensure_ascii=False, indent=2),
-                                  encoding="utf-8")
+        verdict = "FAILWORDS" if row["failed_words"] else "ok"
+        print(f"{name:<18} {row['seconds']:>6}s {verdict}", flush=True)
+        Path(args.out).write_text(json.dumps(rows, ensure_ascii=False, indent=2), encoding="utf-8")
     passed = sum(1 for r in rows if not r["failed_words"])
-    print("\n%d/%d without failure words" % (passed, len(rows)))
+    print(f"\n{passed}/{len(rows)} without failure words")
     return 0
 
 
