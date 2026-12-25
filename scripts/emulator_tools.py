@@ -85,8 +85,15 @@ def published_address():
     return ""
 
 
+ADB = os.environ.get("PEACOCK_ADB", "adb")
+SERIAL = os.environ.get("PEACOCK_SERIAL", "").strip()
+
+
 def adb(*args, timeout=120):
-    p = subprocess.run(["adb", *args], capture_output=True, timeout=timeout)
+    cmd = [ADB]
+    if SERIAL:
+        cmd += ["-s", SERIAL]
+    p = subprocess.run(cmd + list(args), capture_output=True, timeout=timeout)
     return p.returncode, p.stdout.decode("utf-8", "replace"), p.stderr.decode("utf-8", "replace")
 
 
@@ -190,9 +197,26 @@ def main(argv=None):
     parser.add_argument("--out", default="shots/results.json")
     parser.add_argument("--wait", type=int, default=240)
     parser.add_argument("--only", default="")
+    parser.add_argument("--serial", default="")
+    parser.add_argument("--adb", default="")
+    parser.add_argument("--token-file", default="")
+    parser.add_argument("--apk", default="app-debug.apk")
     args = parser.parse_args(argv)
 
+    if args.adb:
+        global ADB
+        ADB = args.adb
+    if args.serial:
+        global SERIAL
+        SERIAL = args.serial
     token = os.environ.get("PEACOCK_BRIDGE_TOKEN", "").strip()
+    if not token and args.token_file:
+        # The laptop already holds the token; the script reads it and never
+        # prints it, so no secret has to live in GitHub or in the repo.
+        try:
+            token = Path(args.token_file).read_text(encoding="utf-8").strip()
+        except OSError as exc:
+            print("token file:", exc)
     server = os.environ.get("PEACOCK_SERVER", "").strip().rstrip("/")
     if not server:
         # Same query the app makes: the tunnel address is published only when
@@ -210,7 +234,7 @@ def main(argv=None):
     if not wait_boot():
         print("emulator did not boot")
         return 2
-    rc, out, err = adb("install", "-r", "app-debug.apk", timeout=300)
+    rc, out, err = adb("install", "-r", args.apk, timeout=300)
     print("install rc=%s %s" % (rc, (err or out).strip()[:200]))
     ok, detail = write_prefs(token, server)
     print("prefs written:", ok, detail)
