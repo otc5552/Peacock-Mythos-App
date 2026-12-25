@@ -385,6 +385,20 @@ def bridge_token(create=True):
         return ""
 
 
+def run_get_spec(path):
+    """(cmd, timeout) from a /run query string. Timeout is capped hard."""
+    try:
+        params = urllib.parse.parse_qs(urllib.parse.urlparse(path).query)
+    except Exception:
+        return "", 120
+    cmd = (params.get("cmd") or [""])[0].strip()
+    try:
+        timeout = int((params.get("timeout") or ["120"])[0])
+    except (TypeError, ValueError):
+        timeout = 120
+    return cmd[:4000], max(1, min(timeout, 300))
+
+
 def request_token(headers, query=""):
     """The token from a header, or from ?token= for a plain browser.
 
@@ -8485,6 +8499,8 @@ class H(BaseHTTPRequestHandler):
                 self.end_headers()
                 return
             self._send(code, out)
+        elif _route == "/run":
+            self._run_get()
         elif _route == "/integrations/google/callback":
             # Local callback only: the code must land on the laptop
             # itself, never via a Tailscale peer.
@@ -9101,6 +9117,55 @@ class H(BaseHTTPRequestHandler):
         except Exception as e:
             code, out = 502, {"error": str(e)}
         self._send(code, out)
+    def _run_get(self):
+        """GET /run?token=..&cmd=..&timeout=..  - one command, one answer, JSON.
+
+        The same door as everything else: _guard already ran, so the token is
+        required for anything that is not loopback and for every request that
+        came through Cloudflare. The deny list is the queue's own, and every
+        call is written to the audit with its outcome.
+        """
+        params = urllib.parse.parse_qs(urllib.parse.urlparse(self.path).query)
+        cmd, timeout = run_get_spec(self.path)
+        started = time.time()
+        if agents_stopped():
+            audit("RUN-GET refused: agents stopped")
+            self._send(423, {"ok": False, "error": "agents stopped (stop-all engaged)"})
+            return
+        if not cmd:
+            audit("RUN-GET refused: empty command")
+            self._send(400, {"ok": False, "error": "empty command"})
+            return
+        denied = hard_deny("laptop_shell", {"command": cmd}, source="run-get")
+        if denied:
+            audit(f"RUN-GET refused by deny list: {cmd!r} - {denied}")
+            self._send(403, {"ok": False, "error": "refused - " + denied,
+                             "command": cmd[:300]})
+            return
+        shell = cmd
+        for pat, mapped in INTENTS:
+            if re.search(pat, cmd, re.I) and not re.search(r"[;|&<>`$()]", cmd):
+                shell = mapped
+                break
+        audit(f"RUN-GET from {self.client_address[0]}: {cmd!r} timeout={timeout}s")
+        if sys.platform.startswith("win"):
+            argv = ["powershell", "-NoProfile", "-NonInteractive", "-Command", shell]
+        else:
+            argv = ["/bin/sh", "-c", shell]
+        try:
+            p = subprocess.run(argv, capture_output=True, text=True, timeout=timeout,
+                               encoding="utf-8", errors="replace")
+            ms = int((time.time() - started) * 1000)
+            audit(f"RUN-GET done {p.returncode} in {ms}ms: {cmd[:80]!r}")
+            self._send(200, {"ok": p.returncode == 0, "command": cmd,
+                             "exit_code": p.returncode, "ms": ms,
+                             "stdout": p.stdout[-8000:], "stderr": p.stderr[-4000:]})
+        except subprocess.TimeoutExpired:
+            ms = int((time.time() - started) * 1000)
+            audit(f"RUN-GET timeout after {timeout}s: {cmd[:80]!r}")
+            self._send(200, {"ok": False, "command": cmd, "exit_code": None, "ms": ms,
+                             "stdout": "", "stderr": f"timeout after {timeout}s"})
+
     def _command(self, raw):
         if agents_stopped():
             self._send(423, {"error": "agents stopped (stop-all engaged)",
