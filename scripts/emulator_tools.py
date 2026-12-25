@@ -253,6 +253,8 @@ def main(argv=None):
     parser.add_argument("--token-file", default="")
     parser.add_argument("--apk", default="app-debug.apk")
     parser.add_argument("--server", default="")
+    parser.add_argument("--prompt", default="")
+    parser.add_argument("--every", type=int, default=0)
     args = parser.parse_args(argv)
     _utf8_stdout()
 
@@ -303,6 +305,34 @@ def main(argv=None):
     print("prefs written:", ok, detail)
     activity = launcher_activity()
     print("activity:", activity)
+
+    if args.prompt:
+        # One free-form request, photographed every --every seconds: the proof
+        # that a single sentence from the phone turns into work on the laptop.
+        mark = time.strftime("%Y-%m-%d %H:%M:%S")
+        write_prefs(TOKEN, SERVER, args.prompt)
+        adb("shell", "am", "force-stop", PKG)
+        time.sleep(2)
+        adb("shell", "am", "start", "-n", activity)
+        every = args.every or 30
+        steps = max(1, args.wait // every)
+        for i in range(steps):
+            time.sleep(every)
+            shot(str(Path(args.shots) / f"e2e-{i + 1:02d}.png"))
+            print(f"[{i + 1}/{steps}] {time.strftime('%H:%M:%S')}", flush=True)
+        lines, err = audit_since(mark)
+        Path(args.out).write_text(
+            json.dumps(
+                {"prompt": args.prompt, "started": mark, "audit": lines[-40:], "audit_error": err},
+                ensure_ascii=False,
+                indent=2,
+            ),
+            encoding="utf-8",
+        )
+        print("audit lines:", len(lines))
+        for line in lines[-12:]:
+            print(line[:160])
+        return 0
 
     only = {x.strip() for x in args.only.split(",") if x.strip()}
     rows = []
