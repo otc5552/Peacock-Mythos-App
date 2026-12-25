@@ -25,7 +25,10 @@ import urllib.request
 BASE = "http://127.0.0.1:8080"
 WORK = r"C:\Users\Public\parity"
 REPORT = r"C:\Users\Public\parity_report.json"
-GH_REPO = "otc5552/laptop-bridge"
+# A public repo on purpose: the check verifies the branch and the pull request
+# anonymously, so a private repo would 404 on the verification even when the
+# write worked. The branch it creates is named parity-<timestamp>.
+GH_REPO = "otc5552/Peacock-Mythos-App"
 
 
 def http(method, path, obj=None, timeout=240, base=None):
@@ -214,7 +217,7 @@ def cap_reminder():
     while time.time() < deadline:
         st, events = http("GET", "/agent/events", timeout=30)
         blob = json.dumps(events, ensure_ascii=False) if events is not None else ""
-        if token in blob or "تذكير" in blob:
+        if token in blob:
             seen = "الحادثة وصلت في التغذية"
             break
         time.sleep(15)
@@ -225,27 +228,54 @@ def cap_reminder():
                "الرد على الإنشاء: " + (first_line(reply) or "مفيش رد"))
 
 
-def cap_phone():
+def _local_addresses():
+    """Every IPv4 this machine has, so the phone path can be tested on the real one."""
+    found = []
     try:
-        sock = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
-        sock.connect(("8.8.8.8", 80))
-        lan = sock.getsockname()[0]
-        sock.close()
+        out = subprocess.run(["powershell", "-NoProfile", "-Command",
+                              "(Get-NetIPAddress -AddressFamily IPv4 | "
+                              "Select-Object -ExpandProperty IPAddress) -join ','"],
+                             capture_output=True, text=True, timeout=30).stdout
+        found = [a.strip() for a in out.strip().split(",") if a.strip()]
     except Exception:
-        lan = ""
-    if not lan:
-        return row("7. رد من الموبايل على الشبكة", "BLOCKED", "مفيش عنوان شبكة محلية", "مش لاقي IP للشبكة")
-    url = "http://%s:8080" % lan
+        pass
+    if not found:
+        try:
+            sock = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
+            sock.connect(("8.8.8.8", 80))
+            found = [sock.getsockname()[0]]
+            sock.close()
+        except Exception:
+            found = []
+    return found
+
+
+def cap_phone():
+    """The backend deliberately accepts loopback and Tailscale only (100.64/10).
+
+    A plain LAN address is refused with 403 by design, so testing 192.168.x.x
+    proves nothing about the phone. The phone reaches it over Tailscale, so that
+    is the address this row tests, and when there is no Tailscale interface the
+    row says so instead of blaming the app.
+    """
+    addresses = _local_addresses()
+    tail = [a for a in addresses if a.startswith("100.") and 64 <= int(a.split(".")[1]) <= 127]
+    lan = [a for a in addresses if a.startswith(("192.168.", "10.", "172."))]
+    if not tail:
+        return row("7. رد من الموبايل على الشبكة", "BLOCKED",
+                   "مفيش واجهة Tailscale على اللابتوب (العناوين: %s)" % (", ".join(addresses[:4]) or "لا شيء"),
+                   "الباك-إند بيرفض عناوين الواي فاي بالتصميم (403)، فالموبايل لازم يعدي بـ Tailscale")
+    url = "http://%s:8080" % tail[0]
     status, body = http("GET", "/health", timeout=20, base=url)
     if status != 200:
         return row("7. رد من الموبايل على الشبكة", "FAIL",
                    "%s/health رجع %s" % (url, status),
-                   "الباك-إند مش سامع على الشبكة، فالموبايل مش هيوصله")
+                   "عنوان Tailscale موجود بس الباك-إند مش بيرد عليه")
     token = "PARITY-NET-%d" % int(time.time())
     status, reply, ms = ask("قول كلمة %s وبس" % token, timeout=300)
     if token in (reply or ""):
         return row("7. رد من الموبايل على الشبكة", "PASS",
-                   "%s/agent/chat رد من الشبكة في %d مللي (نفس مسار الموبايل)" % (url, ms))
+                   "%s/agent/chat رد من عنوان Tailscale في %d مللي (نفس مسار الموبايل)" % (url, ms))
     return row("7. رد من الموبايل على الشبكة", "FAIL",
                "%s شغال بس الرد مش فيه الكلمة، %d مللي" % (url, ms), first_line(reply) or "مفيش رد")
 
