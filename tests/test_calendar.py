@@ -280,7 +280,9 @@ async def test_calendar_tool(tmp_path: Path):
     out = (await tool.execute(action="free", day="2026-09-25", minutes=60)).output
     assert "All-day that day: 公司团建" in out
 
-    out = (await tool.execute(action="search", query="团建")).output
+    # Pinned to the event's own day: the search window is 90 days back, so a bare "today"
+    # made this fail the moment the calendar moved past it.
+    out = (await tool.execute(action="search", query="团建", day="2026-09-25")).output
     assert "公司团建" in out and "all day" in out
 
     result = await tool.execute(
