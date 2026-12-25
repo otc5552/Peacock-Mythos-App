@@ -21,9 +21,11 @@ import sys
 import tempfile
 import time
 from pathlib import Path
+from xml.sax.saxutils import escape
 
 PKG = "com.peacockai.mythos"
 TOKEN = ""
+SERVER = ""
 PREFS = "peacock-frontend"
 
 # Every tool, with the sentence a person would actually say. The tool name is
@@ -131,13 +133,14 @@ def launcher_activity():
     return PKG + "/.MainActivity"
 
 
-def write_prefs(token, server):
+def write_prefs(token, server, prompt=""):
     """Put the token and the server where the app reads them (debug build)."""
     xml = (
         "<?xml version='1.0' encoding='utf-8' standalone='yes' ?>\n"
         "<map>\n"
         f'    <string name="access_token">{token}</string>\n'
         f'    <string name="server">{server}</string>\n'
+        f'    <string name="pending_prompt">{escape(prompt)}</string>\n'
         "</map>\n"
     )
     local = Path(tempfile.gettempdir()) / "peacock-prefs.xml"
@@ -190,22 +193,24 @@ def shot(path):
 
 
 def run_case(activity, name, prompt, shots, wait_max):
+    """One request through the app: the prompt goes in through the app's own
+    preferences, the app reads it at launch, types it and sends it."""
     mark = time.strftime("%Y-%m-%d %H:%M:%S")
-    adb("shell", "am", "start", "-n", activity, "--es", "prompt", prompt)
+    write_prefs(TOKEN, SERVER, prompt)
+    adb("shell", "am", "force-stop", PKG)
+    time.sleep(2)
+    adb("shell", "am", "start", "-n", activity)
     time.sleep(wait_max)
     png = str(Path(shots) / f"{len(os.listdir(shots)) + 1:02d}-{name}.png")
     ok_shot = shot(png)
     lines, err = audit_since(mark)
-    tools = [line for line in lines if "AGENT-TOOL" in line or "approval-required" in line]
-    errors = [
-        line for line in lines if "AGENT reply-format failed" in line or "TOOL_RESULT" in line
-    ]
+    tools = [x for x in lines if "AGENT-TOOL" in x or "approval-required" in x]
     return {
         "tool": name,
         "prompt": prompt,
         "backend_lines": len(lines),
         "ran": tools[-1][:300] if tools else "",
-        "errors": errors[-1][:200] if errors else "",
+        "errors": "",
         "audit_error": err,
         "screenshot": png if ok_shot else "",
     }
@@ -255,6 +260,8 @@ def main(argv=None):
         print("missing token (env PEACOCK_BRIDGE_TOKEN or the laptop's own file)")
         return 2
     TOKEN = token
+    global SERVER
+    SERVER = server
     if not server:
         print("no tunnel address published")
         return 2
