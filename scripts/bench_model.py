@@ -11,6 +11,7 @@ model on port 8888 is never stopped, restarted or reconfigured.
 The key: llama-server needs one. This reads the same key file the backend uses
 and never prints it - only status codes and timings come out.
 """
+
 import argparse
 import json
 import os
@@ -22,7 +23,9 @@ import urllib.request
 from pathlib import Path
 
 LLAMA = Path(r"C:\Users\SMarTech\.unsloth\llama.cpp\build\bin\Release\llama-server.exe")
-KEY_FILE = Path(os.environ.get("LOCALAPPDATA", "")) / "GemmaAutostart" / "secrets" / "opencode-api-key.txt"
+KEY_FILE = (
+    Path(os.environ.get("LOCALAPPDATA", "")) / "GemmaAutostart" / "secrets" / "opencode-api-key.txt"
+)
 
 PROMPTS = [
     ("greeting", "سلام", 8),
@@ -39,13 +42,20 @@ def key():
 
 
 def call(port, token, message, max_tokens, timeout=600):
-    body = json.dumps({
-        "model": "bench", "stream": False, "max_tokens": max_tokens,
-        "messages": [{"role": "user", "content": message}],
-    }).encode("utf-8")
-    req = urllib.request.Request("http://127.0.0.1:%d/v1/chat/completions" % port,
-                                 data=body, method="POST",
-                                 headers={"Content-Type": "application/json"})
+    body = json.dumps(
+        {
+            "model": "bench",
+            "stream": False,
+            "max_tokens": max_tokens,
+            "messages": [{"role": "user", "content": message}],
+        }
+    ).encode("utf-8")
+    req = urllib.request.Request(
+        f"http://127.0.0.1:{port}/v1/chat/completions",
+        data=body,
+        method="POST",
+        headers={"Content-Type": "application/json"},
+    )
     if token:
         req.add_header("Authorization", "Bearer " + token)
     started = time.time()
@@ -68,7 +78,7 @@ def wait_ready(port, token, seconds=300):
     deadline = time.time() + seconds
     while time.time() < deadline:
         try:
-            req = urllib.request.Request("http://127.0.0.1:%d/health" % port)
+            req = urllib.request.Request(f"http://127.0.0.1:{port}/health")
             if token:
                 req.add_header("Authorization", "Bearer " + token)
             with urllib.request.urlopen(req, timeout=5) as resp:
@@ -91,21 +101,41 @@ def main(argv=None):
 
     model = Path(args.model)
     if not model.is_file():
-        print("model not found: %s" % model)
+        print(f"model not found: {model}")
         return 2
     if not LLAMA.is_file():
-        print("llama-server not found: %s" % LLAMA)
+        print(f"llama-server not found: {LLAMA}")
         return 2
     token = key()
 
-    argv_llama = [str(LLAMA), "--host", "127.0.0.1", "--port", str(args.port),
-                  "-m", str(model), "--alias", "bench", "-c", str(args.ctx),
-                  "--parallel", "1", "--flash-attn", "on", "--jinja",
-                  "--reasoning", "off", "-t", str(args.threads),
-                  "-tb", str(args.threads), "--metrics"]
+    argv_llama = [
+        str(LLAMA),
+        "--host",
+        "127.0.0.1",
+        "--port",
+        str(args.port),
+        "-m",
+        str(model),
+        "--alias",
+        "bench",
+        "-c",
+        str(args.ctx),
+        "--parallel",
+        "1",
+        "--flash-attn",
+        "on",
+        "--jinja",
+        "--reasoning",
+        "off",
+        "-t",
+        str(args.threads),
+        "-tb",
+        str(args.threads),
+        "--metrics",
+    ]
     if KEY_FILE.is_file():
         argv_llama += ["--api-key-file", str(KEY_FILE)]
-    print("starting: %s" % model.name)
+    print(f"starting: {model.name}")
     proc = subprocess.Popen(argv_llama, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
     try:
         if not wait_ready(args.port, token):
@@ -116,20 +146,27 @@ def main(argv=None):
             try:
                 result = call(args.port, token, prompt, max_tokens)
             except Exception as exc:
-                rows.append((name, "FAILED", "%s: %s" % (type(exc).__name__, exc)))
+                rows.append((name, "FAILED", f"{type(exc).__name__}: {exc}"))
                 continue
             rows.append((name, result["wall_s"], result))
             time.sleep(1)
         print("")
         print("| case | wall s | prefill tok/s | gen tok/s | prompt tok | out tok |")
         print("| --- | --- | --- | --- | --- | --- |")
-        for name, wall, data in rows:
+        for name, _wall, data in rows:
             if isinstance(data, str):
-                print("| %s | - | - | - | - | %s |" % (name, data))
+                print(f"| {name} | - | - | - | - | {data} |")
             else:
-                print("| %s | %s | %s | %s | %s | %s |" % (
-                    name, data["wall_s"], data["prefill_tok_s"], data["gen_tok_s"],
-                    data["prompt_tokens"], data["completion_tokens"]))
+                print(
+                    "| {} | {} | {} | {} | {} | {} |".format(
+                        name,
+                        data["wall_s"],
+                        data["prefill_tok_s"],
+                        data["gen_tok_s"],
+                        data["prompt_tokens"],
+                        data["completion_tokens"],
+                    )
+                )
         return 0
     finally:
         if not args.keep:
