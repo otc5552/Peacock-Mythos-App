@@ -9,7 +9,7 @@ param([switch]$restart)
 # Nothing is deleted. On any failure before the swap the machine is untouched.
 
 $ErrorActionPreference = 'Continue'
-$dir    = 'C:\Users\SMarTech\PeacockBridge'
+$dir    = 'C:\Users\SMarTech\LaptopBridge'
 $log    = 'C:\Users\Public\bootstrap-1.3.log'
 $sha    = '8d2e09b3ac2db2d2d5fc3929f7d0f6a0e16fa87d'
 $expect = 'e1638a2ef130aa2c39152a5561643b9bab71238c60833a1e9ffc661f897eeaa8'
