@@ -70,3 +70,29 @@ def test_table_does_not_grow_without_bound():
     for i in range(600):
         m.rate_check(f"10.0.{i // 250}.{i % 250}", budget=1, window=0.001)
     assert len(m._RL_HITS) <= 512
+
+
+class _CoarseClock:
+    """A timer that barely moves, as Windows has: every hit looks fresh.
+
+    time.time() advances in ~15ms steps there, so a sweep that only drops entries older
+    than the window drops nothing, and the table grew by one for every new address. The
+    bound has to hold on the count alone, not on the clock.
+    """
+
+    @staticmethod
+    def time():
+        return 1_700_000_000.0
+
+
+def test_the_bound_holds_even_when_no_entry_looks_stale():
+    m = load()
+    m._RL_HITS.clear()
+    real = m.time
+    m.time = _CoarseClock
+    try:
+        for i in range(2000):
+            m.rate_check(f"10.1.{i // 250}.{i % 250}", budget=1, window=60)
+    finally:
+        m.time = real
+    assert len(m._RL_HITS) <= 512

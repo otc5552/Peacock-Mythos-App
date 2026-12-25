@@ -8788,6 +8788,16 @@ def rate_check(ip, budget=None, window=None):
             for k in [k for k, v in list(_RL_HITS.items())
                       if not v or now - v[-1] >= window]:
                 _RL_HITS.pop(k, None)
+            # A timer with coarse resolution (Windows advances it in ~15ms steps) leaves
+            # every entry looking fresh, so the sweep above removes nothing and the table
+            # grows by one for every new address. Drop the oldest by their last hit until
+            # the cap holds again, keeping the caller who just arrived.
+            excess = len(_RL_HITS) - 512
+            if excess > 0:
+                oldest = sorted((k for k in _RL_HITS if k != ip),
+                                key=lambda key: _RL_HITS[key][-1])
+                for k in oldest[:excess]:
+                    _RL_HITS.pop(k, None)
         inside = len(hits) <= budget
         retry = int(window - (now - hits[0])) + 1
         return inside, max(1, retry)
