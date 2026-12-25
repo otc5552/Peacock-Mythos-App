@@ -66,6 +66,25 @@ CASES = [
 ]
 
 
+TOPIC = "https://ntfy.sh/peacock-tunnel-9f3c1a7b2e5d4c60/raw?poll=1&since=all"
+
+
+def published_address():
+    """The laptop's current tunnel address, read the way the app reads it."""
+    import urllib.request
+
+    try:
+        with urllib.request.urlopen(TOPIC, timeout=20) as resp:
+            lines = [x.strip() for x in resp.read().decode("utf-8", "replace").splitlines()]
+    except Exception as exc:
+        print("ntfy:", exc)
+        return ""
+    for line in reversed(lines):
+        if line.startswith("https://"):
+            return line.rstrip("/")
+    return ""
+
+
 def adb(*args, timeout=120):
     p = subprocess.run(["adb", *args], capture_output=True, timeout=timeout)
     return p.returncode, p.stdout.decode("utf-8", "replace"), p.stderr.decode("utf-8", "replace")
@@ -175,8 +194,16 @@ def main(argv=None):
 
     token = os.environ.get("PEACOCK_BRIDGE_TOKEN", "").strip()
     server = os.environ.get("PEACOCK_SERVER", "").strip().rstrip("/")
-    if not token or not server:
-        print("need PEACOCK_BRIDGE_TOKEN and PEACOCK_SERVER")
+    if not server:
+        # Same query the app makes: the tunnel address is published only when
+        # it starts or changes, so a relative window comes back empty.
+        server = published_address()
+        print("tunnel address from ntfy:", server or "(none)")
+    if not token:
+        print("missing secret PEACOCK_BRIDGE_TOKEN - add it in the repo settings")
+        return 2
+    if not server:
+        print("no tunnel address published")
         return 2
     Path(args.shots).mkdir(parents=True, exist_ok=True)
 
