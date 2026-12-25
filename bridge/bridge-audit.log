@@ -393,3 +393,7 @@
 2026-12-25 04:03:10 EVENT bg_recovered severity=info title='مهام خلفية استؤنفت بعد إعادة تشغيل'
 2026-12-25 04:03:10 EVENT digest severity=info title='ملخص استباقي'
 2026-12-25 04:03:10 EVENT bg_done severity=success title='مهمة خلفية خلصت: بعد ريستارت'
+2026-12-25 04:39:14 BG recovered after restart: ['bg-2fe574bd07']
+2026-12-25 04:39:14 EVENT bg_recovered severity=info title='مهام خلفية استؤنفت بعد إعادة تشغيل'
+2026-12-25 04:39:14 EVENT digest severity=info title='ملخص استباقي'
+2026-12-25 04:39:14 EVENT bg_done severity=success title='مهمة خلفية خلصت: بعد ريستارت'

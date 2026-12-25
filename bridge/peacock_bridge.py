@@ -8321,7 +8321,12 @@ class H(BaseHTTPRequestHandler):
                   f"{self.path.split('?')[0]}")
             self._send(403, {"error": "Peacock Bridge: local network or tailnet only"})
             return False
-        if REQUIRE_TOKEN and not exempt:
+        # The token is required from anything that is not this machine. Loopback
+        # is exempt on purpose: the owner's own tools run there, and locking him
+        # out of his own laptop would be a worse failure than the one this
+        # protects against.
+        remote = not ipaddress.ip_address(self.client_address[0]).is_loopback
+        if REQUIRE_TOKEN and not exempt and remote:
             want = bridge_token(create=True)
             given = request_token(self.headers)
             if want and not hmac.compare_digest(given, want):
