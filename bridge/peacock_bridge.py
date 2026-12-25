@@ -9039,7 +9039,12 @@ class H(BaseHTTPRequestHandler):
             except Exception:
                 pass
             raw, info = normalize_chat(raw)
-            audit(f"CHAT from {self.client_address[0]}: {info}")
+            # Who and which build: the address alone cannot tell a phone from a
+            # local test, and without the agent string there is no way to say
+            # which app version sent a request.
+            ua = (self.headers.get("User-Agent") or "")[:80]
+            cf = (self.headers.get("Cf-Connecting-Ip") or "").strip()
+            audit(f"CHAT from {self.client_address[0]} cf={cf or '-'} ua={ua or '-'}: {info}")
         auth = (("Bearer " + key) if key else self.headers.get("Authorization"))
         ticket = None
         if is_chat:
@@ -9383,6 +9388,44 @@ class H(BaseHTTPRequestHandler):
             self._send(200, {"command": cmd, "exit_code": None,
                              "stdout": "", "stderr": "timeout after 120s"})
 
+def warm_model_in_background(delay_s=3.0, tries=3):
+    """Load the model right after this process starts.
+
+    The first real message after a restart used to cost about ninety seconds,
+    because that is when a 12B model is loaded on a CPU. The Windows task that
+    warms it runs at logon, so a plain restart of this service was not covered
+    and the next person to type paid the load. Doing it here covers every way
+    this process can start: deploy, watchdog, logon.
+    """
+    def run():
+        time.sleep(delay_s)
+        token = ""
+        try:
+            token = bridge_token(create=True) or ""
+        except Exception:
+            pass
+        for attempt in range(1, tries + 1):
+            started = time.time()
+            try:
+                body = json.dumps({"message": "hi", "max_tokens": 16}).encode()
+                req = urllib.request.Request(
+                    "http://127.0.0.1:%d/agent/chat" % PORT, data=body, method="POST",
+                    headers={"Content-Type": "application/json",
+                             "Authorization": "Bearer " + token,
+                             "User-Agent": "peacock-warmup"})
+                with urllib.request.urlopen(req, timeout=420) as resp:
+                    resp.read()
+                audit("WARMUP ok in %d ms (attempt %d)" % (
+                    int((time.time() - started) * 1000), attempt))
+                return
+            except Exception as exc:
+                audit("WARMUP attempt %d failed after %d ms: %s" % (
+                    attempt, int((time.time() - started) * 1000), exc))
+                time.sleep(10)
+        audit("WARMUP gave up after %d attempts" % tries)
+    threading.Thread(target=run, name="warmup", daemon=True).start()
+
+
 if __name__ == "__main__":
     audit(f"bridge starting on :{PORT}")
     print(f"Peacock Bridge on :{PORT} (Tailscale/localhost only)")
@@ -9390,4 +9433,6 @@ if __name__ == "__main__":
     start_scheduler(float(os.environ.get("PEACOCK_SCHEDULER_POLL", "5")))
     # Background specialist tasks resume after restart from here.
     start_background(int(os.environ.get("PEACOCK_BG_WORKERS", "2")))
+    if os.environ.get("PEACOCK_WARM_ON_START", "1") != "0":
+        warm_model_in_background()
     ThreadingHTTPServer(("0.0.0.0", PORT), H).serve_forever()
