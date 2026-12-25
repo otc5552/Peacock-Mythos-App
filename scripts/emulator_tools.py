@@ -24,6 +24,7 @@ from pathlib import Path
 from xml.sax.saxutils import escape
 
 PKG = "com.peacockai.mythos"
+HOME_BRIDGE = Path.home() / "PeacockBridge"
 TOKEN = ""
 SERVER = ""
 PREFS = "peacock-frontend"
@@ -170,6 +171,54 @@ def write_prefs(token, server, prompt=""):
     return rc == 0, (err or out).strip()[:200]
 
 
+def preflight_backend():
+    """Refuse to measure a process that started before the code on disk.
+
+    A deploy once reported success while pid 15668, started before the new file
+    was written, kept serving the old routing for 20 minutes (26 Dec, 01:09).
+    Every measurement now states which process answered and when it started.
+    """
+    import subprocess
+
+    code = HOME_BRIDGE / "peacock_bridge.py"
+    try:
+        mtime = code.stat().st_mtime
+    except OSError:
+        return f"bridge file not found at {code}"
+    ps = (
+        "Get-NetTCPConnection -LocalPort 8080 -State Listen | "
+        "ForEach-Object { (Get-Process -Id $_.OwningProcess).StartTime }"
+    )
+    out = ""
+    try:
+        p = subprocess.run(
+            ["powershell", "-NoProfile", "-Command", ps], capture_output=True, text=True, timeout=60
+        )
+        out = (p.stdout or "").strip()
+    except Exception as exc:
+        return f"could not read the listener: {exc}"
+    if not out:
+        return "NOTHING IS LISTENING ON 8080"
+    import datetime
+
+    started = None
+    for line in out.splitlines():
+        try:
+            started = datetime.datetime.strptime(line.strip()[:19], "%m/%d/%Y %H:%M:%S")
+            break
+        except ValueError:
+            continue
+    if started is None:
+        return f"listener start time unreadable: {out[:80]!r}"
+    wrote = datetime.datetime.fromtimestamp(mtime)
+    if started < wrote:
+        return (
+            f"STALE BACKEND: pid started {started} but the code was written "
+            f"{wrote} - restart before measuring"
+        )
+    return f"backend ok: pid started {started}, code written {wrote}"
+
+
 def audit_since(mark):
     """What the backend did after `mark`, straight from its own audit.
 
@@ -296,6 +345,7 @@ def main(argv=None):
         return 2
     Path(args.shots).mkdir(parents=True, exist_ok=True)
 
+    print(preflight_backend(), flush=True)
     if not wait_boot():
         print("emulator did not boot")
         return 2
