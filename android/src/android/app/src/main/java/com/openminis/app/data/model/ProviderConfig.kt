@@ -257,7 +257,11 @@ data class ProviderInstance(
     /** Returns the effective API base URL, applying v1 suffix if configured. */
     val effectiveBaseURL: String?
         get() {
-            val base = customBaseURL?.trimEnd('/') ?: return null
+            // A provider that points at the laptop goes through the address the
+            // laptop published last, because a quick tunnel changes its address
+            // every time it starts. Anything else is returned untouched.
+            val raw = customBaseURL?.trimEnd('/') ?: return null
+            val base = LaptopEndpoint.resolve(raw) ?: raw
             return if (appendV1Suffix && !base.endsWith("/v1")) "$base/v1" else base
         }
 
