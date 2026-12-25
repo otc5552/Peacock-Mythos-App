@@ -42,6 +42,12 @@ expect("pay", "laptop_shell", {"command": "start https://buy.stripe.com/x"},
        False)
 expect("read a credential file", "read_file",
        {"path": r"C:\Users\SMarTech\.peacock-mythos\bridge-token"}, False)
+expect("write a credential file", "write_file",
+       {"path": r"C:\Users\SMarTech\.peacock-mythos\bridge-token",
+        "content": "x"}, False)
+expect("read a .env", "read_file",
+       {"path": r"C:\Users\SMarTech\PeacockBridge\.env"}, False)
+expect("memory delete", "memory_delete", {"id": "x"}, False)
 
 prompt = ns["_AGENT_SYSTEM"]
 if "OWNER MODE" not in prompt:

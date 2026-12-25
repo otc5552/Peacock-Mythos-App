@@ -16,6 +16,9 @@ os.environ["PEACOCK_ECO_DIR"] = str(TMP / "eco")
 os.environ["PEACOCK_AGENT_DIR"] = str(TMP / "agent")
 os.environ["PEACOCK_SCHEDULER_FILE"] = str(TMP / "agent" / "scheduler.json")
 os.environ["PEACOCK_PROJECTS_DIR"] = str(TMP / "projects")
+# Same reason as test_agent_core.py: this suite checks the consent gate, and owner mode
+# answers level C without a card. Owner mode's own behaviour is test_owner_mode.py's job.
+os.environ["PEACOCK_OWNER_MODE"] = "0"
 for k in list(os.environ):
     if k.lower() in ("http_proxy", "https_proxy") or k in (
             "GITHUB_TOKEN", "GH_TOKEN", "GITLAB_TOKEN",
