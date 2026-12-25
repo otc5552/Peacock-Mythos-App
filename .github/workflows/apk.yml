@@ -90,6 +90,12 @@ jobs:
 
       - name: Assemble debug APK
         working-directory: android/src/android
+        env:
+          # The default in build.gradle.kts is versionCode 58 / 1.0.11, which is
+          # older than the build he has installed, so Android would refuse it as
+          # a downgrade. Every CI build gets a code above the last release.
+          PEACOCK_VERSION_CODE: '241'
+          PEACOCK_VERSION_NAME: '1.0.241'
         run: |
           chmod +x gradlew
           ./gradlew :app:assembleDebug --console=plain --stacktrace
