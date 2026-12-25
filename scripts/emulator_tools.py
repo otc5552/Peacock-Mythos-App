@@ -18,6 +18,7 @@ import json
 import os
 import subprocess
 import sys
+import tempfile
 import time
 from pathlib import Path
 
@@ -130,7 +131,7 @@ def write_prefs(token, server):
         '    <string name="server">%s</string>\n'
         "</map>\n" % (token, server)
     )
-    local = Path("/tmp/peacock-prefs.xml")
+    local = Path(tempfile.gettempdir()) / "peacock-prefs.xml"
     local.write_text(xml, encoding="utf-8")
     adb("push", str(local), "/data/local/tmp/peacock-prefs.xml")
     adb("shell", "run-as", PKG, "mkdir", "-p",
