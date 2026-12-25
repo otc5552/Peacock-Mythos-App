@@ -23,6 +23,7 @@ import time
 from pathlib import Path
 
 PKG = "com.peacockai.mythos"
+TOKEN = ""
 PREFS = "peacock-frontend"
 
 # Every tool, with the sentence a person would actually say. The tool name is
@@ -155,19 +156,31 @@ def write_prefs(token, server):
     return rc == 0, (err or out).strip()[:200]
 
 
-def screen_text():
-    """Everything the screen says right now, as one line."""
-    adb("shell", "uiautomator", "dump", "/sdcard/ui.xml")
-    _, out, _ = adb("shell", "cat", "/sdcard/ui.xml")
-    texts = []
-    for chunk in out.split('text="')[1:]:
-        value = chunk.split('"', 1)[0].strip()
-        if value:
-            texts.append(value)
-    return " | ".join(texts)
+def audit_since(mark):
+    """What the backend did after `mark`, straight from its own audit.
+
+    The screen is not evidence here: uiautomator froze the app on this loaded
+    laptop (measured twice), and an ANR dialog looks like a result to a text
+    match. The backend's audit says which tool ran and what it returned, and
+    the request only reached it because the app sent it.
+    """
+    import urllib.request
+
+    req = urllib.request.Request(
+        "http://127.0.0.1:8080/agent/audit?limit=80",
+        headers={"X-Peacock-Token": TOKEN},
+    )
+    try:
+        with urllib.request.urlopen(req, timeout=30) as resp:
+            items = json.loads(resp.read().decode("utf-8", "replace")).get("items") or []
+    except Exception as exc:
+        return [], f"audit: {exc}"
+    picked = [str(x) for x in items if str(x)[:19] >= mark]
+    return picked, ""
 
 
 def shot(path):
+    """One screenshot to path. True when a real image landed."""
     cmd = [ADB]
     if SERIAL:
         cmd += ["-s", SERIAL]
@@ -176,33 +189,24 @@ def shot(path):
     return p.returncode == 0 and Path(path).stat().st_size > 1000
 
 
-def busy(text):
-    return "بينفّذ دلوقتي" in text or "بيجهّز" in text
-
-
 def run_case(activity, name, prompt, shots, wait_max):
-    before = screen_text()
+    mark = time.strftime("%Y-%m-%d %H:%M:%S")
     adb("shell", "am", "start", "-n", activity, "--es", "prompt", prompt)
-    time.sleep(4)
-    start = time.time()
-    while time.time() - start < wait_max:
-        now = screen_text()
-        if not busy(now) and now != before:
-            break
-        time.sleep(5)
-    time.sleep(2)
+    time.sleep(wait_max)
     png = str(Path(shots) / f"{len(os.listdir(shots)) + 1:02d}-{name}.png")
     ok_shot = shot(png)
-    after = screen_text()
-    failed = any(
-        w in after for w in ("مش قادر", "مش هقدر", "فشل", "خطأ", "error", "HTTP 4", "HTTP 5")
-    )
+    lines, err = audit_since(mark)
+    tools = [line for line in lines if "AGENT-TOOL" in line or "approval-required" in line]
+    errors = [
+        line for line in lines if "AGENT reply-format failed" in line or "TOOL_RESULT" in line
+    ]
     return {
         "tool": name,
         "prompt": prompt,
-        "seconds": round(time.time() - start, 1),
-        "screen": after[-600:],
-        "failed_words": failed,
+        "backend_lines": len(lines),
+        "ran": tools[-1][:300] if tools else "",
+        "errors": errors[-1][:200] if errors else "",
+        "audit_error": err,
         "screenshot": png if ok_shot else "",
     }
 
@@ -211,7 +215,7 @@ def main(argv=None):
     parser = argparse.ArgumentParser()
     parser.add_argument("--shots", default="shots")
     parser.add_argument("--out", default="shots/results.json")
-    parser.add_argument("--wait", type=int, default=240)
+    parser.add_argument("--wait", type=int, default=110)
     parser.add_argument("--only", default="")
     parser.add_argument("--serial", default="")
     parser.add_argument("--adb", default="")
@@ -226,6 +230,7 @@ def main(argv=None):
     if args.serial:
         global SERIAL
         SERIAL = args.serial
+    global TOKEN
     token = os.environ.get("PEACOCK_BRIDGE_TOKEN", "").strip()
     if not token and not args.token_file:
         # Where the laptop keeps it already. Read here, never printed, never
@@ -247,8 +252,9 @@ def main(argv=None):
         server = published_address()
         print("tunnel address from ntfy:", server or "(none)")
     if not token:
-        print("missing secret PEACOCK_BRIDGE_TOKEN - add it in the repo settings")
+        print("missing token (env PEACOCK_BRIDGE_TOKEN or the laptop's own file)")
         return 2
+    TOKEN = token
     if not server:
         print("no tunnel address published")
         return 2
