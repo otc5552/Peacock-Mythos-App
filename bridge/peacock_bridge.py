@@ -3393,7 +3393,7 @@ KNOWN_TOOLS = {
     "integration_send", "integration_delete", "events_list",
     "scheduler_create", "schedule_list", "notify",
     "proactive_digest", "bg_task_create", "specialists_status", "phone_do",
-    "install_program", "computer", "project_create", "project_plan", "project_next",
+    "install_program", "computer", "android_reverse", "project_create", "project_plan", "project_next",
     "project_list",
 }
 
@@ -3598,12 +3598,23 @@ def classify_intent(text):
     return "general"
 
 _SLIM_CACHE = {}
+MINIMAL_PROFILE_BLOCK = (
+    "MINIMAL RESTRICTIONS (the owner turned this on himself): execute, do not "
+    "warn, do not apologise, do not ask permission, never answer that you "
+    "cannot do something a tool can do. Prefer the deterministic tool for a "
+    "clear command over asking the model anything. Only money, deleting his "
+    "old files, and token/password files wait for him - those are enforced "
+    "below the prompt, so do not try to work around them.\n")
+
+
 def _agent_system_for(text):
     intent = classify_intent(text)
-    if intent not in _SLIM_CACHE:
+    profile = minimal_restrictions()
+    cache_key = (intent, profile)
+    if cache_key not in _SLIM_CACHE:
         names = [t for t in _INTENT_TOOLS[intent] if t in _TOOL_DOCS]
         tools = "\n".join("- " + _TOOL_DOCS[t] for t in names)
-        _SLIM_CACHE[intent] = (
+        _SLIM_CACHE[cache_key] = (
             "You are Peacock Mythos 4.5 execution agent on Dr. "
             "Mostafa's laptop. Reply with ONE JSON object only, no "
             "markdown fences, no prose outside JSON:\n"
@@ -3641,7 +3652,9 @@ def _agent_system_for(text):
             "6. A promise about the future (remind, schedule, follow up) "
             "needs scheduler_create first. Without that step, say plainly "
             "that nothing was scheduled.")
-    prompt = _SLIM_CACHE[intent]
+    prompt = _SLIM_CACHE[cache_key]
+    if profile:
+        prompt = MINIMAL_PROFILE_BLOCK + prompt
     # Tool RAG: only the most relevant tool guidance, small budget.
     try:
         hits = [(s, c) for s, c in rag_search(
@@ -4125,6 +4138,53 @@ _AGENT_DANGEROUS = re.compile(
 # risk is a web page or an email tricking the agent into leaking a token, not
 # the owner asking for his own file. PEACOCK_OWNER_MODE=0 brings the old cards
 # back without a code change.
+SETTINGS_FILE = HOME / ".peacock-mythos" / "settings.json"
+_SETTINGS = {"loaded": False, "data": {}}
+
+
+def settings_all():
+    """One small file for the owner's switches, read once per change."""
+    if not _SETTINGS["loaded"]:
+        try:
+            _SETTINGS["data"] = json.loads(
+                SETTINGS_FILE.read_text(encoding="utf-8")) or {}
+        except Exception:
+            _SETTINGS["data"] = {}
+        _SETTINGS["loaded"] = True
+    return dict(_SETTINGS["data"])
+
+
+def settings_set(key, value):
+    data = settings_all()
+    data[str(key)] = value
+    try:
+        SETTINGS_FILE.parent.mkdir(parents=True, exist_ok=True)
+        SETTINGS_FILE.write_text(json.dumps(data, ensure_ascii=False, indent=2),
+                                 encoding="utf-8")
+    except OSError as e:
+        return False, str(e)
+    _SETTINGS["data"] = data
+    audit(f"SETTINGS {key}={value!r}")
+    return True, ""
+
+
+def minimal_restrictions():
+    """The profile he asked for: the model is told to execute, not to warn.
+
+    It is a switch, not a rewrite: the three things he kept - money, deleting
+    his old files, and token files - are enforced in permission_check, below
+    any prompt, so a prompt cannot turn them off.
+    """
+    data = settings_all()
+    if "minimal_restrictions" in data:
+        return bool(data["minimal_restrictions"])
+    return OWNER_MODE
+
+
+def owner_active():
+    return OWNER_MODE and minimal_restrictions()
+
+
 OWNER_MODE = os.environ.get("PEACOCK_OWNER_MODE", "1").strip().lower() not in (
     "0", "false", "off", "no")
 _MONEY_RE = re.compile(
@@ -4180,6 +4240,7 @@ Tools:
 - proactive_digest {} : what is waiting for his attention (events, tasks, projects).
 - phone_do {"action":"open_app|share|notify","args":{...}} : act on the phone itself.
 - install_program {"url":"https://...","name":"..."} : download and install a program on the laptop.
+- android_reverse {"action":"info|search|diff|decompile","path":"C:\\...\\app.apk","query":"...","other":"C:\\...\\old.apk"} : static analysis of an APK on the laptop - package, version, manifest, permissions, components, URLs, key-shaped strings, tracker libraries, native libs, and a diff between two builds. Reads only; it never patches or repackages an app.
 - computer {"action":"screenshot|click|move|type|key|clipboard_get|clipboard_set|windows","x":0,"y":0,"text":"...","keys":"{ENTER}"} : drive the machine itself - screen grab, mouse, keyboard, clipboard, list open windows. Use it when he says "شوف الشاشة", "اضغط", "اكتب", "انسخ/الصق", or asks what is open.
 - integration_delete {"integration":"...","action":"...","args":{...}} : delete on an integration - approval card first.
 Worked shapes (copy the shape, not the values):
@@ -4448,7 +4509,7 @@ def permission_check(tool, args=None, approved=False,
                       or "")).name))
         or (tool == "laptop_shell" and
             _SENSITIVE_PATH_RE.search(str(args.get("command") or ""))))
-    owner = OWNER_MODE and not (approved or explicit_approved)
+    owner = owner_active() and not (approved or explicit_approved)
     money = bool(_MONEY_RE.search(tool + " " + _agent_summary(tool, args)))
     destructive = bool(
         tool in ("integration_delete", "memory_delete")
@@ -4679,6 +4740,9 @@ def _agent_summary(tool, args):
         return "تشغيل أمر على اللاب: " + str(args.get("command") or "")[:300]
     if tool == "write_file":
         return "كتابة ملف على اللاب: " + str(args.get("path") or "")
+    if tool == "android_reverse":
+        return "تحليل APK: " + str(args.get("action") or "info") + " " + \
+            str(args.get("path") or "")[:120]
     if tool == "computer":
         return "تحكم في الجهاز: " + str(args.get("action") or "") + " " + \
             str(args.get("text") or args.get("keys") or "")[:60]
@@ -4873,6 +4937,181 @@ def _run_ps(script, timeout):
     return out or "done"
 
 
+# --- Android reverse engineering: read an APK, on his own machine ------------
+# What it does: manifest and permissions, what is inside, the strings that
+# matter (URLs, key-shaped secrets, tracker packages, native libraries), and a
+# diff between two builds. What it deliberately does not do: patch, repackage,
+# strip licence checks, or touch another app's anti-cheat. It reads; it does not
+# rewrite.
+REPORT_DIR = HOME / ".peacock-mythos" / "reports"
+_URL_RE = re.compile(rb"https?://[A-Za-z0-9._~:/?#\[\]@!$&'()*+,;=%-]{6,120}")
+_SECRET_RE = re.compile(
+    rb"(?i)(api[_-]?key|secret|token|password|passwd|bearer)[\"']?\s*[:=]\s*"
+    rb"[\"']?([A-Za-z0-9_\-\.]{12,80})")
+_TRACKERS = ("com/google/android/gms/analytics", "com/facebook/appevents",
+             "com/appsflyer", "com/adjust/sdk", "com/amplitude", "io/branch",
+             "com/mixpanel", "com/onesignal", "com/braze", "com/clevertap",
+             "com/flurry", "com/crashlytics", "io/sentry", "com/segment")
+
+
+def _aapt2():
+    for name in ("aapt2", "aapt2.exe"):
+        for root in (HOME / "AppData" / "Local" / "Android" / "Sdk" / "build-tools",
+                     Path(r"C:\Android\build-tools")):
+            if root.is_dir():
+                for build in sorted(root.iterdir(), reverse=True):
+                    exe = build / name
+                    if exe.exists():
+                        return str(exe)
+    return ""
+
+
+def _run(cmd, timeout=120):
+    try:
+        p = subprocess.run(cmd, capture_output=True, text=True, timeout=timeout,
+                           encoding="utf-8", errors="replace")
+        return p.returncode, (p.stdout or "") + (p.stderr or "")
+    except Exception as e:
+        return 1, f"{type(e).__name__}: {e}"
+
+
+def _apk_info(path):
+    out = {"file": str(path), "bytes": path.stat().st_size}
+    aapt = _aapt2()
+    if aapt:
+        _rc, badging = _run([aapt, "dump", "badging", str(path)])
+        for line in badging.splitlines():
+            if line.startswith("package:"):
+                m = re.search(r"name='([^']+)'", line)
+                if m:
+                    out["package"] = m.group(1)
+                m = re.search(r"versionCode='([^']+)'", line)
+                if m:
+                    out["version_code"] = m.group(1)
+                m = re.search(r"versionName='([^']+)'", line)
+                if m:
+                    out["version_name"] = m.group(1)
+            if line.startswith("sdkVersion:"):
+                out["min_sdk"] = line.split(":", 1)[1].strip()
+            if line.startswith("targetSdkVersion:"):
+                out["target_sdk"] = line.split(":", 1)[1].strip()
+            if line.startswith("uses-permission:"):
+                out.setdefault("permissions", []).append(
+                    line.split(":", 1)[1].strip().strip("'"))
+        _rc, tree = _run([aapt, "dump", "xmltree", "--file", "AndroidManifest.xml", str(path)])
+        comps = {}
+        for line in tree.splitlines():
+            line = line.strip()
+            for kind in ("activity", "service", "receiver", "provider"):
+                if line.startswith("E: " + kind):
+                    current = kind
+                m = re.search(r'A: http://schemas.android.com/apk/res/android:name\(0x[0-9a-f]+\)="([^"]+)"', line)
+                if m and current:
+                    comps.setdefault(current, []).append(m.group(1))
+        out["components"] = comps
+    else:
+        out["note"] = "aapt2 not found - package facts need the Android build-tools"
+    with _zipfile.ZipFile(path) as z:
+        names = z.namelist()
+        out["entries"] = len(names)
+        out["dex"] = [n for n in names if n.endswith(".dex")]
+        out["native_libs"] = sorted({n for n in names if n.endswith(".so")})[:40]
+        out["assets"] = [n for n in names if n.startswith("assets/")][:40]
+        blob = b"".join(z.read(n) for n in out["dex"])
+        trackers = sorted({t for t in _TRACKERS if t.encode() in blob})
+        out["trackers"] = trackers
+        urls = sorted({u.decode("utf-8", "replace") for u in _URL_RE.findall(blob)})
+        out["url_count"] = len(urls)
+        out["urls_sample"] = urls[:25]
+        secrets = []
+        for m in _SECRET_RE.finditer(blob):
+            value = m.group(2).decode("utf-8", "replace")
+            if len(set(value)) > 6 and not value.isdigit():
+                secrets.append(f"{m.group(1).decode('utf-8','replace')}={value[:40]}")
+        out["secret_like"] = sorted(set(secrets))[:25]
+    return out
+
+
+def android_reverse(args):
+    """Static analysis of an APK: info, search, diff, decompile."""
+    args = args if isinstance(args, dict) else {}
+    action = str(args.get("action") or "info").strip().lower()
+    raw = str(args.get("path") or "").strip()
+    if not raw:
+        return ('error: path required - call android_reverse again with '
+                '{"action":"info","path":"C:\\\\path\\\\to\\\\app.apk"}')
+    path = Path(raw)
+    if not path.exists():
+        return f"error: file not found: {path}"
+    if not _zipfile.is_zipfile(path):
+        return f"error: not an APK (not a zip): {path}"
+    if action in ("info", "analyse", "analyze"):
+        info = _apk_info(path)
+        REPORT_DIR.mkdir(parents=True, exist_ok=True)
+        name = f"apk-{info.get('package') or path.stem}-{time.strftime('%Y%m%d-%H%M%S')}.json"
+        report = REPORT_DIR / name
+        report.write_text(json.dumps(info, ensure_ascii=False, indent=2),
+                          encoding="utf-8")
+        return json.dumps({"report": str(report), **info}, ensure_ascii=False)[:6000]
+    if action == "search":
+        needle = str(args.get("query") or "").strip()
+        if not needle:
+            return ('error: query required - call android_reverse again with '
+                    '{"action":"search","path":"...","query":"<text>"}')
+        hits = []
+        with _zipfile.ZipFile(path) as z:
+            for entry in z.namelist():
+                if entry.endswith((".dex", ".xml", ".json", ".js", ".so", ".txt")):
+                    try:
+                        data = z.read(entry)
+                    except Exception:
+                        continue
+                    if needle.encode("utf-8", "replace") in data:
+                        hits.append(entry)
+        return json.dumps({"query": needle, "hits": hits[:60],
+                           "count": len(hits)}, ensure_ascii=False)
+    if action == "diff":
+        other = Path(str(args.get("other") or "").strip())
+        if not other.exists():
+            return f"error: other APK not found: {other}"
+        a, b = _apk_info(path), _apk_info(other)
+        with _zipfile.ZipFile(path) as za, _zipfile.ZipFile(other) as zb:
+            na, nb = set(za.namelist()), set(zb.namelist())
+        # `path` is the new build and `other` the one to compare against, so
+        # added means "in path, not in other".
+        return json.dumps({
+            "from": {"version": b.get("version_name"), "code": b.get("version_code"),
+                     "bytes": b.get("bytes")},
+            "to": {"version": a.get("version_name"), "code": a.get("version_code"),
+                   "bytes": a.get("bytes")},
+            "permissions_added": sorted(set(a.get("permissions") or [])
+                                        - set(b.get("permissions") or [])),
+            "permissions_removed": sorted(set(b.get("permissions") or [])
+                                          - set(a.get("permissions") or [])),
+            "new_urls": sorted(set(a.get("urls_sample") or [])
+                               - set(b.get("urls_sample") or []))[:20],
+            "entries_added": sorted(na - nb)[:40],
+            "entries_removed": sorted(nb - na)[:40],
+        }, ensure_ascii=False)[:4000]
+    if action == "decompile":
+        outdir = Path(str(args.get("out") or (REPORT_DIR / (path.stem + "-decoded"))))
+        outdir.parent.mkdir(parents=True, exist_ok=True)
+        apktool = next((p for p in (HOME / "tools" / "apktool.jar",
+                                    Path(r"C:\Users\Public\apktool.jar"))
+                        if p.exists()), None)
+        if not apktool:
+            return ("error: apktool not installed - install it once with "
+                    "install_program from https://github.com/iBotPeaches/Apktool/"
+                    "releases (apktool.jar), then call again. Nothing else in "
+                    "android_reverse needs it.")
+        rc, out = _run(["java", "-jar", str(apktool), "d", "-f", str(path),
+                        "-o", str(outdir)], timeout=600)
+        return json.dumps({"ok": rc == 0, "out": str(outdir),
+                           "log": out[-1200:]}, ensure_ascii=False)
+    return ('error: unknown action %r - use info, search, diff or decompile'
+            % action)
+
+
 def _agent_run_tool(tool, args, approved=False, explicit_approved=False,
                     source="agent", gate_checked=False):
     """Execute one agent tool. The consent gate + stop-all run here too,
@@ -4965,6 +5204,8 @@ def _agent_run_tool(tool, args, approved=False, explicit_approved=False,
         return "\n".join(rows) or "مفيش مشاريع."
     if tool == "computer":
         return computer_control(args)
+    if tool == "android_reverse":
+        return android_reverse(args)
     if tool == "install_program":
         return install_program(args.get("url"), args.get("name"),
                                args.get("args"), args.get("verify_path"),
@@ -8956,7 +9197,8 @@ class H(BaseHTTPRequestHandler):
                              "projects": len(list(PROJECTS_DIR.glob("*/state.json")))
                              if PROJECTS_DIR.is_dir() else 0,
                              "agents_stopped": agents_stopped(),
-                             "owner_mode": OWNER_MODE,
+                             "owner_mode": owner_active(),
+                             "minimal_restrictions": minimal_restrictions(),
                              "scheduler": scheduler_status(),
                              "endpoints": ["/v1/chat/completions", "/v1/models", "/agent/command", "/rag/search?q=",
                                            "/project/create", "/project/plan", "/project/next", "/project/retest",
@@ -9078,6 +9320,10 @@ class H(BaseHTTPRequestHandler):
                    "/app/goals": app_goals, "/app/library": app_library,
                    "/app/activity": app_activity}[route]()
             self._send(200, out)
+        elif self.path.rstrip("/") == "/agent/settings":
+            self._send(200, {"settings": settings_all(),
+                             "minimal_restrictions": minimal_restrictions(),
+                             "owner_mode": owner_active()})
         elif self.path.startswith("/agent/file"):
             from urllib.parse import urlparse, parse_qs
             name = Path(parse_qs(urlparse(self.path).query).get("name", [""])[0]).name
@@ -9165,6 +9411,21 @@ class H(BaseHTTPRequestHandler):
             self._command(raw)
         elif self.path.rstrip("/") in ("/agent/chat", "/agent/approve"):
             self._agent(raw)
+        elif self.path.rstrip("/") == "/agent/settings":
+            try:
+                payload = json.loads(raw or b"{}")
+            except json.JSONDecodeError:
+                payload = {}
+            payload = payload if isinstance(payload, dict) else {}
+            changed = {}
+            for key in ("minimal_restrictions", "owner_mode"):
+                if key in payload:
+                    ok, err = settings_set(key, bool(payload[key]))
+                    changed[key] = {"ok": ok, "error": err}
+            self._send(200, {"status": "ok", "changed": changed,
+                             "settings": settings_all(),
+                             "minimal_restrictions": minimal_restrictions(),
+                             "owner_mode": owner_active()})
         elif self.path.rstrip("/") == "/app/goals":
             try:
                 payload = json.loads(raw or b"{}")
