@@ -23,7 +23,8 @@ served by Unsloth Studio on 127.0.0.1:8888 and reads the inference
 key from the GemmaAutostart key file at request time (never logged).
 Stdlib only. Env overrides: PEACOCK_BRIDGE_PORT, MYTHOS_URL, MYTHOS_API_KEY.
 """
-import hmac, ipaddress, json, math, os, re, ssl, subprocess, sys, threading, time, urllib.request, urllib.error, uuid
+import base64, hmac, ipaddress, json, math, os, re, ssl, subprocess, sys, threading, time, urllib.request, urllib.error, uuid
+_b64encode = base64.b64encode  # module-level: some functions import base64 locally
 from collections import Counter
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
@@ -3470,6 +3471,38 @@ def _agent_preroute(text):
     t = (text or "").strip()
     if not t:
         return None
+    # GitHub writes before anything else: "اعمل فرع على owner/repo" is not a
+    # document request and not a repo read, and both of those would win below.
+    repo_hit = re.search(r"([\w.-]+)/([\w.-]+)", t)
+    if repo_hit and re.search(r"جيت\s*هب|github|pull\s*request|\bPR\b|فرع|"
+                              r"branch|commit|كوميت", t, re.I):
+        owner, repo_name = repo_hit.group(1), repo_hit.group(2)
+        if re.search(r"\bPR\b|pull\s*request|بول\s*ريكوست|طلب\s*دمج", t, re.I):
+            head = re.search(r"(?:من|from)\s+([\w./-]+)", t)
+            return ("integration_send",
+                    {"integration": "github", "action": "create_pull",
+                     "args": {"owner": owner, "repo": repo_name,
+                              "head": head.group(1) if head else "peacock-branch",
+                              "base": "main", "title": "Peacock: " + t[:80]}},
+                    "فتح pull request على GitHub")
+        if re.search(r"فرع|branch", t, re.I):
+            name = re.search(r"(?:اسمه|باسم|called|named)\s+([\w./-]+)", t)
+            return ("integration_send",
+                    {"integration": "github", "action": "create_branch",
+                     "args": {"owner": owner, "repo": repo_name,
+                              "branch": name.group(1) if name else "peacock-branch"}},
+                    "إنشاء فرع على GitHub")
+        if re.search(r"commit|كوميت|كومت", t, re.I) and not re.search(
+                r"آخر|اخر|latest|اعرض|هات|اقرأ|اقرا|list|show", t, re.I):
+            file_hit = re.search(r"([\w./-]+\.(?:txt|md|py|json))", t)
+            content = re.search(r"(?:مكتوب\s+فيه|فيه|content)\s+(.+)$", t)
+            return ("integration_send",
+                    {"integration": "github", "action": "put_file",
+                     "args": {"owner": owner, "repo": repo_name,
+                              "path": file_hit.group(1) if file_hit else "peacock.txt",
+                              "content": content.group(1).strip() if content else t,
+                              "message": "peacock: " + t[:60]}},
+                    "عمل commit على GitHub")
     # Edit / append / add-slide on an existing document.
     m = re.search(r"استبدل\s+(.+?)\s+بـ?\s*(.+?)\s+في\s+(?:ملف\s+)?"
                   + _DOC_NAME_RE, t, re.I)
@@ -3552,6 +3585,43 @@ def _agent_preroute(text):
                  "args": {"limit": 20}}, "قراءة الأحداث القادمة")
     if re.search(r"جيت\s*هب|github", t, re.I):
         repo_m = re.search(r"([\w.-]+)/([\w.-]+)", t)
+        # Writes first: a request that says "branch" or "pull request" is not a
+        # read, and answering it with the repo summary is the bug this fixes.
+        if repo_m and re.search(r"\bPR\b|pull\s*request|بول\s*ريكوست|"
+                                r"طلب\s*دمج", t, re.I):
+            head = re.search(r"(?:من|from)\s+([\w./-]+)", t)
+            return ("integration_send",
+                    {"integration": "github", "action": "create_pull",
+                     "args": {"owner": repo_m.group(1), "repo": repo_m.group(2),
+                              "head": head.group(1) if head else "peacock-branch",
+                              "base": str(
+                                  (re.search(r"(?:إلى|الى|على|to)\s+([\w./-]+)", t)
+                                   or [None, "main"])[1] if re.search(
+                                       r"(?:إلى|الى|على|to)\s+([\w./-]+)", t)
+                                  else "main"),
+                              "title": "Peacock: " + t[:80]}},
+                    "فتح pull request على GitHub")
+        if repo_m and re.search(r"فرع|branch", t, re.I):
+            name = re.search(r"(?:اسمه|باسم|called|named)\s+([\w./-]+)", t)
+            return ("integration_send",
+                    {"integration": "github", "action": "create_branch",
+                     "args": {"owner": repo_m.group(1), "repo": repo_m.group(2),
+                              "branch": name.group(1) if name else "peacock-branch"}},
+                    "إنشاء فرع على GitHub")
+        path_m = re.search(r"([\w./-]+\.(?:txt|md|py|json))", t)
+        asks_for_a_read = re.search(r"آخر|اخر|latest|اعرض|هات|اقرأ|اقرا|list|show",
+                                    t, re.I)
+        asks_to_write = re.search(r"اعمل|أنشئ|انشئ|حط|ضيف|add|create|اكتب", t, re.I)
+        if repo_m and re.search(r"commit|كوميت|كومت", t, re.I) \
+                and not asks_for_a_read and (path_m or asks_to_write):
+            body = re.search(r"(?:مكتوب\s+فيه|فيه|content)\s+(.+)$", t)
+            return ("integration_send",
+                    {"integration": "github", "action": "put_file",
+                     "args": {"owner": repo_m.group(1), "repo": repo_m.group(2),
+                              "path": path_m.group(1) if path_m else "peacock.txt",
+                              "content": body.group(1).strip() if body else t,
+                              "message": "peacock: " + t[:60]}},
+                    "عمل commit على GitHub")
         if re.search(r"حسابي|account|مين\s+أنا|whoami", t, re.I):
             return ("integration_read",
                     {"integration": "github", "action": "account",
@@ -6489,7 +6559,8 @@ INTEGRATIONS = {
                                   "search_repos", "user_repos",
                                   "account", "my_repos"],
                          "draft": ["draft_issue"],
-                         "write": ["create_issue", "create_comment"],
+                         "write": ["create_issue", "create_comment",
+                                   "create_branch", "put_file", "create_pull"],
                          "delete": []},
         "setup_steps_ar": "القراءة العامة شغالة فورًا من غير أسرار. "
                           "للحساب/الخاص/الكتابة: سجّل دخول gh على اللاب "
@@ -6764,6 +6835,23 @@ def _github_auth_method():
     if _env_present("GITHUB_TOKEN", "GH_TOKEN"):
         return "env_token"
     return "none"
+
+def _github_call(method, path, body=None):
+    """One authenticated GitHub call: gh CLI first, then a token in the env.
+
+    Never returns the credential. 401 with "github not connected" is the honest
+    answer when neither exists, and every caller turns that into setup_required.
+    """
+    auth = _github_auth_method()
+    if auth == "gh_cli":
+        return _gh_api(method, path, body), auth
+    if auth == "env_token":
+        token = os.environ.get("GITHUB_TOKEN") or os.environ.get("GH_TOKEN") or ""
+        return _api_json("https://api.github.com/" + path, method=method,
+                         payload=body,
+                         headers={"Authorization": "Bearer " + token}), auth
+    return (401, {"error": "github not connected"}), "none"
+
 
 def _github_read(action, args):
     method = _github_auth_method()
@@ -7133,32 +7221,77 @@ def _integration_execute(iid, action, args, level):
         repo = quote(str(args.get("repo") or ""), safe="")
         if not repo:
             return 400, {"error": "repo required"}
+        verb = "POST"
         if action == "create_issue":
             path = f"repos/{owner}/{repo}/issues"
             body = {"title": str(args.get("title") or "Peacock issue"),
+                    "body": str(args.get("body") or "")}
+        elif action == "create_branch":
+            # The base branch's head sha is resolved here, so a caller only has
+            # to name the new branch. Naming a sha directly also works.
+            branch = str(args.get("branch") or "").strip()
+            if not branch:
+                return 400, {"error": "branch required"}
+            sha = str(args.get("sha") or "").strip()
+            if not sha:
+                base = str(args.get("from") or args.get("base") or "").strip()
+                if not base:
+                    (code, info), _auth = _github_call("GET", f"repos/{owner}/{repo}")
+                    if code >= 400:
+                        return code, {"status": "error", "integration": iid,
+                                      "action": action, "upstream": info}
+                    base = str((info or {}).get("default_branch") or "main")
+                (code, info), _auth = _github_call(
+                    "GET", f"repos/{owner}/{repo}/git/ref/heads/{quote(base, safe='')}")
+                if code >= 400:
+                    return code, {"status": "error", "integration": iid,
+                                  "action": action, "upstream": info}
+                sha = str(((info or {}).get("object") or {}).get("sha") or "")
+                if not sha:
+                    return 400, {"status": "error", "integration": iid,
+                                 "action": action,
+                                 "error": "could not resolve the base branch head"}
+            path = f"repos/{owner}/{repo}/git/refs"
+            body = {"ref": "refs/heads/" + branch, "sha": sha}
+        elif action == "put_file":
+            file_path = str(args.get("path") or "").strip().lstrip("/")
+            if not file_path:
+                return 400, {"error": "path required"}
+            content = str(args.get("content") if args.get("content") is not None else "")
+            path = "repos/%s/%s/contents/%s" % (owner, repo, quote(file_path, safe="/"))
+            body = {"message": str(args.get("message") or ("peacock: add " + file_path)),
+                    "content": _b64encode(content.encode("utf-8")).decode("ascii")}
+            branch = str(args.get("branch") or "").strip()
+            if branch:
+                body["branch"] = branch
+            verb = "PUT"
+        elif action == "create_pull":
+            head = str(args.get("head") or args.get("branch") or "").strip()
+            if not head:
+                return 400, {"error": "head branch required"}
+            path = f"repos/{owner}/{repo}/pulls"
+            body = {"title": str(args.get("title") or "Peacock change"),
+                    "head": head,
+                    "base": str(args.get("base") or "main").strip(),
                     "body": str(args.get("body") or "")}
         else:
             number = int(args.get("number") or 0)
             path = f"repos/{owner}/{repo}/issues/{number}/comments"
             body = {"body": str(args.get("body") or "")}
         method = _github_auth_method()
-        if method == "gh_cli":
-            code, data = _gh_api("POST", path, body)
-        elif method == "env_token":
-            token = os.environ.get("GITHUB_TOKEN") or \
-                os.environ.get("GH_TOKEN") or ""
-            code, data = _api_json(
-                "https://api.github.com/" + path, method="POST",
-                payload=body,
-                headers={"Authorization": "Bearer " + token})
-        else:
+        (code, data), _auth = _github_call(verb, path, body)
+        if method == "none":
             return _setup_required(iid, action)
+        payload = data if isinstance(data, dict) else {}
         return code, {"status": "done" if code < 400 else "error",
                       "integration": iid, "action": action,
                       "auth_method": method,
-                      "data": {"html_url": data.get("html_url"),
-                               "number": data.get("number")}
-                      if isinstance(data, dict) else data}
+                      "data": {"html_url": payload.get("html_url"),
+                               "number": payload.get("number"),
+                               "sha": payload.get("sha") or
+                                      ((payload.get("object") or {}).get("sha")),
+                               "ref": payload.get("ref")},
+                      **({"upstream": data} if code >= 400 else {})}
     if iid == "gitlab":
         if level == "A":
             return _gitlab_read(action, args)
