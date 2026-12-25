@@ -157,8 +157,11 @@ def screen_text():
 
 
 def shot(path):
+    cmd = [ADB]
+    if SERIAL:
+        cmd += ["-s", SERIAL]
     with open(path, "wb") as handle:
-        p = subprocess.run(["adb", "exec-out", "screencap", "-p"],
+        p = subprocess.run(cmd + ["exec-out", "screencap", "-p"],
                            stdout=handle, timeout=120)
     return p.returncode == 0 and Path(path).stat().st_size > 1000
 
