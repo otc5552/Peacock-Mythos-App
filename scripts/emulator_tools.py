@@ -178,7 +178,19 @@ def audit_since(mark):
             items = json.loads(resp.read().decode("utf-8", "replace")).get("items") or []
     except Exception as exc:
         return [], f"audit: {exc}"
-    picked = [str(x) for x in items if str(x)[:19] >= mark]
+    # Items come back as objects, not lines. Flatten first, then compare the
+    # leading timestamp - comparing str(dict)[:19] against a timestamp is how a
+    # whole round read "no tool" for 35 cases (measured 22:22).
+    now = time.strftime("%Y-%m-%d %H:%M:%S")
+    picked = []
+    for item in items:
+        if isinstance(item, dict):
+            line = str(item.get("line") or item.get("text") or item.get("message") or item)
+        else:
+            line = str(item)
+        stamp = line[:19]
+        if len(stamp) == 19 and stamp[:4].isdigit() and mark <= stamp <= now:
+            picked.append(line)
     return picked, ""
 
 
@@ -199,8 +211,10 @@ def run_case(activity, name, prompt, shots, wait_max):
     write_prefs(TOKEN, SERVER, prompt)
     adb("shell", "am", "force-stop", PKG)
     time.sleep(2)
+    started = time.time()
     adb("shell", "am", "start", "-n", activity)
     time.sleep(wait_max)
+    waited = round(time.time() - started, 1)
     png = str(Path(shots) / f"{len(os.listdir(shots)) + 1:02d}-{name}.png")
     ok_shot = shot(png)
     lines, err = audit_since(mark)
@@ -208,6 +222,7 @@ def run_case(activity, name, prompt, shots, wait_max):
     return {
         "tool": name,
         "prompt": prompt,
+        "waited": waited,
         "backend_lines": len(lines),
         "ran": tools[-1][:300] if tools else "",
         "errors": "",
