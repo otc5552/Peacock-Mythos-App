@@ -18,6 +18,48 @@ from peacock_mythos.toolrt.config import ToolRuntimeConfig
 #: bigger than this and the phone is told the size before anything is sent
 LARGE_BYTES = 8 * 1024 * 1024
 
+#: The types this runtime actually produces, answered before the platform is asked.
+#: mimetypes guesses from the Windows registry, and a machine without Office installed has
+#: no entry for a .docx, so a Word document was listed as application/octet-stream there and
+#: the phone would not offer to open it. Anything this table has never heard of still goes
+#: through mimetypes, so the table only decides the common cases.
+KNOWN_TYPES = {
+    ".doc": "application/msword",
+    ".docx": "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+    ".xls": "application/vnd.ms-excel",
+    ".xlsx": "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+    ".ppt": "application/vnd.ms-powerpoint",
+    ".pptx": "application/vnd.openxmlformats-officedocument.presentationml.presentation",
+    ".pdf": "application/pdf",
+    ".zip": "application/zip",
+    ".txt": "text/plain",
+    ".md": "text/markdown",
+    ".csv": "text/csv",
+    ".json": "application/json",
+    ".html": "text/html",
+    ".png": "image/png",
+    ".jpg": "image/jpeg",
+    ".jpeg": "image/jpeg",
+    ".webp": "image/webp",
+    ".gif": "image/gif",
+    ".svg": "image/svg+xml",
+    ".mp3": "audio/mpeg",
+    ".m4a": "audio/mp4",
+    ".wav": "audio/wav",
+    ".mp4": "video/mp4",
+    ".mov": "video/quicktime",
+    ".apk": "application/vnd.android.package-archive",
+}
+
+
+def content_type(name: str) -> str:
+    """What to call a file: the table first, then the platform, then the bare default."""
+    known = KNOWN_TYPES.get(Path(name).suffix.lower())
+    if known:
+        return known
+    guessed, _ = mimetypes.guess_type(name)
+    return guessed or "application/octet-stream"
+
 
 def store_dir(config: ToolRuntimeConfig) -> Path:
     if config.files_dir:
@@ -54,13 +96,12 @@ def listing(config: ToolRuntimeConfig) -> list[dict[str, object]]:
         if not path.is_file():
             continue
         size = path.stat().st_size
-        guessed, _ = mimetypes.guess_type(path.name)
         out.append(
             {
                 "id": path.name,
                 "name": path.name,
                 "bytes": size,
-                "content_type": guessed or "application/octet-stream",
+                "content_type": content_type(path.name),
                 "large": size >= LARGE_BYTES,
             }
         )
@@ -76,4 +117,12 @@ def resolve(config: ToolRuntimeConfig, name: str) -> Path | None:
     return candidate
 
 
-__all__ = ["LARGE_BYTES", "listing", "publish", "resolve", "store_dir"]
+__all__ = [
+    "KNOWN_TYPES",
+    "LARGE_BYTES",
+    "content_type",
+    "listing",
+    "publish",
+    "resolve",
+    "store_dir",
+]

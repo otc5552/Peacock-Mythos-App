@@ -159,6 +159,44 @@ def test_a_name_can_never_read_outside_the_store(tmp_path: Path):
     assert client.get("/v1/files/..%2Fsecret.txt", headers=HEADERS).status_code == 404
 
 
+#: What each produced file should be called, whatever the machine's registry knows.
+COMMON_TYPES = {
+    "report.docx": "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+    "sheet.xlsx": "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+    "deck.pptx": "application/vnd.openxmlformats-officedocument.presentationml.presentation",
+    "notes.pdf": "application/pdf",
+    "README.md": "text/markdown",
+}
+
+
+@pytest.mark.parametrize("name, wanted", sorted(COMMON_TYPES.items()))
+def test_the_common_types_do_not_depend_on_the_platform_guessing_them(
+    tmp_path: Path, name: str, wanted: str, monkeypatch: pytest.MonkeyPatch
+):
+    """A Windows machine without Office has no .docx in its registry.
+
+    mimetypes answered None there, the listing fell back to application/octet-stream, and
+    the phone would not offer to open a Word document the laptop had just written. The
+    table answers these itself, so this holds on a runner with an empty registry.
+    """
+    monkeypatch.setattr(files.mimetypes, "guess_type", lambda *a, **k: (None, None))
+    config = config_for(tmp_path)
+    made = tmp_path / "x.bin"
+    made.write_bytes(b"1")
+    files.publish(config, made, name=name)
+    assert files.listing(config)[0]["content_type"] == wanted
+
+
+def test_an_unknown_type_falls_back_to_the_platform_then_to_octet_stream(
+    monkeypatch: pytest.MonkeyPatch,
+):
+    assert files.content_type("mystery.weirdthing") == "application/octet-stream"
+    monkeypatch.setattr(
+        files.mimetypes, "guess_type", lambda *a, **k: ("application/x-known", None)
+    )
+    assert files.content_type("mystery.weirdthing") == "application/x-known"
+
+
 def test_a_large_file_is_flagged_before_a_phone_downloads_it(tmp_path: Path):
     config = config_for(tmp_path)
     big = tmp_path / "deck.pptx"
