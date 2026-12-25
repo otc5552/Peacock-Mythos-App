@@ -22,7 +22,9 @@ function Log($m) {
 Set-Content -Path $out -Value ('behaviour through the tunnel, token chars ' + $tok.Length) -Encoding UTF8
 $batches = @('file,open_url', 'program,shell', 'web_read,reminder', 'github_read,github_branch')
 foreach ($b in $batches) {
-    $cmd = '"' + $py + '" "' + $script + '" --only ' + $b
+    # No quotes: the paths have no spaces, and the backend wraps this in
+    # powershell -Command, where a quoted path parses as a bare string.
+    $cmd = $py + ' ' + $script + ' --only ' + $b
     $url = 'https://' + $host_ + '/run?token=' + $tok + '&cmd=' + [uri]::EscapeDataString($cmd) + '&timeout=300'
     $sw = [System.Diagnostics.Stopwatch]::StartNew()
     try {
