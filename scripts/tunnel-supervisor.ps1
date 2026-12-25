@@ -57,12 +57,27 @@ function Serves($url) {
     } catch { return $false }
 }
 
+function Get-Token {
+    # The bridge keeps the token DPAPI-encrypted as token_dpapi, so the plain
+    # 'token' field is usually absent. Decrypt the same way the bridge does.
+    $cfgPath = 'C:\Users\SMarTech\LaptopBridge\config.json'
+    if (-not (Test-Path $cfgPath)) { return $null }
+    try { $cfg = Get-Content $cfgPath -Raw | ConvertFrom-Json } catch { return $null }
+    if ($cfg.token) { return [string]$cfg.token }
+    $enc = [string]$cfg.token_dpapi
+    if (-not $enc) { return $null }
+    try {
+        Add-Type -AssemblyName System.Security
+        $blob = [Convert]::FromBase64String($enc)
+        $plain = [System.Security.Cryptography.ProtectedData]::Unprotect($blob, $null, [System.Security.Cryptography.DataProtectionScope]::CurrentUser)
+        return [System.Text.Encoding]::UTF8.GetString($plain)
+    } catch { return $null }
+}
+
 function Publish($url) {
     try {
-        $cfgPath = 'C:\Users\SMarTech\LaptopBridge\config.json'
-        if (-not (Test-Path $cfgPath)) { Log 'no bridge config; published locally only'; return }
-        $token = (Get-Content $cfgPath -Raw | ConvertFrom-Json).token
-        if (-not $token) { Log 'no token in config; published locally only'; return }
+        $token = Get-Token
+        if (-not $token) { Log 'no usable token; published locally only'; return }
         $api = 'https://api.github.com/repos/' + $owner + '/' + $repo + '/contents/' + $repoFile
         $headers = @{ Authorization = 'Bearer ' + $token; 'User-Agent' = 'peacock-tunnel' }
         $sha = $null
