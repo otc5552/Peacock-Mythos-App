@@ -8,10 +8,20 @@ set "TOKFILE=%~dp0token.txt"
 set "CF=%~dp0cloudflared.exe"
 set "OUT=%TEMP%\peacock-tunnel-url.txt"
 
-if not exist "%TOKFILE%" goto NOTOKEN
 set "TOK="
-set /p TOK=<"%TOKFILE%"
-if "%TOK%"=="" goto NOTOKEN
+if exist "%TOKFILE%" set /p TOK=<"%TOKFILE%"
+if not "%TOK%"=="" goto HAVETOK
+:ASKTOKEN
+echo.
+echo No password saved yet. Type the password you want for the tunnel URL.
+echo It is saved in token.txt next to this file, and never sent anywhere.
+set "T1="
+set /p T1=Password: 
+if "%T1%"=="" goto ASKTOKEN
+> "%TOKFILE%" echo !T1!
+set "TOK=!T1!"
+echo Saved.
+:HAVETOK
 
 if not exist "%CF%" (
   echo First run: downloading cloudflared, about 50 MB...
