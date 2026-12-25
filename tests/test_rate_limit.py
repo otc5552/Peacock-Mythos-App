@@ -4,6 +4,7 @@ The tunnel address is published so the phone can find it, which makes it
 discoverable. These tests pin the behaviour that keeps a discoverable door
 from becoming an open one.
 """
+
 import importlib.util
 import pathlib
 
@@ -12,7 +13,8 @@ ROOT = pathlib.Path(__file__).resolve().parents[1]
 
 def load():
     spec = importlib.util.spec_from_file_location(
-        "peacock_bridge_rl", ROOT / "bridge" / "peacock_bridge.py")
+        "peacock_bridge_rl", ROOT / "bridge" / "peacock_bridge.py"
+    )
     mod = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(mod)
     return mod
@@ -47,6 +49,7 @@ def test_window_expires():
     inside, _ = m.rate_check("192.0.2.7", budget=1, window=0.2)
     assert inside is False
     import time
+
     time.sleep(0.3)
     inside, _ = m.rate_check("192.0.2.7", budget=1, window=0.2)
     assert inside is True
@@ -65,5 +68,5 @@ def test_refusal_counter_only_counts():
 def test_table_does_not_grow_without_bound():
     m = load()
     for i in range(600):
-        m.rate_check("10.0.%d.%d" % (i // 250, i % 250), budget=1, window=0.001)
+        m.rate_check(f"10.0.{i // 250}.{i % 250}", budget=1, window=0.001)
     assert len(m._RL_HITS) <= 512
