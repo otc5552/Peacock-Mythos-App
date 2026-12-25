@@ -340,18 +340,27 @@ def allowed(ip):
 BRIDGE_TOKEN_FILE = Path(
     os.environ.get("PEACOCK_BRIDGE_TOKEN_FILE") or (HOME / ".peacock-mythos" / "bridge-token"))
 REQUIRE_TOKEN = os.environ.get("PEACOCK_REQUIRE_TOKEN", "").strip().lower() in ("1", "true", "yes", "on")
-_TOKEN_CACHE = {"value": None}
+_TOKEN_CACHE = {"value": None, "mtime": None}
 
 
 def bridge_token(create=True):
-    """The shared secret the phone must send; created once, 0600, never logged."""
-    if _TOKEN_CACHE["value"]:
+    """The shared secret the phone must send; created once, 0600, never logged.
+
+    Re-read whenever the file changes on disk: the tunnel rotates the token on
+    every start, and a cached old value would refuse the phone that pasted the
+    new one.
+    """
+    try:
+        stamp = BRIDGE_TOKEN_FILE.stat().st_mtime
+    except OSError:
+        stamp = None
+    if _TOKEN_CACHE["value"] and stamp is not None and _TOKEN_CACHE["mtime"] == stamp:
         return _TOKEN_CACHE["value"]
     try:
         if BRIDGE_TOKEN_FILE.exists():
             t = BRIDGE_TOKEN_FILE.read_text(encoding="utf-8").strip()
             if len(t) >= 24:
-                _TOKEN_CACHE["value"] = t
+                _TOKEN_CACHE.update(value=t, mtime=stamp)
                 return t
     except OSError:
         return ""
@@ -366,7 +375,11 @@ def bridge_token(create=True):
             os.chmod(BRIDGE_TOKEN_FILE, 0o600)
         except OSError:
             pass
-        _TOKEN_CACHE["value"] = t
+        try:
+            stamp = BRIDGE_TOKEN_FILE.stat().st_mtime
+        except OSError:
+            stamp = None
+        _TOKEN_CACHE.update(value=t, mtime=stamp)
         return t
     except OSError:
         return ""
