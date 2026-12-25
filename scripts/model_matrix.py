@@ -70,6 +70,17 @@ def ask(request, timeout=600):
     status, body = http(
         "POST", "/agent/chat", {"message": request, "direct": True}, timeout=timeout
     )
+    # 503 is the backend saying another job holds the model, not a wrong tool.
+    # The first round measured 0/38 exactly that way: every case arrived while
+    # one earlier request was still generating. Wait for the queue instead.
+    tries = 0
+    while status == 503 and tries < 4:
+        tries += 1
+        time.sleep(45)
+        t0 = time.time()
+        status, body = http(
+            "POST", "/agent/chat", {"message": request, "direct": True}, timeout=timeout
+        )
     ms = int((time.time() - t0) * 1000)
     time.sleep(0.8)
     reply = ""
@@ -351,7 +362,7 @@ def run_one(case, request, want, arg_check, result_check):
             want,
             res,
             False,
-            "timeout" if res["status"] == 0 else "code",
+            "busy" if res["status"] == 503 else "timeout" if res["status"] == 0 else "code",
             f"chat HTTP {res['status']} after {res['ms']} ms",
         )
     first = first_tool(res)
