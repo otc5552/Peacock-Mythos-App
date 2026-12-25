@@ -8,7 +8,7 @@ $dir = 'C:\Users\SMarTech\LaptopBridge'
 $out = 'C:\Users\Public\publish-url-issue.log'
 $owner = 'otc5552'
 $repo = 'Peacock-Mythos-App'
-$title = 'tunnel-url'
+$title = 'machine-state: tunnel-url (written by the tunnel supervisor, do not edit)'
 
 function Say($m) { $l = (Get-Date -Format 'HH:mm:ss') + ' ' + $m; Add-Content -Path $out -Value $l -Encoding UTF8; Write-Output $l }
 
