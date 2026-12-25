@@ -46,19 +46,24 @@ def http(method, path, payload=None, timeout=240):
 
 
 def last_tool(mark):
-    """The last AGENT-TOOL line written after mark."""
-    status, body = http("GET", "/agent/audit?limit=40", timeout=30)
+    """The last AGENT-TOOL line written after mark.
+
+    Audit lines are "YYYY-MM-DD HH:MM:SS AGENT-TOOL <tool>: <args>", so the tool
+    name is not at the start of the line. Parsing it as if it were made every
+    request look like the model chose nothing.
+    """
+    status, body = http("GET", "/agent/audit?limit=60", timeout=30)
     items = body.get("items") if isinstance(body, dict) else None
     for line in reversed(items or []):
-        if not str(line).startswith("AGENT-TOOL"):
-            continue
-        if str(line) < mark:
-            continue
-        match = re.match(r"AGENT-TOOL (\w+): (.*)", str(line), re.S)
+        text = str(line)
+        match = re.match(r"(\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2}) AGENT-TOOL (\w+): (.*)",
+                         text, re.S)
         if not match:
             continue
-        tool = match.group(1)
-        raw = match.group(2)
+        if match.group(1) < mark:
+            continue
+        tool = match.group(2)
+        raw = match.group(3)
         try:
             args = json.loads(raw.replace("'", '"'))
         except Exception:
