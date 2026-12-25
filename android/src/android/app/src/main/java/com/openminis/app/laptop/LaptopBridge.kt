@@ -33,7 +33,7 @@ object TunnelAddress {
     // a plain GET to read, no account, and the app needs nothing but the topic
     // name. The address itself is still gated by the pairing token.
     private const val URL_FILE =
-        "https://ntfy.sh/peacock-tunnel-9f3c1a7b2e5d4c60/raw?poll=1&since=1h"
+        "https://ntfy.sh/peacock-tunnel-9f3c1a7b2e5d4c60/raw?poll=1&since=all"
     private const val TTL_MS = 5 * 60 * 1000L
 
     @Volatile private var value: String? = null
