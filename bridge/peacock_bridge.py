@@ -307,12 +307,28 @@ def _empty_content(payload):
     return not (msg.get("content") or "").strip() and \
         bool((msg.get("reasoning_content") or "").strip())
 
+PRIVATE_NETS = [ipaddress.ip_network(n) for n in
+                ("10.0.0.0/8", "172.16.0.0/12", "192.168.0.0/16",
+                 "169.254.0.0/16")]
+
+
 def allowed(ip):
+    """Who may call the app's own endpoints.
+
+    Loopback, the tailnet, and his own local network. The phone and the laptop
+    are usually on the same Wi-Fi, so accepting only loopback and Tailscale made
+    the app work on his desk and fail the moment he was on a network without
+    Tailscale - the opposite of the point. This decides who may call IN. What
+    the laptop may fetch OUT is a separate rule and stays in _url_safety, so
+    opening the door to the LAN does not widen what the machine will fetch.
+    """
     try:
         a = ipaddress.ip_address(ip)
     except ValueError:
         return False
-    return a.is_loopback or a in TAILSCALE
+    if a.is_loopback or a in TAILSCALE:
+        return True
+    return any(a in net for net in PRIVATE_NETS)
 
 # --- Access token -----------------------------------------------------------
 # The phone sends a shared secret on every request. Without it, anything else
@@ -8267,7 +8283,7 @@ class H(BaseHTTPRequestHandler):
         if not allowed(self.client_address[0]):
             audit(f"DENIED {self.client_address[0]} {self.command} "
                   f"{self.path.split('?')[0]}")
-            self._send(403, {"error": "Peacock Bridge: Tailscale clients only"})
+            self._send(403, {"error": "Peacock Bridge: local network or tailnet only"})
             return False
         if REQUIRE_TOKEN and not exempt:
             want = bridge_token(create=True)
@@ -8285,7 +8301,7 @@ class H(BaseHTTPRequestHandler):
         # the authorization code and must not reach the audit log.
         audit(f"DENIED {self.client_address[0]} {self.command} "
               f"{self.path.split('?')[0]}")
-        self._send(403, {"error": "Peacock Bridge: Tailscale clients only"})
+        self._send(403, {"error": "Peacock Bridge: local network or tailnet only"})
         return False
     def do_GET(self):
         _route = self.path.split("?")[0].rstrip("/")

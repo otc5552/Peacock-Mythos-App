@@ -365,3 +365,7 @@
 2026-12-25 02:32:42 AGENT-TOOL laptop_shell: "{'command': 'echo hello'}"
 2026-12-25 02:32:42 AGENT-TOOL write_file: "{'path': 'notes.txt', 'content': 'x'}"
 2026-12-25 02:32:42 EVENT approved_write severity=info title='اتكتب ملف: notes.txt'
+2026-12-25 03:07:51 BG recovered after restart: ['bg-008fc39abc']
+2026-12-25 03:07:51 EVENT bg_recovered severity=info title='مهام خلفية استؤنفت بعد إعادة تشغيل'
+2026-12-25 03:07:51 EVENT digest severity=info title='ملخص استباقي'
+2026-12-25 03:07:51 EVENT bg_done severity=success title='مهمة خلفية خلصت: بعد ريستارت'

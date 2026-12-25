@@ -15,6 +15,7 @@ connection he has not made yet).
 import json
 import os
 import re
+import shutil
 import socket
 import subprocess
 import sys
@@ -25,10 +26,11 @@ import urllib.request
 BASE = "http://127.0.0.1:8080"
 WORK = r"C:\Users\Public\parity"
 REPORT = r"C:\Users\Public\parity_report.json"
-# A public repo on purpose: the check verifies the branch and the pull request
-# anonymously, so a private repo would 404 on the verification even when the
-# write worked. The branch it creates is named parity-<timestamp>.
-GH_REPO = "otc5552/Peacock-Mythos-App"
+# A private repo, verified with an authenticated call from this machine, and
+# cleaned up afterwards. Writing to a public repo to prove a write works leaves
+# litter in something he may show a client, and anonymous verification of a
+# private repo 404s even when the write succeeded - both were wrong.
+GH_REPO = "otc5552/laptop-bridge"
 
 
 def http(method, path, obj=None, timeout=240, base=None):
@@ -137,19 +139,59 @@ def cap_open():
                first_line(reply) or "مفيش رد")
 
 
-def cap_github():
-    """Read a repo, then branch, commit and pull request, each verified on GitHub.
+def gh_api(method, path, payload=None):
+    """Authenticated GitHub call from this laptop: gh CLI first, then a token.
 
-    The three writes are asked as three separate sentences on purpose: each one
-    maps to one tool, so a failure says which step broke instead of "GitHub did
-    not work". A step that comes back asking for approval is reported as such,
-    not counted as a pass.
+    Returns the parsed body, or {"error": ...} when there is no way to ask.
     """
-    status, repo = http("GET", "/repos/" + GH_REPO, timeout=30, base="https://api.github.com")
-    if status != 200 or not isinstance(repo, dict):
+    gh = shutil.which("gh") or r"C:\Users\SMarTech\PeacockBridge\bin\gh.exe"
+    if gh and os.path.exists(gh):
+        argv = [gh, "api", path, "--method", method]
+        if payload is not None:
+            argv += ["--input", "-"]
+        try:
+            proc = subprocess.run(argv, input=json.dumps(payload) if payload else None,
+                                  capture_output=True, text=True, timeout=90)
+            text = (proc.stdout or "").strip()
+            if text:
+                return json.loads(text)
+            return {"error": (proc.stderr or "empty answer")[:300]}
+        except Exception as exc:
+            return {"error": "%s: %s" % (type(exc).__name__, exc)}
+    token = os.environ.get("GITHUB_TOKEN") or os.environ.get("GH_TOKEN")
+    if not token:
+        return {"error": "not authenticated on this machine"}
+    data = json.dumps(payload).encode() if payload is not None else None
+    req = urllib.request.Request("https://api.github.com/" + path, data=data, method=method,
+                                 headers={"Authorization": "Bearer " + token,
+                                          "Accept": "application/vnd.github+json",
+                                          "User-Agent": "peacock-parity"})
+    try:
+        with urllib.request.urlopen(req, timeout=60) as resp:
+            raw = resp.read()
+            return json.loads(raw.decode("utf-8")) if raw else {}
+    except urllib.error.HTTPError as exc:
+        try:
+            return json.loads(exc.read().decode("utf-8"))
+        except Exception:
+            return {"error": "HTTP %s" % exc.code}
+    except Exception as exc:
+        return {"error": "%s: %s" % (type(exc).__name__, exc)}
+
+
+def cap_github():
+    """Read a repo, then branch, commit and pull request, each verified with an
+    authenticated call from this machine, then cleaned up.
+
+    Three separate sentences on purpose: each maps to one tool, so a failure
+    says which step broke instead of "GitHub did not work". A step that comes
+    back asking for approval is reported as such, not counted as a pass.
+    """
+    repo = gh_api("GET", "repos/" + GH_REPO)
+    if not isinstance(repo, dict) or not repo.get("full_name"):
         return row("4. GitHub: قراءة وفرع و PR", "FAIL",
-                   "قراءة الريبو رجعت HTTP %s" % status,
-                   "مش قادر أقرا الريبو من الشبكة (خاص؟)")
+                   "قراءة الريبو فشلت: %s" % first_line(json.dumps(repo, ensure_ascii=False), 120),
+                   "مفيش توكن جيت هب صالح على اللابتوب")
 
     stamp = int(time.time())
     branch = "parity-%d" % stamp
@@ -170,33 +212,42 @@ def cap_github():
 
     blocked = [name for name, _s, text, _m in steps
                if re.search(r"موافق|موافقة|approval|approve|تأكيد", text or "", re.I)]
-    if blocked:
-        return row("4. GitHub: قراءة وفرع و PR", "BLOCKED",
-                   "خطوات محتاجة موافقة: %s" % ", ".join(blocked),
-                   "الوكيل طلب موافقة على الكتابة؛ لازم الموافقة تتنفذ قبل الفحص")
 
-    st_branch, _ = http("GET", "/repos/%s/branches/%s" % (GH_REPO, branch),
-                        timeout=30, base="https://api.github.com")
+    ref = gh_api("GET", "repos/%s/git/ref/heads/%s" % (GH_REPO, branch))
+    file_info = gh_api("GET", "repos/%s/contents/parity.txt?ref=%s" % (GH_REPO, branch))
+    file_ok = isinstance(file_info, dict) and bool(file_info.get("path") or file_info.get("content"))
+    pulls = gh_api("GET", "repos/%s/pulls?state=all&head=otc5552:%s" % (GH_REPO, branch))
     pr_url = ""
-    st_pulls, pulls = http("GET", "/repos/%s/pulls?state=all&per_page=30" % GH_REPO,
-                           timeout=30, base="https://api.github.com")
-    if isinstance(pulls, list):
-        for pr in pulls:
-            if (pr.get("head") or {}).get("ref") == branch:
-                pr_url = pr.get("html_url") or ""
-                break
+    pr_number = 0
+    if isinstance(pulls, list) and pulls:
+        pr_url = pulls[0].get("html_url") or ""
+        pr_number = pulls[0].get("number") or 0
+
+    # Clean up whatever this run created, so the repo is left as it was found.
+    cleaned = []
+    if pr_number:
+        gh_api("PATCH", "repos/%s/pulls/%s" % (GH_REPO, pr_number), {"state": "closed"})
+        cleaned.append("PR مقفول")
+    if isinstance(ref, dict) and ref.get("ref"):
+        gh_api("DELETE", "repos/%s/git/refs/heads/%s" % (GH_REPO, branch))
+        cleaned.append("الفرع اتمسح")
 
     total_ms = sum(m for _n, _s, _t, m in steps)
-    if st_branch == 200 and pr_url:
+    tail = (" | نضّفت: " + "، ".join(cleaned)) if cleaned else " | مفيش حاجة اتعملت تتنضف"
+    if blocked:
+        return row("4. GitHub: قراءة وفرع و PR", "BLOCKED",
+                   "خطوات محتاجة موافقة: %s%s" % (", ".join(blocked), tail),
+                   "الوكيل طلب موافقة على الكتابة")
+    if isinstance(ref, dict) and ref.get("ref") and file_ok and pr_url:
         return row("4. GitHub: قراءة وفرع و PR", "PASS",
-                   "الفرع %s موجود و PR: %s (أربع خطوات في %d مللي)"
-                   % (branch, pr_url, total_ms))
-    if st_branch == 200:
+                   "الفرع %s والملف و PR (%s) اتعملوا، أربع خطوات في %d مللي%s"
+                   % (branch, pr_url, total_ms, tail))
+    if isinstance(ref, dict) and ref.get("ref"):
         return row("4. GitHub: قراءة وفرع و PR", "FAIL",
-                   "الفرع %s اتعمل بس مفيش PR، %d مللي" % (branch, total_ms),
-                   "خطوة PR: " + first_line(steps[-1][2]))
+                   "الفرع اتعمل بس الملف أو الـ PR ناقص، %d مللي%s" % (total_ms, tail),
+                   " | ".join("%s: %s" % (n, first_line(t, 60)) for n, _s, t, _m in steps[2:]))
     return row("4. GitHub: قراءة وفرع و PR", "FAIL",
-               "مفيش فرع %s على GitHub، %d مللي" % (branch, total_ms),
+               "مفيش فرع %s على GitHub، %d مللي%s" % (branch, total_ms, tail),
                " | ".join("%s: %s" % (n, first_line(t, 60)) for n, _s, t, _m in steps[1:3]))
 
 
@@ -251,31 +302,33 @@ def _local_addresses():
 
 
 def cap_phone():
-    """The backend deliberately accepts loopback and Tailscale only (100.64/10).
+    """The path his phone actually takes: the laptop's own network address.
 
-    A plain LAN address is refused with 403 by design, so testing 192.168.x.x
-    proves nothing about the phone. The phone reaches it over Tailscale, so that
-    is the address this row tests, and when there is no Tailscale interface the
-    row says so instead of blaming the app.
+    The backend used to accept only loopback and Tailscale, so the app worked on
+    his desk and failed on any network without Tailscale. It now accepts his
+    local network too, and this row proves that with a real request to the LAN
+    address rather than to 127.0.0.1.
     """
     addresses = _local_addresses()
-    tail = [a for a in addresses if a.startswith("100.") and 64 <= int(a.split(".")[1]) <= 127]
     lan = [a for a in addresses if a.startswith(("192.168.", "10.", "172."))]
-    if not tail:
+    tail = [a for a in addresses if a.startswith("100.") and 64 <= int(a.split(".")[1]) <= 127]
+    target = (lan or tail or [""])[0]
+    if not target:
         return row("7. رد من الموبايل على الشبكة", "BLOCKED",
-                   "مفيش واجهة Tailscale على اللابتوب (العناوين: %s)" % (", ".join(addresses[:4]) or "لا شيء"),
-                   "الباك-إند بيرفض عناوين الواي فاي بالتصميم (403)، فالموبايل لازم يعدي بـ Tailscale")
-    url = "http://%s:8080" % tail[0]
+                   "مفيش عنوان شبكة على اللابتوب (%s)" % (", ".join(addresses[:4]) or "لا شيء"),
+                   "مش لاقي عنوان")
+    url = "http://%s:8080" % target
     status, body = http("GET", "/health", timeout=20, base=url)
     if status != 200:
         return row("7. رد من الموبايل على الشبكة", "FAIL",
                    "%s/health رجع %s" % (url, status),
-                   "عنوان Tailscale موجود بس الباك-إند مش بيرد عليه")
+                   "الباك-إند بيرفض عنوان الشبكة المحلية" if status == 403
+                   else "الباك-إند مش سامع على العنوان ده")
     token = "PARITY-NET-%d" % int(time.time())
     status, reply, ms = ask("قول كلمة %s وبس" % token, timeout=300)
     if token in (reply or ""):
         return row("7. رد من الموبايل على الشبكة", "PASS",
-                   "%s/agent/chat رد من عنوان Tailscale في %d مللي (نفس مسار الموبايل)" % (url, ms))
+                   "%s/agent/chat رد من عنوان الشبكة في %d مللي (نفس مسار الموبايل)" % (url, ms))
     return row("7. رد من الموبايل على الشبكة", "FAIL",
                "%s شغال بس الرد مش فيه الكلمة، %d مللي" % (url, ms), first_line(reply) or "مفيش رد")
 
