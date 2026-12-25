@@ -5,12 +5,19 @@ $ErrorActionPreference = 'Continue'
 $dir = 'C:\Users\SMarTech\LaptopBridge'
 $out = 'C:\Users\Public\prove-tunnel-run.log'
 function Say($m) { $l = (Get-Date -Format 'HH:mm:ss') + ' ' + $m; Add-Content -Path $out -Value $l -Encoding UTF8; Write-Output $l }
-$cfg = Get-Content -Raw -Path (Join-Path $dir 'config.json') | ConvertFrom-Json
-$tok = [string]$cfg.token
+# The backend gates on its own token file, not on the bridge's GitHub token.
+$tok = $null
+foreach ($cand in @('C:\Users\SMarTech\.peacock-mythos\bridge-token', 'C:\Users\Public\bridge-token')) {
+    if (Test-Path $cand) { $tok = (Get-Content -Raw -Path $cand).Trim(); Say ('token from ' + $cand + ', length ' + $tok.Length); break }
+}
 if (-not $tok) {
-    Add-Type -AssemblyName System.Security
-    $blob = [Convert]::FromBase64String([string]$cfg.token_dpapi)
-    $tok = [System.Text.Encoding]::UTF8.GetString([System.Security.Cryptography.ProtectedData]::Unprotect($blob, $null, [System.Security.Cryptography.DataProtectionScope]::CurrentUser))
+    $cfg = Get-Content -Raw -Path (Join-Path $dir 'config.json') | ConvertFrom-Json
+    $tok = [string]$cfg.token
+    if (-not $tok) {
+        Add-Type -AssemblyName System.Security
+        $blob = [Convert]::FromBase64String([string]$cfg.token_dpapi)
+        $tok = [System.Text.Encoding]::UTF8.GetString([System.Security.Cryptography.ProtectedData]::Unprotect($blob, $null, [System.Security.Cryptography.DataProtectionScope]::CurrentUser))
+    }
 }
 $url = (Get-Content -Raw -Path 'C:\Users\Public\tunnel-url.txt').Trim() + '/run'
 Say ('target: ' + $url)
