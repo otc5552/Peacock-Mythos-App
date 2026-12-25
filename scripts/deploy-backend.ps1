@@ -8,6 +8,9 @@
 # answering. Run it only when the queue is quiet and a human is around to see
 # the log if it fails.
 #
+# ASCII only, on purpose: PowerShell 5.1 reads a .ps1 with no BOM as ANSI, and
+# one Arabic string literal was enough to stop the whole script from parsing.
+#
 #   powershell -NoProfile -ExecutionPolicy Bypass -File deploy-backend.ps1
 #
 # Log: C:\Users\Public\deploy-backend.log
@@ -74,7 +77,7 @@ if (-not $healthy) {
 }
 
 try {
-    $body = @{ message = 'قول تمام بس' } | ConvertTo-Json
+    $body = @{ message = 'say ok' } | ConvertTo-Json
     $sw = [Diagnostics.Stopwatch]::StartNew()
     $r = Invoke-RestMethod -Uri 'http://127.0.0.1:8080/agent/chat' -Method Post `
         -ContentType 'application/json' -Body $body -TimeoutSec 240
