@@ -86,6 +86,13 @@ class MainActivity : Activity() {
         startEventPolling()
         checkHealth()
         checkUpdate(silent = true)
+        // Automation hook, for the emulator run that proves the phone reaches
+        // the laptop: `adb shell am start -n com.peacockai.mythos/.MainActivity
+        // --es prompt "..."` types that request and sends it. Only an intent
+        // that carries the extra can trigger it, so a normal launch is unchanged.
+        intent?.getStringExtra("prompt")?.let { p ->
+            if (p.isNotBlank()) input.postDelayed({ input.setText(p); send() }, 1200)
+        }
     }
 
     override fun onResume() {
