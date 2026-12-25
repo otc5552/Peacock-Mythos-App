@@ -36,3 +36,10 @@ The backend also keeps a per-address budget (60 requests a minute by default,
 is spent. Refusals are logged as counts, never as a list of addresses. Do not
 treat the address as a secret in any later change: if it ever has to be
 private, the phone needs another way to learn it first.
+
+Where the address lives: the supervisor posts it to the public ntfy topic
+`peacock-tunnel-9f3c1a7b2e5d4c60` (`POST https://ntfy.sh/<topic>` to write,
+`GET https://ntfy.sh/<topic>/raw?poll=1` to read the newest line). The app reads
+that topic; nothing else does. The repo file `tunnel-url.txt` is attempted first
+but the bridge token is scoped to the private repo and cannot write it, so ntfy
+is the path that actually works.
