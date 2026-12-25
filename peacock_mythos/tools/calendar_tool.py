@@ -44,7 +44,7 @@ class Calendar(BaseTool):
         "The user's calendar (read from their calendar feeds). Actions: `agenda`, the events "
         "on a `day` ('today', 'tomorrow' or 'YYYY-MM-DD') and the `days` after it (default 1, "
         "max 31); `search`, events whose title, place or notes contain `query` (past 90 and "
-        "next 180 days); `free`, gaps of at least `minutes` in the working hours of `day`; "
+        "next 180 days around `day`, default today); `free`, gaps of at least `minutes` in the working hours of `day`; "
         "`draft`, write an event as an .ics file the user can add to their calendar with a "
         "tap (`title`, `start` 'YYYY-MM-DD HH:MM' or 'YYYY-MM-DD' for all-day, `end` likewise "
         "or `duration_minutes`, optional `location`, `notes`). You cannot change the user's "
@@ -115,7 +115,11 @@ class Calendar(BaseTool):
                 query = str(args.get("query") or "").strip()
                 if not query:
                     return ToolResult.fail("search needs a query")
-                hits = feeds.search(query, today)[:30]
+                # `day` moves the window's centre, so a search can be aimed at a date the
+                # person names ("what's the offsite in September") instead of always around
+                # today - and a test can pin its own date instead of breaking as the year moves.
+                around = _parse_day(args.get("day"), today) if args.get("day") else today
+                hits = feeds.search(query, around)[:30]
                 head = (
                     f"{len(hits)} event(s) matching “{query}”:"
                     if hits
