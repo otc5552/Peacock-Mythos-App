@@ -640,6 +640,54 @@ def project_spec_text(goal, title):
         "## Rules\n- %s\n" % (title or goal[:60], goal.strip(), CLEAN_ROOM))
 
 
+def project_spec_render(state):
+    """The one-page spec, with the plan filled in.
+
+    Everything here comes from the goal and the slices the plan produced, so no
+    line is invented. Before this existed the spec was written once with empty
+    "Screens / Flow / Data" headings and never updated, so a project on disk
+    said nothing about what it was going to do.
+    """
+    title = (state.get("title") or state.get("goal", "")[:60]).strip()
+    lines = ["# %s" % title, "", "## The job", (state.get("goal") or "").strip(), ""]
+    slices = state.get("slices") or []
+    if slices:
+        lines += ["## Slices, in order", ""]
+        for i, sl in enumerate(slices, 1):
+            n = sl.get("n") or i
+            lines.append("%d. **%s** - %s" % (n, (sl.get("title") or "").strip(),
+                                              (sl.get("task") or "").strip()))
+            if sl.get("acceptance"):
+                lines.append("   - done when: %s" % sl["acceptance"])
+            if sl.get("file"):
+                lines.append("   - file: `%s`" % sl["file"])
+            if sl.get("test_command"):
+                lines.append("   - test: `%s`" % sl["test_command"])
+        lines.append("")
+    else:
+        lines += ["## Slices, in order", "- not planned yet", ""]
+    done = [s for s in slices if s.get("status") == "done"]
+    lines += ["## Where it stands",
+              "- %d of %d slices done" % (len(done), len(slices)), ""]
+    lines += ["## Data",
+              "- kept per user: whatever the slices above write, nothing else",
+              "- never kept: secrets, tokens, or anything the user did not type", ""]
+    lines += ["## Rules", "- %s" % CLEAN_ROOM]
+    return "\n".join(lines) + "\n"
+
+
+def _write_spec(state):
+    """Keep spec.md in step with the plan. Best effort: a failed write must
+    never fail the plan itself."""
+    try:
+        text = project_spec_render(state)
+        (_proj_dir(state["id"]) / "spec.md").write_text(text, encoding="utf-8")
+        return text
+    except Exception as exc:
+        audit("PROJECT %s spec write failed: %s" % (state.get("id"), exc))
+        return None
+
+
 def _proj_save(state):
     d = _proj_dir(state["id"])
     d.mkdir(parents=True, exist_ok=True)
@@ -823,7 +871,9 @@ def project_plan(state):
         state["slices"] = slices
         state["plan_source"] = source
         state["updated_at"] = _now()
+        state["spec"] = project_spec_render(state)[:8000]
         _proj_save(state)
+        _write_spec(state)
     audit(f"PROJECT {state['id']} planned: {len(slices)} slices ({source})")
     return state
 
