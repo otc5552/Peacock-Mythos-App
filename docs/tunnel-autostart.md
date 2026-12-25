@@ -22,3 +22,17 @@ Remove it:
 
 A quick tunnel gets a new URL every time it starts, so `tunnel-url.txt` is the
 address to read, not a fixed one.
+
+## The address is public, the token is the lock
+
+The supervisor publishes the current quick-tunnel address to `tunnel-url.txt`
+in the public app repo, because the phone has to find it without anyone typing
+it. That makes the address discoverable: it is unguessable, but it is not a
+secret. The only thing behind it is the access token, which every request from
+outside this machine must carry; without it the answer is 401.
+
+The backend also keeps a per-address budget (60 requests a minute by default,
+`PEACOCK_RATE_BUDGET` to change it) and answers 429 with `Retry-After` when it
+is spent. Refusals are logged as counts, never as a list of addresses. Do not
+treat the address as a secret in any later change: if it ever has to be
+private, the phone needs another way to learn it first.

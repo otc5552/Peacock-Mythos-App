@@ -8504,6 +8504,44 @@ def specialists_status():
                                  t.is_alive() for t in _bg_threads))},
             "agents_stopped": agents_stopped()}
 
+# --- rate limit -----------------------------------------------------------
+# A quick tunnel's address is published so the phone can find it, which makes
+# it discoverable. The token is the lock; this is what stops a stranger from
+# turning the laptop into a space heater by knocking all day. Per caller
+# address, a small budget per minute, refused with 429 and a retry hint.
+# Refusals are logged as counts, never as a list of addresses.
+RL_BUDGET = int(os.environ.get("PEACOCK_RATE_BUDGET", "60") or 60)
+RL_WINDOW = 60.0
+_RL_LOCK = threading.Lock()
+_RL_HITS = {}
+_RL_REFUSED = {"total": 0}
+
+
+def rate_check(ip, budget=None, window=None):
+    """Record one hit for ip. Returns (inside_budget, retry_after_seconds)."""
+    now = time.time()
+    budget = RL_BUDGET if budget is None else budget
+    window = RL_WINDOW if window is None else window
+    with _RL_LOCK:
+        hits = [t for t in (_RL_HITS.get(ip) or []) if now - t < window]
+        hits.append(now)
+        _RL_HITS[ip] = hits
+        if len(_RL_HITS) > 512:
+            for k in [k for k, v in list(_RL_HITS.items())
+                      if not v or now - v[-1] >= window]:
+                _RL_HITS.pop(k, None)
+        inside = len(hits) <= budget
+        retry = int(window - (now - hits[0])) + 1
+        return inside, max(1, retry)
+
+
+def rate_refused_note():
+    """Count a refusal and return how many there have been, for the log."""
+    with _RL_LOCK:
+        _RL_REFUSED["total"] += 1
+        return _RL_REFUSED["total"]
+
+
 class H(BaseHTTPRequestHandler):
     protocol_version = "HTTP/1.1"
     def log_message(self, *a): pass
@@ -8535,6 +8573,26 @@ class H(BaseHTTPRequestHandler):
         # of an open one.
         via_tunnel = bool(self.headers.get("Cf-Connecting-Ip")
                           or self.headers.get("Cf-Ray"))
+        if not exempt and (via_tunnel or remote):
+            # Cheap first: the address budget costs a dict lookup and a list
+            # trim, so a caller with a wrong token burns its budget without
+            # ever reaching the token comparison or a handler.
+            ip = (self.headers.get("Cf-Connecting-Ip")
+                  or self.client_address[0] or "").split(",")[0].strip()
+            inside, retry = rate_check(ip)
+            if not inside:
+                n = rate_refused_note()
+                if n == 1 or n % 50 == 0:
+                    audit(f"RATE-LIMIT refused {n} request(s) so far")
+                body = json.dumps({"error": "Peacock Bridge: too many requests",
+                                   "retry_after": retry}).encode()
+                self.send_response(429)
+                self.send_header("Content-Type", "application/json")
+                self.send_header("Retry-After", str(retry))
+                self.send_header("Content-Length", str(len(body)))
+                self.end_headers()
+                self.wfile.write(body)
+                return False
         if (REQUIRE_TOKEN and not exempt and remote) or (via_tunnel and not exempt):
             want = bridge_token(create=True)
             query = urllib.parse.urlparse(self.path).query

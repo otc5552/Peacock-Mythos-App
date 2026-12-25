@@ -104,6 +104,7 @@ if (-not $cf) { Log 'cloudflared not found'; exit 2 }
 Log 'supervisor started'
 
 $fails = 0
+$published = $false
 while ($true) {
     $proc = Get-Process cloudflared -ErrorAction SilentlyContinue
     if (-not $proc) {
@@ -120,7 +121,13 @@ while ($true) {
             if ($m -and $m.Matches.Count -gt 0) { $url = $m.Matches[0].Value; Set-Content -Path $urlFile -Value $url -Encoding ASCII }
         }
         if ($url) {
-            if (Serves $url) { $fails = 0 }
+            if (Serves $url) {
+                $fails = 0
+                # Publish the address even when the tunnel was already healthy
+                # when the supervisor started, otherwise a restart of this
+                # script alone would leave the repo pointing at an old address.
+                if (-not $published) { Publish $url; $published = $true }
+            }
             else {
                 $fails++
                 Log ('url not serving (' + $fails + '): ' + $url)
@@ -132,6 +139,7 @@ while ($true) {
                     if ($newUrl) {
                         Set-Content -Path $urlFile -Value $newUrl -Encoding ASCII
                         Publish $newUrl
+                        $published = $true
                         Log ('new url: ' + $newUrl)
                     }
                     $fails = 0
