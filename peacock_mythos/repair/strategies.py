@@ -18,19 +18,26 @@ from peacock_mythos.repair.verify import Runner
 
 
 def resolve_path(workdir: Path, reported: str | None) -> Path | None:
-    """Find a file a log named by its CI path inside the scratch copy.
+    """Find a file a log named by its path inside the scratch copy.
 
-    Build logs carry the runner's absolute path (`/home/runner/work/app/...`); the scratch copy is
-    somewhere else. Try the path as given, then its longest suffix that exists in the worktree.
+    Build logs carry the runner's own absolute path - `/home/runner/work/app/...` on Linux and
+    `D:\\a\\app\\app\\...` on Windows - and the scratch copy is somewhere else, often on a
+    different platform than the log was written on. So: try the path as given, then the longest
+    suffix of it that exists in the worktree. On Windows a leading "/" is not absolute at all, and
+    that is exactly the case that used to make the aapt2 repair silently do nothing.
     """
     if not reported:
         return None
-    candidate = Path(reported)
-    if not candidate.is_absolute():
-        local = workdir / candidate
-        return local if local.exists() else None
-    parts = candidate.parts
-    for start in range(len(parts)):
+    text = reported.strip().replace("\\", "/")
+    candidate = Path(text)
+    if candidate.is_absolute() and candidate.exists():
+        return candidate
+    parts = [part for part in text.split("/") if part and part != "."]
+    if parts:
+        local = workdir.joinpath(*parts)
+        if local.exists():
+            return local
+    for start in range(1, len(parts)):
         local = workdir.joinpath(*parts[start:])
         if local.exists():
             return local
