@@ -385,6 +385,76 @@ def bridge_token(create=True):
         return ""
 
 
+_RUN_JOBS = {}
+_RUN_JOBS_LOCK = threading.Lock()
+RUN_JOB_TTL = 3600     # a result stays readable for an hour
+RUN_JOB_MAX = 50       # and never more than fifty are kept
+
+
+def _prune_run_jobs(now=None):
+    now = time.time() if now is None else now
+    for jid, rec in list(_RUN_JOBS.items()):
+        if now - rec.get("started", now) > RUN_JOB_TTL:
+            _RUN_JOBS.pop(jid, None)
+    while len(_RUN_JOBS) > RUN_JOB_MAX:
+        oldest = min(_RUN_JOBS, key=lambda k: _RUN_JOBS[k].get("started", 0))
+        _RUN_JOBS.pop(oldest, None)
+
+
+def run_shell(cmd, timeout, shell=None):
+    """Run one command and return its result. The only place that spawns."""
+    started = time.time()
+    shell = shell or cmd
+    if sys.platform.startswith("win"):
+        argv = ["powershell", "-NoProfile", "-NonInteractive", "-Command", shell]
+    else:
+        argv = ["/bin/sh", "-c", shell]
+    try:
+        p = subprocess.run(argv, capture_output=True, text=True, timeout=timeout,
+                           encoding="utf-8", errors="replace")
+        return {"exit_code": p.returncode, "ms": int((time.time() - started) * 1000),
+                "stdout": p.stdout[-8000:], "stderr": p.stderr[-4000:],
+                "status": "done"}
+    except subprocess.TimeoutExpired:
+        return {"exit_code": None, "ms": int((time.time() - started) * 1000),
+                "stdout": "", "stderr": "timeout after %ss" % timeout,
+                "status": "timeout"}
+
+
+def run_job_start(cmd, timeout, shell=None, runner=None):
+    """Start one command in the background and return its id at once.
+
+    Cloudflare cuts a request that takes more than about a hundred seconds, and
+    a model turn takes longer than that, so a slow command cannot answer inside
+    one HTTP call. This hands back an id and the result is fetched after.
+    """
+    jid = "run-" + uuid.uuid4().hex[:12]
+    rec = {"id": jid, "command": cmd[:300], "status": "running",
+           "started": time.time(), "timeout": timeout,
+           "exit_code": None, "ms": None, "stdout": "", "stderr": ""}
+    with _RUN_JOBS_LOCK:
+        _RUN_JOBS[jid] = rec
+        _prune_run_jobs()
+
+    def work():
+        try:
+            out = (runner or run_shell)(cmd, timeout, shell)
+            rec.update(out)
+        except Exception as exc:
+            rec.update(status="error", stderr="%s: %s" % (type(exc).__name__, exc))
+        rec["finished"] = time.time()
+
+    threading.Thread(target=work, name="run-job-" + jid, daemon=True).start()
+    return jid
+
+
+def run_job_get(jid):
+    with _RUN_JOBS_LOCK:
+        _prune_run_jobs()
+        rec = _RUN_JOBS.get(jid)
+    return dict(rec) if rec else None
+
+
 def run_get_spec(path):
     """(cmd, timeout) from a /run query string. Timeout is capped hard."""
     try:
@@ -9126,6 +9196,15 @@ class H(BaseHTTPRequestHandler):
         call is written to the audit with its outcome.
         """
         params = urllib.parse.parse_qs(urllib.parse.urlparse(self.path).query)
+        job_id = (params.get("id") or [""])[0].strip()
+        if job_id:
+            rec = run_job_get(job_id)
+            if rec is None:
+                self._send(404, {"ok": False, "error": "unknown job"})
+                return
+            self._send(200, dict(rec, ok=rec.get("status") == "done"
+                                 and rec.get("exit_code") == 0))
+            return
         cmd, timeout = run_get_spec(self.path)
         started = time.time()
         if agents_stopped():
@@ -9147,24 +9226,21 @@ class H(BaseHTTPRequestHandler):
             if re.search(pat, cmd, re.I) and not re.search(r"[;|&<>`$()]", cmd):
                 shell = mapped
                 break
+        async_mode = (params.get("async") or [""])[0].strip().lower() in ("1", "true", "yes", "on")
+        if async_mode:
+            jid = run_job_start(cmd, timeout, shell=shell)
+            audit(f"RUN-GET async from {self.client_address[0]}: {cmd[:80]!r} "
+                  f"timeout={timeout}s job={jid}")
+            self._send(202, {"ok": True, "job": jid, "status": "running",
+                             "poll": "/run?id=" + jid})
+            return
         audit(f"RUN-GET from {self.client_address[0]}: {cmd!r} timeout={timeout}s")
-        if sys.platform.startswith("win"):
-            argv = ["powershell", "-NoProfile", "-NonInteractive", "-Command", shell]
-        else:
-            argv = ["/bin/sh", "-c", shell]
-        try:
-            p = subprocess.run(argv, capture_output=True, text=True, timeout=timeout,
-                               encoding="utf-8", errors="replace")
-            ms = int((time.time() - started) * 1000)
-            audit(f"RUN-GET done {p.returncode} in {ms}ms: {cmd[:80]!r}")
-            self._send(200, {"ok": p.returncode == 0, "command": cmd,
-                             "exit_code": p.returncode, "ms": ms,
-                             "stdout": p.stdout[-8000:], "stderr": p.stderr[-4000:]})
-        except subprocess.TimeoutExpired:
-            ms = int((time.time() - started) * 1000)
-            audit(f"RUN-GET timeout after {timeout}s: {cmd[:80]!r}")
-            self._send(200, {"ok": False, "command": cmd, "exit_code": None, "ms": ms,
-                             "stdout": "", "stderr": f"timeout after {timeout}s"})
+        out = run_shell(cmd, timeout, shell=shell)
+        audit(f"RUN-GET {out['status']} {out.get('exit_code')} in {out.get('ms')}ms: {cmd[:80]!r}")
+        self._send(200, {"ok": out.get("exit_code") == 0, "command": cmd,
+                         "exit_code": out.get("exit_code"), "ms": out.get("ms"),
+                         "status": out.get("status"),
+                         "stdout": out.get("stdout", ""), "stderr": out.get("stderr", "")})
 
     def _command(self, raw):
         if agents_stopped():

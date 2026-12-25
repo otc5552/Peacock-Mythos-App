@@ -36,6 +36,22 @@ def check_deny_list_applies():
     ok(bool(denied), "a destructive command passed the deny list on this path")
 
 
+def check_async_jobs():
+    """A slow command hands back an id at once and the result is fetched after."""
+    import time as _t
+    jid = pb.run_job_start("echo async-hi", 20)
+    ok(jid.startswith("run-"), "the job id does not look like one")
+    first = pb.run_job_get(jid)
+    ok(first is not None, "the job was not stored")
+    deadline = _t.time() + 15
+    while first["status"] == "running" and _t.time() < deadline:
+        _t.sleep(0.2)
+        first = pb.run_job_get(jid)
+    ok(first["status"] == "done", "the job never finished: %s" % first["status"])
+    ok("async-hi" in first["stdout"], "the output was not kept")
+    ok(pb.run_job_get("run-doesnotexist") is None, "an unknown job returned a record")
+
+
 def check_route_is_wired_and_guarded():
     src = (Path(__file__).resolve().parent / "peacock_bridge.py").read_text(encoding="utf-8")
     ok('elif _route == "/run":' in src, "the /run route is not registered")
@@ -48,12 +64,13 @@ def check_route_is_wired_and_guarded():
 
 if __name__ == "__main__":
     failed = 0
-    for check in (check_spec, check_deny_list_applies, check_route_is_wired_and_guarded):
+    for check in (check_spec, check_deny_list_applies, check_async_jobs,
+                  check_route_is_wired_and_guarded):
         try:
             check()
             print("PASS %s" % check.__name__)
         except Exception as exc:
             failed += 1
             print("FAIL %s: %s: %s" % (check.__name__, type(exc).__name__, exc))
-    print("%d/%d passed" % (3 - failed, 3))
+    print("%d/%d passed" % (4 - failed, 4))
     sys.exit(1 if failed else 0)
