@@ -210,6 +210,12 @@ def main(argv=None):
         global SERIAL
         SERIAL = args.serial
     token = os.environ.get("PEACOCK_BRIDGE_TOKEN", "").strip()
+    if not token and not args.token_file:
+        # Where the laptop keeps it already. Read here, never printed, never
+        # passed on a command line.
+        default = Path.home() / ".peacock-mythos" / "bridge-token"
+        if default.exists():
+            args.token_file = str(default)
     if not token and args.token_file:
         # The laptop already holds the token; the script reads it and never
         # prints it, so no secret has to live in GitHub or in the repo.
