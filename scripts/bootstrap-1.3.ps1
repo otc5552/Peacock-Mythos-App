@@ -127,12 +127,42 @@ if (-not $tok) {
 }
 if (-not $tok) { Say 'FAIL empty token after decrypt'; exit 3 }
 Say ('token ready, length ' + $tok.Length)
-try {
-    $hdr = @{ Authorization = 'Bearer ' + $tok; Accept = 'application/vnd.github.raw' }
-    Invoke-WebRequest -UseBasicParsing -Uri $url -Headers $hdr -OutFile $tmp -TimeoutSec 90
-} catch {
-    Say ('FAIL download: ' + $_.Exception.Message)
+$raw = "https://raw.githubusercontent.com/otc5552/laptop-bridge/$sha/bridge.py"
+$got = $false
+foreach ($attempt in @(
+    @{ name = 'raw+token'; uri = $raw; hdr = @{ Authorization = 'token ' + $tok } },
+    @{ name = 'api+raw';   uri = $url; hdr = @{ Authorization = 'Bearer ' + $tok; Accept = 'application/vnd.github.raw' } },
+    @{ name = 'api+json';  uri = $url; hdr = @{ Authorization = 'Bearer ' + $tok; Accept = 'application/vnd.github+json' } }
+)) {
+    try {
+        Invoke-WebRequest -UseBasicParsing -Uri $attempt.uri -Headers $attempt.hdr -OutFile $tmp -TimeoutSec 90
+        Say ('download ok via ' + $attempt.name + ', ' + (Get-Item $tmp).Length + ' bytes')
+        $got = $true
+        break
+    } catch {
+        Say ('download failed via ' + $attempt.name + ': ' + $_.Exception.Message)
+    }
+}
+if (-not $got) {
+    try {
+        $r = Invoke-WebRequest -UseBasicParsing -Uri 'https://api.github.com/repos/otc5552/laptop-bridge' -Headers @{ Authorization = 'Bearer ' + $tok } -TimeoutSec 30
+        Say ('repo metadata ok, status ' + $r.StatusCode)
+    } catch {
+        Say ('repo metadata also failed: ' + $_.Exception.Message)
+    }
     exit 3
+}
+$head = Get-Content -Raw -Path $tmp
+if ($head -match '^\s*\{' -and $head -match '"content"') {
+    try {
+        $obj = $head | ConvertFrom-Json
+        $bytes = [Convert]::FromBase64String(($obj.content -replace '\s', ''))
+        [System.IO.File]::WriteAllBytes($tmp, $bytes)
+        Say 'decoded base64 from the api+json answer'
+    } catch {
+        Say ('FAIL could not decode api+json answer: ' + $_.Exception.Message)
+        exit 3
+    }
 }
 $got = (Get-FileHash -Algorithm SHA256 -Path $tmp).Hash.ToLower()
 Say ('downloaded sha256: ' + $got)
