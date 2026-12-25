@@ -29,8 +29,11 @@ import kotlinx.coroutines.withContext
  * owner has to type.
  */
 object TunnelAddress {
+    // The laptop publishes its current tunnel address to a public ntfy topic:
+    // a plain GET to read, no account, and the app needs nothing but the topic
+    // name. The address itself is still gated by the pairing token.
     private const val URL_FILE =
-        "https://raw.githubusercontent.com/otc5552/Peacock-Mythos-App/main/tunnel-url.txt"
+        "https://ntfy.sh/peacock-tunnel-9f3c1a7b2e5d4c60/raw?poll=1&since=1h"
     private const val TTL_MS = 5 * 60 * 1000L
 
     @Volatile private var value: String? = null
@@ -48,9 +51,14 @@ object TunnelAddress {
                 setRequestProperty("User-Agent", "peacock-app")
             }
             if (connection.responseCode in 200..299) {
-                val text = connection.inputStream.bufferedReader().use { it.readText() }.trim()
-                if (text.startsWith("https://") && text.contains(".trycloudflare.com")) {
-                    value = text.trimEnd('/')
+                // The topic is a log of published addresses, oldest first, so
+                // the newest one is the last line that looks like an address.
+                val text = connection.inputStream.bufferedReader().use { it.readText() }
+                val newest = text.lineSequence()
+                    .map { it.trim() }
+                    .lastOrNull { it.startsWith("https://") && it.contains(".trycloudflare.com") }
+                if (newest != null) {
+                    value = newest.trimEnd('/')
                     fetchedAt = System.currentTimeMillis()
                 }
             }

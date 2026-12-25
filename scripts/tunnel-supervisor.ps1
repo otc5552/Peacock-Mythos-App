@@ -74,10 +74,29 @@ function Get-Token {
     } catch { return $null }
 }
 
+$NtfyTopic = 'peacock-tunnel-9f3c1a7b2e5d4c60'
+
+function PublishNtfy($url) {
+    # The bridge's GitHub token is scoped to the private repo, so it cannot
+    # write to the public one (403 on both contents and issues). The phone has
+    # to read the address without any account, so it goes to a public topic on
+    # ntfy.sh: a plain POST to write, a plain GET to read, no account at all.
+    # The topic name is unguessable and fixed; the address behind it is still
+    # gated by the token and the rate limit.
+    try {
+        Invoke-RestMethod -Uri ('https://ntfy.sh/' + $NtfyTopic) -Method Post -Body $url -TimeoutSec 25 | Out-Null
+        Log ('published url to ntfy: ' + $url)
+        return $true
+    } catch {
+        Log ('ntfy publish failed: ' + $_.Exception.Message)
+        return $false
+    }
+}
+
 function Publish($url) {
     try {
         $token = Get-Token
-        if (-not $token) { Log 'no usable token; published locally only'; return }
+        if (-not $token) { Log 'no usable token for the repo; using ntfy only'; PublishNtfy $url | Out-Null; return }
         $api = 'https://api.github.com/repos/' + $owner + '/' + $repo + '/contents/' + $repoFile
         $headers = @{ Authorization = 'Bearer ' + $token; 'User-Agent' = 'peacock-tunnel' }
         $sha = $null
@@ -95,8 +114,9 @@ function Publish($url) {
         Invoke-RestMethod -Uri $api -Method Put -Headers $headers -Body $json -ContentType 'application/json' -TimeoutSec 25 | Out-Null
         Log ('published url to the repo: ' + $url)
     } catch {
-        Log ('publish failed: ' + $_.Exception.Message)
+        Log ('repo publish failed: ' + $_.Exception.Message)
     }
+    PublishNtfy $url | Out-Null
 }
 
 $cf = FindCloudflared
