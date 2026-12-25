@@ -23,7 +23,7 @@ served by Unsloth Studio on 127.0.0.1:8888 and reads the inference
 key from the GemmaAutostart key file at request time (never logged).
 Stdlib only. Env overrides: PEACOCK_BRIDGE_PORT, MYTHOS_URL, MYTHOS_API_KEY.
 """
-import base64, hmac, ipaddress, json, math, os, re, ssl, subprocess, sys, threading, time, urllib.request, urllib.error, uuid
+import base64, hmac, ipaddress, json, math, os, re, ssl, subprocess, sys, threading, time, urllib.request, urllib.error, urllib.parse, uuid
 _b64encode = base64.b64encode  # module-level: some functions import base64 locally
 from collections import Counter
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
@@ -385,13 +385,27 @@ def bridge_token(create=True):
         return ""
 
 
-def request_token(headers):
+def request_token(headers, query=""):
+    """The token from a header, or from ?token= for a plain browser.
+
+    A browser cannot set a header, and the point of the public URL is that the
+    owner can open it from anywhere. The query string is never written to the
+    audit log (the audit records the path only).
+    """
     given = (headers.get("X-Peacock-Token") or "").strip()
     if given:
         return given
     auth = headers.get("Authorization") or ""
     if auth.lower().startswith("bearer "):
         return auth[7:].strip()
+    if query:
+        try:
+            pairs = urllib.parse.parse_qs(query)
+            value = (pairs.get("token") or [""])[0].strip()
+            if value:
+                return value
+        except Exception:
+            pass
     return ""
 
 
@@ -8430,9 +8444,17 @@ class H(BaseHTTPRequestHandler):
         # out of his own laptop would be a worse failure than the one this
         # protects against.
         remote = not ipaddress.ip_address(self.client_address[0]).is_loopback
-        if REQUIRE_TOKEN and not exempt and remote:
+        # A request that came through a Cloudflare tunnel reaches this socket
+        # from 127.0.0.1, so the address says "local" while the caller is the
+        # whole internet. Cloudflare stamps every such request with these
+        # headers, and that is what makes a public URL a guarded door instead
+        # of an open one.
+        via_tunnel = bool(self.headers.get("Cf-Connecting-Ip")
+                          or self.headers.get("Cf-Ray"))
+        if (REQUIRE_TOKEN and not exempt and remote) or (via_tunnel and not exempt):
             want = bridge_token(create=True)
-            given = request_token(self.headers)
+            query = urllib.parse.urlparse(self.path).query
+            given = request_token(self.headers, query)
             if want and not hmac.compare_digest(given, want):
                 audit(f"DENIED-TOKEN {self.client_address[0]} {self.command} "
                       f"{self.path.split('?')[0]}")
