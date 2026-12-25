@@ -14,6 +14,11 @@ os.environ["PEACOCK_MEMORY_DIR"] = str(TMP / "memory")
 os.environ["PEACOCK_ECO_DIR"] = str(TMP / "eco")
 os.environ["PEACOCK_AGENT_DIR"] = str(TMP / "agent")
 os.environ["PEACOCK_SCHEDULER_FILE"] = str(TMP / "agent" / "scheduler.json")
+# This suite is the consent engine's card behaviour: A auto, B auto+notice, C asks, D asks
+# twice. Owner mode answers C without a card, so it is off here on purpose, and
+# test_owner_mode.py covers what the cards look like with it on. Setting it in the
+# environment rather than patching the module keeps the module's own default untouched.
+os.environ["PEACOCK_OWNER_MODE"] = "0"
 for k in list(os.environ):
     if k.lower() in ("http_proxy", "https_proxy"):
         del os.environ[k]

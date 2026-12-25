@@ -43,6 +43,8 @@ jobs:
       # local capability rather than a 20-minute apt step on every push.
       - name: Agent core — consent A-D, stop-all, memory, scheduler
         run: python3 bridge/test_agent_core.py
+      - name: Owner mode — no cards, but money, deletes and credentials still stop
+        run: python3 bridge/test_owner_mode.py
       - name: Platform — integrations, proactive rules, specialists, Google OAuth
         run: python3 bridge/test_platform.py
       - name: Documents — Word, Excel, PowerPoint, PDF with Arabic
