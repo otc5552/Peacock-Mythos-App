@@ -17,6 +17,9 @@ os.environ["PEACOCK_ECO_DIR"] = str(TMP / "eco")
 os.environ["PEACOCK_AGENT_DIR"] = str(TMP / "agent")
 os.environ["PEACOCK_SCHEDULER_FILE"] = str(TMP / "agent" / "scheduler.json")
 os.environ["PEACOCK_PROJECTS_DIR"] = str(TMP / "projects")
+# This suite pins the card on a document edit ("set_cell gated"), and owner mode answers
+# level C without one. Owner mode's own behaviour is test_owner_mode.py's job.
+os.environ["PEACOCK_OWNER_MODE"] = "0"
 for k in list(os.environ):
     if k.lower() in ("http_proxy", "https_proxy") or k in (
             "GITHUB_TOKEN", "GH_TOKEN", "GITLAB_TOKEN"):
