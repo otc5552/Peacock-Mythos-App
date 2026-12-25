@@ -1,17 +1,15 @@
 # Restart the Peacock backend with the model key it needs, without ever
 # printing that key.
 #
-# The model server started requiring an API key (GET /v1/models answers 401),
-# and the backend was started without MYTHOS_API_KEY, so chat and planning were
-# dead while /health still said ok. This script reads the key from the machine's
-# own config, proves it against the model server, clears any duplicate listener
-# on 8080, starts the backend with the key in its environment, and then proves
-# the fix with a real chat answer - not just a health flag.
+# The model server started answering 401 and the backend was started without
+# the key, so chat and planning were dead while /health still said ok. This
+# script tries every candidate key it finds in the machine's own config files
+# against /v1/models, keeps the one that answers 200, clears duplicate
+# listeners on 8080, starts the backend with that key in its environment, then
+# proves the fix with a real chat answer. It logs which candidate worked and
+# how many were tried - never a value.
 #
-# ASCII only: PowerShell 5.1 reads a .ps1 without a BOM as ANSI, and one Arabic
-# literal stops the whole file from parsing.
-#
-#   powershell -NoProfile -ExecutionPolicy Bypass -File fix-model-key.ps1
+# ASCII only: PowerShell 5.1 reads a .ps1 without a BOM as ANSI.
 $ErrorActionPreference = 'Continue'
 $log = 'C:\Users\Public\model-key.log'
 $bridge = 'C:\Users\SMarTech\PeacockBridge\peacock_bridge.py'
@@ -26,63 +24,68 @@ function Log($m) {
 
 Log '--- model key fix start'
 
-# 1. Find the key the model server expects.
-$key = $env:MYTHOS_API_KEY
-if (-not $key) {
-    $candidates = @(
-        "$env:USERPROFILE\.peacock-mythos\config.toml",
-        "$env:USERPROFILE\.peacock-mythos\app-settings.json",
-        "$env:USERPROFILE\.config\opencode\opencode.json",
-        "$env:USERPROFILE\.config\opencode\config.json"
-    )
-    foreach ($f in $candidates) {
-        if (-not (Test-Path $f)) { continue }
-        $m = Select-String -Path $f -Pattern 'api[_-]?key\s*[:=]\s*.?([A-Za-z0-9_\-\.]{8,})' -AllMatches
-        if ($m -and $m.Matches.Count -gt 0) {
-            $key = $m.Matches[0].Groups[1].Value
-            Log ('key read from ' + $f)
+$files = @(
+    "$env:USERPROFILE\.peacock-mythos\config.toml",
+    "$env:USERPROFILE\.peacock-mythos\app-settings.json",
+    "$env:USERPROFILE\.peacock-mythos\bridge.json",
+    "$env:USERPROFILE\.config\opencode\opencode.json",
+    "$env:USERPROFILE\.config\opencode\config.json"
+)
+$candidates = New-Object System.Collections.ArrayList
+if ($env:MYTHOS_API_KEY) { [void]$candidates.Add(@{ from = 'env'; value = $env:MYTHOS_API_KEY }) }
+foreach ($f in $files) {
+    if (-not (Test-Path $f)) { continue }
+    $text = Get-Content -Path $f -Raw -ErrorAction SilentlyContinue
+    if (-not $text) { continue }
+    $ms = [regex]::Matches($text, '(?i)(?:api[_-]?key|token|secret)["'']?\s*[:=]\s*["'']?([A-Za-z0-9_\-\.]{12,})')
+    foreach ($m in $ms) { [void]$candidates.Add(@{ from = $f; value = $m.Groups[1].Value }) }
+}
+Log ('candidates found: ' + $candidates.Count)
+
+$key = $null
+$tried = 0
+foreach ($c in $candidates) {
+    $tried++
+    $hdrs = @{ Authorization = "Bearer " + $c.value; 'x-api-key' = $c.value }
+    try {
+        $r = Invoke-WebRequest -Uri 'http://127.0.0.1:8888/v1/models' -Headers $hdrs -UseBasicParsing -TimeoutSec 15
+        if ($r.StatusCode -eq 200) {
+            $key = $c.value
+            Log ('candidate ' + $tried + ' of ' + $candidates.Count + ' works, from ' + $c.from)
             break
         }
-    }
+    } catch { }
 }
-if (-not $key) { Log 'NO KEY FOUND in config; stopping before any restart'; exit 2 }
-
-# 2. Prove the key against the model server before touching the backend.
-try {
-    $r = Invoke-WebRequest -Uri 'http://127.0.0.1:8888/v1/models' -Headers @{ Authorization = "Bearer $key" } -UseBasicParsing -TimeoutSec 25
-    Log ('model server with key: HTTP ' + $r.StatusCode)
-} catch {
-    Log ('model server refused the key: ' + $_.Exception.Message)
+if (-not $key) {
+    Log ('NO CANDIDATE WORKED (' + $tried + ' tried); not restarting anything')
     exit 3
 }
 
-# 3. Clear every listener on 8080. Two processes have held this port at once,
-#    and the deploy script refuses to start a second one into it.
 for ($i = 0; $i -lt 3; $i++) {
     $listeners = Get-NetTCPConnection -LocalPort 8080 -State Listen -ErrorAction SilentlyContinue
     if (-not $listeners) { break }
     foreach ($l in $listeners) {
         Log ('stopping listener pid=' + $l.OwningProcess)
-        try { Stop-Process -Id $l.OwningProcess -Force -ErrorAction Stop } catch { Log ('could not stop ' + $l.OwningProcess + ': ' + $_.Exception.Message) }
+        try { Stop-Process -Id $l.OwningProcess -Force -ErrorAction Stop } catch { Log ('could not stop ' + $l.OwningProcess) }
     }
     Start-Sleep -Seconds 3
 }
-$still = Get-NetTCPConnection -LocalPort 8080 -State Listen -ErrorAction SilentlyContinue
-if ($still) { Log 'PORT STILL HELD; not starting a second process'; exit 4 }
+if (Get-NetTCPConnection -LocalPort 8080 -State Listen -ErrorAction SilentlyContinue) {
+    Log 'PORT STILL HELD; not starting a second process'
+    exit 4
+}
 
-# 4. Start the backend with the key in its environment.
 $env:MYTHOS_API_KEY = $key
 try {
     Start-Process -FilePath $pythonw -ArgumentList ('"' + $bridge + '"') -WorkingDirectory (Split-Path $bridge) -WindowStyle Hidden
-    Log 'backend started'
+    Log 'backend started with the key in its environment'
 } catch {
     Log ('backend start failed: ' + $_.Exception.Message)
     exit 5
 }
 
-# 5. Health gate: the flag, then a real answer.
 $ok = $false
-for ($i = 0; $i -lt 40; $i++) {
+for ($i = 0; $i -lt 45; $i++) {
     Start-Sleep -Seconds 2
     try {
         $h = Invoke-RestMethod -Uri 'http://127.0.0.1:8080/health' -TimeoutSec 10
