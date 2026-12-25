@@ -93,6 +93,17 @@ ADB = os.environ.get("PEACOCK_ADB", "adb")
 SERIAL = os.environ.get("PEACOCK_SERIAL", "").strip()
 
 
+def _utf8_stdout():
+    """Windows consoles are cp1252 by default and an Arabic prompt kills the
+    run at the first print (measured 22:47: UnicodeEncodeError, and the row it
+    was printing was lost with it)."""
+    try:
+        sys.stdout.reconfigure(encoding="utf-8", errors="replace")
+        sys.stderr.reconfigure(encoding="utf-8", errors="replace")
+    except Exception:
+        pass
+
+
 def adb(*args, timeout=120):
     cmd = [ADB]
     if SERIAL:
@@ -243,6 +254,7 @@ def main(argv=None):
     parser.add_argument("--apk", default="app-debug.apk")
     parser.add_argument("--server", default="")
     args = parser.parse_args(argv)
+    _utf8_stdout()
 
     if args.adb:
         global ADB
