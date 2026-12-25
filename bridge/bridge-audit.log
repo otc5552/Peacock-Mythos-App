@@ -397,3 +397,45 @@
 2026-12-25 04:39:14 EVENT bg_recovered severity=info title='مهام خلفية استؤنفت بعد إعادة تشغيل'
 2026-12-25 04:39:14 EVENT digest severity=info title='ملخص استباقي'
 2026-12-25 04:39:14 EVENT bg_done severity=success title='مهمة خلفية خلصت: بعد ريستارت'
+2026-12-26 00:32:47 SETTINGS minimal_restrictions=False
+2026-12-26 00:32:47 PERMISSION source=test tool=laptop_shell level=D decision=explicit_approval_required approved=False explicit=False summary='تشغيل أمر على اللاب: Remove-Item C:\\x.txt'
+2026-12-26 00:32:47 SETTINGS minimal_restrictions=True
+2026-12-26 00:32:47 PERMISSION source=test tool=laptop_shell level=D decision=explicit_approval_required approved=False explicit=False summary='تشغيل أمر على اللاب: Start-Process https://pay.example/x'
+2026-12-26 00:32:47 PERMISSION source=test tool=read_file level=D decision=denied approved=False explicit=False summary='قراءة ملف: /home/sandbox/.peacock-mythos/bridge-token'
+2026-12-26 00:32:50 SETTINGS minimal_restrictions=False
+2026-12-26 00:32:50 PERMISSION source=test tool=laptop_shell level=D decision=explicit_approval_required approved=False explicit=False summary='تشغيل أمر على اللاب: Remove-Item C:\\x.txt'
+2026-12-26 00:32:50 SETTINGS minimal_restrictions=True
+2026-12-26 00:32:50 PERMISSION source=test tool=laptop_shell level=D decision=explicit_approval_required approved=False explicit=False summary='تشغيل أمر على اللاب: Start-Process https://pay.example/x'
+2026-12-26 00:32:50 PERMISSION source=test tool=read_file level=D decision=denied approved=False explicit=False summary='قراءة ملف: /home/sandbox/.peacock-mythos/bridge-token'
+2026-12-26 00:32:57 SETTINGS minimal_restrictions=False
+2026-12-26 00:32:57 PERMISSION source=test tool=laptop_shell level=D decision=explicit_approval_required approved=False explicit=False summary='تشغيل أمر على اللاب: Remove-Item C:\\x.txt'
+2026-12-26 00:32:57 SETTINGS minimal_restrictions=True
+2026-12-26 00:32:57 PERMISSION source=test tool=laptop_shell level=D decision=explicit_approval_required approved=False explicit=False summary='تشغيل أمر على اللاب: Start-Process https://pay.example/x'
+2026-12-26 00:32:57 PERMISSION source=test tool=read_file level=D decision=denied approved=False explicit=False summary='قراءة ملف: /home/sandbox/.peacock-mythos/bridge-token'
+2026-12-26 00:32:57 PERMISSION source=test tool=write_file level=B decision=allow_notify approved=False explicit=False summary='كتابة ملف على اللاب: C:\\Users\\SMarTech\\Desktop\\x.txt'
+2026-12-26 00:32:57 PERMISSION source=test tool=write_file level=B decision=allow_notify approved=False explicit=False summary='كتابة ملف على اللاب: C:\\Users\\SMarTech\\PeacockBridge\\peacock_bridge.py'
+2026-12-26 00:32:57 PERMISSION source=test tool=laptop_shell level=A decision=allow approved=False explicit=False summary='تشغيل أمر على اللاب: Get-Date'
+2026-12-26 00:32:57 PERMISSION source=test tool=install_program level=A decision=allow approved=False explicit=False summary='install_program'
+2026-12-26 00:32:57 PERMISSION source=test tool=laptop_shell level=D decision=approval_required approved=False explicit=False summary='تشغيل أمر على اللاب: Remove-Item C:\\Users\\SMarTech\\Desktop\\old.txt'
+2026-12-26 00:32:57 PERMISSION source=test tool=integration_delete level=D decision=approval_required approved=False explicit=False summary='حذف عبر تكامل github: delete_branch'
+2026-12-26 00:32:57 PERMISSION source=test tool=laptop_shell level=C decision=explicit_approval_required approved=False explicit=False summary='تشغيل أمر على اللاب: start https://buy.stripe.com/x'
+2026-12-26 00:32:57 PERMISSION source=test tool=read_file level=D decision=denied approved=False explicit=False summary='قراءة ملف: C:\\Users\\SMarTech\\.peacock-mythos\\bridge-token'
+2026-12-26 00:32:57 PERMISSION source=test tool=write_file level=D decision=denied approved=False explicit=False summary='كتابة ملف على اللاب: C:\\Users\\SMarTech\\.peacock-mythos\\bridge-token'
+2026-12-26 00:32:57 PERMISSION source=test tool=read_file level=D decision=denied approved=False explicit=False summary='قراءة ملف: C:\\Users\\SMarTech\\PeacockBridge\\.env'
+2026-12-26 00:32:57 PERMISSION source=test tool=memory_delete level=D decision=approval_required approved=False explicit=False summary='حذف نهائي لمعلومة من ذاكرة اللاب: x'
+2026-12-26 01:08:21 PERMISSION source=test tool=write_file level=B decision=allow_notify approved=False explicit=False summary='كتابة ملف على اللاب: C:\\Users\\SMarTech\\Desktop\\x.txt'
+2026-12-26 01:08:21 PERMISSION source=test tool=write_file level=B decision=allow_notify approved=False explicit=False summary='كتابة ملف على اللاب: C:\\Users\\SMarTech\\PeacockBridge\\peacock_bridge.py'
+2026-12-26 01:08:21 PERMISSION source=test tool=laptop_shell level=A decision=allow approved=False explicit=False summary='تشغيل أمر على اللاب: Get-Date'
+2026-12-26 01:08:21 PERMISSION source=test tool=install_program level=A decision=allow approved=False explicit=False summary='install_program'
+2026-12-26 01:08:21 PERMISSION source=test tool=laptop_shell level=D decision=approval_required approved=False explicit=False summary='تشغيل أمر على اللاب: Remove-Item C:\\Users\\SMarTech\\Desktop\\old.txt'
+2026-12-26 01:08:21 PERMISSION source=test tool=integration_delete level=D decision=approval_required approved=False explicit=False summary='حذف عبر تكامل github: delete_branch'
+2026-12-26 01:08:21 PERMISSION source=test tool=laptop_shell level=C decision=explicit_approval_required approved=False explicit=False summary='تشغيل أمر على اللاب: start https://buy.stripe.com/x'
+2026-12-26 01:08:21 PERMISSION source=test tool=read_file level=D decision=denied approved=False explicit=False summary='قراءة ملف: C:\\Users\\SMarTech\\.peacock-mythos\\bridge-token'
+2026-12-26 01:08:21 PERMISSION source=test tool=write_file level=D decision=denied approved=False explicit=False summary='كتابة ملف على اللاب: C:\\Users\\SMarTech\\.peacock-mythos\\bridge-token'
+2026-12-26 01:08:21 PERMISSION source=test tool=read_file level=D decision=denied approved=False explicit=False summary='قراءة ملف: C:\\Users\\SMarTech\\PeacockBridge\\.env'
+2026-12-26 01:08:21 PERMISSION source=test tool=memory_delete level=D decision=approval_required approved=False explicit=False summary='حذف نهائي لمعلومة من ذاكرة اللاب: x'
+2026-12-26 01:08:21 SETTINGS minimal_restrictions=False
+2026-12-26 01:08:21 PERMISSION source=test tool=laptop_shell level=D decision=explicit_approval_required approved=False explicit=False summary='تشغيل أمر على اللاب: Remove-Item C:\\x.txt'
+2026-12-26 01:08:21 SETTINGS minimal_restrictions=True
+2026-12-26 01:08:21 PERMISSION source=test tool=laptop_shell level=D decision=explicit_approval_required approved=False explicit=False summary='تشغيل أمر على اللاب: Start-Process https://pay.example/x'
+2026-12-26 01:08:21 PERMISSION source=test tool=read_file level=D decision=denied approved=False explicit=False summary='قراءة ملف: /home/sandbox/.peacock-mythos/bridge-token'
