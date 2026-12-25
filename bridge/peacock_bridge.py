@@ -4929,7 +4929,11 @@ def agent_chat(payload):
         else clean_history
     # 3) Explicit actions preroute to real tools; the verified result
     #    is formatted deterministically (no model summary, no leak).
-    pre = _agent_preroute(last_user)
+    #    "direct": true skips the router so a test can see what the MODEL would
+    #    choose. Without it, a behaviour test measures the router, not the model,
+    #    and would report a pass for a capability the model cannot do at all.
+    direct = bool(payload.get("direct")) if isinstance(payload, dict) else False
+    pre = None if direct else _agent_preroute(last_user)
     try:
         if pre:
             tool, args, why = pre
