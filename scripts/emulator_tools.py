@@ -174,20 +174,32 @@ def audit_since(mark):
         with urllib.request.urlopen(req, timeout=30) as resp:
             items = json.loads(resp.read().decode("utf-8", "replace")).get("items") or []
     except Exception as exc:
-        return [], "audit: %s" % exc
+        return [], f"audit: {exc}"
     picked = [str(x) for x in items if str(x)[:19] >= mark]
     return picked, ""
+
+
+def shot(path):
+    """One screenshot to path. True when a real image landed."""
+    cmd = [ADB]
+    if SERIAL:
+        cmd += ["-s", SERIAL]
+    with open(path, "wb") as handle:
+        p = subprocess.run(cmd + ["exec-out", "screencap", "-p"], stdout=handle, timeout=120)
+    return p.returncode == 0 and Path(path).stat().st_size > 1000
 
 
 def run_case(activity, name, prompt, shots, wait_max):
     mark = time.strftime("%Y-%m-%d %H:%M:%S")
     adb("shell", "am", "start", "-n", activity, "--es", "prompt", prompt)
     time.sleep(wait_max)
-    png = str(Path(shots) / ("%02d-%s.png" % (len(os.listdir(shots)) + 1, name)))
+    png = str(Path(shots) / f"{len(os.listdir(shots)) + 1:02d}-{name}.png")
     ok_shot = shot(png)
     lines, err = audit_since(mark)
-    tools = [l for l in lines if "AGENT-TOOL" in l or "approval-required" in l]
-    errors = [l for l in lines if "AGENT reply-format failed" in l or "TOOL_RESULT" in l]
+    tools = [line for line in lines if "AGENT-TOOL" in line or "approval-required" in line]
+    errors = [
+        line for line in lines if "AGENT reply-format failed" in line or "TOOL_RESULT" in line
+    ]
     return {
         "tool": name,
         "prompt": prompt,
