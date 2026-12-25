@@ -108,9 +108,25 @@ try {
     Say 'FAIL config.json does not parse'
     exit 3
 }
+# 1.2.0 keeps the token DPAPI-encrypted as token_dpapi (bound to this Windows
+# user); 1.3.x decrypts it the same way at load. We need it in the clear only
+# for this one authenticated download, and it never leaves the process.
 $tok = [string]$cfg.token
-if (-not $tok) { Say 'FAIL config.json has no token'; exit 3 }
-Say ('token present, length ' + $tok.Length)
+if (-not $tok) {
+    $enc = [string]$cfg.token_dpapi
+    if (-not $enc) { Say 'FAIL config.json has neither token nor token_dpapi'; exit 3 }
+    try {
+        Add-Type -AssemblyName System.Security
+        $blob = [Convert]::FromBase64String($enc)
+        $plain = [System.Security.Cryptography.ProtectedData]::Unprotect($blob, $null, [System.Security.Cryptography.DataProtectionScope]::CurrentUser)
+        $tok = [System.Text.Encoding]::UTF8.GetString($plain)
+    } catch {
+        Say ('FAIL could not decrypt token_dpapi: ' + $_.Exception.Message)
+        exit 3
+    }
+}
+if (-not $tok) { Say 'FAIL empty token after decrypt'; exit 3 }
+Say ('token ready, length ' + $tok.Length)
 try {
     $hdr = @{ Authorization = 'Bearer ' + $tok; Accept = 'application/vnd.github.raw' }
     Invoke-WebRequest -UseBasicParsing -Uri $url -Headers $hdr -OutFile $tmp -TimeoutSec 90
