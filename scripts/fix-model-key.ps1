@@ -33,6 +33,23 @@ $files = @(
 )
 $candidates = New-Object System.Collections.ArrayList
 if ($env:MYTHOS_API_KEY) { [void]$candidates.Add(@{ from = 'env'; value = $env:MYTHOS_API_KEY }) }
+
+# The server's own command line is the most likely place: a key passed with
+# --api-key never has to be written to a config file. It is read here and used,
+# never logged.
+$procs = Get-CimInstance Win32_Process -Filter "Name='llama-server.exe' OR Name='python.exe' OR Name='node.exe'" -ErrorAction SilentlyContinue
+foreach ($pr in $procs) {
+    if (-not $pr.CommandLine) { continue }
+    $m = [regex]::Match($pr.CommandLine, '(?i)--api[-_]?key[ =]"?([A-Za-z0-9_\-\.]{12,})')
+    if ($m.Success) {
+        [void]$candidates.Add(@{ from = ('cmdline pid ' + $pr.ProcessId); value = $m.Groups[1].Value })
+    }
+}
+$who = Get-NetTCPConnection -LocalPort 8888 -State Listen -ErrorAction SilentlyContinue
+foreach ($w in $who) {
+    $pn = (Get-Process -Id $w.OwningProcess -ErrorAction SilentlyContinue).ProcessName
+    Log ('port 8888 held by pid ' + $w.OwningProcess + ' (' + $pn + ')')
+}
 foreach ($f in $files) {
     if (-not (Test-Path $f)) { continue }
     $text = Get-Content -Path $f -Raw -ErrorAction SilentlyContinue
