@@ -19,12 +19,12 @@ if (-not $tok) {
         $tok = [System.Text.Encoding]::UTF8.GetString([System.Security.Cryptography.ProtectedData]::Unprotect($blob, $null, [System.Security.Cryptography.DataProtectionScope]::CurrentUser))
     }
 }
-$url = (Get-Content -Raw -Path 'C:\Users\Public\tunnel-url.txt').Trim() + '/run'
+$base = (Get-Content -Raw -Path 'C:\Users\Public\tunnel-url.txt').Trim()
+$url = $base + '/run?cmd=' + [uri]::EscapeDataString('echo tunnel-ok')
 Say ('target: ' + $url)
-$body = @{ cmd = 'echo tunnel-ok'; timeout = 30 } | ConvertTo-Json -Compress
 $sw = [Diagnostics.Stopwatch]::StartNew()
 try {
-    $r = Invoke-WebRequest -Uri $url -Method Post -Headers @{ Authorization = 'Bearer ' + $tok } -ContentType 'application/json' -Body $body -UseBasicParsing -TimeoutSec 60
+    $r = Invoke-WebRequest -Uri $url -Method Get -Headers @{ Authorization = 'Bearer ' + $tok } -UseBasicParsing -TimeoutSec 60
     $sw.Stop()
     Say ('status ' + $r.StatusCode + ' in ' + $sw.ElapsedMilliseconds + ' ms')
     Say ('answer: ' + $r.Content)
