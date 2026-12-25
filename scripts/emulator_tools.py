@@ -277,11 +277,10 @@ def main(argv=None):
             continue
         row = run_case(activity, name, prompt, args.shots, args.wait)
         rows.append(row)
-        verdict = "FAILWORDS" if row["failed_words"] else "ok"
-        print(f"{name:<18} {row['seconds']:>6}s {verdict}", flush=True)
+        print(f"{name:<18} {(row['ran'] or 'no tool')[:110]}", flush=True)
         Path(args.out).write_text(json.dumps(rows, ensure_ascii=False, indent=2), encoding="utf-8")
-    passed = sum(1 for r in rows if not r["failed_words"])
-    print(f"\n{passed}/{len(rows)} without failure words")
+    passed = sum(1 for r in rows if r["ran"])
+    print(f"\n{passed}/{len(rows)} reached a tool through the app")
     return 0
 
 
