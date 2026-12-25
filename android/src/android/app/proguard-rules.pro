@@ -51,3 +51,11 @@
 
 # Peacock Mythos: the authenticated wireless-debugging transport invokes this fixed entry point by name.
 -keep class io.github.peacockmythos.hands.HandsDisplayBridgeMain { public static void main(java.lang.String[]); }
+
+# [laptop-endpoint-keep] The provider base URL is rewritten to the address the
+# laptop published, so a phone can reach it from any network. In the debug build
+# R8 removed the class as unreachable — verified by looking for the topic literal
+# in the shipped classes.dex and not finding it — which silently turned the
+# tunnel path off. Keep it, and keep it visible: if this rule ever disappears,
+# the same silent removal comes back.
+-keep class com.openminis.app.data.model.LaptopEndpoint { *; }

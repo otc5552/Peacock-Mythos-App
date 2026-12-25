@@ -1,0 +1,44 @@
+{
+ "rules": [
+  {
+   "id": "rule-ebb40e1a68",
+   "kind": "digest",
+   "name": "ملخص يومي",
+   "message": "ملخص المهام والإشعارات والأهداف",
+   "tool": "",
+   "args": {},
+   "watch_id": "",
+   "project_id": "default",
+   "default_key": "daily_digest",
+   "interval_seconds": 86400.0,
+   "next_run": 1798195940.1795006,
+   "enabled": true,
+   "status": "active",
+   "created_at": "2026-12-24T12:52:20",
+   "last_run": null,
+   "run_count": 0,
+   "last_seen_status": null
+  },
+  {
+   "id": "rule-b78e9fe841",
+   "kind": "suggestion",
+   "name": "متابعة مهام واقفة",
+   "message": "تنبيه لو مهمة واقفة على موافقة أو فشلت",
+   "tool": "",
+   "args": {},
+   "watch_id": "",
+   "project_id": "default",
+   "default_key": "daily_task_followup",
+   "interval_seconds": 86400.0,
+   "next_run": 1798152740.1795006,
+   "enabled": true,
+   "status": "active",
+   "created_at": "2026-12-24T12:52:20",
+   "last_run": null,
+   "run_count": 0,
+   "last_seen_status": null
+  }
+ ],
+ "pending": [],
+ "defaults_seeded": true
+}
