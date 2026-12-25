@@ -103,6 +103,11 @@ class ToolRuntimeConfig(BaseModel):
     gmail_imap_host: str = "imap.gmail.com"
     gmail_smtp_host: str = "smtp.gmail.com"
     khamsat_base_url: str = "https://khamsat.com"
+    # money: labels only, such as "card ending 4321". A full number never goes in this
+    # file. Empty means every purchase stops at the payment step, which is the state he
+    # is in today: no working card, so the runtime says so instead of pretending.
+    payment_methods: list[str] = Field(default_factory=list)
+    payment_currency: str = "EGP"
     khamsat_user_agent: str = "PeacockMythos/1.0 (+https://github.com/nano-muse/nanoMuse)"
 
     # how it comes back after a reboot

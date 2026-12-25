@@ -82,6 +82,20 @@ DEFAULT_POLICIES: dict[str, ToolPolicy] = {
         requires_approval=True,
         reason="places a bid in his name on a paid job",
     ),
+    "booking_hold": ToolPolicy(
+        "booking_hold",
+        DANGER,
+        ("booking:hold",),
+        requires_approval=True,
+        reason="a hold commits him to a table, a seat or a fee",
+    ),
+    "booking_pay": ToolPolicy(
+        "booking_pay",
+        DANGER,
+        ("booking:pay",),
+        requires_approval=True,
+        reason="money: it stops at the payment step and never charges on its own",
+    ),
 }
 
 
