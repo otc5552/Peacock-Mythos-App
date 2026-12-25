@@ -181,27 +181,31 @@ def busy(text):
 
 
 def run_case(activity, name, prompt, shots, wait_max):
-    before = screen_text()
+    """One request through the app, one screenshot, one row.
+
+    No polling loop. `uiautomator dump` every few seconds froze the app hard
+    enough to raise its own "isn't responding" dialog (measured 20:39 on
+    emulator-5554), so the harness waits once and reads the screen once.
+    """
     adb("shell", "am", "start", "-n", activity, "--es", "prompt", prompt)
-    time.sleep(4)
-    start = time.time()
-    while time.time() - start < wait_max:
-        now = screen_text()
-        if not busy(now) and now != before:
-            break
-        time.sleep(5)
-    time.sleep(2)
-    png = str(Path(shots) / f"{len(os.listdir(shots)) + 1:02d}-{name}.png")
-    ok_shot = shot(png)
+    time.sleep(wait_max)
     after = screen_text()
-    failed = any(
-        w in after for w in ("مش قادر", "مش هقدر", "فشل", "خطأ", "error", "HTTP 4", "HTTP 5")
-    )
+    if "isn't responding" in after or "Not Responding" in after:
+        adb("shell", "input", "keyevent", "KEYCODE_BACK")
+        time.sleep(2)
+        after = screen_text()
+        anr = True
+    else:
+        anr = False
+    png = str(Path(shots) / ("%02d-%s.png" % (len(os.listdir(shots)) + 1, name)))
+    ok_shot = shot(png)
+    failed = any(w in after for w in ("مش قادر", "مش هقدر", "فشل", "خطأ",
+                                      "error", "HTTP 4", "HTTP 5", "setup_required"))
     return {
         "tool": name,
         "prompt": prompt,
-        "seconds": round(time.time() - start, 1),
-        "screen": after[-600:],
+        "anr": anr,
+        "screen": after[-700:],
         "failed_words": failed,
         "screenshot": png if ok_shot else "",
     }
@@ -211,7 +215,7 @@ def main(argv=None):
     parser = argparse.ArgumentParser()
     parser.add_argument("--shots", default="shots")
     parser.add_argument("--out", default="shots/results.json")
-    parser.add_argument("--wait", type=int, default=240)
+    parser.add_argument("--wait", type=int, default=110)
     parser.add_argument("--only", default="")
     parser.add_argument("--serial", default="")
     parser.add_argument("--adb", default="")
