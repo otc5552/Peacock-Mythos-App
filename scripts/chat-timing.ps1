@@ -7,7 +7,7 @@ $tok = (Get-Content -Raw -Path 'C:\Users\SMarTech\.peacock-mythos\bridge-token')
 $base = (Get-Content -Raw -Path 'C:\Users\Public\tunnel-url.txt').Trim()
 Say ('base: ' + $base)
 for ($i = 1; $i -le 2; $i++) {
-    $body = @{ message = 'قول تمام في كلمة واحدة' } | ConvertTo-Json -Compress
+    $body = @{ message = 'say ok in one word' } | ConvertTo-Json -Compress
     $sw = [Diagnostics.Stopwatch]::StartNew()
     try {
         $r = Invoke-RestMethod -Uri ($base + '/agent/chat') -Method Post -Headers @{ Authorization = 'Bearer ' + $tok } -ContentType 'application/json' -Body $body -TimeoutSec 240
