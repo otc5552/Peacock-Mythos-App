@@ -504,6 +504,31 @@ def _proj_dir(pid):
         raise ValueError("bad project id")
     return PROJECTS_DIR / pid
 
+CLEAN_ROOM = (
+    "Clean room: rebuild what the app DOES, never its code, its name, its logo "
+    "or its content. No file is copied from the original.")
+_COPY_WORDS = re.compile(
+    r"(انسخ\s+الكود|انسخ\s+المشروع|copy\s+the\s+(source|code)|نفس\s+الكود|"
+    r"same\s+source\s+code|كود\s+الأبليكيشن\s+الأصلي|decompile|فك\s+الكومبايل)",
+    re.I)
+
+
+def clean_room_violation(goal):
+    """True when the request asks to copy the original rather than rebuild it."""
+    return bool(_COPY_WORDS.search(str(goal or "")))
+
+
+def project_spec_text(goal, title):
+    """The one-page spec that must exist before any code is written."""
+    return (
+        "# %s\n\n"
+        "## The job\n%s\n\n"
+        "## Screens\n- (each screen, one line: its purpose and its four states: empty, filled, loading, error)\n\n"
+        "## Flow\n1. (the numbered path of the main job, screen to screen)\n\n"
+        "## Data\n- (what is kept per user, and what is never kept)\n\n"
+        "## Rules\n- %s\n" % (title or goal[:60], goal.strip(), CLEAN_ROOM))
+
+
 def _proj_save(state):
     d = _proj_dir(state["id"])
     d.mkdir(parents=True, exist_ok=True)
@@ -1010,6 +1035,9 @@ def project_create(payload):
     goal = str(payload.get("goal") or "").strip()
     if not goal:
         return 400, {"error": "goal is required"}
+    if clean_room_violation(goal):
+        return 403, {"error": "clean room: rebuild what the app does, never copy its code, "
+                              "name, logo or content"}
     title = str(payload.get("title") or goal[:80]).strip()[:160]
     slug = re.sub(r"[^a-z0-9]+", "-", title.lower()).strip("-")[:32] or "project"
     pid = f"{slug}-{uuid.uuid4().hex[:8]}"
@@ -1017,11 +1045,18 @@ def project_create(payload):
     if isinstance(payload.get("slices"), list):
         slices = [s for s in (_clean_slice(x, i) for i, x
                               in enumerate(payload["slices"][:24])) if s]
+    # Spec first: no code is planned before the one-page spec exists on disk.
+    spec = str(payload.get("spec") or "").strip() or project_spec_text(goal, title)
     state = {"id": pid, "title": title, "goal": goal[:4000],
              "created_at": _now(), "updated_at": _now(),
+             "spec": spec[:8000], "clean_room": True,
              "plan_source": "provided" if slices else None, "slices": slices}
     with _proj_lock:
         _proj_save(state)
+        try:
+            (_proj_dir(pid) / "spec.md").write_text(spec, encoding="utf-8")
+        except Exception:
+            pass
     audit(f"PROJECT {pid} created ({len(slices)} slices provided)")
     if not slices and payload.get("auto_plan", True):
         with _proj_lock:
@@ -1031,8 +1066,12 @@ def project_create(payload):
         try:
             state = project_plan(state)
         except Exception as e:
-            return 502, {"error": f"planning failed: {e}",
-                         "project": _public(_proj_load(pid))}
+            # The project and its spec exist; only the plan is missing. Say so
+            # instead of pretending the whole creation failed.
+            audit(f"PROJECT {pid} plan failed: {e}")
+            return 201, {"project": _public(_proj_load(pid)),
+                         "plan_error": str(e)[:300],
+                         "next": "call project_plan to retry; spec.md is on disk"}
         finally:
             with _proj_lock:
                 _proj_active.discard(pid)
@@ -3193,7 +3232,8 @@ KNOWN_TOOLS = {
     "integration_send", "integration_delete", "events_list",
     "scheduler_create", "schedule_list", "notify",
     "proactive_digest", "bg_task_create", "specialists_status", "phone_do",
-    "install_program",
+    "install_program", "project_create", "project_plan", "project_next",
+    "project_list",
 }
 
 def _json_objects(text):
@@ -3502,6 +3542,13 @@ def _agent_preroute(text):
                     "كتابة ملف في المسار المطلوب")
         if re.search(r"اقرأ|اقرا|اعرض|read|show|هات", t, re.I):
             return ("read_file", {"path": target}, "قراءة الملف المطلوب")
+    # "Make me an app like this one" is a project, not a document and not prose.
+    if re.search(r"اعمل(?:لي|لى)?\s+(?:لي\s+)?(?:تطبيق|أبلكيشن|ابليكيشن|برنامج)|"
+                 r"عايز\s+(?:تطبيق|أبلكيشن|ابليكيشن)|clone\s+(?:this|the)\s+app|"
+                 r"(?:تطبيق|أبلكيشن|ابليكيشن)\s+زي|زي\s+(?:التطبيق|الأبلكيشن)\s+ده",
+                 t, re.I):
+        return ("project_create", {"goal": t, "title": t[:60]},
+                "بدء مشروع: سبيكة صفحة واحدة الأول، وبعدها شرائح بكود واختبار")
     # A reminder is a scheduled notify, not a document. "اعمل تذكير" matches the
     # document rule below, and creating a file instead of a task is the exact
     # bug the parity check for capability 6 would find on his machine.
@@ -3989,6 +4036,8 @@ _TOOL_LEVELS = {
     "read_document": "A", "edit_document": "C",
     "integration_draft": "B", "proactive_digest": "B",
     "bg_task_create": "B", "scheduler_create": "B", "notify": "B",
+    "project_create": "B", "project_plan": "B", "project_next": "B",
+    "project_list": "A",
     "memory_update": "C", "integration_send": "C",
     "memory_delete": "D", "integration_delete": "D",
 }
@@ -4560,6 +4609,48 @@ def _agent_run_tool(tool, args, approved=False, explicit_approved=False,
             t.get("id"), t.get("name"),
             time.strftime("%Y-%m-%d %H:%M", time.localtime(t.get("next_run") or 0)),
             t.get("status")) for t in tasks[:20])
+    if tool == "project_create":
+        goal = str(args.get("goal") or args.get("title") or "").strip()
+        if not goal:
+            return "error: goal required"
+        code, out = project_create({"goal": goal, "title": args.get("title"),
+                                    "slices": args.get("slices"),
+                                    "auto_plan": args.get("auto_plan", True)})
+        if code >= 400:
+            return "error: " + str(out.get("error") or out)
+        proj = out.get("project") or {}
+        return ("اتعمل مشروع: %s (%s) — %d شريحة. قول project_next عشان تبدأ."
+                % (proj.get("title") or goal[:60], proj.get("id"),
+                   len(proj.get("slices") or [])))
+    if tool == "project_plan":
+        pid = str(args.get("id") or "").strip()
+        state = _proj_load(pid) if pid else None
+        if state is None:
+            return "error: project not found: " + pid
+        try:
+            state = project_plan(state)
+        except Exception as exc:
+            return "error: planning failed: %s" % exc
+        return "اتخطط: %d شريحة" % len(state.get("slices") or [])
+    if tool == "project_next":
+        pid = str(args.get("id") or "").strip()
+        if not pid:
+            return "error: id required"
+        code, out = project_next(pid, bool(args.get("force")))
+        if code >= 400:
+            return "error: " + str(out.get("error") or out)
+        return json.dumps(out.get("slice") or out, ensure_ascii=False)[:1500]
+    if tool == "project_list":
+        rows = []
+        try:
+            for f in sorted(PROJECTS_DIR.glob("*/state.json")):
+                st = _proj_load(f.parent.name)
+                if st:
+                    rows.append("%s | %s | %s" % (st.get("id"), st.get("title"),
+                                                  len(st.get("slices") or [])))
+        except Exception:
+            pass
+        return "\n".join(rows) or "مفيش مشاريع."
     if tool == "install_program":
         return install_program(args.get("url"), args.get("name"),
                                args.get("args"), args.get("verify_path"),
