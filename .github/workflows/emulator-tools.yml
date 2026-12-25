@@ -1,0 +1,66 @@
+name: Emulator tools
+
+# The app, on a real Android runtime, driving every tool. The API tests prove
+# the backend can do a thing; this proves the phone does it, through the
+# tunnel, with the app's own chat box. One screenshot per tool, uploaded.
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - ".github/workflows/emulator-tools.yml"
+      - "scripts/emulator_tools.py"
+
+concurrency:
+  group: emulator-tools
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  tools:
+    name: 36 tools from the app
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: the rolling APK
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release download apk-latest --pattern app-debug.apk --clobber
+          ls -l app-debug.apk
+          sha256sum app-debug.apk
+
+      - name: KVM for the emulator
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' \
+            | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: drive every tool through the app
+        env:
+          PEACOCK_BRIDGE_TOKEN: ${{ secrets.PEACOCK_BRIDGE_TOKEN }}
+          PEACOCK_SERVER: ${{ vars.PEACOCK_SERVER }}
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 34
+          target: google_apis
+          arch: x86_64
+          disable-animations: true
+          emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim
+          script: python scripts/emulator_tools.py --shots shots --out shots/results.json
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: emulator-tools
+          path: shots/
+          if-no-files-found: warn
