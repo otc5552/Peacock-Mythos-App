@@ -1,0 +1,26 @@
+# Lint and format before the commit exists, instead of finding out when main goes red.
+#
+# These are the two steps the Test Suite runs (`ruff check peacock_mythos tests scripts` and
+# `ruff format --check`), on the same paths, so a commit that would fail CI fails at the
+# commit instead. The ruff version below is the one this was checked with; keep it in step
+# with the version CI resolves from pyproject's `ruff>=0.5`.
+#
+# Install once per clone:
+#
+#     pip install pre-commit && pre-commit install
+#
+# bridge/ is not listed on purpose yet. peacock_bridge.py carries 184 ruff findings of its
+# own (44 of them auto-fixable), so a hook that checks it would refuse every commit that
+# touches that file until they are cleaned up. It gets its own pass, and then it joins this
+# list. Until then, a change under bridge/ is only checked by `bridge-tests.yml`.
+repos:
+  - repo: https://github.com/astral-sh/ruff-pre-commit
+    rev: v0.17.8
+    hooks:
+      - id: ruff
+        name: ruff check
+        args: [--fix]
+        files: ^(peacock_mythos|scripts|tests)/
+      - id: ruff-format
+        name: ruff format
+        files: ^(peacock_mythos|scripts|tests)/
