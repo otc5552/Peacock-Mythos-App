@@ -20,13 +20,57 @@ import kotlinx.coroutines.withContext
  * The pairing URI is `peacock-mythos://laptop?host=…&port=…&token=…&name=…`,
  * which is what `pairingUri()` in harness/desktop/src/bridge-server.ts builds.
  */
+/**
+ * The laptop's current public address, published by the machine itself.
+ *
+ * A quick tunnel gets a new address every time it starts, so the phone cannot
+ * store one. The laptop writes its current address to a file in its own public
+ * repository, and this reads it: a changing address stops being something the
+ * owner has to type.
+ */
+object TunnelAddress {
+    private const val URL_FILE =
+        "https://raw.githubusercontent.com/otc5552/Peacock-Mythos-App/main/tunnel-url.txt"
+    private const val TTL_MS = 5 * 60 * 1000L
+
+    @Volatile private var value: String? = null
+    @Volatile private var fetchedAt: Long = 0L
+
+    fun cached(): String? = value
+
+    suspend fun refresh(force: Boolean = false) = withContext(Dispatchers.IO) {
+        if (!force && value != null && System.currentTimeMillis() - fetchedAt < TTL_MS) return@withContext
+        runCatching {
+            val connection = (URL(URL_FILE).openConnection() as HttpURLConnection).apply {
+                connectTimeout = 5_000
+                readTimeout = 8_000
+                setRequestProperty("Accept", "text/plain")
+                setRequestProperty("User-Agent", "peacock-app")
+            }
+            if (connection.responseCode in 200..299) {
+                val text = connection.inputStream.bufferedReader().use { it.readText() }.trim()
+                if (text.startsWith("https://") && text.contains(".trycloudflare.com")) {
+                    value = text.trimEnd('/')
+                    fetchedAt = System.currentTimeMillis()
+                }
+            }
+        }
+    }
+}
+
 data class LaptopPairing(
     val host: String,
     val port: Int,
     val token: String,
     val name: String,
 ) {
-    val baseUrl: String get() = "http://$host:$port"
+    /**
+     * The address to talk to. When the laptop publishes a tunnel address, that
+     * one is preferred because it works on any network; the LAN address stays
+     * as the fallback for when the tunnel is down.
+     */
+    val baseUrl: String get() = TunnelAddress.cached() ?: "http://$host:$port"
+    val lanUrl: String get() = "http://$host:$port"
     val displayName: String get() = name.ifBlank { "$host:$port" }
 
     fun toJson(): JSONObject = JSONObject().apply {
@@ -218,15 +262,37 @@ class LaptopClient(private val pairing: LaptopPairing) {
             },
         )
 
+    /**
+     * One call, with the published tunnel address first and the LAN address as
+     * the fallback: the tunnel works on any network, the LAN address works when
+     * the tunnel is down.
+     */
     private suspend fun call(
         method: String,
         route: String,
         body: JSONObject? = null,
         readTimeoutMs: Long = 120_000,
+    ): LaptopResult {
+        TunnelAddress.refresh()
+        val published = TunnelAddress.cached()
+        val first = attempt(method, route, body, readTimeoutMs, published ?: pairing.lanUrl)
+        if (published != null && first !is LaptopResult.Ok) {
+            val second = attempt(method, route, body, readTimeoutMs, pairing.lanUrl)
+            if (second is LaptopResult.Ok) return second
+        }
+        return first
+    }
+
+    private suspend fun attempt(
+        method: String,
+        route: String,
+        body: JSONObject? = null,
+        readTimeoutMs: Long = 120_000,
+        base: String = pairing.baseUrl,
     ): LaptopResult = withContext(Dispatchers.IO) {
         var connection: HttpURLConnection? = null
         try {
-            connection = (URL(pairing.baseUrl + route).openConnection() as HttpURLConnection).apply {
+            connection = (URL(base + route).openConnection() as HttpURLConnection).apply {
                 requestMethod = method
                 connectTimeout = 5_000
                 readTimeout = readTimeoutMs.toInt()
@@ -264,7 +330,7 @@ class LaptopClient(private val pairing: LaptopPairing) {
             )
         } catch (connect: java.net.ConnectException) {
             LaptopResult.Failed(
-                "مش قادر أوصل للاب على ${pairing.host}:${pairing.port}. اتأكد إن اللاب مفتوح، على نفس الواي فاي، وإن بيكوك شغال عليه.",
+                "مش قادر أوصل للاب على $base. اتأكد إن اللاب مفتوح، وإن بيكوك شغال عليه.",
             )
         } catch (unknown: java.net.UnknownHostException) {
             LaptopResult.Failed(
