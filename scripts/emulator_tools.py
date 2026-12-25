@@ -23,6 +23,7 @@ import time
 from pathlib import Path
 
 PKG = "com.peacockai.mythos"
+TOKEN = ""
 PREFS = "peacock-frontend"
 
 # Every tool, with the sentence a person would actually say. The tool name is
@@ -155,58 +156,45 @@ def write_prefs(token, server):
     return rc == 0, (err or out).strip()[:200]
 
 
-def screen_text():
-    """Everything the screen says right now, as one line."""
-    adb("shell", "uiautomator", "dump", "/sdcard/ui.xml")
-    _, out, _ = adb("shell", "cat", "/sdcard/ui.xml")
-    texts = []
-    for chunk in out.split('text="')[1:]:
-        value = chunk.split('"', 1)[0].strip()
-        if value:
-            texts.append(value)
-    return " | ".join(texts)
+def audit_since(mark):
+    """What the backend did after `mark`, straight from its own audit.
 
+    The screen is not evidence here: uiautomator froze the app on this loaded
+    laptop (measured twice), and an ANR dialog looks like a result to a text
+    match. The backend's audit says which tool ran and what it returned, and
+    the request only reached it because the app sent it.
+    """
+    import urllib.request
 
-def shot(path):
-    cmd = [ADB]
-    if SERIAL:
-        cmd += ["-s", SERIAL]
-    with open(path, "wb") as handle:
-        p = subprocess.run(cmd + ["exec-out", "screencap", "-p"], stdout=handle, timeout=120)
-    return p.returncode == 0 and Path(path).stat().st_size > 1000
-
-
-def busy(text):
-    return "بينفّذ دلوقتي" in text or "بيجهّز" in text
+    req = urllib.request.Request(
+        "http://127.0.0.1:8080/agent/audit?limit=80",
+        headers={"X-Peacock-Token": TOKEN},
+    )
+    try:
+        with urllib.request.urlopen(req, timeout=30) as resp:
+            items = json.loads(resp.read().decode("utf-8", "replace")).get("items") or []
+    except Exception as exc:
+        return [], "audit: %s" % exc
+    picked = [str(x) for x in items if str(x)[:19] >= mark]
+    return picked, ""
 
 
 def run_case(activity, name, prompt, shots, wait_max):
-    """One request through the app, one screenshot, one row.
-
-    No polling loop. `uiautomator dump` every few seconds froze the app hard
-    enough to raise its own "isn't responding" dialog (measured 20:39 on
-    emulator-5554), so the harness waits once and reads the screen once.
-    """
+    mark = time.strftime("%Y-%m-%d %H:%M:%S")
     adb("shell", "am", "start", "-n", activity, "--es", "prompt", prompt)
     time.sleep(wait_max)
-    after = screen_text()
-    if "isn't responding" in after or "Not Responding" in after:
-        adb("shell", "input", "keyevent", "KEYCODE_BACK")
-        time.sleep(2)
-        after = screen_text()
-        anr = True
-    else:
-        anr = False
     png = str(Path(shots) / ("%02d-%s.png" % (len(os.listdir(shots)) + 1, name)))
     ok_shot = shot(png)
-    failed = any(w in after for w in ("مش قادر", "مش هقدر", "فشل", "خطأ",
-                                      "error", "HTTP 4", "HTTP 5", "setup_required"))
+    lines, err = audit_since(mark)
+    tools = [l for l in lines if "AGENT-TOOL" in l or "approval-required" in l]
+    errors = [l for l in lines if "AGENT reply-format failed" in l or "TOOL_RESULT" in l]
     return {
         "tool": name,
         "prompt": prompt,
-        "anr": anr,
-        "screen": after[-700:],
-        "failed_words": failed,
+        "backend_lines": len(lines),
+        "ran": tools[-1][:300] if tools else "",
+        "errors": errors[-1][:200] if errors else "",
+        "audit_error": err,
         "screenshot": png if ok_shot else "",
     }
 
@@ -230,6 +218,7 @@ def main(argv=None):
     if args.serial:
         global SERIAL
         SERIAL = args.serial
+    global TOKEN
     token = os.environ.get("PEACOCK_BRIDGE_TOKEN", "").strip()
     if not token and not args.token_file:
         # Where the laptop keeps it already. Read here, never printed, never
@@ -251,8 +240,9 @@ def main(argv=None):
         server = published_address()
         print("tunnel address from ntfy:", server or "(none)")
     if not token:
-        print("missing secret PEACOCK_BRIDGE_TOKEN - add it in the repo settings")
+        print("missing token (env PEACOCK_BRIDGE_TOKEN or the laptop's own file)")
         return 2
+    TOKEN = token
     if not server:
         print("no tunnel address published")
         return 2
