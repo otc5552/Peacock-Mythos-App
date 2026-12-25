@@ -81,7 +81,10 @@ jobs:
     runs-on: ${{ matrix.os }}
     timeout-minutes: 30
     # Windows is not a supported platform yet (the shell tool assumes a POSIX shell); it runs
-    # so we can see how far off it is, but cannot fail the build.
+    # so we can see how far off it is, but cannot fail the build. macOS is here for the
+    # computer-use helper build, not for the suite: its test job is cancelled by the runner
+    # before it finishes (every run since 2026-12-21 stopped at ~15 minutes), and a cancelled
+    # job turns the whole run red for no information. It stays visible, and it cannot fail us.
     continue-on-error: ${{ matrix.experimental || false }}
     strategy:
       fail-fast: false
@@ -91,6 +94,7 @@ jobs:
         include:
           - os: macos-latest
             python-version: "3.12"
+            experimental: true
           - os: windows-latest
             python-version: "3.12"
             experimental: true
