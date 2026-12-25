@@ -73,7 +73,17 @@ if ($restart) {
         Say ('heartbeat after start.bat: ' + $hb)
         if ($hb -and $hb -match '1\.3\.') { Say 'RESULT ok: 1.3 answered after start.bat'; exit 0 }
     }
-    Say 'RESULT failed: bridge did not come back as 1.3 - restore the .bak-pre-bootstrap file by hand'
+    Say 'RESULT failed: bridge did not come back as 1.3 - restoring the backup and starting it'
+    $bak = $target + '.bak-pre-bootstrap'
+    if (Test-Path $bak) {
+        Copy-Item -Path $bak -Destination $target -Force
+        Say 'backup restored over the new file'
+        if (Test-Path $bat) {
+            Start-Process -FilePath 'cmd.exe' -ArgumentList '/c', $bat -WindowStyle Hidden
+            Start-Sleep -Seconds 20
+            Say ('heartbeat after restore: ' + (Read-Heartbeat))
+        }
+    }
     exit 9
 }
 
