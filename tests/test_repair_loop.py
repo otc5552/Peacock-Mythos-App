@@ -200,6 +200,24 @@ def test_repair_settings_default_to_preparing_a_branch_only():
     assert settings.max_attempts == 3
 
 
+def test_a_path_from_another_platform_is_resolved_by_its_suffix(tmp_path):
+    # Windows never sees a leading "/" as absolute, so a Linux runner path in a log used to
+    # resolve to nothing and the aapt2 repair quietly did nothing.
+    from peacock_mythos.repair.strategies import resolve_path
+
+    workdir = tmp_path / "checkout"
+    target = workdir / "android/src/android/app/src/main/res/values-fr/nm_strings.xml"
+    target.parent.mkdir(parents=True)
+    target.write_text("<resources/>", encoding="utf-8")
+
+    for reported in (
+        "/home/runner/work/app/app/android/src/android/app/src/main/res/values-fr/nm_strings.xml",
+        "D:\\a\\app\\app\\android\\src\\android\\app\\src\\main\\res\\values-fr\\nm_strings.xml",
+        "android/src/android/app/src/main/res/values-fr/nm_strings.xml",
+    ):
+        assert resolve_path(workdir, reported) == target, reported
+
+
 @pytest.mark.parametrize("text", [AAPT2_LOG, KOTLIN_LOG, UNIT_TEST_LOG, RUFF_LOG])
 def test_every_supported_failure_has_a_kind(text):
     assert parse_failure(text).kind != "unknown"
