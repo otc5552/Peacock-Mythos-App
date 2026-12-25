@@ -44,6 +44,19 @@ foreach ($pr in $procs) {
     if ($m.Success) {
         [void]$candidates.Add(@{ from = ('cmdline pid ' + $pr.ProcessId); value = $m.Groups[1].Value })
     }
+    $kf = [regex]::Match($pr.CommandLine, '(?i)--api[-_]?key[-_]?file[ =]"?([^"\s]+)')
+    if ($kf.Success) {
+        $path = $kf.Groups[1].Value
+        Log ('server reads its key from a file: ' + $path)
+        if (Test-Path $path) {
+            $v = (Get-Content -Path $path -Raw -ErrorAction SilentlyContinue)
+            if ($v) { [void]$candidates.Add(@{ from = ('key file ' + $path); value = $v.Trim() }) }
+        }
+    }
+    # The flags themselves are not secret and they tell us what we are talking
+    # to. The value after any key flag is redacted before it is written.
+    $safe = [regex]::Replace($pr.CommandLine, '(?i)(--api[-_]?key)[ =]"?[^"\s]+', '$1 ***')
+    Log ('cmdline pid ' + $pr.ProcessId + ': ' + $safe)
 }
 $who = Get-NetTCPConnection -LocalPort 8888 -State Listen -ErrorAction SilentlyContinue
 foreach ($w in $who) {
