@@ -1758,10 +1758,15 @@ class MainActivity : Activity() {
                 val o = JSONObject(httpGet("$server/health", 8_000))
                 val loaded = o.optBoolean("gemma_loaded", false)
                 val running = o.optJSONObject("queue")?.optBoolean("running", false) == true
+                // owner_mode is the laptop's own switch: it runs his orders
+                // without asking. Show it, so he can see at a glance that the
+                // direct-execution mode he asked for is the one answering.
+                val owner = o.optBoolean("owner_mode", false)
                 when {
                     !o.optBoolean("ok", false) -> "⚠️ فيه مشكلة، جرّب تاني"
                     !loaded -> "بيجهّز…"
                     running -> "بينفّذ دلوقتي"
+                    owner -> "متصل وجاهز · تنفيذ مباشر"
                     else -> "متصل وجاهز"
                 }
             } catch (_: Exception) {
