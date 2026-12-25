@@ -20,6 +20,20 @@ You also need the Android SDK and NDK; the native dependencies are built from so
 build (30-60 minutes). `android/BUILDING.md` has the full steps. The Python runtime and the web
 console do not need any of this: `pip install -e ".[dev]"` and `npm ci && npm run build` in `web/`.
 
+### Before you commit
+
+The Test Suite runs `ruff check` and `ruff format --check` over `peacock_mythos`, `tests` and
+`scripts`. A commit that fails them turns `main` red, and every open branch with it. Run the
+same two checks before the commit exists:
+
+```sh
+pip install pre-commit
+pre-commit install
+```
+
+From then on `git commit` lints and formats the files it touches. `pre-commit run --all-files`
+checks the whole tree without committing.
+
 
 ---
 
