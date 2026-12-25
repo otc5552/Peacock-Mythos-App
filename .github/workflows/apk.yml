@@ -67,8 +67,16 @@ jobs:
           gomobile init
           mkdir -p android/src/android/app/libs
           cd android/deps/rclone-mobile
-          gomobile bind -target=android/arm64 -androidapi 26 \
-            -o ../../src/android/app/libs/rclone.aar ./gomobile
+          # Same flags as deps/build_rclone_android.sh. -javapkg is the one
+          # that matters: without it the classes land in the default package
+          # and every `import com.openminis.rclone.gomobile.Gomobile` fails.
+          gomobile bind \
+            -target=android/arm64 \
+            -androidapi 24 \
+            -javapkg=com.openminis.rclone \
+            -ldflags="-s -w -linkmode=external -extldflags=-Wl,-z,max-page-size=16384,-z,common-page-size=16384" \
+            -o ../../src/android/app/libs/rclone.aar \
+            ./gomobile
           ls -l ../../src/android/app/libs/rclone.aar
 
       - name: Cache Gradle
