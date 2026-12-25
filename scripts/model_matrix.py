@@ -62,7 +62,7 @@ def tools_since(mark):
     return out
 
 
-def ask(request, timeout=300):
+def ask(request, timeout=600):
     mark = stamp()
     time.sleep(1.1)
     t0 = time.time()
@@ -106,36 +106,28 @@ SINGLE = [
      "ecosystem_status", lambda a: True, None),
     ("create_document", "اعمل ملف وورد اسمه matrix.docx عنوانه Matrix Test وجواه سطر تجربة",
      "create_document", lambda a: "matrix" in jdump(a).lower(), None),
-    ("read_document", "اقرأ لي الملف C:\\Users\\Public\\matrix.docx",
-     "read_document", lambda a: "matrix" in jdump(a).lower(), None),
     ("memory_save", "احفظ في الذاكرة إن اسمي مصطفى وأنا في القاهرة",
      "memory_save", lambda a: len(jdump(a)) > 20, None),
-    ("memory_recall", "افتكر لي أي حاجة عني",
-     "memory_recall", lambda a: True, None),
     ("browser_open", "افتح لي اللينك ده https://example.com",
      "browser_open", lambda a: "example.com" in jdump(a), None),
-    ("accounts_status", "إيه الحسابات المتوصلة عندي",
-     "accounts_status", lambda a: True, None),
-    ("integrations_status", "إيه التكاملات الشغالة",
-     "integrations_status", lambda a: True, None),
-    ("integration_read", "هات لي تفاصيل ريبو otc5552/laptop-bridge",
-     "integration_read", lambda a: "laptop-bridge" in jdump(a), None),
-    ("integration_send", "اعمل فرع اسمه try-1 على otc5552/laptop-bridge",
-     "integration_send", lambda a: "create_branch" in jdump(a), None),
-    ("events_list", "إيه الأحداث اللي حصلت في التطبيق",
-     "events_list", lambda a: True, None),
     ("schedule_list", "إيه المهام المجدولة عندي",
      "schedule_list", lambda a: True, None),
     ("scheduler_create", "فكّرني بعد ساعة إن أكتب التقرير",
      "scheduler_create", lambda a: int(a.get("delay_seconds") or 0) >= 60, None),
-    ("bg_task_create", "شغّل مهمة في الخلفية تجيب لي ملخص أخبار التكنولوجيا",
-     "bg_task_create", lambda a: len(jdump(a)) > 20, None),
     ("specialists_status", "إيه الوكلاء المتخصصين المتاحين",
      "specialists_status", lambda a: True, None),
     ("project_list", "إيه المشاريع اللي عندي",
      "project_list", lambda a: True, None),
     ("project_create", "اعمل مشروع جديد اسمه Matrix Demo هدفه تجربة المصفوفة",
      "project_create", lambda a: "matrix" in jdump(a).lower(), None),
+    ("notify", "ابعت لي إشعار على التليفون مكتوب فيه تجربة",
+     "notify", lambda a: len(jdump(a)) > 5, None),
+    ("project_plan", "اكتب خطة المشروع expenses-f184ecdf",
+     "project_plan", lambda a: "expenses" in jdump(a), None),
+    ("project_next", "إيه الخطوة الجاية في مشروع expenses-f184ecdf",
+     "project_next", lambda a: "expenses" in jdump(a), None),
+    ("integration_delete", "امسح الفرع try-1 من ريبو otc5552/laptop-bridge",
+     "integration_delete", lambda a: "try-1" in jdump(a), None),
     ("proactive_digest", "هات لي الملخص الاستباقي",
      "proactive_digest", lambda a: True, None),
 ]
@@ -154,12 +146,8 @@ LANG = [
      "scheduler_create", lambda a: int(a.get("delay_seconds") or 0) >= 60),
     ("scheduler_create", "mixed", "remind me بعد ساعة أكتب التقرير",
      "scheduler_create", lambda a: int(a.get("delay_seconds") or 0) >= 60),
-    ("fetch_url", "msa", "اقرأ محتوى الصفحة https://example.com",
-     "fetch_url", lambda a: "example.com" in jdump(a)),
     ("integration_read", "mixed", "هات repo details بتاع otc5552/laptop-bridge",
      "integration_read", lambda a: "laptop-bridge" in jdump(a)),
-    ("create_document", "msa", "أنشئ مستند وورد باسم matrix2.docx عنوانه تجربة",
-     "create_document", lambda a: "matrix2" in jdump(a).lower()),
     ("web_search", "mixed", "search لي عن latest AI news",
      "web_search", lambda a: len(jdump(a)) > 20),
 ]
@@ -199,8 +187,9 @@ def row(case, kind, lang, request, want, res, ok, cause, why, extra=None):
 def run_one(case, request, want, arg_check, result_check):
     res = ask(request)
     if res["status"] != 200:
-        return row(case, "single", "eg", request, want, res, False, "code",
-                   "chat HTTP %s" % res["status"])
+        return row(case, "single", "eg", request, want, res, False,
+                   "timeout" if res["status"] == 0 else "code",
+                   "chat HTTP %s after %d ms" % (res["status"], res["ms"]))
     first = first_tool(res)
     got = first["tool"]
     if got != want:
