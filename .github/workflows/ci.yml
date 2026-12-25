@@ -77,26 +77,38 @@ jobs:
     # template, never `ubuntu-latest · py3.12`, and a required check that never appears blocks
     # the merge of every docs-only change. The job runs; its steps skip together instead.
     env:
-      RUN: ${{ needs.changes.outputs.python == 'true' || github.ref_type == 'tag' }}
+      RUN: ${{ (needs.changes.outputs.python == 'true' || github.ref_type == 'tag') && matrix.suite }}
     runs-on: ${{ matrix.os }}
     timeout-minutes: 30
     # Windows is not a supported platform yet (the shell tool assumes a POSIX shell); it runs
-    # so we can see how far off it is, but cannot fail the build. macOS is here for the
-    # computer-use helper build, not for the suite: its test job is cancelled by the runner
-    # before it finishes (every run since 2026-12-21 stopped at ~15 minutes), and a cancelled
-    # job turns the whole run red for no information. It stays visible, and it cannot fail us.
+    # the suite so we can see how far off it is, but cannot fail the build. macOS is here for
+    # the computer-use helper build, not for the suite: the runner cancels its test job before
+    # it finishes (every run since 2026-12-21 stopped at ~15 minutes), and a cancelled job
+    # turns the whole run red even with continue-on-error, which is how macOS reddened runs
+    # where every other job passed. So the macOS job keeps its name and runs the helper build,
+    # and its suite steps skip instead of being cancelled halfway. `suite` is spelled out on
+    # every entry on purpose: a missing key would leave RUN empty and skip the suite silently.
     continue-on-error: ${{ matrix.experimental || false }}
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-latest]
-        python-version: ["3.11", "3.12", "3.13"]
         include:
+          - os: ubuntu-latest
+            python-version: "3.11"
+            suite: true
+          - os: ubuntu-latest
+            python-version: "3.12"
+            suite: true
+          - os: ubuntu-latest
+            python-version: "3.13"
+            suite: true
           - os: macos-latest
             python-version: "3.12"
+            suite: false
             experimental: true
           - os: windows-latest
             python-version: "3.12"
+            suite: true
             experimental: true
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
