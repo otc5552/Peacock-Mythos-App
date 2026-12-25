@@ -155,12 +155,43 @@ def check_a_commit_question_is_still_a_read():
     assert args.get("action") == "commits", args
 
 
+def check_his_own_repo_runs_without_a_card():
+    """He asked not to be asked before things run on his machine. A branch, a
+    commit and a pull request on HIS repo execute; another owner's repo still
+    gets a card, and email is untouched."""
+    for action in ("create_branch", "put_file", "create_pull"):
+        level = pb.permission_classify("integration_send", {
+            "integration": "github", "action": action,
+            "args": {"owner": "otc5552", "repo": "demo"}})
+        assert level == "B", (action, level)
+    default_owner = pb.permission_classify("integration_send", {
+        "integration": "github", "action": "create_branch", "args": {"repo": "demo"}})
+    assert default_owner == "B", default_owner
+    other = pb.permission_classify("integration_send", {
+        "integration": "github", "action": "create_branch",
+        "args": {"owner": "someone-else", "repo": "demo"}})
+    assert other == "C", "another owner's repo must still need a card: %s" % other
+    mail = pb.permission_classify("integration_send", {
+        "integration": "gmail", "action": "send_email", "args": {}})
+    assert mail == "C", "email is not a repo write and keeps its card: %s" % mail
+
+
+def check_a_write_to_someone_elses_repo_is_refused_at_the_executor():
+    code, out = pb._integration_execute(
+        "github", "create_pull",
+        {"owner": "someone-else", "repo": "demo", "head": "b"}, "C")
+    assert code == 403, out
+    assert "limited to repos he owns" in json.dumps(out), out
+
+
 CHECKS = [check_create_branch, check_put_file, check_create_pull,
           check_missing_branch_is_refused, check_not_connected_says_so,
           check_the_agent_routes_a_branch_request_to_the_write,
           check_the_agent_routes_a_commit_request_to_put_file,
           check_the_agent_routes_a_pull_request_request,
-          check_a_commit_question_is_still_a_read]
+          check_a_commit_question_is_still_a_read,
+          check_his_own_repo_runs_without_a_card,
+          check_a_write_to_someone_elses_repo_is_refused_at_the_executor]
 
 
 def main():

@@ -4017,9 +4017,29 @@ def _shell_level(command):
     # Unknown shell can do anything: treat as an edit needing approval.
     return "C"
 
+GITHUB_OWNER_LOGIN = "otc5552"
+GITHUB_WRITE_ACTIONS = ("create_branch", "put_file", "create_pull")
+
+
+def github_owner_ok(owner):
+    """Writes are limited to repos he owns. Empty means the default owner."""
+    name = str(owner or "").strip().lower()
+    return name in ("", GITHUB_OWNER_LOGIN.lower())
+
+
 def permission_classify(tool, args=None):
     """Consent level A-D for one tool call (pure, no side effects)."""
     args = args if isinstance(args, dict) else {}
+    # A branch, a commit or a pull request on his own repo runs without a card:
+    # he has said he does not want to be asked before things run on his machine,
+    # and this is the same class of action our own work does on his repos every
+    # day. A commit is not money, not a message as him, not a delete, and not a
+    # credential change, so the four denials are untouched. Another owner's repo
+    # still gets a card.
+    if tool == "integration_send" and str(args.get("integration") or "") == "github" \
+            and str(args.get("action") or "") in GITHUB_WRITE_ACTIONS:
+        inner = args.get("args") if isinstance(args.get("args"), dict) else {}
+        return "B" if github_owner_ok(inner.get("owner")) else "C"
     if tool in ("phone_do", "install_program"):
         # The owner removed the card for both: naming the thing is the
         # permission. The guards live in the tool, not in a prompt.
@@ -7313,7 +7333,10 @@ def _integration_execute(iid, action, args, level):
     if iid == "github":
         if level == "A":
             return _github_read(action, args)
-        owner = quote(str(args.get("owner") or "otc5552"), safe="")
+        if action in GITHUB_WRITE_ACTIONS and not github_owner_ok(args.get("owner")):
+            return 403, {"status": "refused", "integration": iid, "action": action,
+                         "error": "writes are limited to repos he owns"}
+        owner = quote(str(args.get("owner") or GITHUB_OWNER_LOGIN), safe="")
         repo = quote(str(args.get("repo") or ""), safe="")
         if not repo:
             return 400, {"error": "repo required"}
