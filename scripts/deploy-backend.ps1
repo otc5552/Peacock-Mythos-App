@@ -34,8 +34,20 @@ Log ('--- deploy start; bridge bytes=' + (Get-Item $bridge).Length + ' sha=' + (
 
 $old = Listener
 if ($old) {
-    Log ('killing listener pid=' + $old.OwningProcess)
-    Stop-Process -Id $old.OwningProcess -Force -ErrorAction SilentlyContinue
+    $owner = Get-CimInstance Win32_Process -Filter ('ProcessId=' + $old.OwningProcess)
+    $who = Invoke-CimMethod -InputObject $owner -MethodName GetOwner
+    Log ('killing listener pid=' + $old.OwningProcess + ' name=' + $owner.Name +
+         ' account=' + $who.Domain + '\' + $who.User)
+    try {
+        Stop-Process -Id $old.OwningProcess -Force -ErrorAction Stop
+        Log 'killed'
+    } catch {
+        # A process running as SYSTEM cannot be ended from this account. Say so
+        # plainly: the fix is a human ending it in Task Manager, or a reboot.
+        Log ('COULD NOT KILL: ' + $_.Exception.Message)
+        Log 'that process runs as another account; end it in Task Manager (as administrator) or reboot, then run this again'
+        exit 4
+    }
 } else {
     Log 'no listener on 8080; starting fresh'
 }
@@ -46,7 +58,15 @@ for ($i = 0; $i -lt 30; $i++) {
     if (-not (Listener)) { $free = $true; break }
 }
 if (-not $free) {
-    Log 'PORT STILL HELD after 30s; not starting a second process into it'
+    $still = Listener
+    if ($still) {
+        $held = Get-CimInstance Win32_Process -Filter ('ProcessId=' + $still.OwningProcess)
+        Log ('PORT STILL HELD after 30s by pid=' + $still.OwningProcess +
+             ' name=' + $held.Name)
+    } else {
+        Log 'PORT STILL HELD after 30s, but no listener reports it (TIME_WAIT); reboot is the clean fix'
+    }
+    Log 'not starting a second process into it'
     exit 1
 }
 Log ('port free after ' + $i + 's')
