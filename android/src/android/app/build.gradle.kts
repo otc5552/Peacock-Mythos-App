@@ -323,7 +323,11 @@ dependencies {
     // `deps/build_rclone_android.sh` — the .aar is a build artifact under
     // app/libs/, not a checked-in binary. Backends are decided by
     // deps/rclone-mobile/backends/backends.go, shared with the iOS build.
-    implementation(group = "", name = "rclone", ext = "aar")
+    // Explicit file dependency: the flatDir lookup resolved locally but the
+    // CI build compiled without the AAR on the classpath ("Unresolved
+    // reference 'rclone'"), and files() fails loudly if the artifact is
+    // missing instead of silently leaving it off.
+    implementation(files("libs/rclone.aar"))
 
     implementation("com.squareup.okhttp3:okhttp:4.12.0")
     // Peacock Mythos: interpret the packaged public-source rules without a WebView or Java access.
