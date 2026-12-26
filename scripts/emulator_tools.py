@@ -275,6 +275,13 @@ def run_case(activity, name, prompt, shots, wait_max):
     adb("shell", "am", "force-stop", PKG)
     adb("shell", "pm", "clear", PKG)
     time.sleep(1)
+    # pm clear removes the app's data dir; launch once so Android recreates it,
+    # then write the prefs into it. Writing straight after the clear lands in a
+    # directory the app replaces, and the launch then sends nothing at all.
+    adb("shell", "am", "start", "-n", activity)
+    time.sleep(6)
+    adb("shell", "am", "force-stop", PKG)
+    time.sleep(1)
     write_prefs(TOKEN, SERVER, prompt)
     time.sleep(1)
     started = time.time()
@@ -368,6 +375,10 @@ def main(argv=None):
         mark = time.strftime("%Y-%m-%d %H:%M:%S")
         adb("shell", "am", "force-stop", PKG)
         adb("shell", "pm", "clear", PKG)
+        time.sleep(1)
+        adb("shell", "am", "start", "-n", activity)
+        time.sleep(6)
+        adb("shell", "am", "force-stop", PKG)
         time.sleep(1)
         write_prefs(TOKEN, SERVER, args.prompt)
         time.sleep(1)
