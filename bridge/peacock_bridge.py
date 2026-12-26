@@ -7006,7 +7006,7 @@ def _agent_loop(messages, steps, approval_mode="sensitive"):
 
 _CHAT_JOBS = {}
 _CHAT_JOBS_LOCK = threading.Lock()
-CHAT_JOB_MAX = 40
+CHAT_JOB_MAX = 200
 
 
 def chat_job_start(payload):
@@ -7021,6 +7021,16 @@ def chat_job_start(payload):
     rec = {"job": jid, "status": "running", "started": time.time()}
     with _CHAT_JOBS_LOCK:
         _CHAT_JOBS[jid] = rec
+        # Keep a finished job for an hour: the app may have been killed while
+        # the model was thinking, and it must be able to come back for the
+        # answer instead of starting over.
+        _now = time.time()
+        for _k in [
+            k
+            for k, r in list(_CHAT_JOBS.items())
+            if r.get("status") == "done" and _now - float(r.get("started", _now)) > 3600
+        ]:
+            _CHAT_JOBS.pop(_k, None)
         while len(_CHAT_JOBS) > CHAT_JOB_MAX:
             oldest = min(_CHAT_JOBS, key=lambda k: _CHAT_JOBS[k].get("started", 0))
             _CHAT_JOBS.pop(oldest, None)

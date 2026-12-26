@@ -113,6 +113,9 @@ class MainActivity : Activity() {
                 }
             }, 1200)
         }
+        if (pending.isBlank()) {
+            input.postDelayed({ resumePendingJob() }, 1500)
+        }
     }
 
     override fun onResume() {
@@ -1820,6 +1823,46 @@ class MainActivity : Activity() {
         if (ecoMode) { ecoMode = false; runEcosystem(text) } else runAgent()
     }
 
+    /** Poll a chat job until it is done. Shared by the send path and by a
+     *  resume after the app was killed mid-job. */
+    private fun awaitChatJob(job: String): JSONObject? {
+        val deadline = System.currentTimeMillis() + 25 * 60 * 1000
+        while (System.currentTimeMillis() < deadline) {
+            Thread.sleep(2_500)
+            try {
+                val st = JSONObject(httpGet("$server/agent/chat?id=" + job, 25_000))
+                if (st.optString("status") == "done") {
+                    return st.optJSONObject("result") ?: JSONObject().put("reply", "")
+                }
+            } catch (e: Exception) {
+                android.util.Log.i("PeacockChat", "poll failed: " + e)
+            }
+        }
+        return null
+    }
+
+    /** A job started before the app died: pick it up instead of losing it. */
+    private fun resumePendingJob() {
+        val job = prefs.getString(KEY_PENDING_JOB, "") ?: ""
+        if (job.isBlank() || busy) return
+        android.util.Log.i("PeacockChat", "resuming job " + job)
+        busy = true
+        sendButton.isEnabled = false
+        val bubble = addBubble("assistant", "بيفكر… (استكمال)")
+        io.execute {
+            val result = awaitChatJob(job)
+            prefs.edit().remove(KEY_PENDING_JOB).apply()
+            var reply = ""
+            if (result == null) {
+                reply = "الطلب اللي فات خد وقت أطول من المعتاد. جرّب تسألني النتيجة."
+                runOnUiThread { bubble.text = reply }
+            } else {
+                reply = renderAgentResult(result, bubble)
+            }
+            finishBusy(reply)
+        }
+    }
+
     private fun finishBusy(reply: String) {
         runOnUiThread {
             busy = false
@@ -1871,17 +1914,11 @@ class MainActivity : Activity() {
                     // Old backend, or a deterministic answer: use it as is.
                     resultJson = startJson
                 } else {
-                    val deadline = System.currentTimeMillis() + 20 * 60 * 1000
-                    while (System.currentTimeMillis() < deadline) {
-                        Thread.sleep(2_500)
-                        val st = JSONObject(
-                            httpGet("$server/agent/chat?id=" + job, 25_000))
-                        if (st.optString("status") == "done") {
-                            resultJson = st.optJSONObject("result")
-                                ?: JSONObject().put("reply", "")
-                            break
-                        }
-                    }
+                    // Remember the job before waiting: if Android kills the app
+                    // while the model is thinking, the answer must not be lost.
+                    prefs.edit().putString(KEY_PENDING_JOB, job).apply()
+                    resultJson = awaitChatJob(job)
+                    prefs.edit().remove(KEY_PENDING_JOB).apply()
                 }
                 if (resultJson == null) throw RuntimeException("chat job timed out")
                 reply = renderAgentResult(resultJson, bubble)
@@ -2169,6 +2206,7 @@ class MainActivity : Activity() {
         private const val KEY_APPROVAL = "approval_mode"
         private const val KEY_TOKEN = "access_token"
         private const val KEY_PENDING_PROMPT = "pending_prompt"
+        private const val KEY_PENDING_JOB = "pending_job"
         private const val KEY_NOTIF_ASKED = "notif_asked"
         private const val KEY_SEEN_EVENTS = "seen_events"
         private const val KEY_EVENTS_SEEDED = "events_seeded"
