@@ -53,7 +53,7 @@ linked into a profile created from dsh's own web template:
 - **Hands, the first of our capabilities as a plugin.** The preset mounts dsh's MCP
   client on `peacock-mythos mcp` ([cli.md](cli.md#audit-and-config)): the runtime's
   `computer_screen` and `computer_act` served over stdio, with their own descriptions
-  and schemas, arriving in dsh as `mcp__nanomuse__computer_screen` and
+  and schemas, arriving in dsh as `mcp__peacockmythos__computer_screen` and
   `…computer_act`. Screenshots travel as MCP images, so a vision model sees the screen.
   What the Sentinel does in the runtime the bridge does at the model's level: a step the
   runtime would ask the person about (Enter or a submit, a heavy shortcut, a click on a
@@ -70,7 +70,7 @@ linked into a profile created from dsh's own web template:
 Verified end to end on a scratch install against a local relay: sign in, the two chat
 models appear under *Peacock Mythos Cloud* in the picker without a restart, a new session
 starts as *Peacock Mythos*, "who are you?" is answered through the relay in Peacock Mythos's voice,
-and "what is on my screen?" is answered after one `mcp__nanomuse__computer_screen` call
+and "what is on my screen?" is answered after one `mcp__peacockmythos__computer_screen` call
 with a correct description of the desktop. [`harness/README.md`](../harness/README.md)
 has the recipe.
 
@@ -123,7 +123,7 @@ The third slice makes the desktop answer the phone, so Reach runs both ways:
 - **This computer's hands for the others.** `actions.ts` is a port of the runtime's
   [hub actions](hub.md): `shell` (the login shell, a clamped timeout, 124 on timeout,
   the output cap), `files`, `file.get` / `file.put` (the 8 MiB limit, `force`, the
-  `.nanomuse-part` rename), `open` and `screen` (`screencapture`, PowerShell,
+  `.peacockmythos-part` rename), `open` and `screen` (`screencapture`, PowerShell,
   `gnome-screenshot` / `spectacle` / `grim` / `scrot` / `import` in turn). Same names,
   same shapes, same error codes, so a phone cannot tell a runtime from a dsh desktop.
 - **The remote-control switch.** Settings → *Peacock Mythos account* → under *this computer*,
@@ -229,7 +229,7 @@ screen in [desktop-muse.md](desktop-muse.md):
   through the shell's bridge and a green check once granted), *…access your files?* (the
   workspace folder, *Change* through the native picker), *Your other devices* → *ready*.
 - **The desktop shell's bridge.** `harness/desktop/src/preload.ts` exposes
-  `window.nanomuseHarness` to the page (sandboxed, IPC to the main process):
+  `window.peacockmythosHarness` to the page (sandboxed, IPC to the main process):
   `permissions()`, `requestPermission(kind)` (`systemPreferences`), the System Settings
   panes, `openExternal`, `keepAwake` (a power-save blocker while a session runs),
   `setTheme` (the window's base colour follows the page); it marks the document with the
@@ -270,7 +270,7 @@ The Electron shell boots the same bundle with its bridge on Linux (screenshot ch
 | Skills, schedule, goals, memory, sub-agents             | dsh's own (`skill`, `schedule`, `goals`, compaction, delegation); ours are not ported                                                        | by design  |
 | Web UI, zh-CN                                           | dsh's web app (it ships zh); our strings in the bundle's locale table                                                                        | done       |
 | The desktop shell                                       | `harness/desktop`: our Electron shell, the harness's Host as a child in Node mode, dsh + the bundle + the runtime for the hands inside; installers for Windows, macOS, Linux from `desktop-app.yml` | done (unsigned) |
-| Browser demo at nanomuse.cn/web                         | Stays on the Python runtime                                                                                                                  | unchanged  |
+| Browser demo at peacockmythos.local/web                         | Stays on the Python runtime                                                                                                                  | unchanged  |
 | The phone                                               | Stays on the Python runtime; meets the desktop through the account and Reach                                                                 | unchanged  |
 
 ## What we learned building the slice
@@ -360,7 +360,7 @@ a community project with no affiliation) apply unchanged.
    (`ELECTRON_RUN_AS_NODE`, `--expose-internals`; the harness's `require-builtin` addon
    fingerprints the Electron it was built for, so the shell pins one exact Electron version), from a `dsh`
    that npm installed under `resources/dsh` together with the bundle at build time,
-   against a profile of its own under `~/.nanomuse/desktop` that names the bundle and
+   against a profile of its own under `~/.peacockmythos/desktop` that names the bundle and
    links it from the copy inside the app. The runtime for the hands rides along as a
    PyInstaller build, and `PEACOCK_MYTHOS_PY` points the preset at it. `desktop-app.yml` builds
    the Windows installer, the macOS dmg/zip for both architectures and the Linux

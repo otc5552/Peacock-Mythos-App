@@ -64,7 +64,7 @@ arXiv 2026
 
 An open-source personal agent for phones, computers and the web.
 
-[Paper](https://arxiv.org/abs/2610.08699) · [Project](https://nanomuse.cn/) · [Code](https://github.com/nano-muse/nanoMuse)
+[Paper](https://arxiv.org/abs/2610.08699) · [Project](https://github.com/otc5552/Peacock-Mythos-App) · [Code](https://github.com/otc5552/Peacock-Mythos-App)
 
 ### Phone GUI agent survey
 

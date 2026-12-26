@@ -68,7 +68,7 @@ Kotlin 的 `DeviceTools.kt` 与 Python 的 `DEVICE_TOOLS` 必须保持一致。`
 
 local 构建会注册 `DocumentsProvider`，通过 Android 存储访问框架把智能体工作区显示为一个以智能体命名的根目录。你可以在系统「文件」App，以及手机上的打开或保存对话框中访问它。智能体生成的是普通文件，放入该目录的文件也会进入工作区。隐藏条目和浏览器配置目录不显示。connect 构建不在手机上保存工作区，因此不会显示该根目录。
 
-## 分享到 Peacock Mythos {#sharing-into-nanomuse}
+## 分享到 Peacock Mythos {#sharing-into-peacockmythos}
 
 系统分享面板支持将文字、链接和文件分享给 Peacock Mythos。每次分享都会创建新对话：文件上传到工作区的 `attachments/<date>/…`，对话按主题或第一个文件命名；打开聊天后，分享文字先放在输入框中作为草稿，文件显示为附件标签，等待你说明如何处理。你发送指令前，不会向模型发送任何内容。两个构建都支持该流程，其中 connect 构建将文件上传到电脑。
 

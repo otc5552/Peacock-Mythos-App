@@ -26,7 +26,7 @@ import time
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
-SPEC = ROOT / "scripts" / "desktop-app" / "nanomuse_runtime.spec"
+SPEC = ROOT / "scripts" / "desktop-app" / "peacockmythos_runtime.spec"
 
 
 def _clear_dir(path: Path) -> None:

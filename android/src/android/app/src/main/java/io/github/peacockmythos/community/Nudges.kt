@@ -3,7 +3,7 @@ package io.github.peacockmythos.community
 import android.content.Context
 import com.openminis.app.BuildConfig
 import com.openminis.app.logging.AppLogger
-import io.github.peacockmythos.cloud.NanoMuseCloud
+import io.github.peacockmythos.cloud.PeacockCloud
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -199,7 +199,7 @@ object Nudges {
 
     /** One `GET /v1/nudges`; null on any failure. */
     internal fun fetch(context: Context): Policy? {
-        val url = NanoMuseCloud.baseUrl(context) + "/v1/nudges"
+        val url = PeacockCloud.baseUrl(context) + "/v1/nudges"
         return try {
             val req = Request.Builder().url(url).get()
                 .header("User-Agent", "Peacock Mythos-Android/${BuildConfig.VERSION_NAME}")

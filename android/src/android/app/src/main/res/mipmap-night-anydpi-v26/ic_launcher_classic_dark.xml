@@ -3,7 +3,7 @@
     <background android:drawable="@color/ic_launcher_bg_force_dark" />
     <!-- Peacock Mythos: the -night copies must point at the same peacock art as the day
          variants. They used to point at @mipmap/ic_launcher_foreground*, which is the
-         upstream nanoMuse "N", so a phone in dark mode showed the old mark.
+         upstream peacockMythos "N", so a phone in dark mode showed the old mark.
          [T-android-dark-app-icon-from-ios] Forced "Dark" variant always uses the
          dark M artwork (see the day variant). Pointing at the explicit
          always-dark drawable rather than @mipmap/ic_launcher_foreground keeps the

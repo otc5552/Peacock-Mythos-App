@@ -245,7 +245,7 @@ final class BrowserUseManager: NSObject, ObservableObject {
         let printController = UIPrintInteractionController.shared
         let printInfo = UIPrintInfo.printInfo()
         printInfo.outputType = .general
-        printInfo.jobName = pageTitle.isEmpty ? "nanoMuse" : pageTitle
+        printInfo.jobName = pageTitle.isEmpty ? "peacockMythos" : pageTitle
         printController.printInfo = printInfo
         printController.printFormatter = webView.viewPrintFormatter()
         printController.present(animated: true) { _, completed, error in
@@ -316,7 +316,7 @@ final class BrowserUseManager: NSObject, ObservableObject {
             return await setCookies(input.cookies)
         case .waitForDomStable:
             return try await waitForDomStable(timeout: input.timeout)
-        case .handOver: // nanoMuse: handled at chat level by NanoMuseBrowserHandOver
+        case .handOver: // peacockMythos: handled at chat level by PeacockBrowserHandOver
             return .error("hand_over is handled by the chat, not by a tab")
         }
 

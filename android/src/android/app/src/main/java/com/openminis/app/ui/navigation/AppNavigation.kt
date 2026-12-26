@@ -594,7 +594,7 @@ fun AppNavigation(
             // Peacock Mythos: compact windows open on the home shell (main chat +
             // bottom tabs); the upstream split keeps wide windows.
             if (!shouldUseTwoPane()) {
-                io.github.peacockmythos.ui.home.NanoMuseHome(
+                io.github.peacockmythos.ui.home.PeacockHome(
                     navController = navController,
                     chatRepository = chatRepository,
                     providerRepository = providerRepository,

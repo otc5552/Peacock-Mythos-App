@@ -5,7 +5,7 @@ import com.openminis.app.MinisApp
 import com.openminis.app.logging.AppLogger
 import com.openminis.app.scheduled.ScheduledTask
 import com.openminis.app.scheduled.ScheduledTaskManager
-import io.github.peacockmythos.cloud.NanoMuseCloud
+import io.github.peacockmythos.cloud.PeacockCloud
 import io.github.peacockmythos.sync.SessionOwner
 import io.github.peacockmythos.sync.SyncDatabase
 import kotlinx.coroutines.CoroutineScope
@@ -50,7 +50,7 @@ object AccountData {
 
     /** The key the signed-in account's data is filed under; [AccountScope.LOCAL] while signed out. */
     fun key(context: Context): String =
-        AccountScope.key(NanoMuseCloud.account(context)?.accountId, NanoMuseCloud.apiKey(context))
+        AccountScope.key(PeacockCloud.account(context)?.accountId, PeacockCloud.apiKey(context))
 
     private fun prefs(context: Context) = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
 

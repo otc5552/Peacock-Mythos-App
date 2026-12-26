@@ -852,7 +852,7 @@ def test_the_cli_proxy_emits_ready_with_models(cli_home: Path, monkeypatch: pyte
 # ----------------------------------------------------------------------------- the CLI
 @pytest.fixture()
 def cli_home(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Path:
-    """A home of its own: no ./config/config.toml, no ~/.nanomuse, a temporary data dir."""
+    """A home of its own: no ./config/config.toml, no ~/.peacockmythos, a temporary data dir."""
     from peacock_mythos import config as config_module
 
     for var in ("PEACOCK_MYTHOS_CONFIG", "DEEPSEEK_API_KEY", "OPENAI_API_KEY"):

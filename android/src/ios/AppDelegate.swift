@@ -70,12 +70,12 @@ final class AppDelegate: NSObject, UIApplicationDelegate {
         return config
     }
 
-    // nanoMuse: honor temporary orientation lock while viewing wide tables full screen.
+    // peacockMythos: honor temporary orientation lock while viewing wide tables full screen.
     func application(
         _ application: UIApplication,
         supportedInterfaceOrientationsFor window: UIWindow?
     ) -> UIInterfaceOrientationMask {
-        NanoMuseOrientationLock.mask ?? .allButUpsideDown
+        PeacockOrientationLock.mask ?? .allButUpsideDown
     }
 }
 
@@ -116,7 +116,7 @@ final class SceneDelegate: NSObject, UIWindowSceneDelegate {
         }
         // [T-ios-ipad-airdrop-provider-json-no-import] Cold-launch URL
         // delivery. When the app is NOT already running and the user AirDrops
-        // (or "Open in nanoMuse") a file, the file:// URL arrives here in
+        // (or "Open in peacockMythos") a file, the file:// URL arrives here in
         // `connectionOptions.urlContexts` — NOT via SwiftUI `.onOpenURL`.
         // Providing this custom UIWindowSceneDelegate suppresses SwiftUI's
         // automatic URL-context bridging, so without forwarding these the
@@ -141,7 +141,7 @@ final class SceneDelegate: NSObject, UIWindowSceneDelegate {
     }
 
     // [T-ios-ipad-airdrop-provider-json-no-import] Warm URL delivery. When the
-    // app is ALREADY running, AirDrop / "Open in nanoMuse" delivers the file URL
+    // app is ALREADY running, AirDrop / "Open in peacockMythos" delivers the file URL
     // here. A custom scene delegate must implement this or the URL is dropped
     // (SwiftUI's `.onOpenURL` no longer auto-receives it). Same pipeline as the
     // cold-launch path above and as MinisApp's `.onOpenURL`.

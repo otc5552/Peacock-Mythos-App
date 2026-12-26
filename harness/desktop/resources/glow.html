@@ -198,7 +198,7 @@
       clearTimeout(markerTimer)
       markerTimer = setTimeout(() => mark.classList.add('fade'), MARKER_MS)
     }
-    if (window.nanomuseGlow?.platform === 'linux') {
+    if (window.peacockmythosGlow?.platform === 'linux') {
       root.classList.add('x11')
       let lastLeak = 0
       const leak = (e) => {
@@ -206,11 +206,11 @@
         const now = Date.now()
         if (e.type !== 'pointerdown' && e.type !== 'wheel' && now - lastLeak < 100) return
         lastLeak = now
-        window.nanomuseGlow.leak(e.clientX, e.clientY, e.type)
+        window.peacockmythosGlow.leak(e.clientX, e.clientY, e.type)
       }
       for (const type of ['pointerenter', 'pointermove', 'pointerdown', 'wheel']) document.getElementById('witness').addEventListener(type, leak, { passive: true })
     }
-    window.nanomuseGlow?.onState((s) => {
+    window.peacockmythosGlow?.onState((s) => {
       root.classList.toggle('on', Boolean(s.active))
       root.classList.toggle('held', Boolean(s.held))
       if (!s.active) { hideMarks(); return }

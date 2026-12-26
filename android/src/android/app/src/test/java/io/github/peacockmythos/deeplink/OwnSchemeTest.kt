@@ -31,7 +31,7 @@ class OwnSchemeTest {
         assertEquals("minis://attachments/a.png", OwnScheme.internalUrl("minis://attachments/a.png"))
         assertEquals("https://nanomuse.cn/", OwnScheme.internalUrl("https://nanomuse.cn/"))
         // the host part is not a scheme
-        assertEquals("https://nanomuse.cn/nanomuse://x", OwnScheme.internalUrl("https://nanomuse.cn/nanomuse://x"))
+        assertEquals("https://nanomuse.cn/peacockmythos://x", OwnScheme.internalUrl("https://nanomuse.cn/peacockmythos://x"))
     }
 
     @Test

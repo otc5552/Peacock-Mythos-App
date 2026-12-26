@@ -3,7 +3,7 @@
 Sign in with the same account on your phone, your computers and the web console, and
 they work as one: say it on one device and it gets done on another, approvals come back to
 the device where you typed, and the main conversation follows you. This page walks
-through it on the public relay, `cloud.nanomuse.cn`, from a fresh phone to "the phone tells
+through it on the public relay, `cloud.peacockmythos.local`, from a fresh phone to "the phone tells
 the Mac to build the project". The protocol is [hub.md](hub.md); how the account and the
 free pool work is [cloud.md](cloud.md); a relay of your own is [self-hosting.md](self-hosting.md).
 
@@ -27,7 +27,7 @@ shell, files and the screen are not available on iOS.
 
 ## 2. The computer
 
-Install Peacock Mythos Desktop from the [latest release](https://github.com/nano-muse/nanoMuse/releases/latest)
+Install Peacock Mythos Desktop from the [latest release](https://github.com/otc5552/Peacock-Mythos-App/releases/latest)
 ([desktop.md](desktop.md): one installer per platform, the runtime for the hands inside)
 and sign in with the same account. Within seconds the computer is in the phone's Devices
 list and the phone in the desktop's *Devices* page in the rail. Name the computer in
@@ -42,7 +42,7 @@ to the same account) joins the same way ([app.md](app.md), [cli.md](cli.md)).
 
 ## 3. The web console
 
-`https://cloud.nanomuse.cn/app/`, the same sign-in. It shows the account's devices and
+`https://cloud.peacockmythos.local/app/`, the same sign-in. It shows the account's devices and
 conversations; pick a device, type, and approvals show as cards. A relay of your own serves
 the same console at its `/app/`.
 

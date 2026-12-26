@@ -31,7 +31,7 @@ object FeedStore {
 
     fun init(context: Context) {
         appContext = context.applicationContext
-        val base = File(context.filesDir, "minis-global/nanomuse")
+        val base = File(context.filesDir, "minis-global/peacockmythos")
         root = File(base, "feed").apply { mkdirs() }
         prefsFile = File(base, "feed-preferences.md")
         reload()

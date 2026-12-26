@@ -84,9 +84,9 @@ harness 不提供删除，日志也不擦除内容：远端删除的消息在本
 - **切换账号时重置当前同步状态**。 设备清除另一账号当前同步进度、缓存的远端气泡及在线提示，重新读取新账号设备列表。下一次先获取最新 300 条，与首次登录相同。切回 A 时，恢复 A 的聊天和同步位置。
 - **归属分类在本机完成**。 中继一直将账号存储隔离，不参与本机分类，旧版中继也适用。
 
-Muse 的名字、形象仍跟随账号。0.1.40 的约定 C12 为手机增加了更完整的隔离：每个聊天都分配归属，包括从未同步的聊天；退出时会移除该账号的聊天、记忆、动态、目标、例程和形象，除非开启「把这个账号的聊天留在这台设备上」。删除账号会全部清除；中继拒绝 key 时则先单独保存，等待原账号重新登录。完整数据表见 [sync.md](sync.md)。桌面版和网页控制台仍按上述 0.1.39 规则处理，记忆文件按设备保存。实现见运行时 `peacock_mythos/sync/engine.py`、`peacock_mythos/server/api.py` 的会话列表，桌面版 `harness/dsh-peacock-mythos/src/{sync,cloud}.ts`，Android `io.github.peacockmythos.sync.*`，iPhone `PeacockMythos/NanoMuseSync.swift`。
+Muse 的名字、形象仍跟随账号。0.1.40 的约定 C12 为手机增加了更完整的隔离：每个聊天都分配归属，包括从未同步的聊天；退出时会移除该账号的聊天、记忆、动态、目标、例程和形象，除非开启「把这个账号的聊天留在这台设备上」。删除账号会全部清除；中继拒绝 key 时则先单独保存，等待原账号重新登录。完整数据表见 [sync.md](sync.md)。桌面版和网页控制台仍按上述 0.1.39 规则处理，记忆文件按设备保存。实现见运行时 `peacock_mythos/sync/engine.py`、`peacock_mythos/server/api.py` 的会话列表，桌面版 `harness/dsh-peacock-mythos/src/{sync,cloud}.ts`，Android `io.github.peacockmythos.sync.*`，iPhone `PeacockMythos/PeacockMythosSync.swift`。
 
-## 电脑：Peacock Mythos 桌面版 {#the-computer-nanomuse-desktop}
+## 电脑：Peacock Mythos 桌面版 {#the-computer-peacockmythos-desktop}
 
 这部分桌面设计以 `peacock-mythos serve` 的 Python 运行时为共同本地服务，提供终端 `peacock-mythos chat`、浏览器网页以及桌面窗口三个入口。同一局域网中的手机也可打开网页。OpenCode v2 和 Codex 同样采用本地服务上接命令行与桌面应用的结构，Peacock Mythos 运行时本来就支持此结构，本阶段加入 hub、Cloud 账号和屏幕操作。
 
@@ -101,7 +101,7 @@ Muse 的名字、形象仍跟随账号。0.1.40 的约定 C12 为手机增加了
 - **运行时**（`peacock_mythos/`）：`cloud.py` 用邮箱或手机验证码登录 Cloud，将 key 存入保险库，也可让中继提供模型，手机的「登录，免费开始」使用相同方式。`hub/` 将旧桌面二进制 hub 客户端改为异步实现，保持单条连接；`hub/actions.py` 响应远程动作，收到 `task` 后在可见旁聊执行并转发审批，`device_*`、`delegate` 工具负责发出调用。`computer/` 负责本机屏幕操作。`[cloud]`、`[hub]`、`[hands]` 都可在 App 设置中切换。
 - **网页版**（`web/`）：提供设备页、指定设备的旁聊、分级审批卡片及记住授权按钮、带「停止」的手卡片、设置 →「手」、首次引导及「连接」中的 Cloud 登录，默认形象为小龙。构建产物位于 `peacock_mythos/server/static/`。
 - **桌面窗口**：0.1.30 起使用基于 DeepSeek Harness（`harness/`）的 [Peacock Mythos 桌面版](desktop.md)，将 Host 和网页放入项目的 Electron 外壳，账号、形象、Hands、Reach 以插件提供，另捆绑运行时给「手」使用，通过标准输入输出 stdio 运行 `peacock-mythos mcp`。0.1.19–0.1.29 的 `desktop/app` 外壳已停用。其托盘、点击位置透明提示层、全局停止、快速唤起、开机启动等能力会在 harness 接口中重新实现，见 [harness.md](harness.md) 第 7 阶段。直接在浏览器打开 `peacock-mythos serve` 时，宽窗口仍使用 Muse 布局。
-- **标准库二进制**（`desktop/nanomuse_desktop`）：原先供未安装 Python 的机器免安装运行，也是 `peacock_mythos/hub` 的来源。桌面版自带运行时后，它于 0.1.39 移除。
+- **标准库二进制**（`desktop/peacockmythos_desktop`）：原先供未安装 Python 的机器免安装运行，也是 `peacock_mythos/hub` 的来源。桌面版自带运行时后，它于 0.1.39 移除。
 
 ### 这台电脑上的手 {#hands-on-this-computer}
 
@@ -129,7 +129,7 @@ Mac 支持只操作一个应用窗口，而非整个屏幕。通过 `[hands] mod
 
 ## 浏览器：一台模拟手机上的演示 {#the-browser-a-demo-on-a-simulated-phone}
 
-[nanomuse.cn/web](https://nanomuse.cn/web/) 打开展示站，在浏览器内显示 MobileGym 模拟手机，前台为 `demo/mobilegym/apps/nanoMuse`。展示网关为每次访问启动独立的 Peacock Mythos，使用 `ghcr.io/nano-muse/nanomuse` 镜像，网络出口仅限网关，调用展示站模型，访问结束后移除。访客先通过手机或邮箱验证码、或账号密码登录 Peacock Mythos Cloud，代码位于 `demo/showcase/gateway/showcase_gateway/visitors.py`，使项目知道谁在体验，之后安装 App 仍可沿用该账号。页面会明确说明这是演示，与 Android App 差距较大，并给出 App 下载入口。首页 [nanomuse.cn](https://nanomuse.cn/) 通过框架嵌入同一页面，使用 `?embed=1`，不显示独立页头。模拟手机自动开机；只有页面已完成要求的登录，且检测到可能有人使用，例如进入可见区域数秒、指针、键盘或滚轮动作，才启动后台 Muse。自动化浏览器不会触发。
+[peacockmythos.local/web](https://github.com/otc5552/Peacock-Mythos-App) 打开展示站，在浏览器内显示 MobileGym 模拟手机，前台为 `demo/mobilegym/apps/peacockMythos`。展示网关为每次访问启动独立的 Peacock Mythos，使用 `ghcr.io/peacock-mythos/peacockmythos` 镜像，网络出口仅限网关，调用展示站模型，访问结束后移除。访客先通过手机或邮箱验证码、或账号密码登录 Peacock Mythos Cloud，代码位于 `demo/showcase/gateway/showcase_gateway/visitors.py`，使项目知道谁在体验，之后安装 App 仍可沿用该账号。页面会明确说明这是演示，与 Android App 差距较大，并给出 App 下载入口。首页 [peacockmythos.local](https://github.com/otc5552/Peacock-Mythos-App) 通过框架嵌入同一页面，使用 `?embed=1`，不显示独立页头。模拟手机自动开机；只有页面已完成要求的登录，且检测到可能有人使用，例如进入可见区域数秒、指针、键盘或滚轮动作，才启动后台 Muse。自动化浏览器不会触发。
 
 展示网关仍保留早期网页模式：每个 Cloud 账号有常驻 Muse、命名存储卷，并像普通设备一样接入 hub，对应 `accounts.py` 和 `WEB_ENABLED=1`。自行部署者仍可使用，项目服务器从 0.1.26 起已关闭。配置和细节见 [demo/showcase/README.md](../../demo/showcase/README.md)。
 
@@ -156,7 +156,7 @@ iOS 支持 hub 的 `info`、`open`、`notify`、`task`，从 0.1.34 起采用相
 | 与 Android 一致的界面结构 | 参照 | 网页版（宽屏用侧栏）+ 窗口（0.1.19） | 网页版 | 控制台 | 0.1.34 起 |
 | 屏幕操作时的提示层 | `HandsStage` | 「手」卡片；窗口里的舞台悬浮层 | — | — | — |
 
-0.1.19 发布时提供 APK、桌面安装包 `Peacock Mythos-Desktop-…`，构建见 [`.github/workflows/desktop-app.yml`](../../.github/workflows/desktop-app.yml)，也提供终端二进制及 nanomuse.cn/web 的 Peacock Mythos Web。终端二进制在 0.1.39 移除；网页从 0.1.26 起改为模拟手机演示。
+0.1.19 发布时提供 APK、桌面安装包 `Peacock Mythos-Desktop-…`，构建见 [`.github/workflows/desktop-app.yml`](../../.github/workflows/desktop-app.yml)，也提供终端二进制及 peacockmythos.local/web 的 Peacock Mythos Web。终端二进制在 0.1.39 移除；网页从 0.1.26 起改为模拟手机演示。
 
 ## 在一台机器上调试整套东西 {#debugging-it-all-on-one-machine}
 
@@ -180,9 +180,9 @@ for d in a b; do
 done
 # ambient provider keys would be picked up as the model; clear them for a clean first run
 env -u OPENAI_API_KEY -u DASHSCOPE_API_KEY -u ANTHROPIC_API_KEY -u OPENAI_BASE_URL \
-  .venv/bin/nanomuse serve -c /tmp/nm-dev/a/config.toml --no-auth --no-qr --port 8799 > /tmp/nm-dev/a/serve.log 2>&1 &
+  .venv/bin/peacockmythos serve -c /tmp/nm-dev/a/config.toml --no-auth --no-qr --port 8799 > /tmp/nm-dev/a/serve.log 2>&1 &
 env -u OPENAI_API_KEY -u DASHSCOPE_API_KEY -u ANTHROPIC_API_KEY -u OPENAI_BASE_URL \
-  .venv/bin/nanomuse serve -c /tmp/nm-dev/b/config.toml --no-auth --no-qr --port 8798 > /tmp/nm-dev/b/serve.log 2>&1 &
+  .venv/bin/peacockmythos serve -c /tmp/nm-dev/b/config.toml --no-auth --no-qr --port 8798 > /tmp/nm-dev/b/serve.log 2>&1 &
 
 # 3. sign both in with the same e-mail in the first run (the code is in relay.log:
 #    grep -i code /tmp/nm-dev/cloud/relay.log), pick "Use the Cloud model" on each.

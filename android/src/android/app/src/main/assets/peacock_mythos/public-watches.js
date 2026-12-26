@@ -2509,7 +2509,7 @@ var nmWatchGrammar = {"broad": ["ai", "artificial intelligence", "computer scien
   }
 
   global.nmWatchNormalize = normalize;
-  global.NanoMusePublicRead = function (text) {
+  global.PeacockPublicRead = function (text) {
     try {
       return JSON.stringify(run(JSON.parse(text)));
     } catch (ignored) {
@@ -2520,7 +2520,7 @@ var nmWatchGrammar = {"broad": ["ai", "artificial intelligence", "computer scien
 
 // Offline phone state machine. The host scopes and serializes state per account.
 // The only text retained from conversations is a validated public selector.
-var NanoMuseWatch = (function () {
+var PeacockWatch = (function () {
   "use strict";
   var hour = 3600000,
     day = 24 * hour,

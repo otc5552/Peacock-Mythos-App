@@ -3,7 +3,7 @@
 # hand). Reads a few things and writes one line to the journal:
 #
 #   GET https://cloud.nanomuse.cn/healthz              the public door answers
-#   GET http://nanomuse-relay:8787/v1/admin/health     aggregates only (api.py admin_health):
+#   GET http://peacockmythos-relay:8787/v1/admin/health     aggregates only (api.py admin_health):
 #                                                      requests under way, the hub's counters,
 #                                                      the last hour's refusals, upstream errors
 #                                                      and content-check refusals, the database;
@@ -22,7 +22,7 @@
 #   DISK_MIN_MB   warn below this much free on the relay's volume (default 2048)
 #   BACKUP_DIR    where backup.sh writes (default /opt/peacock_mythos/backups, as in backup.sh)
 #   BACKUP_MAX_H  warn when the newest backup is older than this many hours (default 48)
-#   STATE_DIR     where the once-an-hour state lives (default /run/nanomuse-selfcheck)
+#   STATE_DIR     where the once-an-hour state lives (default /run/peacockmythos-selfcheck)
 set -eu
 
 relay=${RELAY_DIR:-/opt/peacock_mythos/relay}
@@ -30,7 +30,7 @@ public=${PUBLIC_BASE:-https://cloud.nanomuse.cn}
 disk_min=${DISK_MIN_MB:-2048}
 backups=${BACKUP_DIR:-/opt/peacock_mythos/backups}
 backup_max_h=${BACKUP_MAX_H:-48}
-state=${STATE_DIR:-/run/nanomuse-selfcheck}
+state=${STATE_DIR:-/run/peacockmythos-selfcheck}
 mkdir -p "$state"
 
 # ALERT_URL is a webhook address with a secret in it; it stays in this shell's variable and

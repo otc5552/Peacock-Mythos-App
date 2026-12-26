@@ -151,8 +151,8 @@ enum LLMProviderFactory {
             // load this provider's user-authored rules. Set for every OpenAI-family
             // provider, not just Mistral.
             p.providerInstanceId = instance.id
-            // nanoMuse: a request to the account's relay says which device asks (NanoMuseCloudHeaders)
-            p.extraHeaders.merge(NanoMuseCloudHeaders.forInstance(instance)) { _, ours in ours }
+            // peacockMythos: a request to the account's relay says which device asks (PeacockCloudHeaders)
+            p.extraHeaders.merge(PeacockCloudHeaders.forInstance(instance)) { _, ours in ours }
             return p
         }
         switch instance.credentialType {
@@ -185,7 +185,7 @@ enum LLMProviderFactory {
         let provider = OpenAIProvider(apiKey: key, model: model, customBaseURL: customBase ?? "https://openrouter.ai/api", appendV1Suffix: customBase == nil)
         provider.extraHeaders = [
             "HTTP-Referer": "https://github.com/OpenMinis/OpenMinis",
-            "X-Title": "nanoMuse App",
+            "X-Title": "peacockMythos App",
         ]
         provider.useOpenRouterCompat = true
         return applyCustomUserAgent(provider, instance: instance)

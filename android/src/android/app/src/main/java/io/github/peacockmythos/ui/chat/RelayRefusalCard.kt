@@ -40,7 +40,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.openminis.app.R
 import com.openminis.app.ui.chat.ChatLinkResolver
-import io.github.peacockmythos.cloud.NanoMuseCloud
+import io.github.peacockmythos.cloud.PeacockCloud
 import io.github.peacockmythos.cloud.RelayRefusal
 import io.github.peacockmythos.ui.home.MuseTones
 
@@ -52,7 +52,7 @@ private const val CLOUD_DEEP_LINK = "minis://settings/cloud"
 
 /**
  * A turn the relay refused (docs/parity.md, item 35): one plain sentence from
- * [NanoMuseCloud.describe] and the button that fits — *New chat* for a message too large,
+ * [PeacockCloud.describe] and the button that fits — *New chat* for a message too large,
  * *New chat* (and *Try again*) for a content check that declined the words, *Sign in* for a key
  * the relay no longer takes, *Open Settings* for a model that left the
  * menu or an account the relay does not take, *Try again* for the rest (busy, the provider
@@ -64,7 +64,7 @@ private const val CLOUD_DEEP_LINK = "minis://settings/cloud"
 @Composable
 fun RelayRefusalCard(refusal: RelayRefusal.Refusal, onRetry: () -> Unit, modifier: Modifier = Modifier) {
     val context = LocalContext.current
-    val sentence = NanoMuseCloud.describe(context, refusal.toException())
+    val sentence = PeacockCloud.describe(context, refusal.toException())
     val (icon, tint) = when (refusal.kind) {
         RelayRefusal.Kind.TOO_LARGE -> Icons.Outlined.UnfoldLess to Color(0xFFE0772C)
         RelayRefusal.Kind.CONTENT_REJECTED -> Icons.Outlined.Block to Color(0xFFE0772C)

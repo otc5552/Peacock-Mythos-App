@@ -21,13 +21,13 @@ object FaceCost {
 
     /** True when the image model is the Cloud's: the pictures come out of the allowance. */
     fun onCloud(context: Context): Boolean {
-        val cloud = NanoMuseCloud.instance(context) ?: return false
+        val cloud = PeacockCloud.instance(context) ?: return false
         val image = ImageGen.endpoint(context) ?: return false
         return image.instanceId == cloud.id
     }
 
     private fun clipsOnCloud(context: Context): Boolean {
-        val cloud = NanoMuseCloud.instance(context) ?: return false
+        val cloud = PeacockCloud.instance(context) ?: return false
         if (!AvatarMotion.enabled(context)) return false
         return MediaModels.videoEndpoint(context)?.instanceId == cloud.id
     }
@@ -45,21 +45,21 @@ object FaceCost {
     fun poses(): Job = Job(images = AgentMood.entries.count { it != AgentMood.IDLE }, clips = 0)
 
     /** The relay's estimate, or null when it could not be asked (offline, an older relay). */
-    suspend fun estimate(context: Context, job: Job): NanoMuseCloud.Estimate? =
-        runCatching { NanoMuseCloud.estimate(context, job.images, job.clips) }.getOrNull()
+    suspend fun estimate(context: Context, job: Job): PeacockCloud.Estimate? =
+        runCatching { PeacockCloud.estimate(context, job.images, job.clips) }.getOrNull()
 
     /** True when the estimate says the job cannot be paid for as it stands. */
-    fun blocked(est: NanoMuseCloud.Estimate?): Boolean = est != null && !est.affordable
+    fun blocked(est: PeacockCloud.Estimate?): Boolean = est != null && !est.affordable
 
     /** The sentences of the confirmation, in the person's language. */
-    fun describe(context: Context, job: Job, est: NanoMuseCloud.Estimate?): String {
+    fun describe(context: Context, job: Job, est: PeacockCloud.Estimate?): String {
         val what = if (job.clips > 0) context.getString(R.string.nm_face_cost_what_clips, job.images, job.clips)
         else context.getString(R.string.nm_face_cost_what, job.images)
         if (est == null) return context.getString(R.string.nm_face_cost_unknown, what)
         val sb = StringBuilder(context.getString(R.string.nm_face_cost_about, what, money(est.cny)))
         val left = est.leftCny
         if (left != null) sb.append(' ').append(context.getString(R.string.nm_face_cost_left, money(left)))
-        if (!est.affordable) sb.append(' ').append(context.getString(R.string.nm_face_cost_short, NanoMuseCloud.inviteBonusText(context)))
+        if (!est.affordable) sb.append(' ').append(context.getString(R.string.nm_face_cost_short, PeacockCloud.inviteBonusText(context)))
         return sb.toString()
     }
 

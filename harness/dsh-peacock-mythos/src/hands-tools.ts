@@ -1,7 +1,7 @@
 /**
  * The hands, from inside a chat: one `@deepseek-ai/dsh-mcp-client` over stdio
  * to the runtime's `peacock-mythos mcp` (peacock_mythos/bridge/mcp_server.py), mounted here
- * in the agent's scope so its tools arrive as `mcp__nanomuse__computer_screen`
+ * in the agent's scope so its tools arrive as `mcp__peacockmythos__computer_screen`
  * and `computer_act` like any other MCP server's.
  *
  * Until 0.1.40 the preset mounted the client itself and read the hands model

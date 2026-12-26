@@ -1,4 +1,4 @@
-# nanoMuse iOS · fastlane
+# peacockMythos iOS · fastlane
 #
 # Two lanes. `beta` archives the app for the App Store with manual signing — the team's Apple
 # Distribution certificate from the repository's secrets, the App Store provisioning profiles from
@@ -37,26 +37,26 @@ PROJECT = "Minis.xcodeproj".freeze
 SCHEME = "Minis".freeze
 # Every target the archive signs, with its bundle id; each has an App Store profile of its own.
 TARGETS = {
-  "Minis" => "io.github.nanomuse.app",
-  "MinisShare" => "io.github.nanomuse.app.ShareExtension",
-  "MinisFileProvider" => "io.github.nanomuse.app.FileProvider",
-  "AgentWidgetExtension" => "io.github.nanomuse.app.AgentWidget"
+  "Minis" => "io.github.nanomuse.cn",
+  "MinisShare" => "io.github.nanomuse.cn.ShareExtension",
+  "MinisFileProvider" => "io.github.nanomuse.cn.FileProvider",
+  "AgentWidgetExtension" => "io.github.nanomuse.cn.AgentWidget"
 }.freeze
-KEYCHAIN = "nanomuse-ci".freeze
+KEYCHAIN = "peacockmythos-ci".freeze
 # The external TestFlight group (its public link is in docs/ios.md); Apple reviews a version once
 # before the first build reaches it.
-EXTERNAL_GROUP = "nanoMuse Beta".freeze
+EXTERNAL_GROUP = "peacockMythos Beta".freeze
 # The intermediates Apple issues its signing certificates under; the runner may lack them.
 WWDR = %w[AppleWWDRCAG3 AppleWWDRCAG4 AppleWWDRCAG5 AppleWWDRCAG6].freeze
 
 platform :ios do
-  desc "Archive nanoMuse for the App Store and upload it to TestFlight (internal testers)"
+  desc "Archive peacockMythos for the App Store and upload it to TestFlight (internal testers)"
   lane :beta do
     key_id = ENV.fetch("APP_STORE_CONNECT_KEY_ID")
     issuer_id = ENV.fetch("APP_STORE_CONNECT_ISSUER_ID")
     team_id = ENV.fetch("APPLE_TEAM_ID")
     build_number = ENV.fetch("BUILD_NUMBER", Time.now.utc.strftime("%Y%m%d%H%M"))
-    scratch = Dir.mktmpdir("nanomuse-asc")
+    scratch = Dir.mktmpdir("peacockmythos-asc")
 
     key_path = File.join(scratch, "AuthKey_#{key_id}.p8")
     File.write(key_path, ENV.fetch("APP_STORE_CONNECT_KEY_P8"))
@@ -138,7 +138,7 @@ platform :ios do
       },
       xcargs: "CURRENT_PROJECT_VERSION=#{build_number}",
       output_directory: "build",
-      output_name: "nanoMuse.ipa",
+      output_name: "peacockMythos.ipa",
       clean: false,
       include_symbols: true,
       include_bitcode: false
@@ -148,7 +148,7 @@ platform :ios do
     # no beta review. External groups do; see docs/ios.md.
     upload_to_testflight(
       api_key: api_key,
-      ipa: "build/nanoMuse.ipa",
+      ipa: "build/peacockMythos.ipa",
       skip_waiting_for_build_processing: true,
       distribute_external: false,
       notify_external_testers: false
@@ -167,7 +167,7 @@ platform :ios do
     issuer_id = ENV.fetch("APP_STORE_CONNECT_ISSUER_ID")
     build_number = ENV.fetch("BUILD_NUMBER", "").strip
     notes = ENV.fetch("WHAT_TO_TEST", "").strip
-    scratch = Dir.mktmpdir("nanomuse-asc")
+    scratch = Dir.mktmpdir("peacockmythos-asc")
 
     key_path = File.join(scratch, "AuthKey_#{key_id}.p8")
     File.write(key_path, ENV.fetch("APP_STORE_CONNECT_KEY_P8"))
@@ -182,7 +182,7 @@ platform :ios do
 
     if notes.empty?
       which = build_number.empty? ? "the newest build" : "build #{build_number}"
-      notes = "nanoMuse, #{which}. What changed: https://github.com/nano-muse/nanoMuse/releases"
+      notes = "peacockMythos, #{which}. What changed: https://github.com/otc5552/Peacock-Mythos-App/releases"
     end
     upload_to_testflight(
       api_key: api_key,

@@ -8,11 +8,11 @@
 
 标志由一条连续笔画构成，整体像字母 **N**。笔画从带钩的起点出发，经过一个圆弧形的峰顶、一条长斜线和一个收紧的谷底，最后向上收笔。整个图形只有一个拱形，设计上更接近连贯的书写动作，而不是规整的印刷字母。
 
-- 原始文件是 `assets/brand/nanomuse-icon-source-1024.png`，内容为品牌蓝背景上的白色圆角方块。这是最终渲染图，其他资源都由它派生。
-- `assets/brand/nanomuse-mark.svg` 只包含标志笔画。笔画转换为一条带渐变填充的路径，`viewBox` 为 `0 0 100 100`，使用图标方块的坐标系。`viewBox` 定义 SVG 内部坐标的范围。
-- `assets/brand/nanomuse-icon.svg` 将白色圆角方块（`rx=27`）与标志组合，作为 App 图标。`rx` 是圆角半径。
-- `assets/brand/nanomuse-icon-on-blue.svg` 是带品牌蓝背景的版本，仅用于应用商店页面和启动画面。README、网站、社交分享卡片、favicon（浏览器标签页上的小图标）等代表 App 身份的地方，都使用白色方块、标志和细边框的版本，不加蓝色背景。
-- `assets/brand/nanomuse-mark-rgba-688.png` 是宽 688 px、带透明通道的笔画位图，用于无法使用矢量图的场景。px 表示像素。
+- 原始文件是 `assets/brand/peacockmythos-icon-source-1024.png`，内容为品牌蓝背景上的白色圆角方块。这是最终渲染图，其他资源都由它派生。
+- `assets/brand/peacockmythos-mark.svg` 只包含标志笔画。笔画转换为一条带渐变填充的路径，`viewBox` 为 `0 0 100 100`，使用图标方块的坐标系。`viewBox` 定义 SVG 内部坐标的范围。
+- `assets/brand/peacockmythos-icon.svg` 将白色圆角方块（`rx=27`）与标志组合，作为 App 图标。`rx` 是圆角半径。
+- `assets/brand/peacockmythos-icon-on-blue.svg` 是带品牌蓝背景的版本，仅用于应用商店页面和启动画面。README、网站、社交分享卡片、favicon（浏览器标签页上的小图标）等代表 App 身份的地方，都使用白色方块、标志和细边框的版本，不加蓝色背景。
+- `assets/brand/peacockmythos-mark-rgba-688.png` 是宽 688 px、带透明通道的笔画位图，用于无法使用矢量图的场景。px 表示像素。
 - `docs/app-icon.png` 是 512 px 的图标成品：圆角半径为边长的 27 %，方块外透明，并带有 `#D9D9DE` 细边框，保证放在白色背景上也能看清轮廓。README 的头图，以及将 Peacock Mythos 作为 App 展示的地方，都使用这张图。
 
 App 图标与聊天形象用途不同。默认聊天形象是随附的小龙，资源位于 `web/public/avatars/` 和 Android App 的 `avatar/` 中。用户也可以选择带底色的 emoji，或在形象工作室生成自己的形象。早期使用的小熊猫已于 0.1.23 移除。

@@ -182,7 +182,7 @@ internal object HandsPairingNotice {
             PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
         )
         val builder = Notification.Builder(app, channel)
-            .setSmallIcon(R.drawable.ic_stat_nanomuse)
+            .setSmallIcon(R.drawable.ic_stat_peacockmythos)
             .setCategory(Notification.CATEGORY_STATUS)
             .setLocalOnly(true)
             .setContentIntent(open)

@@ -384,7 +384,7 @@ enum VoiceProviderResolver {
     /// The System TTS voice identifier for the currently-resolved output selection
     /// (override → configured group member), or nil to auto-select by language.
     static func resolvedSystemOutputVoiceId() -> String? {
-        // nanoMuse: Auto is a selection too; only the active output entry can choose a voice.
+        // peacockMythos: Auto is a selection too; only the active output entry can choose a voice.
         systemOutputVoiceId(override: VoiceSelectionStore.shared.outputEntryId) {
             resolvedOutputEntry()?.id
         }

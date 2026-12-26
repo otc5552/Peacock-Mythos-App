@@ -72,7 +72,7 @@ dsh is [DeepSeek Harness](https://github.com/deepseek-ai/deepseek-harness): the
 chats of `dsh web` and of DeepSeek's own desktop app, kept under `~/.dsh`. The
 runtime and the Peacock Mythos desktop app both read and drive them; the runtime reads
 the store with `zstandard`, one of its dependencies. Peacock Mythos's own desktop chats
-are kept under `~/.nanomuse/desktop/sessions` by default and are not among them.
+are kept under `~/.peacockmythos/desktop/sessions` by default and are not among them.
 `PEACOCK_MYTHOS_DESKTOP_HOME` changes the desktop app's home, independently of the coding
 readers' `PEACOCK_MYTHOS_CODING_HOME`; see [Desktop data](desktop.md#config-and-data).
 
@@ -212,7 +212,7 @@ An installed desktop app needs a rebuilt installer. Local desktop logs include
 `coding diagnostic` and the marker `coding-resume-v2`, with attempt outcomes,
 failure categories and session identifiers. They do not include prompts or raw CLI errors.
 On iOS, enable logging under Settings → Logs before reproducing, then open today's log.
-`NanoMuseCoding` entries record the reply's conflict flag, alert decisions and whether
+`PeacockMythosCoding` entries record the reply's conflict flag, alert decisions and whether
 the completed live prompt exactly matched a new historical user message. These entries
 contain text lengths, not conversation contents. Share only the relevant entries;
 other categories in the same log may contain private data.
@@ -288,7 +288,7 @@ loads 100 sessions at a time and supports search and further pages. Chats reques
 `tail: true` for the latest 100 items, then prepend earlier pages in chronological order.
 
 `scope: chats` on a new send creates a separate directory under
-`~/Documents/nanoMuse/Chats/`; known Codex rootless directories are also classified
+`~/Documents/peacockMythos/Chats/`; known Codex rootless directories are also classified
 as Chats. Other workspaces are Projects. Sending and stopping still use the
 existing remote-control/Sentinel gate. Read-only item/diff requests only resolve
 references in the specified session or an associated Peacock Mythos-owned run, never

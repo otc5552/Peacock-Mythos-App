@@ -2131,7 +2131,7 @@ def test_workspace_scan_ignores_only_excludes_inside_it(tmp_path: Path):
     assert make(ws, ws / "data")._scan_workspace() == {
         "page.html": pytest.approx((ws / "page.html").stat().st_mtime)
     }
-    # the data dir *containing* the workspace (~/.nanomuse and ~/.nanomuse/workspace): the
+    # the data dir *containing* the workspace (~/.peacockmythos and ~/.peacockmythos/workspace): the
     # workspace is scanned as usual
     data = tmp_path / "home"
     inner = data / "workspace"

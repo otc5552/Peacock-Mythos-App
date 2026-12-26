@@ -14,10 +14,10 @@ import os
 __version__ = "1.0.11"
 __all__ = ["__version__"]
 
-# The product used to be called nanoMuse and read NANOMUSE_* variables. An install that
+# The product used to be called peacockMythos and read PEACOCK_* variables. An install that
 # still exports them keeps working: anything the old name set is copied onto the new name
 # once, at import, before any module reads the environment.
-_LEGACY = "NANOMUSE_"
+_LEGACY = "PEACOCK_"
 for _old, _val in list(os.environ.items()):
     if _old.startswith(_LEGACY):
         os.environ.setdefault("PEACOCK_MYTHOS_" + _old[len(_LEGACY) :], _val)

@@ -15,7 +15,7 @@ import com.openminis.app.provider.ProviderFactory
 import com.openminis.app.provider.LLMProvider
 import com.openminis.app.provider.gemini.GeminiProvider
 import com.openminis.app.provider.openai.OpenAIProvider
-import io.github.peacockmythos.cloud.NanoMuseCloud
+import io.github.peacockmythos.cloud.PeacockCloud
 import io.github.peacockmythos.media.RelayMediaPolicy
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
@@ -76,7 +76,7 @@ object ImageGen {
     fun eligibleInstances(context: Context): List<ProviderInstance> {
         val app = context.applicationContext as? MinisApp ?: return emptyList()
         val repo = app.providerRepositoryOrNull ?: return emptyList()
-        val cloudId = NanoMuseCloud.instance(context)?.id
+        val cloudId = PeacockCloud.instance(context)?.id
         val relayCanDraw = cloudId != null &&
             repo.config.value.instances.firstOrNull { it.id == cloudId }
                 ?.let { availableModels(context, it).isNotEmpty() } == true
@@ -131,10 +131,10 @@ object ImageGen {
      */
     fun availableModels(context: Context, instance: ProviderInstance): List<String> {
         var ids = imageEntries(context, instance).map { it.model.id }.distinct()
-        if (instance.id == NanoMuseCloud.instance(context)?.id) {
+        if (instance.id == PeacockCloud.instance(context)?.id) {
             ids = RelayMediaPolicy.available(
-                NanoMuseCloud.baseUrl(context),
-                NanoMuseCloud.menuModelIds(context),
+                PeacockCloud.baseUrl(context),
+                PeacockCloud.menuModelIds(context),
                 ids,
             )
         }
@@ -206,7 +206,7 @@ object ImageGen {
         val app = context.applicationContext as? MinisApp ?: return null
         val repo = app.providerRepositoryOrNull ?: return null
         val prefs = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
-        val cloudId = io.github.peacockmythos.cloud.NanoMuseCloud.instance(context)?.id
+        val cloudId = io.github.peacockmythos.cloud.PeacockCloud.instance(context)?.id
         val eligible = eligibleInstances(context).filter { inst ->
             inst.id != cloudId || availableModels(context, inst).isNotEmpty()
         }

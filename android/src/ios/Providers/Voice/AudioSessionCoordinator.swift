@@ -120,7 +120,7 @@ final class AudioSessionCoordinator {
         apply(reason: "foreground")
     }
 
-    // nanoMuse: a muted AVPlayer still starts the session in its current category, and the
+    // peacockMythos: a muted AVPlayer still starts the session in its current category, and the
     // default `.soloAmbient` stops other apps' music. The avatar's clip loops call this before
     // `play()`: while no intent holds the session, it is set to `.ambient` (mixes with others)
     // on the same serial queue as every other change, then `then` runs on the main actor.
@@ -187,7 +187,7 @@ final class AudioSessionCoordinator {
                 sessionActive = false
                 logger.info("[AudioSession] \(reason) → idle, deactivating (async)")
                 Self.sessionQueue.async {
-                    // nanoMuse: back to a mixable category first, so the avatar's muted clip
+                    // peacockMythos: back to a mixable category first, so the avatar's muted clip
                     // loop, which keeps the session busy, cannot keep other apps' audio stopped.
                     try? AVAudioSession.sharedInstance().setCategory(.ambient)
                     try? AVAudioSession.sharedInstance()

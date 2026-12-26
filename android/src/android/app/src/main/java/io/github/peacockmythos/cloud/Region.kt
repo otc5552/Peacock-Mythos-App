@@ -17,7 +17,7 @@ object Region {
 
     /** True when 阿里云百炼 is the natural first choice for this person. */
     fun mainland(context: Context): Boolean {
-        val account = NanoMuseCloud.account(context)
+        val account = PeacockCloud.account(context)
         if (account != null) {
             if (account.region.equals(CN, ignoreCase = true)) return true
             if (account.channel == "phone") return true

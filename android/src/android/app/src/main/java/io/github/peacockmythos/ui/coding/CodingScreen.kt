@@ -197,7 +197,7 @@ fun CodingScreen(onBack: () -> Unit, onOpenDevices: () -> Unit) {
                             color = MaterialTheme.colorScheme.onSurface,
                         )
                         // Peacock Mythos: a computer that is missing here has nearly always signed in with another account — say which this phone uses
-                        val accountHint = remember { io.github.peacockmythos.cloud.NanoMuseCloud.account(context)?.hint }
+                        val accountHint = remember { io.github.peacockmythos.cloud.PeacockCloud.account(context)?.hint }
                         if (connected && !accountHint.isNullOrBlank()) {
                             Text(
                                 text = stringResource(R.string.nm_coding_account_hint, accountHint),

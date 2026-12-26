@@ -1,8 +1,8 @@
 import { useEffect, useRef, useState, type FocusEvent, type FormEvent, type ReactNode } from 'react';
 import { useKeyboard } from '@/os/keyboard';
 import { dragonIdle, IcBack, IcChat, IcCloud, IcHands, IcKey, IcReach, IcRetry } from '../res/icons';
-import { parseServerInput, useNanoMuseStore } from '../state';
-import { useNanoMuseGestures } from '../hooks/useNanoMuseGestures';
+import { parseServerInput, usePeacockStore } from '../state';
+import { usePeacockGestures } from '../hooks/usePeacockGestures';
 import { PEACOCK_MYTHOS_CONFIG } from '../data';
 import { setStarter } from '../host';
 import {
@@ -16,7 +16,7 @@ import {
   type DemoInfo,
   type DemoProvider,
 } from '../demo';
-import { fmt, useNanoMuseStrings } from '../res/strings';
+import { fmt, usePeacockStrings } from '../res/strings';
 
 /**
  * The first page — the Android app's welcome page (ui/onboarding/FirstRunSetup.kt), with the
@@ -31,8 +31,8 @@ import { fmt, useNanoMuseStrings } from '../res/strings';
  * the whole page.
  */
 export default function SetupPage() {
-  const current = useNanoMuseStore((s) => s.serverUrl);
-  const demo = useNanoMuseStore((s) => s.demo);
+  const current = usePeacockStore((s) => s.serverUrl);
+  const demo = usePeacockStore((s) => s.demo);
   const gateway = PEACOCK_MYTHOS_CONFIG.demoGateway;
   const [own, setOwn] = useState(!gateway || Boolean(current && !demo));
 
@@ -43,7 +43,7 @@ export default function SetupPage() {
 }
 
 /** Where the real thing is: the Android app and the desktop, on the project site. */
-const DOWNLOAD_URL = 'https://nanomuse.cn/#download';
+const DOWNLOAD_URL = 'https://github.com/otc5552/Peacock-Mythos-App/#download';
 
 type Phase = 'idle' | 'starting' | 'failed';
 type Step = 'welcome' | 'signin' | 'meet';
@@ -55,12 +55,12 @@ type Step = 'welcome' | 'signin' | 'meet';
  * the browser remembers goes straight from the welcome page to a Muse.
  */
 function ShowcaseFlow({ gateway, onOwnServer }: { gateway: string; onOwnServer: () => void }) {
-  const configure = useNanoMuseStore((s) => s.configure);
-  const ticket = useNanoMuseStore((s) => s.ticket);
-  const visitor = useNanoMuseStore((s) => s.visitor);
-  const setVisitor = useNanoMuseStore((s) => s.setVisitor);
-  const { go } = useNanoMuseGestures();
-  const s = useNanoMuseStrings();
+  const configure = usePeacockStore((s) => s.configure);
+  const ticket = usePeacockStore((s) => s.ticket);
+  const visitor = usePeacockStore((s) => s.visitor);
+  const setVisitor = usePeacockStore((s) => s.setVisitor);
+  const { go } = usePeacockGestures();
+  const s = usePeacockStrings();
   const [info, setInfo] = useState<DemoInfo | null>(null);
   const [step, setStep] = useState<Step>('welcome');
   const [phase, setPhase] = useState<Phase>('idle');
@@ -227,7 +227,7 @@ function ShowcaseFlow({ gateway, onOwnServer }: { gateway: string; onOwnServer: 
 }
 
 /** Where the project explains itself: the open-source section of the site (the APK's NOTICE_URL). */
-const NOTICE_URL = 'https://nanomuse.cn/#open-source';
+const NOTICE_URL = 'https://github.com/otc5552/Peacock-Mythos-App/#open-source';
 
 /** The Android welcome page's card (FirstRunSetup.kt NoticeCard): free, open source, non-profit; a tap opens the site. */
 function NoticeCard({ title, body, closing }: { title: string; body: string; closing: string }) {
@@ -261,7 +261,7 @@ function SignInPage({
   onBack: () => void;
   onSignedIn: (ticket: string, visitor: { hint: string; channel: string }) => void;
 }) {
-  const s = useNanoMuseStrings();
+  const s = usePeacockStrings();
   const [mode, setMode] = useState<SignInMode>('code');
   const [identifier, setIdentifier] = useState('');
   const [code, setCode] = useState('');
@@ -397,12 +397,12 @@ function SignInPage({
 
 /** The form for a Peacock Mythos of one's own: the link `peacock-mythos serve` prints, or address + token. */
 function OwnServerPage({ onBack }: { onBack?: () => void }) {
-  const current = useNanoMuseStore((s) => s.serverUrl);
-  const currentToken = useNanoMuseStore((s) => s.token);
-  const demo = useNanoMuseStore((s) => s.demo);
-  const configure = useNanoMuseStore((s) => s.configure);
-  const { go } = useNanoMuseGestures();
-  const s = useNanoMuseStrings();
+  const current = usePeacockStore((s) => s.serverUrl);
+  const currentToken = usePeacockStore((s) => s.token);
+  const demo = usePeacockStore((s) => s.demo);
+  const configure = usePeacockStore((s) => s.configure);
+  const { go } = usePeacockGestures();
+  const s = usePeacockStrings();
 
   // a hosted session's address is not something to type back
   const [address, setAddress] = useState(current && !demo ? current : 'http://127.0.0.1:8787');

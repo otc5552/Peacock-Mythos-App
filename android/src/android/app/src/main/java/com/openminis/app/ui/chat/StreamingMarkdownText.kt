@@ -1702,7 +1702,7 @@ private fun RenderBlock(block: MdBlock) {
         }
 
         is MdBlock.CodeBlock -> if (block.language.startsWith("peacock-mythos-")) { // Peacock Mythos: goal cards etc.
-            io.github.peacockmythos.ui.chat.NanoMuseBlock(block.language, block.code)
+            io.github.peacockmythos.ui.chat.PeacockBlock(block.language, block.code)
         } else {
             val clipboardManager = LocalClipboardManager.current
             var copied by remember { mutableStateOf(false) }

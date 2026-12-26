@@ -35,13 +35,13 @@ Legend: **✓** done · **◐** partial (what is missing is in the note) · **�
 | *Use it for* after a key is saved: one toggle per capability the provider has, all on; *Use it* moves those rows to the provider's catalogue defaults, *Not now* changes nothing; saving alone switches nothing | ✓ 0.1.41 | ✓ 0.1.41 (no screen toggle) | ✓ 0.1.41 | — the own-key form sets the chat provider; pictures and clips are set on their own rows *(40)* |
 | *Use Peacock Mythos Cloud models*, a switch, not a delete: off, the account leaves the pickers and the automatic order of every slot and nothing spends the allowance but the explicit *Use Peacock Mythos Cloud this time*; the sign-in stays for sync and the hub, and the Cloud provider row cannot be deleted | ✓ *Settings → Models* | ✓ *Settings → Models* | ✓ *Settings → Models* | ✓ the Peacock Mythos Cloud card under *Connections* (`POST /api/cloud/models`); refused while the chat model is the account's, since the runtime holds one chat model |
 | With a key of your own the app works signed out (chat, hands, pictures, clips); the first screen offers *Use your own API key instead* and the sign-in waits for the Cloud models, sync and the devices | ✓ | ✓ | ✓ the sign-in was never a wall | ✓ the sign-in page steps aside once a model is ready or the button was taken |
-| No silent fallback: a failed chat/screen turn on an own model offers *Use Peacock Mythos Cloud this time* (signed in), that one turn on the account, no row changed; failed media asks for an own provider and has no Cloud retry | ✓ 0.1.41 `CloudRetry` | ✓ 0.1.41 `NanoMuseCloudOnce` | ✓ 0.1.41 | ✓ 1.0.1 under the failed turn (`via: "cloud"` on the send); the rows stay as set |
+| No silent fallback: a failed chat/screen turn on an own model offers *Use Peacock Mythos Cloud this time* (signed in), that one turn on the account, no row changed; failed media asks for an own provider and has no Cloud retry | ✓ 0.1.41 `CloudRetry` | ✓ 0.1.41 `PeacockMythosCloudOnce` | ✓ 0.1.41 | ✓ 1.0.1 under the failed turn (`via: "cloud"` on the send); the rows stay as set |
 | "Ways on" ordered by region (Bailian first on the mainland, OpenRouter first elsewhere) | ✓ 0.1.34 | ✓ 0.1.34 | ✓ 0.1.34 | ✓ 0.1.34 |
-| Own-key catalogue (`providers.json`: 31 providers, what each covers (chat · screen · pictures · clips), key pages, regions; one file, generated for every client) | ✓ 0.1.39 | ✓ 0.1.40 `NanoMuseCatalogue` *(32)* | ✓ 0.1.39 | ✓ 0.1.39 |
-| "Ways on" from the catalogue: the region's lead first, *more providers*, the plans one can sign in with, the key taken inline | ✓ 0.1.39 | ✓ 0.1.40 the pinned card, Settings → Peacock Mythos Cloud and the own-key sheet, one list (`NanoMuseWaysList`) *(32)* | ✓ 0.1.39 Settings → Peacock Mythos Cloud, the own-key first-run step | ✓ 0.1.39 |
-| The ways read from the relay's `spend.guidance` (providers for the region, plans, caveats, docs) rather than a list in the app; the bundled catalogue only when the relay sends none | ✓ 0.1.40 `guidance` first, the catalogue when none *(34)* | ✓ 0.1.40 the same (`NanoMuseWays`) *(32)* | ✓ 0.1.40 the chat card and Settings → Peacock Mythos Cloud, one component | ✓ 0.1.39 |
-| A refused turn (`429 allowance_exhausted`) is a card under it in the chat: one sentence, the three ways on, *Open Settings*, *Try again*; never the relay's reply as text | ✓ 0.1.39 `AllowanceWaysCard` | ✓ 0.1.40 pinned under the header like the star card (`NanoMuseAllowanceCard`) *(33)* | ✓ 0.1.40 *(before: the JSON, after five retries as a rate limit)* | ✓ 0.1.39 notice with the ways |
-| The relay's other refusals as one sentence and a button: 413 *too large* → *New chat*, 401 → *Sign in*, 403, 429 busy (with the wait), the daily cap, 404 model, 5xx / no answer → *Try again*; never a status code or JSON | ✓ 0.1.40 `RelayRefusal` + `RelayRefusalCard`, 17 locales *(35)* | ✓ 0.1.40 `NanoMuseRelayRefusal` + `NanoMuseRelayRefusalCard`, 9 locales; a refused chat turn goes through `describe` *(35)* | ✓ 0.1.40 | ✓ 0.1.40 `failures.py` (413, `not_invited`, `too_many_in_flight`, `provider_busy` added) |
+| Own-key catalogue (`providers.json`: 31 providers, what each covers (chat · screen · pictures · clips), key pages, regions; one file, generated for every client) | ✓ 0.1.39 | ✓ 0.1.40 `PeacockMythosCatalogue` *(32)* | ✓ 0.1.39 | ✓ 0.1.39 |
+| "Ways on" from the catalogue: the region's lead first, *more providers*, the plans one can sign in with, the key taken inline | ✓ 0.1.39 | ✓ 0.1.40 the pinned card, Settings → Peacock Mythos Cloud and the own-key sheet, one list (`PeacockMythosWaysList`) *(32)* | ✓ 0.1.39 Settings → Peacock Mythos Cloud, the own-key first-run step | ✓ 0.1.39 |
+| The ways read from the relay's `spend.guidance` (providers for the region, plans, caveats, docs) rather than a list in the app; the bundled catalogue only when the relay sends none | ✓ 0.1.40 `guidance` first, the catalogue when none *(34)* | ✓ 0.1.40 the same (`PeacockMythosWays`) *(32)* | ✓ 0.1.40 the chat card and Settings → Peacock Mythos Cloud, one component | ✓ 0.1.39 |
+| A refused turn (`429 allowance_exhausted`) is a card under it in the chat: one sentence, the three ways on, *Open Settings*, *Try again*; never the relay's reply as text | ✓ 0.1.39 `AllowanceWaysCard` | ✓ 0.1.40 pinned under the header like the star card (`PeacockMythosAllowanceCard`) *(33)* | ✓ 0.1.40 *(before: the JSON, after five retries as a rate limit)* | ✓ 0.1.39 notice with the ways |
+| The relay's other refusals as one sentence and a button: 413 *too large* → *New chat*, 401 → *Sign in*, 403, 429 busy (with the wait), the daily cap, 404 model, 5xx / no answer → *Try again*; never a status code or JSON | ✓ 0.1.40 `RelayRefusal` + `RelayRefusalCard`, 17 locales *(35)* | ✓ 0.1.40 `PeacockMythosRelayRefusal` + `PeacockMythosRelayRefusalCard`, 9 locales; a refused chat turn goes through `describe` *(35)* | ✓ 0.1.40 | ✓ 0.1.40 `failures.py` (413, `not_invited`, `too_many_in_flight`, `provider_busy` added) |
 | The operator's switches (relay 0.22, [cloud.md](cloud.md#controls)) as plain sentences: the allowance *paused, not used up* (the same card), `service_paused`, `sync_paused`, `hub_paused`, `signup_closed` at sign-in | ✓ 0.1.40 *(35)* | ✓ 0.1.40 *(35)* | ✓ 0.1.40 | ✓ 0.1.40 |
 | Sign in with a ChatGPT plan: chat and the hands' screen reading only, with the line about OpenAI's terms | ✓ 0.1.39 upstream's sign-ins (also Claude, Kimi, OpenRouter) | ✓ 0.1.40 upstream's Codex OAuth from the ways on (also Claude, Kimi, OpenRouter) *(32)* | ✓ 0.1.39 through the bundled runtime | ✓ 0.1.39 the runtime's `peacock-mythos chatgpt login` |
 | A capability nobody configured has is one sentence naming who could (pictures, clips, the screen), never a raw error | ✓ 0.1.39 | ✓ 0.1.41 an empty Models row says what is missing and offers *Add a provider* *(32)* | ✓ 0.1.39 | ✓ 0.1.39 |
@@ -86,7 +86,7 @@ Legend: **✓** done · **◐** partial (what is missing is in the note) · **�
 | Hub, inbound: the device answers the others (shell · files · open · screen · notify · task) | ✓ `HubActions` | ◐ info · open · notify · task; shell, files and screen answer *not supported* *(10)* | ✓ `actions.ts` | ✓ the runtime; a browser tab is not a device |
 | Hands: the device's own screen as a hand | ✓; since 1.0.10 compatible apps on Android 14+ can use guided wireless pairing and a separate background display | n/a *(10)* | ✓ Linux X11 (Wayland *(21)*); macOS one window while the person keeps the mouse, per-app grants, glow and capsule out of the shots *(19)*; Windows to be tried *(31)* | n/a |
 | Report a problem: one tap opens a GitHub issue | ✓ Settings → Account | ✓ About → *Report an issue* | ✓ the corner menu; under the shell a screenshot goes to Downloads and the issue opens filled in | ✓ Settings → Feedback |
-| Installed and latest version, side by side (`nanomuse.cn/dl/index.json` first, GitHub second, a day's cache) | ✓ 0.1.35 Settings → Version | ✓ 0.1.35 Settings → Version | ✓ 0.1.35 About, Settings row | ✓ 0.1.35 Settings |
+| Installed and latest version, side by side (`peacockmythos.local/dl/index.json` first, GitHub second, a day's cache) | ✓ 0.1.35 Settings → Version | ✓ 0.1.35 Settings → Version | ✓ 0.1.35 About, Settings row | ✓ 0.1.35 Settings |
 | A black capture is an error with the fix (Screen Recording, Wayland), never a picture | n/a | n/a | ✓ 0.1.33 | n/a |
 | macOS permissions read back live; *Open System Settings* after an ask; Screen Recording relaunch notice | n/a | n/a | ✓ 0.1.33; 0.1.35: one row to switch on, *Try it* rows, a restart dialog when Screen Recording flips on; since 0.1.38 the row is *Peacock Mythos Computer Use*, the helper app *(26)* | n/a |
 | Mini-Linux sandbox on the device | ✓ | ✓ upstream (iSH) | n/a (the runtime's own sandbox) | n/a |
@@ -124,7 +124,7 @@ These are the gaps left open on purpose since 0.1.32: either the platform makes 
 different design, or they are large enough that the call is the maintainer's. Numbers match the
 notes above; a settled item keeps its number and says how it went.
 
-1. **iOS · Data controls.** Done in 0.1.33 (`NanoMuseDataControls.swift`).
+1. **iOS · Data controls.** Done in 0.1.33 (`PeacockMythosDataControls.swift`).
 2. **iOS · Steps.** The header line (and the face) are there since 0.1.33; the steps of the message
    still running stay visible even with the setting off, finished messages hide them. *Hide them
    too, now that the status line says what is going on?*
@@ -133,7 +133,7 @@ notes above; a settled item keeps its number and says how it went.
    turn counts as finished, the stream has no cancel signal. In 0.1.35 the card follows the
    relay's policy like everyone else (28): no ask in the first conversation, the 3rd task is the
    first moment.
-4. **iOS · First run.** Done in 0.1.34 (`NanoMuseFirstRun.swift`, the Android `needed / stage`
+4. **iOS · First run.** Done in 0.1.34 (`PeacockMythosFirstRun.swift`, the Android `needed / stage`
    logic). Shown to anyone without a Cloud account, so a person upgrading who only ever used their
    own key sees it once; *All settings* skips it.
 5. **Android · OAuth connectors need a device test.** Discovery, dynamic client registration, PKCE
@@ -143,7 +143,7 @@ notes above; a settled item keeps its number and says how it went.
    browser hand-over. Key and open connectors are plain MCP entries and need nothing new. The
    token ends up in `servers.json` next to API keys, as the in-guest client reads it; refresh runs
    at app start and when the page opens, not in the background.
-6. **iOS · Connectors.** Done in 0.1.33 (`NanoMuseConnectors.swift`, the Android flow ported),
+6. **iOS · Connectors.** Done in 0.1.33 (`PeacockMythosConnectors.swift`, the Android flow ported),
    with the same caveat as 5: compiled, not yet signed into on a device.
 7. **Web · Connectors.** The runtime would have to run the OAuth flow itself and hold the tokens
    (the desktop does it in the harness host). The web app has MCP servers by hand. *Decision: run
@@ -154,13 +154,13 @@ notes above; a settled item keeps its number and says how it went.
    this computer's CLIs and chats first, the account's other computers after, and the desktop
    announces and answers the `coding.*` hub actions itself (`src/coding.ts`), so a phone sees a
    computer with only the desktop app as a coding computer too.
-9. **iOS · Coding agents.** Done in 0.1.34 (`NanoMuseCoding.swift`, the hub's `coding.*`).
+9. **iOS · Coding agents.** Done in 0.1.34 (`PeacockMythosCoding.swift`, the hub's `coding.*`).
 10. **iOS · Hands.** iOS does not let an app drive another; App Intents / Shortcuts are the door.
     Not planned as "hands". Settled in 0.1.36: the Settings row is there (*Hands: Not on iPhone*)
     and opens a page that says why, and what a computer of the account can do; the iPhone's own
     Muse takes `task` calls from the other devices while the app is open (`@iPhone …`).
 11. **iOS · The Muse shell.** Done in 0.1.33 on the iPhone; in 0.1.34 Feed and Goals are real
-    (`NanoMuseScheduler.swift`: foreground catch-up, `BGAppRefreshTask`, a local notification at
+    (`PeacockMythosScheduler.swift`: foreground catch-up, `BGAppRefreshTask`, a local notification at
     the set time), the iPad runs the shell too, the shell and header switches are in the Peacock Mythos
     settings page, and the studio draws through a Bailian key of your own (or a self-hosted
     relay whose operator explicitly enabled its legacy media proxy). Left: a
@@ -288,13 +288,13 @@ notes above; a settled item keeps its number and says how it went.
     Windows), scroll units, ⌘ for `ctrl`, content protection of the glow are on the Mac task
     sheet (`docs/tasks/mac-check-0.1.36.md`, F). Wayland stays item 21.
 32. **iOS · the ways card on the catalogue.** 0.1.39 gave the iPhone its account-scoped
-    conversations (contract C10, `NanoMuseSync`) and the bundled `providers.json`, but the
+    conversations (contract C10, `PeacockMythosSync`) and the bundled `providers.json`, but the
     allowance card still offers the 0.1.34 presets and has no plan sign-in; the Android
     `AllowanceWaysCard` is the model (the region's lead, *more providers*, the plans, the
     one-sentence unavailable lines where a picker is empty). *Settled in 0.1.40:*
-    `NanoMuseCatalogue` reads the bundled `providers.json` (or the relay's guidance),
-    `NanoMuseWaysList` is the one list on the pinned card, the account page and the own-key
-    sheet, and `NanoMuseVendorSheet` takes the key or runs the plan sign-in (ChatGPT through
+    `PeacockMythosCatalogue` reads the bundled `providers.json` (or the relay's guidance),
+    `PeacockMythosWaysList` is the one list on the pinned card, the account page and the own-key
+    sheet, and `PeacockMythosVendorSheet` takes the key or runs the plan sign-in (ChatGPT through
     upstream's Codex OAuth, Claude, OpenRouter, Kimi's device code) and a local server's
     address. The one-sentence line where a picker (pictures, clips) is empty came in 0.1.41 with
     the Models page: an empty row says what is missing and offers *Add a provider*.
@@ -303,14 +303,14 @@ notes above; a settled item keeps its number and says how it went.
     only, and `spend.warn` colours the bar there without a line in the chat. *Proposal:* a card
     pinned under the header the way the star card is (3) when the stream ends with that code,
     drawing the ways from `spend.guidance` (with 32); one line above the composer at 80 %, once per
-    pool size, as the other three clients show it. *Settled in 0.1.40:* `NanoMuseAllowance`
-    holds both; the shell pins `NanoMuseAllowanceCard` (with *Try again*), `NanoMuseChatCardsHost`
+    pool size, as the other three clients show it. *Settled in 0.1.40:* `PeacockMythosAllowance`
+    holds both; the shell pins `PeacockMythosAllowanceCard` (with *Try again*), `PeacockMythosChatCardsHost`
     shows the heads-up; no new link on `AIChatView.body`.
 34. **Android · the ways from the relay's guidance.** `AllowanceWaysCard` reads the bundled
     `providers.json`; `/v1/me` carries `spend.guidance` (the region's providers, the plans, the
     caveats) and the card ignores it. *Proposal:* prefer `guidance` when the relay sends it, fall
     back to the catalogue, as the web and the desktop already do; a few dozen lines in
-    `AllowanceWaysCard.kt` and `NanoMuseCloud.kt`. *Settled in 0.1.40:* `Guidance.kt`
+    `AllowanceWaysCard.kt` and `PeacockMythosCloud.kt`. *Settled in 0.1.40:* `Guidance.kt`
     parses it, `Ways.resolve` prefers it, the card and Settings → Peacock Mythos Cloud read it.
 35. **Phones · 413, the remaining refusals and the operator's switches.** The phones' `describe`
     knows the allowance, the daily cap, the rate limit, a bad key, a disabled account and the
@@ -323,7 +323,7 @@ notes above; a settled item keeps its number and says how it went.
     nine codes in both `describe`s with those sentences, the 413 one pointing at *New chat*, the
     paused allowance as a different lead on the same card; on iOS route a refused chat turn
     through `describe` too. Strings per locale on the phones. *Settled in 0.1.40* on both
-    phones: `RelayRefusal` / `NanoMuseRelayRefusal` classify the reply, `describe` has every code,
+    phones: `RelayRefusal` / `PeacockMythosRelayRefusal` classify the reply, `describe` has every code,
     the card in the chat carries the button (*New chat* · *Sign in* · *Open Settings* · *Try again*).
 36. **Voice on the desktop and the web.** Dictation leans on the Web Speech API, which the
     Electron shell does not ship (it is Google's service inside Chrome), so the desktop opens the
@@ -381,11 +381,11 @@ notes above; a settled item keeps its number and says how it went.
   writes the desktop's, the relay's and the phones' copies and `--check` fails when one is stale.
   A new provider, a changed endpoint or a capability lands there and nowhere else.
 - Relay-facing code mirrors the same wire format on every client: `peacock_mythos/cloud.py` (runtime),
-  `harness/dsh-peacock-mythos/src/relay.ts` (desktop), `io.github.peacockmythos.cloud.NanoMuseCloud` (Android),
-  `PeacockMythos/NanoMuseCloud.swift` + `NanoMuseAccount.swift` (iOS). A new relay field lands in all four.
+  `harness/dsh-peacock-mythos/src/relay.ts` (desktop), `io.github.peacockmythos.cloud.PeacockMythosCloud` (Android),
+  `PeacockMythos/PeacockMythosCloud.swift` + `PeacockMythosAccount.swift` (iOS). A new relay field lands in all four.
 - The relay's refusal codes (`docs/cloud.md`) become sentences in four places: `peacock_mythos/server/failures.py`
   (runtime and web), `harness/dsh-peacock-mythos/src/refusals.ts` (desktop: the host rewrites the failure,
-  the client draws the card), `NanoMuseCloud.describe` on Android and on iOS. A new code lands in
+  the client draws the card), `PeacockMythosCloud.describe` on Android and on iOS. A new code lands in
   all four, with the sentence in every locale the client has; the desktop's `tests/refusals.test.mjs`
   and `tests/refusal-card.test.mjs` are the shape of the test to copy.
 - The star asks follow one policy everywhere, the relay's `/v1/nudges` (contract C1 in
@@ -398,13 +398,13 @@ notes above; a settled item keeps its number and says how it went.
   device: the account has no place for small settings to sync, so another device still asks
   until it is told once. Clients: `peacock_mythos/nudges.py`,
   `harness/dsh-peacock-mythos/src/nudges.ts`, `web/src/nudges.ts`, `io.github.peacockmythos.community.Nudges`,
-  `PeacockMythos/NanoMuseNudges.swift`.
+  `PeacockMythos/PeacockMythosNudges.swift`.
 - The release check reads the same two sources in the same order on every client:
-  `https://nanomuse.cn/dl/index.json`, then GitHub's `releases/latest`; a day's cache; the row
+  `https://github.com/otc5552/Peacock-Mythos-App/dl/index.json`, then GitHub's `releases/latest`; a day's cache; the row
   always shows the installed version too.
 - Conversation sync speaks one wire format (contract C7 in `docs/cloud.md`) from four clients and
   one relay: `cloud/peacock_mythos_cloud/sync.py`, `peacock_mythos/sync/` (runtime and web), `harness/dsh-peacock-mythos/src/sync.ts`
-  (desktop), `io.github.peacockmythos.sync` (Android), `PeacockMythos/NanoMuseSync.swift` (iOS). Every client
+  (desktop), `io.github.peacockmythos.sync` (Android), `PeacockMythos/PeacockMythosSync.swift` (iOS). Every client
   applies a page's conversations before its messages and moves its cursor only on a pull; every
   client pushes the person's lines and the final answer only (never tool steps, tool results or the
   system prompt) and leaves routines, goals, the feed and work for another device at home.

@@ -266,7 +266,7 @@ export async function filePut(args: Args): Promise<Result> {
   await mkdir(dirname(path), { recursive: true })
   // written next to the target and renamed into place, so a reader never sees half a file; a
   // write or rename that fails takes its part file with it
-  const part = join(dirname(path), `${basename(path)}.${randomBytes(6).toString('hex')}.nanomuse-part`)
+  const part = join(dirname(path), `${basename(path)}.${randomBytes(6).toString('hex')}.peacockmythos-part`)
   try {
     await writeFile(part, raw)
     await rename(part, path)

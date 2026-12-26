@@ -24,7 +24,7 @@ than in a second subtree, is what keeps `git subtree pull` working for both plat
 
 ```
 android/src/ios/                 the Xcode project: Minis.xcodeproj, app, extensions, tests
-android/src/ios/NanoMuse/        ours: Peacock Mythos Cloud client and screens (a synchronized folder
+android/src/ios/PeacockMythos/        ours: Peacock Mythos Cloud client and screens (a synchronized folder
                                  of the Minis target; drop a .swift file in, it is compiled)
 android/src/ios/fastlane/        the TestFlight lane
 android/deps/build_lame.sh       LAME → FFmpeg → iSH → Alpine rootfs → rclone, in that order
@@ -116,7 +116,7 @@ Applied by `python scripts/rebrand.py` (idempotent; run after every upstream pul
   `peacock-mythos://share`) and `peacock-mythos-mcp`, so a phone that also has OpenMinis installed never has
   two apps claiming one scheme. Inside the app, links stay `minis://…`: that is upstream's
   contract with its own sandbox, the system prompt and the model; a `peacock-mythos://` link arriving
-  from the system is read as its `minis://` form (`PeacockMythos/NanoMuseOwnScheme.swift`), and a
+  from the system is read as its `minis://` form (`PeacockMythos/PeacockMythosOwnScheme.swift`), and a
   button of ours outside the chat opens such a link through the deep-link router, never through
   the system.
 - **Names.** Display name Peacock Mythos, "Share to Peacock Mythos", "Peacock Mythos Files"; "Minis" → "Peacock Mythos"
@@ -152,31 +152,31 @@ Ours, in `PeacockMythos/`:
 - **The agent's steps, the status line.** *Settings → Chat → Steps* keeps the tool capsules out of
   finished messages unless asked for; the typing line reads *〈name〉 is on it*, not *is thinking*.
   Both are one-line edits in upstream's `AssistantBlockView` / `ContentView`, marked `// Peacock Mythos:`.
-- **The wait under the dots (1.0.8; `NanoMuseStreamStatus.swift`).** While a step has no first
-  token, `NanoMuseWaitLine` under the typing line says nothing for ten seconds, then *Waiting for
+- **The wait under the dots (1.0.8; `PeacockMythosStreamStatus.swift`).** While a step has no first
+  token, `PeacockMythosWaitLine` under the typing line says nothing for ten seconds, then *Waiting for
   the model, 15 s so far* with *Cancel* (the chat's stop); when Peacock Mythos Cloud has said the request is
   waiting for one of its provider slots (relay 0.31's `peacock-mythos: {phase, ahead}` chunks,
   [cloud.md](cloud.md#protocol)), *3 ahead of you* or *You are next* instead. One marked line in
   each OpenAI provider's SSE loop hands the field over; one in `ChatMessageViews` draws the line.
-- **The prompt budget (1.0.8; `NanoMuseContextBudget.swift`, `NanoMusePromptDiet.swift`).** The
+- **The prompt budget (1.0.8; `PeacockMythosContextBudget.swift`, `PeacockMythosPromptDiet.swift`).** The
   compaction line is 32k tokens on every window from 64k up (upstream's tiers put it 20k short of
   the window), old big tool results go to disk from 28k, and the `browser_use` schema is worded
   densely with every action and parameter kept; the Android page has the figures behind it. The
   three call sites in `AIChatViewModel` are marked; the policy's own tiers and tests are untouched.
-- **The Muse shell (0.1.33; iPad too since 0.1.34).** `NanoMuseRoot` replaces upstream's
+- **The Muse shell (0.1.33; iPad too since 0.1.34).** `PeacockMythosRoot` replaces upstream's
   `ContentView` at the root; *Settings → Peacock Mythos* has the two switches (*Muse home*, *Face and
   name in the chat header*), and the OpenMinis layout stays one tap away in the drawer. The chat's
-  navigation title becomes **face · name · status line** (`NanoMuseHeader.swift`): the status
+  navigation title becomes **face · name · status line** (`PeacockMythosHeader.swift`): the status
   reads *waiting for you* while a question or an approval is up, then the running tool's
   `tool_title` (the model's own words for the step, *打开携程网站*), then *writing the reply*,
   then *On it: 〈brief〉*, and the model's name when idle; while a new face is being drawn it
-  reads the avatar flow's line. The face (`NanoMuseFaces.swift`, the drawn face from Application
+  reads the avatar flow's line. The face (`PeacockMythosFaces.swift`, the drawn face from Application
   Support, else an emoji on its colour when the desktop or the web console set one (kept in
   `avatar/emoji.json`, rendered as a still; the phone has no picker for it yet), else the dragon
   from the bundle, five moods with the breath, bob, tilt, pop and shake of
   the other clients; with Reduce Motion on the still keeps still and only the mood's crossfade
   remains) is tapped into **the agent's page**. A short clip of your own can play as the
-  face instead (`NanoMuseOwnClip.swift`: *Your own clip…* under the pen on the agent's page and in
+  face instead (`PeacockMythosOwnClip.swift`: *Your own clip…* under the pen on the agent's page and in
   the avatar studio; MP4 or MOV with H.264 or HEVC video, up to 15 seconds and 30 MB, previewed
   before it is used, kept on that phone only under `Application Support/peacock_mythos/avatar/own-clip.mp4`
   and left out of the iCloud and computer backups with its still, and *Default face* removes it;
@@ -186,26 +186,26 @@ Ours, in `PeacockMythos/`:
   The drawer holds the sessions, search,
   a new side chat, *Pin as the main chat*, *All chats* and the Peacock Mythos settings; it opens from
   the round button and, on the main chat, from a swipe in at the left edge
-  (`NanoMuseEdgeSwipe.swift`, a screen-edge pan on the window, as Android's drawer on the Chat
+  (`PeacockMythosEdgeSwipe.swift`, a screen-edge pan on the window, as Android's drawer on the Chat
   tab; a pushed side chat keeps the system's back swipe).
-- **The agent's page (0.1.34)** (`NanoMuseAgentPage.swift`, Android `ui/profile`): the big face
+- **The agent's page (0.1.34)** (`PeacockMythosAgentPage.swift`, Android `ui/profile`): the big face
   with the pen badge (*Change avatar* puts "Change your avatar to " in the main chat's composer,
   *Edit name*, *Avatar studio*), the name, *online*, and four panes, **Activity** (what you asked
   and what the agent did, from the last two days of sessions), **Approvals** (the standing
   "always allow" answers, revocable), **Daily** (the routines and the goal check-ins with their
   next run, *Manage routines*), **Soul & memory** (SOUL.md and GLOBAL.md, editable), and the
-  share sheet (`NanoMuseAvatarShareSheet`, Android `ui/avatar/AvatarShareSheet.kt`).
-- **The avatar, from the chat (0.1.34)** (`NanoMuseAvatarFlow.swift`, Android `avatar/AvatarFlow.kt`):
+  share sheet (`PeacockMythosAvatarShareSheet`, Android `ui/avatar/AvatarShareSheet.kt`).
+- **The avatar, from the chat (0.1.34)** (`PeacockMythosAvatarFlow.swift`, Android `avatar/AvatarFlow.kt`):
   "换成一只橘猫" / "change your avatar to a red panda" is read before the model sees it (the same
-  regexes, tested in `MinisTests/NanoMuseLogicTests.swift`); four candidates come up as a card in
+  regexes, tested in `MinisTests/PeacockMythosLogicTests.swift`); four candidates come up as a card in
   the chat, picked by tap or by words (*the second one*, *第三个*, *regenerate*); then *Finalizing
   poses…*, the new face on, the profile pushed, a line in the memory, the share card. Through the
   relay with a cost card first (`/v1/estimate`), or through the person's own Bailian key
-  (`NanoMuseImageGen.swift`, DashScope's native image endpoint) when the phone has one; the studio
-  (`NanoMuseAvatarStudio.swift`) uses the same path and lets the image model be picked.
-- **The scheduler (0.1.34)** (`NanoMuseScheduler.swift`): routines (a label, a prompt, a time,
+  (`PeacockMythosImageGen.swift`, DashScope's native image endpoint) when the phone has one; the studio
+  (`PeacockMythosAvatarStudio.swift`) uses the same path and lets the image model be picked.
+- **The scheduler (0.1.34)** (`PeacockMythosScheduler.swift`): routines (a label, a prompt, a time,
   daily / weekdays / once or every N hours) run as a headless turn in a conversation of their own
-  (`NanoMuseHeadless`). Honestly: the iPhone runs them only while the app is open (every due
+  (`PeacockMythosHeadless`). Honestly: the iPhone runs them only while the app is open (every due
   one on becoming active, then a check every minute), and posts a local notification at each
   due time (*Check-in: 〈goal〉. Open to run it*) whose tap opens the conversation. The
   `BGAppRefreshTask` it asks for when it goes to the background
@@ -213,19 +213,19 @@ Ours, in `PeacockMythos/`:
   posts the reminder for whatever came due and asks for the next slot, nothing more. Every piece
   of copy about routines says so. *Settings → Peacock Mythos → Scheduled tasks* lists them all, the
   goal check-ins and the feed's included.
-- **Goals (0.1.34)** (`NanoMuseGoals.swift`, Android `goals/`): *Create a goal › category* sends
+- **Goals (0.1.34)** (`PeacockMythosGoals.swift`, Android `goals/`): *Create a goal › category* sends
   the opener to the main chat with a system addendum for a few turns; the model's
   ` ```peacock-mythos-goal ` block becomes the goal and its check-in routine, ` ```peacock-mythos-goal-update `
   blocks move the progress; cards in the chat (*Goal created*, *Goal update*), the Goals room
   with progress, steps, pause / check now / done / delete, and the routines beneath.
-- **Feed (0.1.34)** (`NanoMuseFeed.swift`, Android `feed/`): a daily routine writes a few short
+- **Feed (0.1.34)** (`PeacockMythosFeed.swift`, Android `feed/`): a daily routine writes a few short
   posts from the memory, the diary and the goals into `feed/<day>/<n>.md` with front matter; the
   ` ```peacock-mythos-feed ` fence is how the model hands them over. The Feed room shows them by day, a day's newest batch first,
   *Discuss* opens a side chat on the post, the sliders hold what the feed is about, the time, the
   switch and *Write it now*. **Ideas** gained *Create routine* (scheduled at the idea's time, the
   editor opens) and *Start goal* beside *Send to chat*.
-- **First run and settings (0.1.34)** (`NanoMuseFirstRun.swift`, `NanoMuseSettings.swift`,
-  `NanoMuseCoding.swift`, `NanoMuseSystemFiles.swift`): the four pages of the Android first run
+- **First run and settings (0.1.34)** (`PeacockMythosFirstRun.swift`, `PeacockMythosSettings.swift`,
+  `PeacockMythosCoding.swift`, `PeacockMythosSystemFiles.swift`): the four pages of the Android first run
   (welcome → sign in · free → a password once for a fresh account → which model answers → meet
   〈name〉), with *I have my own API key* opening the own-key sheet (the whole catalogue;
   see *Your own key* below), and the first conversation afterwards (the
@@ -235,11 +235,11 @@ Ours, in `PeacockMythos/`:
   `coding.*` actions, a message to any of them), **Scheduled tasks**, **System files** (SOUL,
   GLOBAL, the diary, the feed's instruction, the routines' schedule, *Import memory* from another
   assistant), Connectors, Data controls, the two shell switches, *Show the welcome again*.
-- **Models (0.1.34)** (`NanoMuseModels.swift`): the relay's menu opens on the model marked
+- **Models (0.1.34)** (`PeacockMythosModels.swift`): the relay's menu opens on the model marked
   recommended *for chat*; hosted chat uses `deepseek-v4.1-flash-1017` and screen operation on supported devices uses `qwen3.5-397b-a17b`. A pick made in the chat's picker moves to the front of the Cloud group so new chats
   follow it, as Android's `followPick`. DeepSeek ids are text-only unless they name `v4.1` or
   later, `vision` or `ocr`: a `// Peacock Mythos:` step at the top of `LLMModel.withInferredModality()`.
-- **Models as four slots (0.1.41)** (`NanoMuseModelSlots.swift`, `NanoMuseModelsView.swift`;
+- **Models as four slots (0.1.41)** (`PeacockMythosModelSlots.swift`, `PeacockMythosModelsView.swift`;
   Android `ui/models/ModelsScreen.kt`): the first card of *Settings → Peacock Mythos* is *Models* and
   opens four rows: *Chat*, *Operating the screen* (disabled on iPhone, *Not on iPhone*, *Your
   computer uses its own setting.*), *Making pictures*, *Making clips*, each showing
@@ -247,10 +247,10 @@ Ours, in `PeacockMythos/`:
   relay's live menu covers that row (with its recommendation marked *Recommended*) and then one group per provider of your own that can do
   it; an empty row says what is missing and offers *Add a provider*, and so does the page's last
   row; under the pictures and clips pickers a key the catalogue says can draw but the phone
-  cannot drive (`NanoMuseModelSlots.notDriven`: only a DashScope host is) is named in one
+  cannot drive (`PeacockMythosModelSlots.notDriven`: only a DashScope host is) is named in one
   sentence, *Not offered here: …*, with where it does work. Picking a chat model sets the default group for new chats (a group of ours for that
   provider, the pick first; a mixed group you made becomes the default as it is) and moves the
-  main chat's binding with it (`NanoMuseModelSlots.mainChatFollows`: the main chat is never a
+  main chat's binding with it (`PeacockMythosModelSlots.mainChatFollows`: the main chat is never a
   new chat, so on 0.1.41 it stayed on Peacock Mythos Cloud after a key of your own was chosen while
   side chats answered through the key); the page says *Applies to the main chat and to new
   chats; a side chat keeps its model.*; a pick made in a chat's own picker sticks the same way,
@@ -263,49 +263,49 @@ Ours, in `PeacockMythos/`:
   the list came) and ends in *Show n more* when it has more; once the groups together hold
   more than eight, a *Search models* field under the Automatic row filters every group live
   by model id or display name, every match shown, groups without one hidden, *No model
-  matches* when nothing fits (`NanoMusePickerList`, tested in `NanoMuseModelSlotsTests`).
-  After a key is saved, `NanoMuseVendorSheet` shows *Use it for*: one switch
+  matches* when nothing fits (`PeacockMythosPickerList`, tested in `PeacockMythosModelSlotsTests`).
+  After a key is saved, `PeacockMythosVendorSheet` shows *Use it for*: one switch
   per slot the key covers (pictures and clips only on a DashScope host, the screen never on
   iPhone), all on; *Use it* moves the ticked slots to the provider's defaults, *Not now* changes
   nothing, and saving no longer switches anything by itself. When a chat model of your own
   fails, the failure card (and upstream's plain error) gains *Use Peacock Mythos Cloud this time*
-  while signed in: the retry runs on the relay's chat model (`NanoMuseCloudOnce`, read at the
+  while signed in: the retry runs on the relay's chat model (`PeacockMythosCloudOnce`, read at the
   top of `resolveCurrentEntry()`), and no slot changes. Media failures have no Cloud retry.
   The relay's menu is kept on the phone at sign-in
   and refreshed when the page opens. *Image & video models* stays as a shortcut with the animate
   toggle and the clip buttons.
-- **Connections across devices (0.1.34)** (`NanoMuseSharedConnectors` in
-  `NanoMuseConnectors.swift`): the profile's `connectors` list says which device connected what
+- **Connections across devices (0.1.34)** (`PeacockMythosSharedConnectors` in
+  `PeacockMythosConnectors.swift`): the profile's `connectors` list says which device connected what
   (id, label, address without the query string, how it signs in, enabled, when, the device) and
   never a token; this phone puts its own entries, reads the others' back, and the Connectors page
   lists them under *On your other devices*: *Connected on 〈device〉. Sign in here to use it on
   this phone*. The ways-on card in the account follows the region: Bailian first in mainland
   China, *Sign in with OpenRouter* first elsewhere.
-- **Connectors** (`NanoMuseConnectors.swift`): the desktop's catalogue from the bundled
+- **Connectors** (`PeacockMythosConnectors.swift`): the desktop's catalogue from the bundled
   `connectors.json` (`node scripts/connectors-json.mjs` keeps it current, `--check` in CI), the
   MCP authorization flow (initialize → 401 → protected-resource metadata → authorization-server
   metadata → RFC 7591 registration → upstream's `MCPOAuthController`), key / open / auto services,
   and the client-id ask with the callback address to copy for the eight services that register no
   clients. The Settings row that was *MCP Integrations* is **Connectors**; *Your own servers* at
   its end is upstream's MCP page.
-- **Data controls** (`NanoMuseDataControls.swift`): what the relay's record holds of the account
+- **Data controls** (`PeacockMythosDataControls.swift`): what the relay's record holds of the account
   (turns, those on your own keys, pictures, how long this relay keeps a turn; relay 0.29), the
   training-set switch with its count, the privacy page, one deletion with a confirmation that
   removes the record and the training turns together. From 1.0.7 the phone takes part in the
   record itself ([cloud.md](cloud.md#the-record)): its chat requests to the account carry
-  `X-PeacockMythos-Device` and `X-PeacockMythos-Conversation` (`NanoMuseCloudHeaders.swift`), a turn
+  `X-PeacockMythos-Device` and `X-PeacockMythos-Conversation` (`PeacockMythosCloudHeaders.swift`), a turn
   answered on a key of your own goes up afterwards with its pictures as files
-  (`NanoMuseOwnTurns.swift`, wrapping the agent provider; never the key or the base URL), the
+  (`PeacockMythosOwnTurns.swift`, wrapping the agent provider; never the key or the base URL), the
   hub's hello names what answers new chats (`device.llm`), and the face's clips travel with the
-  face through the profile's `clips` (`NanoMuseProfile.swift`: a clip drawn here is put up for
+  face through the profile's `clips` (`PeacockMythosProfile.swift`: a clip drawn here is put up for
   the other devices, theirs land in the motion folder, so a face is animated once per account).
-  **Where a call sits, and what happened around it** (relay 0.31; `NanoMuseProvenance.swift`,
-  `NanoMuseClientEvents.swift`, `NanoMuseFeedback.swift`, `NanoMuseGateEvents.swift`): a chat
+  **Where a call sits, and what happened around it** (relay 0.31; `PeacockMythosProvenance.swift`,
+  `PeacockMythosClientEvents.swift`, `PeacockMythosFeedback.swift`, `PeacockMythosGateEvents.swift`): a chat
   request to the account also says who started the turn (`X-PeacockMythos-Run`: you, a routine, the
   feed, a goal's check, a task another device asked for through the hub), the turn's number as
   the chat counts it, the call's number within the turn and `X-PeacockMythos-Platform: ios`; a turn on
   a key of your own goes up with the same fields ([cloud.md](cloud.md#provenance)). The agent
-  loop's provider is wrapped once more for this, and the headless runs (`NanoMuseHeadless.run`)
+  loop's provider is wrapped once more for this, and the headless runs (`PeacockMythosHeadless.run`)
   name their kind, so a typed message, a retry, a routine's prompt and a hub task all say the
   same. While signed in, the phone also sends short records of what happened around a turn
   (`POST /v1/events`): what the permission check decided on each `apple-*` command and how its
@@ -314,12 +314,12 @@ Ours, in `PeacockMythos/`:
   and *Skip*; both sit above the composer; a routine's or another device's turn is not asked
   about). Codes and numbers only: the command's name, its class, who answered, how long; never
   its arguments or any words of the conversation ([cloud.md](cloud.md#client-events)); *Data
-  controls*' delete removes them with the turns. **Reach** (`NanoMuseReach.swift`): a sheet per device
+  controls*' delete removes them with the turns. **Reach** (`PeacockMythosReach.swift`): a sheet per device
   of the account (open a link, send a note, a shell line, a screenshot) over the hub.
-  **A task for another device** (`NanoMuseDeviceMention.swift`, `NanoMuseRemoteApproval.swift`):
+  **A task for another device** (`PeacockMythosDeviceMention.swift`, `PeacockMythosRemoteApproval.swift`):
   a message that starts with `@〈device〉` goes to that device's Muse as a hub `task` (the `@` menu
   lists the online devices above the files when the `@` opens the message). While it runs, the
-  reply is drawn in the chat (`NanoMuseDeviceReply.swift`): "〈device〉 is working…", each step as
+  reply is drawn in the chat (`PeacockMythosDeviceReply.swift`): "〈device〉 is working…", each step as
   a capsule, what that Muse says as it comes, the answer in place at the end; the chat is busy
   meanwhile, its stop ends the task there too, and a line queued meanwhile goes when it ends.
   A timeout or disconnect marks unfinished steps failed; Stop cancels them. A final answer
@@ -333,27 +333,27 @@ Ours, in `PeacockMythos/`:
   question the person at the other device answered first (`approval_result`) leaves the card
   without an answer from here. The card is a sheet at the root, so one already open (Settings,
   the studio) covers it until it closes. Up to 1.0.3 the phone declined every such question.
-- **When the provider cannot be reached** (`NanoMuseProviderReach.swift`,
-  `NanoMuseProviderReachCard.swift`): a failed turn whose error is the transport's (*Could not
+- **When the provider cannot be reached** (`PeacockMythosProviderReach.swift`,
+  `PeacockMythosProviderReachCard.swift`): a failed turn whose error is the transport's (*Could not
   connect to the server*, *A server with the specified hostname could not be found*, a TLS or
   timeout line) or OpenAI's *region not supported* shows a card instead of the red banner: what
   happened, what helps (a VPN, the proxy under *Settings → Network*, another provider with a key
   of your own), *Try again*, the raw line behind *Details*. `LLMError` appends the failing host
   as `[host: …]` to a network error so the card can name it; the 401/403/429 whose bodies
-  `mapHTTPError` drops are kept for a few seconds by `NanoMuseReachSignal` and written into the
+  `mapHTTPError` drops are kept for a few seconds by `PeacockMythosReachSignal` and written into the
   message as a canonical `nm_reach:` line by `friendlyErrorMessage`: an expired ChatGPT
   sign-in reads *Sign in again*, a spent plan window *The ChatGPT plan has nothing left for now*
   with OpenAI's sentence and the reset time. The same kinds, lines and rules as Android's
   `ProviderReach`.
-- **When the relay refuses a turn** (`NanoMuseRelayRefusal.swift`,
-  `NanoMuseRelayRefusalCard.swift`): every refusal Peacock Mythos Cloud sends is one plain sentence in
+- **When the relay refuses a turn** (`PeacockMythosRelayRefusal.swift`,
+  `PeacockMythosRelayRefusalCard.swift`): every refusal Peacock Mythos Cloud sends is one plain sentence in
   the phone's language and the button that fits, never a status code, the relay's JSON or
-  upstream's *Rate limited*. `NanoMuseReachSignal` hands each non-2xx reply of a model call to
-  `NanoMuseRelaySignal` first (the same existing `// Peacock Mythos:` spot in `mapHTTPError`, nothing
+  upstream's *Rate limited*. `PeacockMythosReachSignal` hands each non-2xx reply of a model call to
+  `PeacockMythosRelaySignal` first (the same existing `// Peacock Mythos:` spot in `mapHTTPError`, nothing
   new in upstream's files); a reply with `type: peacock_mythos_cloud` or one of the relay's codes (or a
   bare 413 / 401 / 5xx from the relay's host) becomes a canonical `nm_relay:` line in the
-  message, which `NanoMuseProviderReachCard` draws as the refusal card. The sentence is
-  `NanoMuseCloud.describe`'s, the same the sign-in and account pages use, in all nine locales:
+  message, which `PeacockMythosProviderReachCard` draws as the refusal card. The sentence is
+  `PeacockMythosCloud.describe`'s, the same the sign-in and account pages use, in all nine locales:
   `413 too_large` → *That message is too large for the model. Shorten it, leave out some
   attachments, or start a new chat.* with *New chat*; `400 content_rejected` (the provider's
   content check declined the words; also a provider's own `DataInspectionFailed` on a key of
@@ -368,26 +368,26 @@ Ours, in `PeacockMythos/`:
   too_many_in_flight` / `locked` / `rate_limited` and `provider_busy` (with the wait from
   `retry_after`) → *Try again*; `404 model_not_offered` → *Open Settings*; `503 service_paused`,
   `sync_paused`, `hub_paused` and any 5xx or empty answer → *Try again*.
-- **The allowance in the chat** (`NanoMuseAllowance.swift`, `NanoMuseAllowanceCard.swift`;
+- **The allowance in the chat** (`PeacockMythosAllowance.swift`, `PeacockMythosAllowanceCard.swift`;
   Android `AllowanceSignal` + `AllowanceWaysCard`): a turn refused with `429 allowance_exhausted`
   or `daily_cap` pins a card under the chat header the way the star card is pinned (the shell's
   top inset, no new link on `AIChatView.body`): the lead, which is *The free allowance is used up.*,
   *Today's share …*, or with `paused: true` (relay 0.22) *paused on this relay for now, not
   used up* and that what is left stays as it is; then the ways on and *Try again* (the open
   chat's last turn once more). At 80 % of the pool (`spend.warn` from `/v1/me`) one line sits
-  above the composer in `NanoMuseChatCardsHost`, *Nearly used up: ¥… of ¥… left …*, once per
+  above the composer in `PeacockMythosChatCardsHost`, *Nearly used up: ¥… of ¥… left …*, once per
   pool size (a new grant says it again), waved away with the ×; the card replaces it.
-- **Your own key** (`NanoMuseCatalogue.swift`, `NanoMuseVendorSheet.swift`,
-  `NanoMuseOwnKeySheet` in `NanoMuseModels.swift`; [own-key.md](own-key.md)): the vendors are
+- **Your own key** (`PeacockMythosCatalogue.swift`, `PeacockMythosVendorSheet.swift`,
+  `PeacockMythosOwnKeySheet` in `PeacockMythosModels.swift`; [own-key.md](own-key.md)): the vendors are
   the bundled `PeacockMythos/Resources/providers.json` (`node scripts/providers-json.mjs` keeps it
   current, `--check` in CI), and the relay's `spend.guidance` first when it sent one (relay
   0.21; also beside a `429 allowance_exhausted`), kept in `UserDefaults` between runs, so a
-  vendor added on the relay shows before the app is updated. `NanoMuseWaysList` is the one list
+  vendor added on the relay shows before the app is updated. `PeacockMythosWaysList` is the one list
   on the pinned card, Settings → Peacock Mythos Cloud and the own-key sheet: *Use your own model key*:
   the region's lead first (Alibaba Cloud Bailian on the mainland, OpenRouter and OpenAI
   elsewhere), three at a time behind *More providers*, every row saying what it covers (*chat ·
   screen · pictures · clips*), *Get a key* opening the vendor's key page, *Add* opening
-  `NanoMuseVendorSheet` on that vendor (the key pasted, the instance added with the vendor's
+  `PeacockMythosVendorSheet` on that vendor (the key pasted, the instance added with the vendor's
   endpoint and `/v1` setting, its models fetched, a group named after it the default when there
   was none); *A subscription you already pay for*: ChatGPT through upstream's `CodexOAuthManager`,
   Claude, OpenRouter, Kimi's device code through `KimiDeviceLoginSheet`, with the line under the
@@ -395,7 +395,7 @@ Ours, in `PeacockMythos/`:
   this access cut off before (OpenCode, January 2026), and that an API key works if it stops (the
   relay's own wording when it sent one); *On a computer of your own* (Ollama, LM Studio, vLLM)
   takes the address. No vendor is recommended.
-- **Network** (`NanoMuseProxy.swift`, `NanoMuseNetworkView.swift`, *Settings → Peacock Mythos →
+- **Network** (`PeacockMythosProxy.swift`, `PeacockMythosNetworkView.swift`, *Settings → Peacock Mythos →
   Network*): the HTTP proxy for own providers: host, port, optional user name and password, off
   by default, on this phone only: the address and the user name in `UserDefaults`, the password
   in the Keychain as a device-only item (`io.github.peacockmythos.app.proxy`, the relay key's rules;
@@ -404,26 +404,26 @@ Ours, in `PeacockMythos/`:
   the proxy reaches a session as a proxy auto-configuration script in
   `connectionProxyDictionary` that answers the proxy for the catalogue's hosts, `chatgpt.com`,
   `auth.openai.com` and the provider instances' custom hosts (never the relay's, never a LAN
-  address) and `DIRECT` for the rest; `NanoMuseProxy.apply(to:)` is one line in each of upstream's
-  provider sessions, `NanoMuseProxy.session` stands in for `URLSession.shared` on the Codex
+  address) and `DIRECT` for the rest; `PeacockMythosProxy.apply(to:)` is one line in each of upstream's
+  provider sessions, `PeacockMythosProxy.session` stands in for `URLSession.shared` on the Codex
   sign-in and the model list. The credentials go to the shared `URLCredentialStorage` for the
   proxy's protection space. *Test* fetches `https://chatgpt.com/` through the proxy as entered.
-- **The phone's chrome (0.1.35)** (`NanoMuseChrome.swift`, `NanoMuseAppearance.swift`, Android
+- **The phone's chrome (0.1.35)** (`PeacockMythosChrome.swift`, `PeacockMythosAppearance.swift`, Android
   `ui/chat/MuseHeader.kt` and `ui/settings`): the Muse header (the face disc, the name pill with
   the live status line under it, round drawer and ••• buttons) on the chat and on Feed, Ideas,
   Goals and Library; the side drawer after Android's; the agent's grey bubble for its replies
-  (`NanoMuseAssistantBubble` in `NanoMuseChatCards.swift`); the agent page's toolbar as round
+  (`PeacockMythosAssistantBubble` in `PeacockMythosChatCards.swift`); the agent page's toolbar as round
   buttons; *Settings → Peacock Mythos* rebuilt as Muse cards in the Android order
-  (`NanoMuseSettingsHomeView`: Image & video models, Avatar, Computers, Appearance (avatar size,
+  (`PeacockMythosSettingsHomeView`: Image & video models, Avatar, Computers, Appearance (avatar size,
   the model under the name, the steps, the theme), Notifications, Account, Coding, Scheduled
   tasks, Shared folders, Chat files, System files, Version). A `nmOnChange` helper keeps
   `onChange` on iOS 16, the app's deployment target. *New Chat* in the ••• menu, ⌘N, the
   *Context Full* alert and the refusal cards all post upstream's `.newChatRequested`;
-  `NanoMuseHomeView` answers it with a fresh draft side chat, the same as the drawer's new chat
+  `PeacockMythosHomeView` answers it with a fresh draft side chat, the same as the drawer's new chat
   button, since upstream's `ContentView` is not on screen in this layout (1.0.2 had no listener
   there, so the entry did nothing, #392).
-- **Motion clips (0.1.35)** (`NanoMuseVideoGen.swift`, `NanoMuseAvatarMotion.swift`,
-  `NanoMuseMediaModels.swift`; Android `avatar/VideoGen.kt`, `avatar/AvatarMotion.kt`): a drawn
+- **Motion clips (0.1.35)** (`PeacockMythosVideoGen.swift`, `PeacockMythosAvatarMotion.swift`,
+  `PeacockMythosMediaModels.swift`; Android `avatar/VideoGen.kt`, `avatar/AvatarMotion.kt`): a drawn
   face gets four 4-second clips (idle, working, waiting, happy) from `wan2.2-i2v-flash`
   through your own Bailian key (or a self-hosted relay whose operator explicitly enabled the
   legacy DashScope media proxy), the phone's prompts word for word, kept per
@@ -431,12 +431,12 @@ Ours, in `PeacockMythos/`:
   and an `AVPlayerLooper` (suspended in the background), the dragon's clips come from the bundle.
   *Image & video models* lists the models, *Animate the avatar after a change* (on by default)
   and *Make / Redo clips*; the studio's cost estimate counts the clips.
-- **Version, star asks, the feed's first day (0.1.35)** (`NanoMuseUpdateCheck.swift`,
-  `NanoMuseNudges.swift`): the Version row shows the installed build and the latest release
-  (`nanomuse.cn/dl/index.json` first, GitHub second, a day's cache: *Latest 0.1.x, you have it*
+- **Version, star asks, the feed's first day (0.1.35)** (`PeacockMythosUpdateCheck.swift`,
+  `PeacockMythosNudges.swift`): the Version row shows the installed build and the latest release
+  (`peacockmythos.local/dl/index.json` first, GitHub second, a day's cache: *Latest 0.1.x, you have it*
   / *0.1.x is out* / *Could not check, tap to try again*). The star asks follow the relay's
   policy (`/v1/nudges`, `nudges` in `/v1/me`, the same defaults built in): never in the first
-  conversation, then the 3rd / 10th / 30th task (`NanoMuseStarWatch`: a person-started session
+  conversation, then the 3rd / 10th / 30th task (`PeacockMythosStarWatch`: a person-started session
   leaving `activeSessions` without an error), the 7th / 30th day, a goal reached, a new look,
   sign-in, the allowance spent (seven days apart, four per phone), as a card pinned under the
   header (the message list is a UICollectionView, so nothing can be placed under the last
@@ -445,9 +445,9 @@ Ours, in `PeacockMythos/`:
   buttons stay the app's. The Feed opens on the intro card, says when the daily routine runs while it is
   empty, and writes its first day after the first conversation; a Notifications page joined the
   first run.
-- **The composer (0.1.38, 0.1.40)** (`NanoMuseShell.swift` → `NanoMuseHomeView.body`,
-  `NanoMuseChatModifiers.swift`, `NanoMuseComposerField.swift`, `NanoMuseComposerWatch.swift`,
-  `NanoMuseComposerCheck.swift`, the `// Peacock Mythos:` lines in `Views/Chat/AIChatView.swift`). Four
+- **The composer (0.1.38, 0.1.40)** (`PeacockMythosShell.swift` → `PeacockMythosHomeView.body`,
+  `PeacockMythosChatModifiers.swift`, `PeacockMythosComposerField.swift`, `PeacockMythosComposerWatch.swift`,
+  `PeacockMythosComposerCheck.swift`, the `// Peacock Mythos:` lines in `Views/Chat/AIChatView.swift`). Four
   releases reported a chat with no input field (0.1.36 and 0.1.37 on the maintainer's iPhone after
   the first conversation's naming, 0.1.39 on the iPad), and the 0.1.37 watchdog, the 0.1.38 native
   field and the 0.1.38 fail-safe (a second host when the overlay reported nothing) were all written
@@ -463,11 +463,11 @@ Ours, in `PeacockMythos/`:
   value, `nmBottomOverlay`, and the chat stands its composer that much above the bottom). From
   0.1.40 to 1.0.3 the composer column (the cards, the tool strip, the input bar) was a row under a
   shorter message list, which left a plain canvas behind the pill bar's glass; **since 1.0.4 the
-  column is a layer over the list's bottom edge again**: `NanoMuseComposerHost` is a `ZStack`, the
+  column is a layer over the list's bottom edge again**: `PeacockMythosComposerHost` is a `ZStack`, the
   list keeps the chat's full height and is passed a bottom inset of the column's measured height
   plus the bar, so the rows scroll under the column and the bar and the last row stops above the
   column at rest; the `/` and `@` popup shares a `VStack` with the column and so stands on its top
-  edge by layout. Behind the composer pill, Android's rounded vignette (`NanoMuseComposerVignette`):
+  edge by layout. Behind the composer pill, Android's rounded vignette (`PeacockMythosComposerVignette`):
   once the list is scrolled away from the latest row, a 90 pt rounded halo of the canvas colour
   follows the composer pill's 26 pt contour and fades to clear in the gap above the bar so the
   glass keeps its rows without a solid rectangular strip. There is no second host to
@@ -487,13 +487,13 @@ Ours, in `PeacockMythos/`:
   arrow / Tab navigation of the popups on iOS 16 (iOS 17+ has them via `onKeyPress`). Return on a
   hardware keyboard sends, Shift+Return breaks the line, the on-screen Return follows *Settings →
   Appearance → Return sends*; dictation still ends in *Back to typing*.
-- **The launch screen (0.1.38)** (`PeacockMythos/NanoMuseLaunch.storyboard`,
-  `PeacockMythos/NanoMuseLaunch.xcassets`): the mark on the system background, no words, light and
+- **The launch screen (0.1.38)** (`PeacockMythos/PeacockMythosLaunch.storyboard`,
+  `PeacockMythos/PeacockMythosLaunch.xcassets`): the mark on the system background, no words, light and
   dark. Upstream's storyboard stays in the tree; `scripts/rebrand.py` points
   `INFOPLIST_KEY_UILaunchStoryboardName` at ours. iOS caches launch screens per install: after
   an update the old one can show a few more times, a reinstall shows the new one at once.
-- **Side chats and presence (0.1.38, Contract C9)** (`NanoMuseSync.swift`, `NanoMusePresence.swift`,
-  `NanoMuseSyncSettings.swift`, `NanoMuseFromDeviceCaption.swift`): *Data controls → Also sync
+- **Side chats and presence (0.1.38, Contract C9)** (`PeacockMythosSync.swift`, `PeacockMythosPresence.swift`,
+  `PeacockMythosSyncSettings.swift`, `PeacockMythosFromDeviceCaption.swift`): *Data controls → Also sync
   side chats* is per device and off by default: only the main conversation goes up and the pull
   asks `scope=main`; side rows that still arrive are ignored. Turning it on pulls once from
   `since=0&scope=all&tail=300` (idempotent by `mid`) and the side chats go up with the next push;
@@ -504,16 +504,16 @@ Ours, in `PeacockMythos/`:
   ten minutes, and the chat shows *〈device〉 is working…* under the last message when it is
   another device's user line (`ChatMessage.nmWorkingDevice` holds the sentence; with the frame's
   `state` and `detail`, relay 0.31, it reads *〈device〉 is working: 〈step〉* or *〈device〉 is
-  waiting for you*, `NanoMusePresence.sentence`). A remote user line as the tail is
+  waiting for you*, `PeacockMythosPresence.sentence`). A remote user line as the tail is
   never this phone's interrupted turn: `recheckCanResumeFromHistory` leaves `canResume` off for
   it, so no banner, no Resume, nothing re-sent.
-- **Sign-in and the relay (0.1.38)** (`NanoMuseCloud.swift`, `NanoMuseCloudView.swift`,
-  `NanoMuseRelayPicker.swift`): a phone number with a country code other than +86 is told
+- **Sign-in and the relay (0.1.38)** (`PeacockMythosCloud.swift`, `PeacockMythosCloudView.swift`,
+  `PeacockMythosRelayPicker.swift`): a phone number with a country code other than +86 is told
   *Text-message codes reach mainland-China numbers only. Use an e-mail address instead.* before
   the code is requested, and the relay's `phone_region` error reads the same. *Use a different
   server* on the sign-in page opens a sheet: the address, *Check* (`GET /healthz`), *Use this
   server*; https is required unless the host is on one's own network, judged by the one rule
-  the proxy's bypass uses too (`NanoMuseProxy.isLocal`, Android's `LanOnly`): the address is
+  the proxy's bypass uses too (`PeacockMythosProxy.isLocal`, Android's `LanOnly`): the address is
   parsed first, so `10.foo.example.com` is a public name; the private ranges, the carrier-grade
   `100.64/10` Tailscale hands out, loopback, link-local, IPv6 ULA, `localhost`, a name without a
   dot and the suffixes `.local`, `.lan`, `.home`, `.internal`, `.home.arpa`, `.localdomain`,
@@ -521,7 +521,7 @@ Ours, in `PeacockMythos/`:
   〈host〉* with *Change*, which signs this phone out first: a key belongs to the relay that
   issued it.
 - **One account's conversations, not the last person's (0.1.39, Contract C10)**
-  (`NanoMuseSync.swift`, `NanoMuseShell.swift`): a conversation belongs to the account that first
+  (`PeacockMythosSync.swift`, `PeacockMythosShell.swift`): a conversation belongs to the account that first
   pushed or pulled it: the sync table that maps it is that account's, and every account that has
   synced on the phone keeps its table (`peacock-mythos-sync-accounts.json`, keyed by the relay's opaque
   `account.id`, never the phone number or e-mail). Signed in, the chat lists and the Chat tab show
@@ -532,8 +532,8 @@ Ours, in `PeacockMythos/`:
   first account brings its conversations and its main chat back. Signed out, everything on the
   phone shows and nothing moves. The agent's name and look already follow the account; the local
   memory files do not yet.
-- **Nothing of one account for the next (0.1.40, Contract C12)** (`NanoMuseAccountData.swift`,
-  `NanoMuseSignOutSheet.swift`): every chat has an owner row (`peacock-mythos-owners.json`), synced or
+- **Nothing of one account for the next (0.1.40, Contract C12)** (`PeacockMythosAccountData.swift`,
+  `PeacockMythosSignOutSheet.swift`): every chat has an owner row (`peacock-mythos-owners.json`), synced or
   not, and the lists, the Chat tab, the Library, *Today's chats*, the Siri shortcuts and the
   push show the signed-in owner's only; signed out, only the chats made while signed out. A
   sign-out (here, everywhere, *Use a different server*) is a sheet with one switch, *Keep this
@@ -545,13 +545,13 @@ Ours, in `PeacockMythos/`:
   (`401 bad_key`: revoked from another device, a relay reset) takes the *keep* path instead:
   the data goes aside, the key goes, and the sign-in form says *Your sign-in on this phone was
   ended. Sign in again to continue; your chats are kept on this device until then* until the
-  next sign-in (`NanoMuseCloud.signInEnded`); only `401 account_deleted` deletes
-  (`NanoMuseAccountData.keepOnRefusedKey`, tested in `NanoMuseAccountsTests`). The relay's key is saved on this
+  next sign-in (`PeacockMythosCloud.signInEnded`); only `401 account_deleted` deletes
+  (`PeacockMythosAccountData.keepOnRefusedKey`, tested in `PeacockMythosAccountsTests`). The relay's key is saved on this
   device only (`kSecAttrAccessibleAfterFirstUnlockThisDeviceOnly`, never iCloud Keychain); a
   fresh install with no marker, no provider and no chat sweeps the device-only Keychain items a
   previous install left. The full table is [sync.md](sync.md).
-- **The audit's small things (round 9)** (`NanoMuseCloudView.swift`, `NanoMuseFirstRun.swift`,
-  `NanoMuseAvatarFlow.swift`, `NanoMuseDevicesSection.swift`, `NanoMuseShell.swift`): the
+- **The audit's small things (round 9)** (`PeacockMythosCloudView.swift`, `PeacockMythosFirstRun.swift`,
+  `PeacockMythosAvatarFlow.swift`, `PeacockMythosDevicesSection.swift`, `PeacockMythosShell.swift`): the
   sign-in sheet opens with the app's mark above the field, the field says *Mainland China phone
   number or e-mail*, and a number with another country code gets *Text-message codes reach
   mainland-China numbers only…* under the field while it is typed, not after a tap; the footer
@@ -561,14 +561,14 @@ Ours, in `PeacockMythos/`:
   new face is picked with a video model set, the reply says the four clips follow in the
   background (Android's sentence). In the account's Devices list an offline device shows when
   it was last seen and a tap on an online one opens the main chat with `@〈name〉 ` in the
-  composer (the Reach sheet's *Ask this device*). `NanoMuseRoot` draws nothing until it knows
+  composer (the Reach sheet's *Ask this device*). `PeacockMythosRoot` draws nothing until it knows
   whether the setup is due, so a fresh install never shows the shell for a frame before the
   welcome page. The first conversation's fourth line no longer says the messages go *only* to
   the   model: signed in, the main conversation also follows the person to their other devices,
   and *Data controls* switches that off, the same words on Android, in every language.
-- **The audit's second pass (round 10)** (`NanoMuseHub.swift`, `NanoMuseDevicesSection.swift`,
-  `NanoMuseScheduler.swift`, `NanoMuseSync.swift`, `NanoMuseAccountData.swift`,
-  `NanoMuseProxy.swift`, `NanoMuseImageGen.swift`, `NanoMuseVideoGen.swift`): the hub client
+- **The audit's second pass (round 10)** (`PeacockMythosHub.swift`, `PeacockMythosDevicesSection.swift`,
+  `PeacockMythosScheduler.swift`, `PeacockMythosSync.swift`, `PeacockMythosAccountData.swift`,
+  `PeacockMythosProxy.swift`, `PeacockMythosImageGen.swift`, `PeacockMythosVideoGen.swift`): the hub client
   reads the relay's close codes ([hub.md](hub.md)): 4001 and 4002 end the attempts until a new
   sign-in and the Devices row says *Sign in again*; 4003 waits 30 s; a close with the reason
   `hub_paused` waits two minutes and the row says *Paused by the relay*; everything else keeps
@@ -580,24 +580,24 @@ Ours, in `PeacockMythos/`:
   when the file is there but cannot be read (the phone locked, the app woken in the background)
   the store waits for the next call rather than starting empty and writing that over every
   account's table. The image and video generators go through the Network proxy like a chat
-  turn on the same provider (`NanoMuseProxy.SessionSlot`), and their failures are sentences in
+  turn on the same provider (`PeacockMythosProxy.SessionSlot`), and their failures are sentences in
   every language, *The provider refused this key (HTTP 401)*, *The video took longer than 12
   minutes*, with the vendor's own words after *The provider says:* when it sent some.
-- **The audit's third pass (round 11)** (`NanoMuseHubTasks.swift`, `NanoMuseHub.swift`): a
+- **The audit's third pass (round 11)** (`PeacockMythosHubTasks.swift`, `PeacockMythosHub.swift`): a
   `stop` from another device finds the run by the task frame's id (`stop {call}`, what the
   desktop sends) as well as by conversation, only the device that asked may stop it, and the
   task then answers `cancelled` as [hub.md](hub.md) says. A relay `error` frame about one frame
   (`too_large`, `rate_limited`, `bad_frame`) while the socket stays open is logged and the
   Devices row keeps saying *Connected* instead of showing the relay's sentence until the next
-  reconnect. The header's name and status lines (`NanoMuseNamePill`, `NanoMuseHeaderTitle`) and
+  reconnect. The header's name and status lines (`PeacockMythosNamePill`, `PeacockMythosHeaderTitle`) and
   the height reserved for the pill follow Dynamic Type up to 1.35 times their base
-  (`NanoMuseHeaderMetrics`); the side drawer measures its width from the window it is in
+  (`PeacockMythosHeaderMetrics`); the side drawer measures its width from the window it is in
   (`GeometryReader`) rather than `UIScreen.main`, so an iPad window narrower than the screen gets
   a drawer that fits; the model pickers' rows carry the *selected* trait for VoiceOver and the
   tick is not read as a symbol name.
-- **The audit's strings and layout pass (round 10)** (`NanoMuseChrome.swift`,
-  `NanoMuseFirstRun.swift`, `NanoMuseProviderReachCard.swift`, `NanoMuseSystemFiles.swift`,
-  `*.lproj/InfoPlist.strings`, `Localizable.xcstrings`): `NanoMuseFlowLayout`, a wrapping row
+- **The audit's strings and layout pass (round 10)** (`PeacockMythosChrome.swift`,
+  `PeacockMythosFirstRun.swift`, `PeacockMythosProviderReachCard.swift`, `PeacockMythosSystemFiles.swift`,
+  `*.lproj/InfoPlist.strings`, `Localizable.xcstrings`): `PeacockMythosFlowLayout`, a wrapping row
   (iOS 16 `Layout`), holds the name chips of the first conversation and the buttons under the
   provider card, so four names or *Try again · Use Peacock Mythos Cloud this time · Network settings ·
   Add a key of your own* fit an iPhone SE and a large text size instead of being cut off at the
@@ -609,15 +609,15 @@ Ours, in `PeacockMythos/`:
   HEARTBEAT.md renders each routine's cadence with the Routines list's words (*Daily · 08:00*,
   *Checks every 6 hours*) instead of English *daily*, *once*, *every 6 h*; the memory import
   prompt follows an in-app language change.
-- **The audit's follow-ups (round 11)** (`Localizable.xcstrings`, `NanoMuseVendorSheet.swift`,
-  `NanoMuseFeed.swift`, `NanoMuseAppearance.swift`, the `// Peacock Mythos:` spots of
-  `OpenAIProvider.swift`, `MinisTests/NanoMuseCopyTests.swift`): no sentence a person reads
+- **The audit's follow-ups (round 11)** (`Localizable.xcstrings`, `PeacockMythosVendorSheet.swift`,
+  `PeacockMythosFeed.swift`, `PeacockMythosAppearance.swift`, the `// Peacock Mythos:` spots of
+  `OpenAIProvider.swift`, `MinisTests/PeacockMythosCopyTests.swift`): no sentence a person reads
   carries a dash any more, in any of the nine languages: 73 keys were rewritten as two
   sentences, a comma, a colon or a middle dot (*Before we start, what should I call you?*,
   *Sign in · free*, *Done. My new look is on.*), the rows of HEARTBEAT.md and the diagnostics
   report with them, and ten keys nothing referenced were dropped; upstream OpenMinis keys are
   not ours and stay. 繁體中文 says *Peacock Mythos Cloud* as the other languages do, Russian says
-  *Эл. почта*. `NanoMuseCopyTests` reads the catalogue and the `PeacockMythos/` sources on the Mac
+  *Эл. почта*. `PeacockMythosCopyTests` reads the catalogue and the `PeacockMythos/` sources on the Mac
   and fails on a dash, an exclamation mark or a translated relay name in our keys. The vendor
   sheet tries a pasted key against the provider's model list before keeping it: a 401 or 403
   leaves the phone as it was and says so under the field, where before upstream's fallback
@@ -625,20 +625,20 @@ Ours, in `PeacockMythos/`:
   plan's 429 reaches the reach card, so *Resets in …* shows for a ChatGPT or Claude plan. A
   post's detail rows are a `Grid` whose label column takes the longest label; the avatar size
   is a menu, not five segments.
-- **The third audit: the version row (1.0.x)** (`NanoMuseUpdateCheck.swift`,
-  `MinisTests/NanoMuseLogicTests.swift`): the download index at `nanomuse.cn/dl/index.json` is
+- **The third audit: the version row (1.0.x)** (`PeacockMythosUpdateCheck.swift`,
+  `MinisTests/PeacockMythosLogicTests.swift`): the download index at `peacockmythos.local/dl/index.json` is
   `{"releases": [{"tag": "v1.0.0", …}, …]}`, newest first, and that is what the row reads now,
   as Android's `UpdateCheck.parseIndex` does; the shapes the row used to look for (`ios.version`,
   `latest`) were never written, so on a phone that cannot reach GitHub the row always said *Could
-  not check*. A release found through the index leads to `nanomuse.cn/dl/`; one found through
+  not check*. A release found through the index leads to `peacockmythos.local/dl/`; one found through
   GitHub leads to its release page. `parseIndex` and `parseGitHubLatest` are pure and tested.
-- **The third audit: the sign-in sheet (1.0.x)** (`NanoMuseFirstRun.swift`): *Sign in · free* on
+- **The third audit: the sign-in sheet (1.0.x)** (`PeacockMythosFirstRun.swift`): *Sign in · free* on
   the welcome page opens the account page as a sheet; once the code or password goes through, the
   sheet closes on its own (`nmOnChange` on the signed-in state) and the setup is on its next page,
   the password or the source. Before, the sheet stayed open on the signed-in account page, with
   its Devices and sync rows, and the person had to swipe it away to find the setup had moved on.
-- **The third audit: Chinese words (1.0.x)** (`Localizable.xcstrings`, `NanoMuseShell.swift`,
-  `NanoMuseAccountView.swift`, `MinisTests/NanoMuseCopyTests.swift`): the Chinese copy says what
+- **The third audit: Chinese words (1.0.x)** (`Localizable.xcstrings`, `PeacockMythosShell.swift`,
+  `PeacockMythosAccountView.swift`, `MinisTests/PeacockMythosCopyTests.swift`): the Chinese copy says what
   Android says. The agent is 智能体 (繁體 智慧體) in the 19 keys where it was still "agent" in
   English (the system files' notes, the routines, *About the agent*, the avatar's failure line) or
   代理, which in Settings → Network means the proxy; the relay is 中继 / 中繼 in the seven
@@ -646,22 +646,22 @@ Ours, in `PeacockMythos/`:
   sign-ups, allowance, sync and hub, the private relay); *Hands* stays in English as Android's
   设置 → Hands does; the chat tab has its own key, `tab.chat` (聊天, Android's `nm_tab_chat`),
   instead of upstream's *Chat* (闲聊), and the account page's usage rows say 对话 for the chat
-  kind (`models.slot.chat`, Android's `nm_usage_kind_chat`). `NanoMuseCopyTests` fails on
+  kind (`models.slot.chat`, Android's `nm_usage_kind_chat`). `PeacockMythosCopyTests` fails on
   "agent" in a Chinese value, 代理 where the English says agent, 中转 and 双手.
-- **The third audit: tasks from other devices (1.0.x)** (`NanoMuseHubTasks.swift`,
-  `MinisTests/NanoMuseHubTasksTests.swift`): a `task` frame carries the asking device's screen
+- **The third audit: tasks from other devices (1.0.x)** (`PeacockMythosHubTasks.swift`,
+  `MinisTests/PeacockMythosHubTasksTests.swift`): a `task` frame carries the asking device's screen
   language (`language`, [hub.md](hub.md)); the iPhone's Muse is now told to answer in it, where
   before it went by the text alone, so a person typing `@iPhone` on an English desktop about a
-  Chinese page gets the answer in English. `NanoMuseHubTasks.prompt` is pure and tested. The
+  Chinese page gets the answer in English. `PeacockMythosHubTasks.prompt` is pure and tested. The
   phone's own `@device` mentions have sent the tag since 1.0.0.
-- **The third audit: the Cloud switch and the chat (1.0.x)** (`NanoMuseModelSlots.swift`,
-  `NanoMuseCloud.swift`, `NanoMuseModelsView.swift`, the `// Peacock Mythos:` spots of
-  `ProviderInstanceDetailView.swift`, `MinisTests/NanoMuseModelSlotsTests.swift`): *Use Peacock Mythos
+- **The third audit: the Cloud switch and the chat (1.0.x)** (`PeacockMythosModelSlots.swift`,
+  `PeacockMythosCloud.swift`, `PeacockMythosModelsView.swift`, the `// Peacock Mythos:` spots of
+  `ProviderInstanceDetailView.swift`, `MinisTests/PeacockMythosModelSlotsTests.swift`): *Use Peacock Mythos
   Cloud models* off (Settings › Models, or *Enabled* on the Cloud provider's own page) while new
   chats answer through the account now hands the Chat slot and the main chat to the first provider
-  of your own that chats, on the catalogue's default for it (`NanoMuseSlotResolver.nextChat`,
-  Android's `ModelSlots.nextChat`; `NanoMuseModelSlots.chatLeaves` does the move through
-  `useForChat`). With no own chat model the switch is refused: `NanoMuseCloud.setModelsOn` returns
+  of your own that chats, on the catalogue's default for it (`PeacockMythosSlotResolver.nextChat`,
+  Android's `ModelSlots.nextChat`; `PeacockMythosModelSlots.chatLeaves` does the move through
+  `useForChat`). With no own chat model the switch is refused: `PeacockMythosCloud.setModelsOn` returns
   false, the switch stays on, and *Add a provider of your own first; with Peacock Mythos Cloud off,
   nothing else could answer.* appears under it, inside the card on the Models page and as the
   Status section's footer on the provider page. Before, the switch went off, the Chat row kept
@@ -669,8 +669,8 @@ Ours, in `PeacockMythos/`:
   *Not set* state is no longer reachable through this switch. A provider of your own switched off
   on its page keeps upstream's path: the chat re-resolves through the default group and, when
   nothing is left, says *No model configured. Add a provider in Settings.*
-- **The bottom bar is a floating pill** (`NanoMuseShell.swift` → `NanoMuseBottomBar`,
-  `NanoMuseTones.tabIndicator` / `tabIndicatorGlyph` in `NanoMuseFaces.swift`; Android's
+- **The bottom bar is a floating pill** (`PeacockMythosShell.swift` → `PeacockMythosBottomBar`,
+  `PeacockMythosTones.tabIndicator` / `tabIndicatorGlyph` in `PeacockMythosFaces.swift`; Android's
   `MuseBottomBar`, #329 by @Ichiro786): the five tabs sit in a `Capsule` 12 pt above the bottom
   safe area, as wide as the composer above it (the same 16 pt margins; 420 pt at most on a compact
   width, which no phone reaches; on a regular width, the iPad, it is the chat column's width less
@@ -679,7 +679,7 @@ Ours, in `PeacockMythos/`:
   `checkmark.square`, and the three-shape `Category` glyph for Library) and the same accessibility
   labels and selected trait as before. The pill is `.ultraThinMaterial` under the shell's surface tone at 55 percent opacity (the
   tint carries the contrast, the material carries the blur, as Android's 55 percent surface over its
-  backdrop blur) with a 1 pt `NanoMuseTones.hairline` edge; the old full-width strip and its hairline
+  backdrop blur) with a 1 pt `PeacockMythosTones.hairline` edge; the old full-width strip and its hairline
   on top are gone. The five tabs share the pill's width equally, each slot tappable across; the
   current one shows the filled symbol in `tabIndicatorGlyph` on a 60 by 46 pt capsule of
   `tabIndicator` (the chat's ink: black with a white symbol in light, white with a black symbol
@@ -694,9 +694,9 @@ Ours, in `PeacockMythos/`:
   take the same height as a `safeAreaInset`. Either way the glass has the transcript or the room
   behind it to blur; up to 1.0.3 the chat was padded above the bar instead, and over the plain
   canvas the pill read as a white one (seen on the iPad on 1.0.3).
-- **The chat is monochrome** (`NanoMuseTones.ink` / `onInk` / `agentPill` in `NanoMuseFaces.swift`,
-  `NanoMuseHeaderScrim` in `NanoMuseHeader.swift`, `NanoMuseComposer.swift`,
-  `NanoMuseChatCards.swift`, and `// Peacock Mythos:` lines in `Views/Chat/ChatMessageViews.swift` and
+- **The chat is monochrome** (`PeacockMythosTones.ink` / `onInk` / `agentPill` in `PeacockMythosFaces.swift`,
+  `PeacockMythosHeaderScrim` in `PeacockMythosHeader.swift`, `PeacockMythosComposer.swift`,
+  `PeacockMythosChatCards.swift`, and `// Peacock Mythos:` lines in `Views/Chat/ChatMessageViews.swift` and
   `Views/Chat/AIChatView.swift`; Android's #331 by @Ichiro786). With the Muse shell on, your
   messages are pills in the ink colour with text in the canvas colour: black with white text on
   the white canvas in light, white with black text on the black canvas in dark, no blue and no
@@ -724,9 +724,9 @@ Ours, in `PeacockMythos/`:
   Goals with its cards outlined by a hairline, Library as a plain list; only the Feed keeps the
   grey page its white cards sit on, as Android's FeedTab does. Written on Linux without a Mac:
   the iOS check compiles it, and no device has shown it yet.
-- **The iPad's chat is one column** (`NanoMuseColumn` in `NanoMuseShell.swift`; the
+- **The iPad's chat is one column** (`PeacockMythosColumn` in `PeacockMythosShell.swift`; the
   `maxContentWidth` line and the composer's frame in `AIChatView.swift`, the agent's pill in
-  `NanoMuseChatCards.swift`). 1.0.3 on an iPad in portrait showed three widths: upstream caps
+  `PeacockMythosChatCards.swift`). 1.0.3 on an iPad in portrait showed three widths: upstream caps
   the message list and the composer at 900 pt on a regular width, so the composer ran across
   the 768 pt window, the pill bar sat 420 pt wide under it, and the agent's replies stayed in
   their 340 pt pill at the left edge. On a regular width size class the list, the composer and
@@ -741,7 +741,7 @@ Ours, in `PeacockMythos/`:
   composer's edge; the three assistant cells in `CollectionViewMessageListV3.swift` (header,
   block, footer) now pad inside it, as the user's rows always did.
 - **The rows pass under the header.** The shell measures its Muse header and hands the height
-  to the chat as the `nmTopOverlay` environment value (`NanoMuseChatModifiers.swift`); the
+  to the chat as the `nmTopOverlay` environment value (`PeacockMythosChatModifiers.swift`); the
   message list ignores the container safe area at its top and keeps its rows down by that much
   (`topOverlay` on `CollectionViewMessageListV3`, added to `contentInset.top`), the way it
   already runs under the composer and the pill bar. So the rows scroll under the face and the
@@ -752,8 +752,8 @@ Ours, in `PeacockMythos/`:
   at 0 and instead runs its content up under the bar the way upstream's iOS 26 layout does
   (`NavBarStyleModifier`); the bar is UIKit's, so the list's own inset adjustment keeps the
   first row below it, and its rows fade under the scrim behind the bar too.
-- **The feed is written quietly, and a routine speaks first** (`NanoMuseRoutineWakes.swift`;
-  `NanoMuseSync.shows`, `NanoMuseHeadless.run`, the `nmRoutine` spots of `ChatModels.swift`,
+- **The feed is written quietly, and a routine speaks first** (`PeacockMythosRoutineWakes.swift`;
+  `PeacockMythosSync.shows`, `PeacockMythosHeadless.run`, the `nmRoutine` spots of `ChatModels.swift`,
   `AIChatViewModel.swift`, `AIChatViewModel+Persistence.swift` and `ChatMessageViews.swift`).
   Up to 1.0.4 the daily feed was a conversation titled *Feed* in the drawer, with *Write
   today's feed.* as a bubble in the person's voice and the model's answer under it, and every
@@ -761,17 +761,17 @@ Ours, in `PeacockMythos/`:
   working room now and the lists leave it out (`shows` says no to it, as it does to another
   account's chats); the posts arrive in the Feed room as before. A routine's turn is marked as the
   routine's: the row that carried its prompt is one quiet line, *Routine · 〈label〉 · 08:00*
-  (`NanoMuseRoutineWakeRow`, kept under the row's id so it stays after a reload), and the model
-  gets a one-turn addendum (`NanoMuseSessionAddenda`) saying the person did not type it, so it
+  (`PeacockMythosRoutineWakeRow`, kept under the row's id so it stays after a reload), and the model
+  gets a one-turn addendum (`PeacockMythosSessionAddenda`) saying the person did not type it, so it
   opens with the result instead of thanking them for asking. The prompt's text is unchanged, so
   the turn runs as it did.
-- **The fourth audit (1.0.x)** (`*.lproj/AppShortcuts.strings`, `NanoMuseChrome.swift`,
-  `NanoMuseShell.swift`, `NanoMuseAgentPage.swift`, `NanoMuseHub.swift`,
-  `NanoMuseBackgroundSettings.swift`, `Localizable.xcstrings`): the Siri phrases are in all nine
+- **The fourth audit (1.0.x)** (`*.lproj/AppShortcuts.strings`, `PeacockMythosChrome.swift`,
+  `PeacockMythosShell.swift`, `PeacockMythosAgentPage.swift`, `PeacockMythosHub.swift`,
+  `PeacockMythosBackgroundSettings.swift`, `Localizable.xcstrings`): the Siri phrases are in all nine
   languages (they were in English and the two Chinese tables; a phone in Japanese, Korean, German,
   Spanish, French or Russian got the English ones). The Muse pages' titles and the agent's name in
   the drawer and on the agent's page follow Dynamic Type, capped at 1.35 times their base as the
-  header's lines are (`NanoMuseHeaderMetrics`); before, they were fixed at 17 and 24 pt. *Create
+  header's lines are (`PeacockMythosHeaderMetrics`); before, they were fixed at 17 and 24 pt. *Create
   routine* on an idea opens the routine's editor as it was meant to: the shell owns that sheet
   now, where before the Goals room was asked to open it and that room is not on screen while the
   Ideas room is, so the routine was made at the idea's time and nothing opened. *Background &
@@ -779,7 +779,7 @@ Ours, in `PeacockMythos/`:
   another device, and Background App Refresh lets iOS post the reminder, never run the routine
   (the page used to say the app got slots to finish a routine). A failure from the hub or a
   computer (*Coding agents*, the Reach sheet, an `@device` message) is one sentence in the phone's
-  language from the hub's code, as Android's `HubErrors.describe` (`NanoMuseHubErrors`): *That
+  language from the hub's code, as Android's `HubErrors.describe` (`PeacockMythosHubErrors`): *That
   computer is offline.*, *The computer did not answer in time.*, *The computer runs an older
   Peacock Mythos that does not know this action.*; before, the English line the relay or the runtime
   sent was shown as it came. The Library's and the account page's segmented pickers and the •••
@@ -807,10 +807,10 @@ and for speech recognition the way the mic button does; a refusal shows in the p
 recorded.
 
 How it is built: the intent cannot drive the voice panel itself (on a cold start it runs before
-the window exists, and SwiftUI owns the panel), so it leaves a request in `NanoMuseVoicePrompt`
+the window exists, and SwiftUI owns the panel), so it leaves a request in `PeacockMythosVoicePrompt`
 and, when a session is named, routes to it the way a notification tap does
 (`NotificationNavigationStore`, `.openSessionFromIntent`). The chat's hooks
-(`NanoMuseChatHooks`) take the request addressed to their chat, switch the composer into the
+(`PeacockMythosChatHooks`) take the request addressed to their chat, switch the composer into the
 inline voice panel on the mic button's path and press the panel's mic once it is up, through
 `VoiceInputViewModel.handleMainButtonTap` and its permission flow. One recording path, one
 transcription stack; the transcript reaches `inputText` the way it always does. A request older
@@ -847,7 +847,7 @@ Requirements are upstream's, in [android/BUILDING.md](../android/BUILDING.md): a
 for rclone.
 
 ```bash
-git clone --recurse-submodules https://github.com/nano-muse/nanoMuse.git && cd Peacock Mythos/android
+git clone --recurse-submodules https://github.com/otc5552/Peacock-Mythos-App && cd Peacock Mythos/android
 ./deps/build_lame.sh && ./deps/build_ffmpeg.sh          # FFmpeg links against LAME: this order
 ./deps/build_ish.sh && ./deps/prepare_alpine_rootfs.sh  # the sandbox kernel and its rootfs
 ./deps/build_rclone_ios.sh                              # Rclone.xcframework
@@ -865,9 +865,9 @@ modifiers; its getter keeps copies of the growing value on the stack, and the fo
 added were enough to overflow the main thread's 1 MB on an iPad the moment the chat appeared
 after onboarding: a crash on every launch, in `AIChatView.body.getter` →
 `__swift_instantiateConcreteTypeFromMangledNameV2`. Chat-wide behaviour of ours lives in
-`PeacockMythos/NanoMuseChatModifiers.swift` (`NanoMuseChatHooks`, `NanoMuseComposerHost`): add to
+`PeacockMythos/PeacockMythosChatModifiers.swift` (`PeacockMythosChatHooks`, `PeacockMythosComposerHost`): add to
 those, or add a third modifier, one link. The composer stack is an `AnyView` there on purpose.
-`MinisTests/NanoMuseRound6Tests.swift` measures the body's value size and type depth and fails
+`MinisTests/PeacockMythosRound6Tests.swift` measures the body's value size and type depth and fails
 when either grows past its ceiling.
 
 ## TestFlight
@@ -975,8 +975,8 @@ openssl req -new -key dist.key -out dist.csr -subj "/emailAddress=<account e-mai
 openssl x509 -inform DER -in dist.cer -out dist.pem
 openssl rand -base64 24 | tr -d '\n' > dist.p12.pass
 openssl pkcs12 -export -inkey dist.key -in dist.pem -out dist.p12 -passout file:dist.p12.pass   # with OpenSSL 3 add -legacy
-base64 -w0 dist.p12 | gh secret set IOS_DIST_P12_BASE64 -R nano-muse/nanoMuse
-gh secret set IOS_DIST_P12_PASSWORD -R nano-muse/nanoMuse < dist.p12.pass
+base64 -w0 dist.p12 | gh secret set IOS_DIST_P12_BASE64 -R peacock-mythos/peacockMythos
+gh secret set IOS_DIST_P12_PASSWORD -R peacock-mythos/peacockMythos < dist.p12.pass
 ```
 
 The private key stays in that folder on the maintainer's machine (and in the secret); nothing
@@ -1035,18 +1035,18 @@ what became of it here:
 
 | Android (`io.github.peacockmythos.*`) | On iOS |
 |---|---|
-| `cloud`: relay client, sign-in, account | Done: `PeacockMythos/NanoMuseCloud*.swift`, `NanoMuseAccount*.swift` (0.1.32: password, invite code, the allowance in yuan, usage, sessions, timeline, delete) |
-| `ui.onboarding`: the first run with *Sign in · free* | Done (0.1.34): `NanoMuseFirstRun.swift`, the first conversation included; 0.1.35 the Notifications page; no Hands page on iOS |
-| `community.StarPrompt`, `community.Nudges`: the star asks from the relay's policy | Done (0.1.35): `NanoMuseNudges.swift`, `NanoMuseStar` (the moments, the cooldown and the cap from `/v1/nudges`) |
-| `community.UpdateCheck`, the Version row | Done (0.1.35): `NanoMuseUpdateCheck.swift` (installed and latest, `nanomuse.cn/dl/index.json` then GitHub) |
-| `avatar.VideoGen`, `avatar.AvatarMotion`: the motion clips | Done (0.1.35): `NanoMuseVideoGen.swift`, `NanoMuseAvatarMotion.swift`, `NanoMuseMediaModels.swift` |
-| `nm.show_steps`: the agent's steps, on by default since 0.1.37 | 0.1.32: `NanoMuseSteps.swift`; finished messages keep to the conversation, including after the main chat is reset or restored on launch; a running one shows its steps |
-| `connectors`: the catalogue, `SharedConnectors` | Done: `NanoMuseConnectors.swift` (0.1.33 the catalogue, 0.1.34 the other devices' entries) |
-| `ui.home`, `ui.chat`, `ui.settings`, `ui.profile`: the shell, header, agent page | Done: `NanoMuseShell.swift`, `NanoMuseHeader.swift`, `NanoMuseAgentPage.swift`, `NanoMuseSettings.swift`; 0.1.35 the Muse header on every room, the settings as Muse cards (`NanoMuseChrome.swift`, `NanoMuseAppearance.swift`) |
-| `avatar`: the drawn face, the chat-driven change, the studio | Done (0.1.34): `NanoMuseAvatarFlow.swift`, `NanoMuseAvatarStudio.swift`, `NanoMuseImageGen.swift` |
+| `cloud`: relay client, sign-in, account | Done: `PeacockMythos/PeacockMythosCloud*.swift`, `PeacockMythosAccount*.swift` (0.1.32: password, invite code, the allowance in yuan, usage, sessions, timeline, delete) |
+| `ui.onboarding`: the first run with *Sign in · free* | Done (0.1.34): `PeacockMythosFirstRun.swift`, the first conversation included; 0.1.35 the Notifications page; no Hands page on iOS |
+| `community.StarPrompt`, `community.Nudges`: the star asks from the relay's policy | Done (0.1.35): `PeacockMythosNudges.swift`, `PeacockMythosStar` (the moments, the cooldown and the cap from `/v1/nudges`) |
+| `community.UpdateCheck`, the Version row | Done (0.1.35): `PeacockMythosUpdateCheck.swift` (installed and latest, `peacockmythos.local/dl/index.json` then GitHub) |
+| `avatar.VideoGen`, `avatar.AvatarMotion`: the motion clips | Done (0.1.35): `PeacockMythosVideoGen.swift`, `PeacockMythosAvatarMotion.swift`, `PeacockMythosMediaModels.swift` |
+| `nm.show_steps`: the agent's steps, on by default since 0.1.37 | 0.1.32: `PeacockMythosSteps.swift`; finished messages keep to the conversation, including after the main chat is reset or restored on launch; a running one shows its steps |
+| `connectors`: the catalogue, `SharedConnectors` | Done: `PeacockMythosConnectors.swift` (0.1.33 the catalogue, 0.1.34 the other devices' entries) |
+| `ui.home`, `ui.chat`, `ui.settings`, `ui.profile`: the shell, header, agent page | Done: `PeacockMythosShell.swift`, `PeacockMythosHeader.swift`, `PeacockMythosAgentPage.swift`, `PeacockMythosSettings.swift`; 0.1.35 the Muse header on every room, the settings as Muse cards (`PeacockMythosChrome.swift`, `PeacockMythosAppearance.swift`) |
+| `avatar`: the drawn face, the chat-driven change, the studio | Done (0.1.34): `PeacockMythosAvatarFlow.swift`, `PeacockMythosAvatarStudio.swift`, `PeacockMythosImageGen.swift` |
 | `goals`, `feed`, the scheduler | Done (0.1.34) as far as iOS allows: foreground catch-up, `BGAppRefreshTask`, local notifications. No alarm-exact runs while the app is asleep; the copy says so |
-| `coding`: the computers' coding agents over the hub | Done (0.1.34): `NanoMuseCoding.swift`; the computer must run Peacock Mythos signed in with the same account |
-| `reach`: the phone drives the computer | Done: `NanoMuseReach.swift` over the hub |
+| `coding`: the computers' coding agents over the hub | Done (0.1.34): `PeacockMythosCoding.swift`; the computer must run Peacock Mythos signed in with the same account |
+| `reach`: the phone drives the computer | Done: `PeacockMythosReach.swift` over the hub |
 | `hands`: the phone's own screen | No equivalent: iOS does not let an app drive another. App Intents / Shortcuts are the door there |
 | Widgets | Upstream's `AgentWidget` as it is |
 

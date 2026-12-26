@@ -33,7 +33,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.openminis.app.R
 import com.openminis.app.ui.components.openExternalUrl
-import io.github.peacockmythos.cloud.NanoMuseCloud
+import io.github.peacockmythos.cloud.PeacockCloud
 import io.github.peacockmythos.ui.home.MuseTones
 import io.github.peacockmythos.ui.muse.MuseCaption
 import io.github.peacockmythos.ui.muse.MuseCard
@@ -60,8 +60,8 @@ fun DataControlsScreen(
 ) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
-    var account by remember { mutableStateOf(NanoMuseCloud.account(context)) }
-    val signedIn = remember { NanoMuseCloud.isSignedIn(context) }
+    var account by remember { mutableStateOf(PeacockCloud.account(context)) }
+    val signedIn = remember { PeacockCloud.isSignedIn(context) }
     var busy by remember { mutableStateOf(false) }
     var confirmTurnOff by remember { mutableStateOf(false) }
     var confirmDelete by remember { mutableStateOf(false) }
@@ -70,7 +70,7 @@ fun DataControlsScreen(
 
     // The relay's view is the truth: read it once so the count and the default are current.
     LaunchedEffect(Unit) {
-        if (signedIn) runCatching { account = NanoMuseCloud.refresh(context) }
+        if (signedIn) runCatching { account = PeacockCloud.refresh(context) }
     }
 
     fun flip(on: Boolean) {
@@ -79,11 +79,11 @@ fun DataControlsScreen(
         error = null
         scope.launch {
             try {
-                account = NanoMuseCloud.setContribute(context, on)
-                runCatching { account = NanoMuseCloud.refresh(context) }
+                account = PeacockCloud.setContribute(context, on)
+                runCatching { account = PeacockCloud.refresh(context) }
                 notice = context.getString(if (on) R.string.nm_data_on_toast else R.string.nm_data_off_toast)
             } catch (e: Exception) {
-                error = NanoMuseCloud.describe(context, e)
+                error = PeacockCloud.describe(context, e)
             }
             busy = false
         }
@@ -130,7 +130,7 @@ fun DataControlsScreen(
                     },
                 )
             }
-            val privacy = a?.privacyUrl?.takeIf { it.isNotBlank() } ?: NanoMuseCloud.PRIVACY_URL
+            val privacy = a?.privacyUrl?.takeIf { it.isNotBlank() } ?: PeacockCloud.PRIVACY_URL
             val record = a?.record?.takeIf { signedIn && it.on }
             val caption = buildString {
                 append(stringResource(R.string.nm_data_why))
@@ -219,12 +219,12 @@ fun DataControlsScreen(
                         busy = true
                         scope.launch {
                             try {
-                                NanoMuseCloud.deleteSamples(context)
+                                PeacockCloud.deleteSamples(context)
                                 notice = context.getString(R.string.nm_data_deleted_simple)
-                                account = NanoMuseCloud.account(context)
-                                runCatching { account = NanoMuseCloud.refresh(context) }
+                                account = PeacockCloud.account(context)
+                                runCatching { account = PeacockCloud.refresh(context) }
                             } catch (e: Exception) {
-                                error = NanoMuseCloud.describe(context, e)
+                                error = PeacockCloud.describe(context, e)
                             }
                             busy = false
                             confirmDelete = false

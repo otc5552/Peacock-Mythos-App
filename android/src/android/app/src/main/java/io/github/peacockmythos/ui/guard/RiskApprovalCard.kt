@@ -71,7 +71,7 @@ import io.github.peacockmythos.guard.RiskDecision
 import io.github.peacockmythos.guard.RiskGate
 import io.github.peacockmythos.guard.RiskRequest
 import io.github.peacockmythos.guard.RiskText
-import io.github.peacockmythos.identity.NanoMuseIdentity
+import io.github.peacockmythos.identity.PeacockIdentity
 import io.github.peacockmythos.ui.home.MuseTones
 
 /**
@@ -108,7 +108,7 @@ fun RiskScrim(sessionId: String) {
 @Composable
 private fun RiskApprovalCard(request: RiskRequest) {
     val context = LocalContext.current
-    val name = NanoMuseIdentity.name(context)
+    val name = PeacockIdentity.name(context)
     val queued by RiskGate.queued.collectAsState()
     val icon: ImageVector = when {
         request.assessment.warnings.isNotEmpty() -> Icons.Outlined.WarningAmber
@@ -390,7 +390,7 @@ private fun ElsewhereBanner(request: RiskRequest, onOpenSession: (String) -> Uni
         horizontalArrangement = Arrangement.SpaceBetween,
     ) {
         Text(
-            stringResource(R.string.nm_risk_elsewhere, NanoMuseIdentity.name(context)),
+            stringResource(R.string.nm_risk_elsewhere, PeacockIdentity.name(context)),
             fontSize = 13.sp,
             color = MaterialTheme.colorScheme.onSurface,
             modifier = Modifier.weight(1f),

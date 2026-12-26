@@ -6,11 +6,11 @@ import { manifest } from '../manifest';
  * fill it in (e.g. "http://127.0.0.1:8787") to have the phone come up already connected.
  *
  * `demoGateway` is the hosted showcase's gateway (`/api/demo` on the public site), set at
- * build time with `VITE_NANOMUSE_DEMO`. Empty in a normal checkout: the app then asks for the
+ * build time with `VITE_PEACOCK_DEMO`. Empty in a normal checkout: the app then asks for the
  * address of your own Peacock Mythos.
  */
 export const PEACOCK_MYTHOS_CONFIG = {
   ...defaults,
   appId: manifest.id,
-  demoGateway: String(import.meta.env.VITE_NANOMUSE_DEMO ?? '').trim(),
+  demoGateway: String(import.meta.env.VITE_PEACOCK_DEMO ?? '').trim(),
 };

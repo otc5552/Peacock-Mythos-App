@@ -13,7 +13,7 @@ import com.openminis.app.data.model.hasImageInput
 import com.openminis.app.data.repository.ProviderRepository
 import com.openminis.app.offload.ShizukuManager
 import io.github.peacockmythos.hands.pairing.HandsWireless
-import io.github.peacockmythos.cloud.NanoMuseCloud
+import io.github.peacockmythos.cloud.PeacockCloud
 import kotlinx.coroutines.channels.awaitClose
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -236,7 +236,7 @@ object Hands {
         fun byEntry(entry: ModelEntry?, why: Why): ScreenModel? =
             entry?.let { e -> usable(cfg.instances.firstOrNull { it.id == e.providerInstanceId }, e, why) }
         if (!automatic) modelEntryId(context)?.let { id -> byEntry(cfg.modelEntries.firstOrNull { it.id == id }, Why.CHOSEN) }?.let { return it }
-        val cloud = NanoMuseCloud.instance(context)
+        val cloud = PeacockCloud.instance(context)
         // the chat provider's own model for the screen, when the chat provider is the
         // person's own and sees: `defaults.hands` of the catalogue, else its first that sees
         io.github.peacockmythos.models.ModelSlots.ownChatInstance(context)?.takeIf { sees(context, it) }?.let { own ->
@@ -246,7 +246,7 @@ object Hands {
                 ?.let { byEntry(it, Why.CHAT_PROVIDER) }
         }?.let { return it }
         if (cloud != null) {
-            NanoMuseCloud.sightedModelId(context)?.let { sighted ->
+            PeacockCloud.sightedModelId(context)?.let { sighted ->
                 byEntry(cfg.modelEntries.firstOrNull { it.providerInstanceId == cloud.id && it.model.id == sighted && !it.isHidden }, Why.MENU)
             }?.let { return it }
         }
@@ -263,7 +263,7 @@ object Hands {
         }?.let { return it }
         repo.resolveVisionCandidates().firstNotNullOfOrNull { (inst, e) -> usable(inst, e, Why.VISION_GROUP) }?.let { return it }
         val all = visionEntries(context)
-            .filter { (inst, e) -> inst.id != cloud?.id || !NanoMuseCloud.isCatalogModel(context, e.model.id) }
+            .filter { (inst, e) -> inst.id != cloud?.id || !PeacockCloud.isCatalogModel(context, e.model.id) }
             .mapNotNull { (inst, e) -> usable(inst, e, Why.ANY) }
         return all.firstOrNull { Regex("vl|vision", RegexOption.IGNORE_CASE).containsMatchIn(it.modelId) } ?: all.firstOrNull()
     }

@@ -5,7 +5,7 @@ visitor's address goes along as ``X-Forwarded-For`` — and, when given, the bro
 ``User-Agent`` — so the relay's own rate limits and records see the person and not the
 gateway, and the relay's refusals come back with their own code and message, for the page to
 show in the visitor's language. For the header to arrive as sent, the gateway must reach the
-relay directly (``WEB_RELAY_URL=http://nanomuse-relay:8787`` on the shared Docker network):
+relay directly (``WEB_RELAY_URL=http://peacockmythos-relay:8787`` on the shared Docker network):
 Caddy in front of the public name replaces ``X-Forwarded-For`` from a client it does not
 trust with that client's own address, and the relay would see the gateway.
 """

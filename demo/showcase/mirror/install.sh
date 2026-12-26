@@ -2,11 +2,11 @@
 # Puts the project site's mirror on this box, next to the showcase:
 #
 #   1. the site block  → ../sites.d/nanomuse.cn.caddy   (imported by the Caddyfile)
-#   2. sync.sh         → /usr/local/bin/nanomuse-site-mirror, run every minute by a systemd timer
-#   3. release-sync.py → /usr/local/bin/nanomuse-release-mirror, every fifteen minutes: the newest
+#   2. sync.sh         → /usr/local/bin/peacockmythos-site-mirror, run every minute by a systemd timer
+#   3. release-sync.py → /usr/local/bin/peacockmythos-release-mirror, every fifteen minutes: the newest
 #                        releases' packages under www/dl, served at nanomuse.cn/dl/
-#   4. traffic.py      → /usr/local/bin/nanomuse-traffic, every ten minutes: the site's access log
-#                        counted by day into /var/lib/nanomuse-traffic/traffic.db (the relay's
+#   4. traffic.py      → /usr/local/bin/peacockmythos-traffic, every ten minutes: the site's access log
+#                        counted by day into /var/lib/peacockmythos-traffic/traffic.db (the relay's
 #                        admin page reads it; cloud/deploy/peacock-mythos-hk mounts it)
 #   5. a first sync of each, so Caddy has something to serve
 #   6. Caddy validated and reloaded (recreated if the mounts are new to it)
@@ -20,12 +20,12 @@ here=$(cd "$(dirname "$(readlink -f "$0")")" && pwd)
 showcase=$(dirname "$here")
 
 # WWW_ROOT from the environment or the showcase's .env; the default is ../www, as in docker-compose.yml.
-# /etc/default/nanomuse-site-mirror keeps it for the timers, next to whatever else was put there
+# /etc/default/peacockmythos-site-mirror keeps it for the timers, next to whatever else was put there
 # by hand (GITHUB_TOKEN, MIRROR_RELEASES_KEEP, TRAFFIC_*): only the WWW_ROOT line is ours.
 if [ -z "${WWW_ROOT:-}" ] && [ -f "$showcase/.env" ]; then
 	WWW_ROOT=$(sed -n 's/^WWW_ROOT=//p' "$showcase/.env" | tail -n 1)
 fi
-defaults=/etc/default/nanomuse-site-mirror
+defaults=/etc/default/peacockmythos-site-mirror
 kept=$( [ -f "$defaults" ] && grep -v '^WWW_ROOT=' "$defaults" || true)
 {
 	[ -n "$kept" ] && printf '%s\n' "$kept"
@@ -37,15 +37,15 @@ if [ -s "$defaults.new" ]; then mv "$defaults.new" "$defaults"; else rm -f "$def
 install -d "$showcase/sites.d"
 install -m 644 "$here/nanomuse.cn.caddy" "$showcase/sites.d/nanomuse.cn.caddy"
 
-ln -sfn "$here/sync.sh" /usr/local/bin/nanomuse-site-mirror
-ln -sfn "$here/release-sync.py" /usr/local/bin/nanomuse-release-mirror
-ln -sfn "$here/traffic.py" /usr/local/bin/nanomuse-traffic
-install -m 644 "$here/nanomuse-site-mirror.service" "$here/nanomuse-site-mirror.timer" \
-	"$here/nanomuse-release-mirror.service" "$here/nanomuse-release-mirror.timer" \
-	"$here/nanomuse-traffic.service" "$here/nanomuse-traffic.timer" /etc/systemd/system/
+ln -sfn "$here/sync.sh" /usr/local/bin/peacockmythos-site-mirror
+ln -sfn "$here/release-sync.py" /usr/local/bin/peacockmythos-release-mirror
+ln -sfn "$here/traffic.py" /usr/local/bin/peacockmythos-traffic
+install -m 644 "$here/peacockmythos-site-mirror.service" "$here/peacockmythos-site-mirror.timer" \
+	"$here/peacockmythos-release-mirror.service" "$here/peacockmythos-release-mirror.timer" \
+	"$here/peacockmythos-traffic.service" "$here/peacockmythos-traffic.timer" /etc/systemd/system/
 systemctl daemon-reload
 # where Caddy writes the access log (docker-compose.yml mounts it); the relay reads the counts
-install -d "$showcase/logs/caddy" /var/lib/nanomuse-traffic
+install -d "$showcase/logs/caddy" /var/lib/peacockmythos-traffic
 
 # the first sync before the timer: an elapsed timer fires the moment it is enabled, and two
 # clones into the same directory do not mix

@@ -167,8 +167,8 @@ test('in the Muse look the chat is monochrome: ink pills, grey agent pills, the 
     assert.ok(at >= 0, `no block for ${selector}`)
     return css.slice(at, css.indexOf('\n}', at))
   }
-  const light = block('html[data-nanomuse] body')
-  const dark = block('html[data-nanomuse] body[data-ds-dark-theme]')
+  const light = block('html[data-peacockmythos] body')
+  const dark = block('html[data-peacockmythos] body[data-ds-dark-theme]')
   const tokens = (block) => Object.fromEntries([...block.matchAll(/--(nm-[a-z-]+):\s*([^;]+);/g)].map((m) => [m[1], m[2].trim()]))
   const l = tokens(light)
   const d = tokens(dark)

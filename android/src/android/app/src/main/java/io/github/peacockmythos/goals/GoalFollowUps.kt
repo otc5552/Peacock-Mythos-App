@@ -146,7 +146,7 @@ object GoalFollowUps {
             val intent = OwnScheme.intent(context, Uri.parse("minis://feed"), flags = 0)
             val open = PendingIntent.getActivity(context, NOTIFICATION, intent, PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
             val notice = NotificationCompat.Builder(context, CHANNEL)
-                .setSmallIcon(R.drawable.ic_stat_nanomuse)
+                .setSmallIcon(R.drawable.ic_stat_peacockmythos)
                 .setContentTitle(context.getString(R.string.nm_deadline_alerts))
                 .setContentText(context.getString(R.string.nm_deadline_notice))
                 .setContentIntent(open).setAutoCancel(true).setOnlyAlertOnce(true)

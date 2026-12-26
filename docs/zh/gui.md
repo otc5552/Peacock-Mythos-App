@@ -212,7 +212,7 @@ peacock-mythos phone trace pt-20260923-230710-5be7 -o trace.html
 
 **停止操作**。用户点击「停止」后，执行器应让当前请求及之后所有请求失败，直到收到下一次 `task begin`。错误必须带 `peacock-mythos:stop`。服务器将其识别为 `stopped`：操作器结束循环，`phone_act` 返回可读说明，主智能体收到指示，不再继续操作手机，先询问下一步。没有胶囊的设备无需发送该标记。
 
-MobileGym 的 `demo/mobilegym/apps/nanoMuse/gui.ts` 可作为参考。它用 `modern-screenshot` 在页面中将模拟器 DOM 渲染成 PNG，抵消手机 CSS 变换并排除舞台，输出手机两倍尺寸的 720×1600 图片以便读取小字，再将点击缩回手机坐标。它遍历可见、未遮挡、可交互或含文字的 DOM 元素生成 `nodes`，通过标签和 role 推断类型，从模拟器 OS 对象读取 App 和路由，并调用 MobileGym 自身输入 API 执行动作。它和 Android 一样拒绝对密码或验证码输入框调用 `type`，改由胶囊请用户填写并点击「继续」。
+MobileGym 的 `demo/mobilegym/apps/peacockMythos/gui.ts` 可作为参考。它用 `modern-screenshot` 在页面中将模拟器 DOM 渲染成 PNG，抵消手机 CSS 变换并排除舞台，输出手机两倍尺寸的 720×1600 图片以便读取小字，再将点击缩回手机坐标。它遍历可见、未遮挡、可交互或含文字的 DOM 元素生成 `nodes`，通过标签和 role 推断类型，从模拟器 OS 对象读取 App 和路由，并调用 MobileGym 自身输入 API 执行动作。它和 Android 一样拒绝对密码或验证码输入框调用 `type`，改由胶囊请用户填写并点击「继续」。
 
 ## 显示操作位置 {#showing-the-finger}
 

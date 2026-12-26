@@ -49,7 +49,7 @@ class AssistantBubbleGroupingTest {
         assertTrue(live.none { it is FlatChatItem.AssistantMarkdownBlock })
         assertTrue(buildFlatChatItems(listOf(message.copy(isStreaming = false)), showSteps = false).isEmpty())
         val finished = buildFlatChatItems(listOf(message.copy(isStreaming = false)), showSteps = true)
-        assertTrue(finished.none { it is FlatChatItem.NanoMuseThumbs })
+        assertTrue(finished.none { it is FlatChatItem.PeacockThumbs })
     }
 
     @Test fun legacyReplyUsesItsOriginalTextWhenThereAreNoVisibleTextBlocks() {
@@ -62,7 +62,7 @@ class AssistantBubbleGroupingTest {
         assertEquals(saved, rows.filterIsInstance<FlatChatItem.AssistantLegacyContent>().single().content)
         assertTrue(rows.none { it is FlatChatItem.AssistantMarkdownBlock })
         val blankLegacy = buildFlatChatItems(listOf(message.copy(content = "\n", toolBlocks = emptyList())))
-        assertTrue(blankLegacy.none { it is FlatChatItem.AssistantLegacyContent || it is FlatChatItem.NanoMuseThumbs })
+        assertTrue(blankLegacy.none { it is FlatChatItem.AssistantLegacyContent || it is FlatChatItem.PeacockThumbs })
     }
 
     @Test fun liveBackgroundScreenProgressStaysVisibleWhenStepsAreHidden() {

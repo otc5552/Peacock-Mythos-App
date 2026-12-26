@@ -50,7 +50,7 @@ APP_ID = "io.github.peacockmythos.app"
 NAME = "Peacock Mythos"
 VERSION_NAME = "1.0.11"
 VERSION_CODE = 58
-REPO = "nano-muse/nanoMuse"
+REPO = "peacock-mythos/peacockMythos"
 REPO_URL = f"https://github.com/{REPO}"
 PRIVACY_URL = f"{REPO_URL}/blob/main/docs/privacy.md"
 
@@ -149,7 +149,7 @@ def links() -> None:
     edit(
         JAVA / "data" / "UpdateChecker.kt",
         [
-            (r'private const val OWNER = "[^"]+"', 'private const val OWNER = "nano-muse"'),
+            (r'private const val OWNER = "[^"]+"', 'private const val OWNER = "peacock-mythos"'),
             (r'private const val REPO = "[^"]+"', 'private const val REPO = "Peacock Mythos"'),
             (
                 r'const val RELEASES_URL: String = "[^"]+"',
@@ -249,7 +249,7 @@ def notification_icons() -> None:
             [
                 (
                     r"setSmallIcon\(R\.mipmap\.ic_launcher\)",
-                    "setSmallIcon(R.drawable.ic_stat_nanomuse) // Peacock Mythos: flat status-bar mark",
+                    "setSmallIcon(R.drawable.ic_stat_peacockmythos) // Peacock Mythos: flat status-bar mark",
                 ),
             ],
         )
@@ -267,7 +267,7 @@ def notification_faces() -> None:
     def add(m: re.Match[str]) -> str:
         ctx, indent = m.group(2), m.group(3)
         return (
-            f"{m.group(1)}{indent}.setLargeIcon(io.github.peacockmythos.identity.NanoMuseIdentity"
+            f"{m.group(1)}{indent}.setLargeIcon(io.github.peacockmythos.identity.PeacockIdentity"
             f".face({ctx})) // Peacock Mythos: the agent is the sender\n"
         )
 
@@ -409,10 +409,10 @@ def ios_project() -> None:
                 f"\\g<1>\t\t\t\tINFOPLIST_KEY_CFBundleDisplayName = {NAME};\n",
             ),
             # The launch screen: upstream's "Open Minis — … is starting" storyboard is left in
-            # place; the app shows PeacockMythos/NanoMuseLaunch.storyboard (the mark, no words).
+            # place; the app shows PeacockMythos/PeacockLaunch.storyboard (the mark, no words).
             (
                 r'INFOPLIST_KEY_UILaunchStoryboardName = "Launch Screen";',
-                "INFOPLIST_KEY_UILaunchStoryboardName = NanoMuseLaunch;",
+                "INFOPLIST_KEY_UILaunchStoryboardName = PeacockLaunch;",
             ),
         ],
     )

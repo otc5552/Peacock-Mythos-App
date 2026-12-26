@@ -38,7 +38,7 @@ checks the whole tree without committing.
 ---
 
 <p align="center">
-  <img src="https://raw.githubusercontent.com/otc5552/Peacock-Mythos-App/main/assets/brand/nanomuse-cover.png" alt="Peacock Mythos: an open-source personal agent for every device you own">
+  <img src="https://raw.githubusercontent.com/otc5552/Peacock-Mythos-App/main/assets/brand/peacockmythos-cover.png" alt="Peacock Mythos: an open-source personal agent for every device you own">
 </p>
 
 <p align="center">
@@ -54,33 +54,33 @@ checks the whole tree without committing.
   <a href="https://github.com/otc5552/Peacock-Mythos-App/blob/main/docs/readme/README_vi.md">Tiếng Việt</a>
 </p>
 <p align="center">
-  <a href="https://trendshift.io/repositories/286894?utm_source=trendshift-badge&amp;utm_medium=badge&amp;utm_campaign=badge-trendshift-286894" target="_blank" rel="noopener noreferrer"><img src="https://trendshift.io/api/badge/trendshift/repositories/286894/daily?language=Swift" alt="nano-muse%2FPeacock Mythos | Trendshift" width="250" height="55"/></a>
+  <a href="https://trendshift.io/repositories/286894?utm_source=trendshift-badge&amp;utm_medium=badge&amp;utm_campaign=badge-trendshift-286894" target="_blank" rel="noopener noreferrer"><img src="https://trendshift.io/api/badge/trendshift/repositories/286894/daily?language=Swift" alt="peacock-mythos%2FPeacock Mythos | Trendshift" width="250" height="55"/></a>
 </p>
 <p align="center">
-  <a href="https://github.com/otc5552/Peacock-Mythos-App/stargazers"><img src="https://img.shields.io/github/stars/nano-muse/nanoMuse?style=flat&label=stars" alt="GitHub stars"></a>
-  <a href="https://github.com/otc5552/Peacock-Mythos-App/releases"><img src="https://img.shields.io/github/downloads/nano-muse/nanoMuse/total?label=downloads" alt="Downloads"></a>
+  <a href="https://github.com/otc5552/Peacock-Mythos-App/stargazers"><img src="https://img.shields.io/github/stars/peacock-mythos/peacockMythos?style=flat&label=stars" alt="GitHub stars"></a>
+  <a href="https://github.com/otc5552/Peacock-Mythos-App/releases"><img src="https://img.shields.io/github/downloads/peacock-mythos/peacockMythos/total?label=downloads" alt="Downloads"></a>
   <img src="https://hits.sh/github.com/otc5552/Peacock-Mythos-App.svg?label=visitors&color=0a66e4&extraCount=16719" alt="Visitors">
   <a href="https://github.com/otc5552/Peacock-Mythos-App/actions/workflows/ci.yml"><img src="https://github.com/otc5552/Peacock-Mythos-App/actions/workflows/ci.yml/badge.svg?branch=main" alt="Test Suite"></a>
-  <a href="https://github.com/otc5552/Peacock-Mythos-App/blob/main/LICENSE"><img src="https://img.shields.io/github/license/nano-muse/nanoMuse?label=license" alt="GPL-3.0-or-later"></a>
+  <a href="https://github.com/otc5552/Peacock-Mythos-App/blob/main/LICENSE"><img src="https://img.shields.io/github/license/peacock-mythos/peacockMythos?label=license" alt="GPL-3.0-or-later"></a>
   <a href="https://arxiv.org/abs/2610.08699"><img src="https://img.shields.io/badge/arXiv-2610.08699-b31b1b" alt="Paper on arXiv"></a>
   <br>
-  <a href="https://demo.nanomuse.dev/"><img src="https://img.shields.io/badge/Try_it-demo.nanomuse.dev-0a66e4" alt="Try it in the browser"></a>
-  <a href="https://nanomuse.cn/"><img src="https://img.shields.io/badge/Website-nanomuse.cn-0a66e4" alt="Website"></a>
+  <a href="https://github.com/otc5552/Peacock-Mythos-App/"><img src="https://img.shields.io/badge/Try_it-demo.peacockmythos.local-0a66e4" alt="Try it in the browser"></a>
+  <a href="https://github.com/otc5552/Peacock-Mythos-App/"><img src="https://img.shields.io/badge/Website-peacockmythos.local-0a66e4" alt="Website"></a>
   <a href="https://discord.gg/bkTySmm28X"><img src="https://img.shields.io/badge/Discord-join-5865F2?logo=discord&logoColor=white" alt="Discord"></a>
 </p>
 
 <p align="center">
   Follow &amp; join:
-  <a href="https://x.com/nanoMuse_Agent"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/images/community/x-dark.svg"><img src="docs/images/community/x.svg" width="18" height="18" alt=""></picture>&nbsp;X</a> ·
+  <a href="https://x.com/peacockMythos_Agent"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/images/community/x-dark.svg"><img src="docs/images/community/x.svg" width="18" height="18" alt=""></picture>&nbsp;X</a> ·
   <a href="https://www.xiaohongshu.com/user/profile/64a55d07000000002a03469e"><img src="docs/images/community/xiaohongshu.svg" width="18" height="18" alt="">&nbsp;Xiaohongshu</a> ·
-  <a href="https://nanomuse.cn/community/#wechat"><img src="docs/images/community/wechat.svg" width="18" height="18" alt="">&nbsp;WeChat group</a> ·
-  <a href="https://nanomuse.cn/community/#feishu"><img src="docs/images/community/feishu.svg" width="18" height="18" alt="">&nbsp;Feishu group</a> ·
+  <a href="https://github.com/otc5552/Peacock-Mythos-App/community/#wechat"><img src="docs/images/community/wechat.svg" width="18" height="18" alt="">&nbsp;WeChat group</a> ·
+  <a href="https://github.com/otc5552/Peacock-Mythos-App/community/#feishu"><img src="docs/images/community/feishu.svg" width="18" height="18" alt="">&nbsp;Feishu group</a> ·
   <a href="https://discord.gg/bkTySmm28X"><img src="docs/images/community/discord.svg" width="18" height="18" alt="">&nbsp;Discord</a>
 </p>
 
 **Peacock Mythos is an open-source personal agent for every device you own.** One agent with a name and a look of its own, in the style of Meta's [Muse](https://about.fb.com/news/2026/09/introducing-muse-personal-ai-agent/): it does things instead of answering questions, keeps working while the app is closed, remembers you, and stops to ask before anything you could not undo.
 
-*nano* means the whole set, small enough to run and deploy yourself: the phone app, the desktop app, the web console and the relay that joins them are all in this repository, under GPL-3.0-or-later. **[Free, open source, non-profit. Let's build it together.](CONTRIBUTING.md)** Sign in and you get a free allowance of model use on the community relay (the developer pays for it); when it is gone, [use your own key](docs/own-key.md). The same relay runs on a server of yours, so nothing has to leave your house. Latest: **1.0.11 Lantern**, [release notes](https://github.com/otc5552/Peacock-Mythos-App/releases/tag/v1.0.11) · [try it in the browser](https://demo.nanomuse.dev/).
+*nano* means the whole set, small enough to run and deploy yourself: the phone app, the desktop app, the web console and the relay that joins them are all in this repository, under GPL-3.0-or-later. **[Free, open source, non-profit. Let's build it together.](CONTRIBUTING.md)** Sign in and you get a free allowance of model use on the community relay (the developer pays for it); when it is gone, [use your own key](docs/own-key.md). The same relay runs on a server of yours, so nothing has to leave your house. Latest: **1.0.11 Lantern**, [release notes](https://github.com/otc5552/Peacock-Mythos-App/releases/tag/v1.0.11) · [try it in the browser](https://github.com/otc5552/Peacock-Mythos-App).
 
 > [!NOTE]
 > **Peacock Mythos keeps evolving**
@@ -89,11 +89,11 @@ checks the whole tree without committing.
 
 https://github.com/user-attachments/assets/c7694d5a-9450-4f99-9254-5d70560d7565
 
-<p align="center"><a href="https://nanomuse.cn/media/film/nanomuse-film-en-web.mp4">English</a> · <a href="https://nanomuse.cn/media/film/nanomuse-film-zh-web.mp4">中文</a> · <a href="https://nanomuse.cn/#film">nanomuse.cn</a></p>
+<p align="center"><a href="https://github.com/otc5552/Peacock-Mythos-App/media/film/peacockmythos-film-en-web.mp4">English</a> · <a href="https://github.com/otc5552/Peacock-Mythos-App/media/film/peacockmythos-film-zh-web.mp4">中文</a> · <a href="https://github.com/otc5552/Peacock-Mythos-App/#film">peacockmythos.local</a></p>
 
 ## 🗞️ News
 
-- `2026-12-06` 💬 Join the [Peacock Mythos community](https://nanomuse.cn/community/) on WeChat, Xiaohongshu, Feishu and Discord.
+- `2026-12-06` 💬 Join the [Peacock Mythos community](https://github.com/otc5552/Peacock-Mythos-App) on WeChat, Xiaohongshu, Feishu and Discord.
 - `2026-12-01` 🎉 [MobileForge](https://mobile-forge.github.io/), our work on annotation-free adaptation of mobile GUI agents, was accepted to AAAI 2027!
 - `2026-11-28` 🎤 We shared Peacock Mythos’s architecture and algorithms at [SEE Conf 2026](https://seeconf.antgroup.com/) ([slides](https://github.com/antgroup/SEEConf/blob/main/2026/%E5%8D%93%E8%B6%8A%20AI%20%E5%B7%A5%E7%A8%8B%E5%AE%9E%E8%B7%B5/3.%E5%88%98%E5%B9%BF%E4%B9%89%EF%BC%9APeacock Mythos-%20Personal%20Agent%20%E7%9A%84%E7%B3%BB%E7%BB%9F%E6%9E%B6%E6%9E%84%E4%B8%8E%E7%AE%97%E6%B3%95%E5%AE%9E%E8%B7%B5.pdf)).
 - `2026-10-21` ⭐ 2,000 GitHub stars and #1 on GitHub Trending’s Swift list ([Trendshift](https://trendshift.io/repositories/286894)).
@@ -109,15 +109,15 @@ Every version: [releases](https://github.com/otc5552/Peacock-Mythos-App/releases
 
 | | |
 |---|---|
-| **Browser** | [demo.nanomuse.dev](https://demo.nanomuse.dev/): a Peacock Mythos on a simulated phone, after a sign-in. A demo; the apps below are the real thing |
-| **Android** 8.0+, arm64 | [Peacock Mythos-1.0.11-arm64.apk](https://github.com/otc5552/Peacock-Mythos-App/releases/download/v1.0.11/nanoMuse-1.0.11-arm64.apk): every version is signed with the same key and installs over the last |
+| **Browser** | [demo.peacockmythos.local](https://github.com/otc5552/Peacock-Mythos-App): a Peacock Mythos on a simulated phone, after a sign-in. A demo; the apps below are the real thing |
+| **Android** 8.0+, arm64 | [Peacock Mythos-1.0.11-arm64.apk](https://github.com/otc5552/Peacock-Mythos-App/releases/download/v1.0.11/peacockMythos-1.0.11-arm64.apk): every version is signed with the same key and installs over the last |
 | **iPhone / iPad** | [TestFlight](https://testflight.apple.com/join/ZHexbDqc): a beta that passed Apple's beta review; the link installs it · [iOS](docs/ios.md) |
-| **macOS** 12+ | [Apple Silicon](https://github.com/otc5552/Peacock-Mythos-App/releases/download/v1.0.11/nanoMuse-Desktop-1.0.11-mac-arm64.dmg) · [Intel](https://github.com/otc5552/Peacock-Mythos-App/releases/download/v1.0.11/nanoMuse-Desktop-1.0.11-mac-x64.dmg). Not notarised: right-click → *Open* the first time |
-| **Windows** 10+ | [Peacock Mythos-Desktop-1.0.11-win-x64.exe](https://github.com/otc5552/Peacock-Mythos-App/releases/download/v1.0.11/nanoMuse-Desktop-1.0.11-win-x64.exe): click *Run anyway* once |
-| **Linux** | [AppImage (x64)](https://github.com/otc5552/Peacock-Mythos-App/releases/download/v1.0.11/nanoMuse-Desktop-1.0.11-linux-x64.AppImage) · [.deb (x64)](https://github.com/otc5552/Peacock-Mythos-App/releases/download/v1.0.11/nanoMuse-Desktop-1.0.11-linux-x64.deb) · [.deb (arm64)](https://github.com/otc5552/Peacock-Mythos-App/releases/download/v1.0.11/nanoMuse-Desktop-1.0.11-linux-arm64.deb) · [tar.gz (x64)](https://github.com/otc5552/Peacock-Mythos-App/releases/download/v1.0.11/nanoMuse-Desktop-1.0.11-linux-x64.tar.gz) |
+| **macOS** 12+ | [Apple Silicon](https://github.com/otc5552/Peacock-Mythos-App/releases/download/v1.0.11/peacockMythos-Desktop-1.0.11-mac-arm64.dmg) · [Intel](https://github.com/otc5552/Peacock-Mythos-App/releases/download/v1.0.11/peacockMythos-Desktop-1.0.11-mac-x64.dmg). Not notarised: right-click → *Open* the first time |
+| **Windows** 10+ | [Peacock Mythos-Desktop-1.0.11-win-x64.exe](https://github.com/otc5552/Peacock-Mythos-App/releases/download/v1.0.11/peacockMythos-Desktop-1.0.11-win-x64.exe): click *Run anyway* once |
+| **Linux** | [AppImage (x64)](https://github.com/otc5552/Peacock-Mythos-App/releases/download/v1.0.11/peacockMythos-Desktop-1.0.11-linux-x64.AppImage) · [.deb (x64)](https://github.com/otc5552/Peacock-Mythos-App/releases/download/v1.0.11/peacockMythos-Desktop-1.0.11-linux-x64.deb) · [.deb (arm64)](https://github.com/otc5552/Peacock-Mythos-App/releases/download/v1.0.11/peacockMythos-Desktop-1.0.11-linux-arm64.deb) · [tar.gz (x64)](https://github.com/otc5552/Peacock-Mythos-App/releases/download/v1.0.11/peacockMythos-Desktop-1.0.11-linux-x64.tar.gz) |
 | **Docker** | `bash scripts/self-host.sh --local` for your own relay; `docker compose up -d app` for the web app on a server of yours; see [self-hosting](docs/self-hosting.md) |
 
-All downloads come from the [latest release](https://github.com/otc5552/Peacock-Mythos-App/releases/latest); the same files are on [nanomuse.cn/dl](https://nanomuse.cn/dl/) when GitHub is slow where you are. Open the app, sign in with an e-mail or a mainland-China phone number, and it has a model to think with. The phone, the desktop and the web share one account and show the same conversations.
+All downloads come from the [latest release](https://github.com/otc5552/Peacock-Mythos-App/releases/latest); the same files are on [peacockmythos.local/dl](https://github.com/otc5552/Peacock-Mythos-App) when GitHub is slow where you are. Open the app, sign in with an e-mail or a mainland-China phone number, and it has a model to think with. The phone, the desktop and the web share one account and show the same conversations.
 
 ## What it does
 
@@ -162,7 +162,7 @@ Each device runs its own agent: the phone inside the APK (Alpine Linux under pro
 
 ## Docs
 
-[nanomuse.cn/docs](https://nanomuse.cn/docs/): install per platform, every device, hands, connectors, memory, self-hosting, the protocols. The sources are in [docs/](docs/); what changed in each version is in the [CHANGELOG](CHANGELOG.md) and [docs/releases/](docs/releases/).
+[peacockmythos.local/docs](https://github.com/otc5552/Peacock-Mythos-App): install per platform, every device, hands, connectors, memory, self-hosting, the protocols. The sources are in [docs/](docs/); what changed in each version is in the [CHANGELOG](CHANGELOG.md) and [docs/releases/](docs/releases/).
 
 ## Self-host
 
@@ -170,7 +170,7 @@ One VPS, one hour: [docs/self-hosting.md](docs/self-hosting.md). Three ways: no 
 
 ## Contribute
 
-Use it for a real task, report what broke, then pick something focused: [CONTRIBUTING.md](CONTRIBUTING.md) has the setup and the conventions, [AGENTS.md](AGENTS.md) the rules a coding agent follows in this tree, and the [roadmap](docs/roadmap.md) says where to start. [Issues](https://github.com/otc5552/Peacock-Mythos-App/issues) · [Discussions](https://github.com/otc5552/Peacock-Mythos-App/discussions) · [Join the community](https://nanomuse.cn/community/).
+Use it for a real task, report what broke, then pick something focused: [CONTRIBUTING.md](CONTRIBUTING.md) has the setup and the conventions, [AGENTS.md](AGENTS.md) the rules a coding agent follows in this tree, and the [roadmap](docs/roadmap.md) says where to start. [Issues](https://github.com/otc5552/Peacock-Mythos-App/issues) · [Discussions](https://github.com/otc5552/Peacock-Mythos-App/discussions) · [Join the community](https://github.com/otc5552/Peacock-Mythos-App).
 
 ## Maintainers
 
@@ -235,7 +235,7 @@ Everyone whose change has landed on `main`, from GitHub's contributors list.
 
 If you find Peacock Mythos useful, welcome to cite us.
 
-[Our research](https://nanomuse.cn/research/).
+[Our research](https://github.com/otc5552/Peacock-Mythos-App).
 
 ```bibtex
 @article{liu2026nanomuse,
@@ -299,7 +299,7 @@ If you find Peacock Mythos useful, welcome to cite us.
 
 Peacock Mythos stands on other people's work; [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) has the terms.
 
-- [OpenMinis](https://github.com/OpenMinis/OpenMinis): the on-device agent the phone app is built on, with [proot](https://github.com/nano-muse/proot) and [Alpine Linux](https://alpinelinux.org/) for the sandbox.
+- [OpenMinis](https://github.com/OpenMinis/OpenMinis): the on-device agent the phone app is built on, with [proot](https://github.com/otc5552/Peacock-Mythos-App) and [Alpine Linux](https://alpinelinux.org/) for the sandbox.
 - [DeepSeek Harness](https://github.com/deepseek-ai/deepseek-harness): the agent harness the desktop app is a plugin of.
 - [UI-TARS-desktop](https://github.com/bytedance/UI-TARS-desktop) (ByteDance): the desktop hands' operator is a port of theirs, and the stage's markers follow their ScreenMarker.
 - [Mika](https://github.com/wangzan101/Mika) by wangzan101 inspired the separate Android display, its live preview, task handoff and step replay. Its wireless debugging pairing code is adapted here under Apache-2.0.

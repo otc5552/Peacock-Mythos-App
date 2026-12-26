@@ -3,10 +3,10 @@ import SwiftUI
 /// Sheet view for observing the browser's live WKWebView(s) via a tab pool.
 struct BrowserSheetView: View {
     @ObservedObject var pool: BrowserTabPool
-    @ObservedObject private var nmHandOver = NanoMuseBrowserHandOver.shared // nanoMuse:
+    @ObservedObject private var nmHandOver = PeacockBrowserHandOver.shared // peacockMythos:
     var isAgentBusy: Bool = false
     var onTakeover: (() -> Void)? = nil
-    private var nmEffectiveBusy: Bool { isAgentBusy && nmHandOver.pending == nil } // nanoMuse:
+    private var nmEffectiveBusy: Bool { isAgentBusy && nmHandOver.pending == nil } // peacockMythos:
     @Environment(\.dismiss) private var dismiss
     @State private var addressText: String = ""
     @State private var showHistory = false
@@ -21,7 +21,7 @@ struct BrowserSheetView: View {
                 if !isFullscreen {
                     // Tab bar
                     tabBar
-                        .allowsHitTesting(!nmEffectiveBusy) // nanoMuse: allow interaction during hand_over
+                        .allowsHitTesting(!nmEffectiveBusy) // peacockMythos: allow interaction during hand_over
 
                     // URL bar
                     HStack(spacing: 8) {
@@ -34,7 +34,7 @@ struct BrowserSheetView: View {
                             .keyboardType(.URL)
                             .submitLabel(.go)
                             .focused($addressFocused)
-                            .disabled(nmEffectiveBusy) // nanoMuse:
+                            .disabled(nmEffectiveBusy) // peacockMythos:
                             .onSubmit {
                                 let trimmed = addressText.trimmingCharacters(in: .whitespacesAndNewlines)
                                 guard !trimmed.isEmpty else { return }
@@ -54,10 +54,10 @@ struct BrowserSheetView: View {
                     .padding(.horizontal, 12)
                     .padding(.vertical, 8)
                     .background(Color(UIColor.secondarySystemBackground))
-                    .allowsHitTesting(!nmEffectiveBusy) // nanoMuse:
+                    .allowsHitTesting(!nmEffectiveBusy) // peacockMythos:
                 }
 
-                NanoMuseBrowserHandOverBanner { dismiss() } // nanoMuse: show prompt while the user has the page
+                PeacockBrowserHandOverBanner { dismiss() } // peacockMythos: show prompt while the user has the page
 
                 // Live webview + agent overlay
                 ZStack {
@@ -73,7 +73,7 @@ struct BrowserSheetView: View {
                             .frame(maxWidth: .infinity, maxHeight: .infinity)
                     }
 
-                    if nmEffectiveBusy { // nanoMuse:
+                    if nmEffectiveBusy { // peacockMythos:
                         AgentBrowsingOverlay(onTakeover: onTakeover)
                             .transition(.opacity)
                     }
@@ -117,20 +117,20 @@ struct BrowserSheetView: View {
                             Image(systemName: "chevron.left")
                                 .frame(maxWidth: .infinity)
                         }
-                        .disabled(nmEffectiveBusy || !(manager?.canGoBack ?? false)) // nanoMuse:
+                        .disabled(nmEffectiveBusy || !(manager?.canGoBack ?? false)) // peacockMythos:
 
                         Button { pool.touchActivity(); manager?.goForward() } label: {
                             Image(systemName: "chevron.right")
                                 .frame(maxWidth: .infinity)
                         }
-                        .disabled(nmEffectiveBusy || !(manager?.canGoForward ?? false)) // nanoMuse:
+                        .disabled(nmEffectiveBusy || !(manager?.canGoForward ?? false)) // peacockMythos:
 
                         if manager?.isLoading ?? false {
                             Button { pool.touchActivity(); manager?.stopLoading() } label: {
                                 Image(systemName: "xmark")
                                     .frame(maxWidth: .infinity)
                             }
-                            .disabled(nmEffectiveBusy) // nanoMuse:
+                            .disabled(nmEffectiveBusy) // peacockMythos:
                             .transition(.identity)
                         } else {
                             Button { pool.touchActivity(); manager?.reload() } label: {
@@ -138,7 +138,7 @@ struct BrowserSheetView: View {
                                     .frame(maxWidth: .infinity)
                             }
                             .transition(.identity)
-                            .disabled(nmEffectiveBusy) // nanoMuse:
+                            .disabled(nmEffectiveBusy) // peacockMythos:
                         }
 
                         Button {
@@ -147,12 +147,12 @@ struct BrowserSheetView: View {
                             Image(systemName: "arrow.up.left.and.arrow.down.right")
                                 .frame(maxWidth: .infinity)
                         }
-                        .disabled(nmEffectiveBusy) // nanoMuse:
+                        .disabled(nmEffectiveBusy) // peacockMythos:
                     }
                     .font(.system(size: 18))
                     .padding(.vertical, 10)
                     .background(Color(UIColor.secondarySystemBackground))
-                    .allowsHitTesting(!nmEffectiveBusy) // nanoMuse:
+                    .allowsHitTesting(!nmEffectiveBusy) // peacockMythos:
                 }
             }
             .navigationBarTitleDisplayMode(.inline)
@@ -224,7 +224,7 @@ struct BrowserSheetView: View {
                 for tab in pool.tabs {
                     tab.manager.restoreViewportFrame()
                 }
-                if nmHandOver.pending != nil { nmHandOver.finish() } // nanoMuse: closing the sheet hands the browser back
+                if nmHandOver.pending != nil { nmHandOver.finish() } // peacockMythos: closing the sheet hands the browser back
             }
             .onChange(of: manager?.currentURL) { newURL in
                 if !addressFocused {
@@ -355,7 +355,7 @@ private struct AgentBrowsingOverlay: View {
                     .opacity(breathing ? 1.0 : 0.3)
                     .shadow(color: Color.accentColor.opacity(breathing ? 0.8 : 0), radius: breathing ? 8 : 0)
 
-                Text("nanoMuse is browsing")
+                Text("peacockMythos is browsing")
                     .font(.system(size: 13, weight: .medium))
                     .foregroundStyle(.white.opacity(0.9))
 

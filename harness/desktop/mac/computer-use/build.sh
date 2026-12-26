@@ -44,7 +44,7 @@ binaries=()
 for arch in $archs; do
   log="$out/obj/swiftc-$arch.log"
   if ! swiftc -O -swift-version 5 -target "$arch-apple-macos$min" -sdk "$sdk" \
-      -module-name NanoMuseComputerUse "$here"/Sources/*.swift -o "$out/obj/$arch" 2> "$log"; then
+      -module-name PeacockComputerUse "$here"/Sources/*.swift -o "$out/obj/$arch" 2> "$log"; then
     cat "$log" >&2
     echo "swiftc failed for $arch" >&2
     exit 1

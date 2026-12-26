@@ -16,7 +16,7 @@ for a week is the only place they exist, and it stays on the box.
     TRAFFIC_LOG_DIR      where Caddy's log lands (docker-compose.yml mounts logs/caddy there);
                          default: the showcase's logs/caddy
     TRAFFIC_LOG_NAME     the log's file name (default nanomuse.cn.log; rolled files sit beside it)
-    TRAFFIC_DB           the database (default /var/lib/nanomuse-traffic/traffic.db)
+    TRAFFIC_DB           the database (default /var/lib/peacockmythos-traffic/traffic.db)
     TRAFFIC_REPO         the repository whose stars and release downloads are recorded
     TRAFFIC_HOSTS        the site's own names, left out of the referrers (comma separated)
     TRAFFIC_DAY_OFFSET_H local day for the counts, hours east of UTC (default 8: Beijing days,
@@ -45,8 +45,8 @@ from urllib.parse import urlsplit
 HERE = Path(__file__).resolve().parent
 LOG_DIR = Path(os.environ.get("TRAFFIC_LOG_DIR") or HERE.parent / "logs" / "caddy")
 LOG_NAME = os.environ.get("TRAFFIC_LOG_NAME") or "nanomuse.cn.log"
-DB_PATH = Path(os.environ.get("TRAFFIC_DB") or "/var/lib/nanomuse-traffic/traffic.db")
-REPO = os.environ.get("TRAFFIC_REPO") or "nano-muse/nanoMuse"
+DB_PATH = Path(os.environ.get("TRAFFIC_DB") or "/var/lib/peacockmythos-traffic/traffic.db")
+REPO = os.environ.get("TRAFFIC_REPO") or "peacock-mythos/peacockMythos"
 OWN_HOSTS = {
     h.strip().lower()
     for h in (os.environ.get("TRAFFIC_HOSTS") or "nanomuse.cn,www.nanomuse.cn").split(",")

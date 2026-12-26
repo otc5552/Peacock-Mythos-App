@@ -392,7 +392,7 @@ function toAccount(me: Record<string, unknown>): Account {
   }
 }
 
-/** A client for one relay origin, e.g. `https://cloud.nanomuse.cn`. */
+/** A client for one relay origin, e.g. `https://cloud.peacockmythos.local`. */
 export class Relay {
   readonly origin: string
   private readonly fetchImpl: TimedFetch
@@ -647,7 +647,7 @@ export class Relay {
     const body = (await res.json()) as { data?: Record<string, unknown>[] }
     return (body.data ?? []).map((m) => {
       const arch = (m.architecture ?? {}) as Record<string, unknown>
-      const extra = (m.nanomuse ?? {}) as Record<string, unknown>
+      const extra = (m.peacockmythos ?? {}) as Record<string, unknown>
       const contextWindow = positiveCapacity(m.context_length)
       const maxTokens = positiveCapacity(m.max_output_tokens)
       return {

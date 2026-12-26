@@ -53,7 +53,7 @@ export function syncOverlay({ t, stop }: OverlayOptions): () => void {
     const busy = calls.length > 0
     // the hands have this screen: the host's run, or (an older host) a `computer_*` call in flight
     const run = live.hands.run ?? null
-    const onScreen = Boolean(run) || calls.some((c) => c.name.startsWith('mcp__nanomuse__computer_'))
+    const onScreen = Boolean(run) || calls.some((c) => c.name.startsWith('mcp__peacockmythos__computer_'))
     const stage = live.stage
     const hold = live.holds[0]
     const action = stage.action

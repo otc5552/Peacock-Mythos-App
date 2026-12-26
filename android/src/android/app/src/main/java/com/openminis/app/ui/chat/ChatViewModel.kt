@@ -3765,10 +3765,10 @@ class ChatViewModel(
                 } else {
                     null
                 }
-                if (pinned != null && io.github.peacockmythos.cloud.NanoMuseCloud.owns(context, pinned)) {
+                if (pinned != null && io.github.peacockmythos.cloud.PeacockCloud.owns(context, pinned)) {
                     val cloudGroup = providerRepository.defaultPrimaryGroupId
                         ?.let { id -> config.modelGroups.firstOrNull { it.id == id } }
-                        ?.takeIf { it.name == io.github.peacockmythos.cloud.NanoMuseCloud.LABEL && pinned.id !in it.memberEntryIds }
+                        ?.takeIf { it.name == io.github.peacockmythos.cloud.PeacockCloud.LABEL && pinned.id !in it.memberEntryIds }
                     if (cloudGroup != null && resolveProviderFromGroup(cloudGroup.id)) {
                         _selectedGroupId.value = cloudGroup.id
                         AppLogger.info(
@@ -6713,7 +6713,7 @@ class ChatViewModel(
             io.github.peacockmythos.cloud.AllowanceSignal.takeFreshRefusal()?.let { refusal ->
                 // a key the relay no longer takes: the account's state follows (contract C12)
                 if (refusal.kind == io.github.peacockmythos.cloud.RelayRefusal.Kind.SIGNED_OUT) {
-                    viewModelScope.launch { runCatching { io.github.peacockmythos.cloud.NanoMuseCloud.refresh(context) } }
+                    viewModelScope.launch { runCatching { io.github.peacockmythos.cloud.PeacockCloud.refresh(context) } }
                 }
                 return io.github.peacockmythos.cloud.RelayRefusal.canonical(refusal)
             }
@@ -6728,10 +6728,10 @@ class ChatViewModel(
             toolBlocks = listOf(AssistantBlock(id = "${nmAllowanceCardId}_block", kind = "nm_allowance", content = "")),
         )
         // the cached account shows the pool as spent until the next /v1/me
-        viewModelScope.launch { runCatching { io.github.peacockmythos.cloud.NanoMuseCloud.refresh(context) } }
+        viewModelScope.launch { runCatching { io.github.peacockmythos.cloud.PeacockCloud.refresh(context) } }
         if (info.dailyCap) return context.getString(R.string.nm_ways_title_day)
         if (info.paused) return context.getString(R.string.nm_cloud_err_allowance_paused)
-        return io.github.peacockmythos.cloud.NanoMuseCloud.allowanceSentence(context)
+        return io.github.peacockmythos.cloud.PeacockCloud.allowanceSentence(context)
     }
 
     private var nmAllowanceCheckedAt = 0L
@@ -6743,7 +6743,7 @@ class ChatViewModel(
      * own card ([nmAllowanceErrorText]).
      */
     private fun nmAllowanceHeadsUp() {
-        val cloudId = io.github.peacockmythos.cloud.NanoMuseCloud.instance(context)?.id ?: return
+        val cloudId = io.github.peacockmythos.cloud.PeacockCloud.instance(context)?.id ?: return
         val entryId = _activeEntryId.value ?: return
         val entry = providerRepository.config.value.modelEntries.find { it.id == entryId } ?: return
         if (entry.providerInstanceId != cloudId) return
@@ -6751,15 +6751,15 @@ class ChatViewModel(
         if (now - nmAllowanceCheckedAt < 60_000) return
         nmAllowanceCheckedAt = now
         viewModelScope.launch {
-            val a = runCatching { io.github.peacockmythos.cloud.NanoMuseCloud.refresh(context) }.getOrNull() ?: return@launch
+            val a = runCatching { io.github.peacockmythos.cloud.PeacockCloud.refresh(context) }.getOrNull() ?: return@launch
             if (!a.limited || a.exhausted || !(a.warn || a.spendFraction >= 0.8f)) return@launch
-            if (!io.github.peacockmythos.cloud.NanoMuseCloud.markWarned(context, a.grantCny)) return@launch
+            if (!io.github.peacockmythos.cloud.PeacockCloud.markWarned(context, a.grantCny)) return@launch
             appendSystemInfo(
                 context.getString(
                     R.string.nm_cloud_warn_line,
                     io.github.peacockmythos.ui.cloud.money(a.leftCny.coerceAtLeast(0.0)),
                     io.github.peacockmythos.ui.cloud.money(a.grantCny),
-                    io.github.peacockmythos.cloud.NanoMuseCloud.inviteBonusText(context),
+                    io.github.peacockmythos.cloud.PeacockCloud.inviteBonusText(context),
                 ),
                 "info",
             )

@@ -6,7 +6,7 @@ Peacock Mythos 从一个 TOML 配置文件读取设置。TOML 是一种用键和
 
 1. `--config PATH` / `PEACOCK_MYTHOS_CONFIG`
 2. `./config/config.toml`
-3. `~/.nanomuse/config.toml`
+3. `~/.peacockmythos/config.toml`
 
 任何字符串值都可以包含 `${VAR}` 或 `${VAR:-default}`。加载文件时，程序会将其替换为相应环境变量的值，因此无需把 API key（调用服务所需的密钥）直接写入文件。`api_key`、`address`、`password` 还支持 `{{vault:NAME}}`，程序创建客户端时才从加密保险库读取真实值，不会提供给模型。
 
@@ -26,7 +26,7 @@ Windows 上保存的运行时配置、凭据和日历缓存等私有文件，会
 |---|---|
 | `PEACOCK_MYTHOS_LLM_PROVIDER`、`PEACOCK_MYTHOS_LLM_MODEL`、`PEACOCK_MYTHOS_LLM_BASE_URL`、`PEACOCK_MYTHOS_LLM_API_KEY`、`PEACOCK_MYTHOS_LLM_TOOL_MODE`、`PEACOCK_MYTHOS_LLM_VISION`、`PEACOCK_MYTHOS_LLM_IMAGE_MODEL`、`PEACOCK_MYTHOS_LLM_VIDEO_MODEL`、`PEACOCK_MYTHOS_LLM_VIDEO_BASE_URL` | `[llm]`。其中 `video_base_url` 指位于其他服务地址的异步视频 API；展示站网关等转发服务会在这里设置自己的地址。异步 API 在创建任务后另行查询生成结果 |
 | `DEEPSEEK_API_KEY`、`OPENAI_API_KEY` | 当 `llm.api_key` 为空时使用。`base_url` 属于 `*.deepseek.com` 时用 DeepSeek key，其他服务地址，包括 OpenAI、OpenRouter、网关、vLLM，使用 OpenAI key |
-| `PEACOCK_MYTHOS_DATA_DIR` | `data_dir`，默认 `~/.nanomuse` |
+| `PEACOCK_MYTHOS_DATA_DIR` | `data_dir`，默认 `~/.peacockmythos` |
 | `PEACOCK_MYTHOS_WORKSPACE` | `agent.workspace`。当前目录中有 `./workspace` 时默认使用它，否则使用 `<data_dir>/workspace` |
 | `PEACOCK_MYTHOS_SENTINEL_MODE` | `sentinel.mode` |
 | `PEACOCK_MYTHOS_SEARCH_PROVIDER`、`PEACOCK_MYTHOS_SEARCH_API_KEY`、`PEACOCK_MYTHOS_SEARCH_BASE_URL` | `[connectors.search]` |
@@ -224,7 +224,7 @@ side_chats = false   # off: only the main conversation travels between devices
 
 ```toml
 [cloud]
-base_url = "https://cloud.nanomuse.cn"   # 自己架的中继写在这里
+base_url = "https://cloud.peacockmythos.local"   # 自己架的中继写在这里
 required = true
 sync = true
 models = true        # 账号的模型是否作为来源；控制台里的「使用 Peacock Mythos Cloud 模型」
@@ -395,7 +395,7 @@ base_url = ""                    # searxng: your instance, e.g. "http://127.0.0.
 fallback = true                  # false：搜索失败就失败，不再转去 DuckDuckGo
 ```
 
-You.com 不带 key 时访问 `api.you.com`，每个地址每天可免费搜索 100 次，无需账号。超限时会说明原因，再由 DuckDuckGo 补查一次。带 key 时访问额度更高的 `ydc-index.io` Search API，哨兵会显示实际访问的地址。按厂商要求，请求的 User-Agent 为 `youdotcom-integration/nano-muse-nanomuse`，用来识别 Peacock Mythos 流量，不额外发送其他信息，其他服务商也不会收到这个标识。
+You.com 不带 key 时访问 `api.you.com`，每个地址每天可免费搜索 100 次，无需账号。超限时会说明原因，再由 DuckDuckGo 补查一次。带 key 时访问额度更高的 `ydc-index.io` Search API，哨兵会显示实际访问的地址。按厂商要求，请求的 User-Agent 为 `youdotcom-integration/peacock-mythos-peacockmythos`，用来识别 Peacock Mythos 流量，不额外发送其他信息，其他服务商也不会收到这个标识。
 
 Parallel 每次搜索调用一次 [Search MCP](https://docs.parallel.ai/integrations/mcp/search-mcp) 的 `web_search`，地址为 `search.parallel.ai`。同一查询同时用作搜索目标和唯一关键词。不带 key 时使用免费 Fast 模式，限流较严格，无需账号；运行时会使用随机会话 id，直到重启都保持相同，供 Parallel 统计免费用量。[platform.parallel.ai](https://platform.parallel.ai/) 提供的 key 以 Bearer token 发送，可提高限额。结果摘要由多段摘录合并为一行。工具错误、限流、key 被拒绝或没有结果时，失败或备用搜索说明会保留相应错误信息。
 
@@ -528,7 +528,7 @@ update_check     = true          # Settings → About says when a newer release 
 start_grace      = 4             # seconds the services may take before the app answers anyway
 ```
 
-`update_check` 每天检查一次最新版本，优先访问下载镜像索引 `nanomuse.cn/dl/index.json`，没有响应时再访问 `api.github.com`。点击「现在检查」可以提前检查；失败时，例如运行时先于网络启动，会在一小时后重试。结果显示在设置 → 关于，包含版本号和发布页链接。检查不会下载安装文件，也不会发送安装信息，请求的 `User-Agent` 只携带运行时版本号。设置 `PEACOCK_MYTHOS_NO_UPDATE_CHECK=1` 也能关闭。通过 `PEACOCK_MYTHOS_CLOUD_KEY` 启动的托管网页会话从不检查，由运营者负责更新。
+`update_check` 每天检查一次最新版本，优先访问下载镜像索引 `peacockmythos.local/dl/index.json`，没有响应时再访问 `api.github.com`。点击「现在检查」可以提前检查；失败时，例如运行时先于网络启动，会在一小时后重试。结果显示在设置 → 关于，包含版本号和发布页链接。检查不会下载安装文件，也不会发送安装信息，请求的 `User-Agent` 只携带运行时版本号。设置 `PEACOCK_MYTHOS_NO_UPDATE_CHECK=1` 也能关闭。通过 `PEACOCK_MYTHOS_CLOUD_KEY` 启动的托管网页会话从不检查，由运营者负责更新。
 
 这些设置仅适用于 Python 运行时。Windows 桌面外壳会在启动后及每六小时独立检查。它默认开启自动下载并保存开关状态，但计费或未知网络需要用户主动下载，见[桌面版](desktop.md#updating-on-windows)。
 
@@ -536,7 +536,7 @@ start_grace      = 4             # seconds the services may take before the app 
 
 | 路径 | 内容 |
 |---|---|
-| `~/.nanomuse/`（`data_dir`） | 以下数据的根目录 |
+| `~/.peacockmythos/`（`data_dir`） | 以下数据的根目录 |
 | `memory.db`、`goals.db` | SQLite 数据库 |
 | `vault.enc`、`vault.key` | 加密的敏感信息和加密密钥，也可使用 `PEACOCK_MYTHOS_VAULT_KEY` |
 | `audit.jsonl` | 只追加、不覆盖的审计日志 |

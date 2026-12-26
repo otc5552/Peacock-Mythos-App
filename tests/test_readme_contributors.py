@@ -113,7 +113,7 @@ def test_the_ten_readmes_carry_the_block_and_the_maintainer_card(script: ModuleT
         # (badge row and footer), whichever repository it counts.
         badge_urls = (
             "hits.sh/github.com/otc5552/Peacock-Mythos-App.svg?",
-            "hits.sh/github.com/nano-muse/nanoMuse.svg?",
+            "hits.sh/github.com/otc5552/Peacock-Mythos-App?",
         )
         assert any(text.count(url) == 2 for url in badge_urls), path.name
         assert "lgy0404" not in text[text.index(script.START) : text.index(script.END)], path.name

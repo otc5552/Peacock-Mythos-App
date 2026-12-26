@@ -45,7 +45,7 @@ object Grants {
     @Synchronized
     fun init(context: Context) {
         if (file != null) return
-        val dir = File(context.filesDir, "minis-global/nanomuse").apply { mkdirs() }
+        val dir = File(context.filesDir, "minis-global/peacockmythos").apply { mkdirs() }
         file = File(dir, "grants.json")
         load()
     }

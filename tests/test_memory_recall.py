@@ -560,12 +560,12 @@ def test_connections_embeddings(settings: Settings, fake: FakeEmbeddings):
 def test_embeddings_key_from_the_vault(settings: Settings):
     from rich.console import Console
 
-    from peacock_mythos.app import NanoMuseApp
+    from peacock_mythos.app import PeacockApp
     from peacock_mythos.console import ConsoleUI
 
     settings.memory.embedding_base_url = "https://emb.example/v1"
     settings.memory.embedding_api_key = "{{vault:EMB}}"
-    app_ = NanoMuseApp(settings, ConsoleUI(Console()))
+    app_ = PeacockApp(settings, ConsoleUI(Console()))
     assert app_.embedder is not None and app_.embedder.client.api_key == "EMPTY"  # not set yet
     app_.vault.set("EMB", "sk-real")
     app_.attach_embedder()

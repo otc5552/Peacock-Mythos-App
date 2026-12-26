@@ -21,7 +21,7 @@ set -eu
 
 host=${RELAY_HOST:-peacock-mythos-hk}
 remote=${RELAY_DIR:-/opt/peacock_mythos/relay}
-showcase=${SHOWCASE_DIR:-/opt/peacock_mythos/nanoMuse/demo/showcase}
+showcase=${SHOWCASE_DIR:-/opt/peacock_mythos/peacockMythos/demo/showcase}
 public=${PUBLIC_BASE:-https://cloud.nanomuse.cn}
 here=$(cd "$(dirname "$0")" && pwd)
 cloud=$(cd "$here/../.." && pwd)

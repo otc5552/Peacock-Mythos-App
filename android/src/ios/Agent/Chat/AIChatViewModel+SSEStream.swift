@@ -321,7 +321,7 @@ extension AIChatViewModel {
             return "\(raw)-\(n)"
         }
 
-        let stallTimeoutSeconds: TimeInterval = NanoMuseCloud.streamStallTimeout(for: provider) // nanoMuse: 300 s through the relay, 120 s elsewhere
+        let stallTimeoutSeconds: TimeInterval = PeacockCloud.streamStallTimeout(for: provider) // peacockMythos: 300 s through the relay, 120 s elsewhere
         var _streamError: Error? = nil
         let iterBox = StreamIteratorBox(stream)
         // [StreamDiag] (#181) Diagnostics for the "No response from the server
@@ -472,7 +472,7 @@ extension AIChatViewModel {
                     // This is the FINAL flush before a tool block — must bypass
                     // streamingUIUpdatesSuspended to prevent "swallowed text" when
                     // the user is scrolling during streaming.
-                    if let textIdx, NanoMuseSteps.hasVisibleText(assistantText) { // nanoMuse: skip whitespace-only text separators before a tool call
+                    if let textIdx, PeacockSteps.hasVisibleText(assistantText) { // peacockMythos: skip whitespace-only text separators before a tool call
                         lastTextDeltaFlushedLength = assistantText.count
                         let prepared = prepareMarkdownForRender(assistantText)
                         let parsed = MarkdownContent(prepared)
@@ -480,7 +480,7 @@ extension AIChatViewModel {
                             guard msgIdx < messages.count, textIdx < messages[msgIdx].blocks.count else { return }
                             // Write content directly, bypassing suspend check
                             let block = messages[msgIdx].blocks[textIdx]
-                            let wasBlank = !NanoMuseSteps.hasVisibleText(block.content) // nanoMuse:
+                            let wasBlank = !PeacockSteps.hasVisibleText(block.content) // peacockMythos:
                             block.content = assistantText
                             block.cachedMarkdown = parsed
                             cacheAttributedString(for: block)
@@ -539,7 +539,7 @@ extension AIChatViewModel {
                     // so toggling read-replies ON mid-reply takes effect this turn.
                     // `speakQueued` itself re-checks `canSpeakNow`, so when off this
                     // just advances the spoken offset cheaply.
-                    let liveSpeak = await MainActor.run { self.speakEnabled && !NanoMuseVoicePrefs.finalReplyOnly } // nanoMuse: skip mid-stream TTS when reading final reply only
+                    let liveSpeak = await MainActor.run { self.speakEnabled && !PeacockVoicePrefs.finalReplyOnly } // peacockMythos: skip mid-stream TTS when reading final reply only
                     if liveSpeak {
                         // On the FIRST textDelta of this TURN, clear THIS session's
                         // previous reply from the TTS queue so the new content takes
@@ -759,7 +759,7 @@ extension AIChatViewModel {
 
                 // Force-flush any dynamically-buffered (extracted but un-sent) TTS
                 // text before the tool announcement, so it isn't lost / reordered.
-                if !NanoMuseVoicePrefs.finalReplyOnly, !result.pendingSpeakBuffer.isEmpty { // nanoMuse:
+                if !PeacockVoicePrefs.finalReplyOnly, !result.pendingSpeakBuffer.isEmpty { // peacockMythos:
                     let buf = result.pendingSpeakBuffer
                     result.pendingSpeakBuffer = ""
                     _ = await MainActor.run { self.feedDynamicTTS(buf, force: true) }
@@ -854,7 +854,7 @@ extension AIChatViewModel {
                         logger.debug("[TOOL:RUNNING] \(name) id:\(id.prefix(8)) displayText=\"\(speakDesc)\" content=\"\(blk.content.prefix(120))\"")
                         #endif
                     }
-                    if !NanoMuseVoicePrefs.finalReplyOnly { // nanoMuse: skip intermediate tool narration when reading final reply only
+                    if !PeacockVoicePrefs.finalReplyOnly { // peacockMythos: skip intermediate tool narration when reading final reply only
                         if !remainingTextForTool.isEmpty { self.speakQueued(remainingTextForTool) }
                         // Read a spoken announcement for the tool — e.g. "正在执行脚本:…"
                         // — instead of the terse on-screen preview, so listeners get a
@@ -1013,7 +1013,7 @@ extension AIChatViewModel {
         // number+period ("Total: 100.") leaves that final unit un-extracted.
         // Now that no more deltas are coming, extract with the complete text so
         // it isn't dropped, then merge into the pending buffer for the flush.
-        if !NanoMuseVoicePrefs.finalReplyOnly { // nanoMuse: defer TTS to final no-tool turn exit
+        if !PeacockVoicePrefs.finalReplyOnly { // peacockMythos: defer TTS to final no-tool turn exit
             if result.spokenTextOffset < result.assistantText.count {
                 let (tail, newOffset) = extractNewSentences(from: result.assistantText, spokenOffset: result.spokenTextOffset)
                 result.spokenTextOffset = newOffset

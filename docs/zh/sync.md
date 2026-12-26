@@ -62,7 +62,7 @@
 
 **iCloud**。 OpenMinis 上游提供的聊天、服务商 iCloud 同步，以及 iCloud 钥匙串，关联的是你的 Apple ID，与 Peacock Mythos 账号无关。设置 → iCloud 中的上游同步默认关闭。开启后，退出 Peacock Mythos 账号导致的聊天删除，也会像手动删除一样通过 iCloud 同步。单独保存的聊天可能同步到你的另一台 iPhone，但不附带归属记录；那台手机会把聊天归给当前登录的账号。归属记录文件、同步表和单独保存的文件夹，与 App 的其他数据一样，会进入 iPhone 设备备份。
 
-代码位置：`PeacockMythos/NanoMuseAccountData.swift` 负责归属、`leave`、`enter` 和钥匙串；还有 `NanoMuseSync.shows`、`dropTable` 和 `NanoMuseSignOutSheet.swift`。创建和启动时的接入点位于 `ChatStore.createSession` 与 `NanoMuseShell`。
+代码位置：`PeacockMythos/PeacockMythosAccountData.swift` 负责归属、`leave`、`enter` 和钥匙串；还有 `PeacockMythosSync.shows`、`dropTable` 和 `PeacockMythosSignOutSheet.swift`。创建和启动时的接入点位于 `ChatStore.createSession` 与 `PeacockMythosShell`。
 
 ## 中继 {#the-relay}
 

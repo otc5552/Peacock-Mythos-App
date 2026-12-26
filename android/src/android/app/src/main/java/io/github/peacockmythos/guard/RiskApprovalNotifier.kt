@@ -14,7 +14,7 @@ import androidx.core.content.ContextCompat
 import com.openminis.app.R
 import com.openminis.app.logging.AppLogger
 import io.github.peacockmythos.deeplink.OwnScheme
-import io.github.peacockmythos.identity.NanoMuseIdentity
+import io.github.peacockmythos.identity.PeacockIdentity
 
 /**
  * When the agent needs a yes while the app is in the background — a goal check at 3 a.m.
@@ -34,7 +34,7 @@ class RiskApprovalNotifier(
         val nm = NotificationManagerCompat.from(context)
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU && !nm.areNotificationsEnabled()) return false
 
-        val name = NanoMuseIdentity.name(context)
+        val name = PeacockIdentity.name(context)
         val title = RiskText.title(context, request, name)
         val body = RiskText.description(context, request, name) + "\n" + request.preview.lines().first().take(120)
 
@@ -54,8 +54,8 @@ class RiskApprovalNotifier(
         )
 
         val notification = NotificationCompat.Builder(context, CHANNEL_ID)
-            .setSmallIcon(R.drawable.ic_stat_nanomuse)
-            .setLargeIcon(NanoMuseIdentity.face(context))
+            .setSmallIcon(R.drawable.ic_stat_peacockmythos)
+            .setLargeIcon(PeacockIdentity.face(context))
             .setContentTitle(title)
             .setContentText(body.lines().first())
             .setStyle(NotificationCompat.BigTextStyle().bigText(body))

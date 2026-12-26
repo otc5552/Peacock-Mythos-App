@@ -26,7 +26,7 @@ import java.util.concurrent.atomic.AtomicInteger
  * prose is left out, never cut — this is how the promise that no message travels here is kept
  * on the phone, not only at the relay. Each event may name the turn it is about by the id the
  * record knows it by ([Provenance.turnRef]) and the conversation. The desktop twin is
- * `src/events.ts`; the iOS one `NanoMuseClientEvents.swift`.
+ * `src/events.ts`; the iOS one `PeacockClientEvents.swift`.
  */
 object ClientEvents {
     private const val TAG = "ClientEvents"
@@ -53,7 +53,7 @@ object ClientEvents {
     /** Where a batch goes; the app's is the relay, a test's is a list. */
     @Volatile var sender: ((JSONArray) -> Unit)? = null
     /** Whether anything goes at all: signed in, on the app. */
-    @Volatile var enabled: () -> Boolean = { app?.let { NanoMuseCloud.apiKey(it) != null } == true }
+    @Volatile var enabled: () -> Boolean = { app?.let { PeacockCloud.apiKey(it) != null } == true }
 
     /** Batches sent and events dropped since the process started; the log reads them. */
     val sent = AtomicInteger()
@@ -63,7 +63,7 @@ object ClientEvents {
     fun init(context: Context) {
         val ctx = context.applicationContext
         app = ctx
-        sender = { events -> NanoMuseCloud.postEvents(ctx, events) }
+        sender = { events -> PeacockCloud.postEvents(ctx, events) }
         ProcessLifecycleOwner.get().lifecycle.addObserver(
             LifecycleEventObserver { _, event -> if (event == Lifecycle.Event.ON_STOP) flush() },
         )

@@ -21,7 +21,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.openminis.app.R
-import io.github.peacockmythos.cloud.NanoMuseCloud
+import io.github.peacockmythos.cloud.PeacockCloud
 import io.github.peacockmythos.sync.ProviderSync
 import io.github.peacockmythos.ui.muse.MuseCaption
 import io.github.peacockmythos.ui.muse.MuseCard
@@ -63,7 +63,7 @@ fun SyncProvidersCard(signedIn: Boolean, onSignIn: () -> Unit) {
                 ProviderSync.setEnabled(context, on)
                 notice = context.getString(if (on) R.string.nm_psync_on_toast else R.string.nm_psync_off_toast)
             } catch (e: Exception) {
-                error = NanoMuseCloud.describe(context, e)
+                error = PeacockCloud.describe(context, e)
             }
             busy = false
         }
@@ -160,7 +160,7 @@ fun SyncProvidersCard(signedIn: Boolean, onSignIn: () -> Unit) {
                                 ProviderSync.deleteSynced(context)
                                 notice = context.getString(R.string.nm_psync_deleted)
                             } catch (e: Exception) {
-                                error = NanoMuseCloud.describe(context, e)
+                                error = PeacockCloud.describe(context, e)
                             }
                             busy = false
                             confirmDelete = false

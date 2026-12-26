@@ -13,7 +13,7 @@ import com.openminis.app.data.model.ProviderInstance
 import com.openminis.app.data.model.ProviderType
 import com.openminis.app.data.repository.ProviderRepository
 import com.openminis.app.logging.AppLogger
-import io.github.peacockmythos.cloud.NanoMuseCloud
+import io.github.peacockmythos.cloud.PeacockCloud
 import io.github.peacockmythos.cloud.ProviderCatalogue
 import io.github.peacockmythos.hub.Hub
 import kotlinx.coroutines.Dispatchers
@@ -130,7 +130,7 @@ object ProviderSync {
     fun pullSoon(context: Context) {
         val ctx = context.applicationContext
         app = ctx
-        if (_unsupported.value || !NanoMuseCloud.isSignedIn(ctx)) return
+        if (_unsupported.value || !PeacockCloud.isSignedIn(ctx)) return
         worker.execute {
             runCatching { syncAllBlocking(ctx) }
                 .onFailure { AppLogger.warning(TAG, "syncAll failed: ${it.message}") }
@@ -140,8 +140,8 @@ object ProviderSync {
     fun changed(instanceId: String) {
         if (applying || _unsupported.value || !_enabled.value) return
         val ctx = app ?: return
-        if (!NanoMuseCloud.isSignedIn(ctx)) return
-        if (instanceId == NanoMuseCloud.instance(ctx)?.id) return
+        if (!PeacockCloud.isSignedIn(ctx)) return
+        if (instanceId == PeacockCloud.instance(ctx)?.id) return
         pendingPushes.remove(instanceId)?.cancel(false)
         val future = worker.schedule(
             {
@@ -158,8 +158,8 @@ object ProviderSync {
     fun removed(instanceId: String, snapshot: ProviderInstance? = null) {
         if (applying || _unsupported.value || !_enabled.value) return
         val ctx = app ?: return
-        if (!NanoMuseCloud.isSignedIn(ctx)) return
-        if (instanceId == NanoMuseCloud.instance(ctx)?.id) return
+        if (!PeacockCloud.isSignedIn(ctx)) return
+        if (instanceId == PeacockCloud.instance(ctx)?.id) return
         pendingPushes.remove(instanceId)?.cancel(false)
         val p = prefs(ctx)
         val knownSyncId = p.getString("sync_$instanceId", null)
@@ -174,7 +174,7 @@ object ProviderSync {
     suspend fun refreshState(context: Context) = withContext(Dispatchers.IO) {
         val ctx = context.applicationContext
         app = ctx
-        if (!NanoMuseCloud.isSignedIn(ctx)) return@withContext
+        if (!PeacockCloud.isSignedIn(ctx)) return@withContext
         pullBlocking(ctx, force = _unsupported.value)
     }
 
@@ -182,8 +182,8 @@ object ProviderSync {
         val ctx = context.applicationContext
         app = ctx
         val res = try {
-            NanoMuseCloud.setProvidersSyncEnabled(ctx, on, Hub.deviceId(ctx))
-        } catch (e: NanoMuseCloud.CloudException) {
+            PeacockCloud.setProvidersSyncEnabled(ctx, on, Hub.deviceId(ctx))
+        } catch (e: PeacockCloud.CloudException) {
             if (e.status == 404 || e.status == 405) {
                 _unsupported.value = true
                 return@withContext
@@ -212,8 +212,8 @@ object ProviderSync {
         val ctx = context.applicationContext
         app = ctx
         val res = try {
-            NanoMuseCloud.wipeSyncedProviders(ctx, Hub.deviceId(ctx))
-        } catch (e: NanoMuseCloud.CloudException) {
+            PeacockCloud.wipeSyncedProviders(ctx, Hub.deviceId(ctx))
+        } catch (e: PeacockCloud.CloudException) {
             if (e.status == 404 || e.status == 405) {
                 _unsupported.value = true
                 return@withContext
@@ -252,7 +252,7 @@ object ProviderSync {
     }
 
     private fun syncAllBlocking(context: Context) {
-        if (_unsupported.value || !NanoMuseCloud.isSignedIn(context)) return
+        if (_unsupported.value || !PeacockCloud.isSignedIn(context)) return
         val pulled = pullBlocking(context, force = true)
         if (!pulled || !_enabled.value) return
         val r = repo(context) ?: return
@@ -266,8 +266,8 @@ object ProviderSync {
         val p = prefs(context)
         val since = if (force) 0 else p.getInt(KEY_SINCE_REV, 0)
         val reply = try {
-            NanoMuseCloud.providers(context, sinceRev = since)
-        } catch (e: NanoMuseCloud.CloudException) {
+            PeacockCloud.providers(context, sinceRev = since)
+        } catch (e: PeacockCloud.CloudException) {
             if (e.status == 404 || e.status == 405) {
                 _unsupported.value = true
                 AppLogger.info(TAG, "relay does not expose /v1/me/providers yet; skipping")
@@ -368,7 +368,7 @@ object ProviderSync {
         val models = jsonStringList(item.optJSONArray("models"))
 
         val mapping = resolveTargetMapping(providerSlug, protocol, baseUrl, appendV1)
-        val cloudId = NanoMuseCloud.instance(context)?.id
+        val cloudId = PeacockCloud.instance(context)?.id
         val linkedId = p.getString("inst_$syncId", null)
         val existing = linkedId?.takeIf { it != cloudId }?.let { r.instance(it) }
             ?: r.instances.firstOrNull {
@@ -446,7 +446,7 @@ object ProviderSync {
     }
 
     private fun pushInstanceBlocking(context: Context, instanceId: String) {
-        if (_unsupported.value || !_enabled.value || !NanoMuseCloud.isSignedIn(context)) return
+        if (_unsupported.value || !_enabled.value || !PeacockCloud.isSignedIn(context)) return
         val r = repo(context) ?: return
         runBlocking { r.awaitConfigLoaded() }
         val inst = r.instance(instanceId) ?: return
@@ -459,7 +459,7 @@ object ProviderSync {
         if (p.getString("hash_${entry.syncId}", null) == entry.fingerprint) return
         try {
             val body = entry.payload.apply { put("device", Hub.deviceId(context).take(80)) }
-            val saved = NanoMuseCloud.putProvider(context, entry.syncId, body, Hub.deviceId(context))
+            val saved = PeacockCloud.putProvider(context, entry.syncId, body, Hub.deviceId(context))
             val rev = saved.optInt("rev", 0)
             val changed = saved.optBoolean("changed", false)
             val wasTracked = p.getInt("rev_${entry.syncId}", 0) > 0 && !p.getString("hash_${entry.syncId}", null).isNullOrEmpty()
@@ -473,7 +473,7 @@ object ProviderSync {
             if (rev > p.getInt(KEY_SINCE_REV, 0)) edit.putInt(KEY_SINCE_REV, rev)
             edit.apply()
             _count.value = nextCount
-        } catch (e: NanoMuseCloud.CloudException) {
+        } catch (e: PeacockCloud.CloudException) {
             if (e.status == 404 || e.status == 405) {
                 _unsupported.value = true
                 return
@@ -492,10 +492,10 @@ object ProviderSync {
     }
 
     private fun pushDeletedBlocking(context: Context, instanceId: String, syncId: String) {
-        if (_unsupported.value || !_enabled.value || !NanoMuseCloud.isSignedIn(context)) return
+        if (_unsupported.value || !_enabled.value || !PeacockCloud.isSignedIn(context)) return
         val p = prefs(context)
         try {
-            val saved = NanoMuseCloud.deleteSyncedProvider(context, syncId, Hub.deviceId(context))
+            val saved = PeacockCloud.deleteSyncedProvider(context, syncId, Hub.deviceId(context))
             val rev = saved.optInt("rev", 0)
             val changed = saved.optBoolean("changed", false)
             val nextCount = if (changed && _count.value > 0) _count.value - 1 else _count.value
@@ -508,7 +508,7 @@ object ProviderSync {
             if (rev > p.getInt(KEY_SINCE_REV, 0)) edit.putInt(KEY_SINCE_REV, rev)
             edit.apply()
             _count.value = nextCount
-        } catch (e: NanoMuseCloud.CloudException) {
+        } catch (e: PeacockCloud.CloudException) {
             if (e.status == 404 || e.status == 405) {
                 _unsupported.value = true
                 return
@@ -553,7 +553,7 @@ object ProviderSync {
     }
 
     private fun buildSyncEntry(context: Context, r: ProviderRepository, inst: ProviderInstance): LocalSyncEntry? {
-        if (inst.id == NanoMuseCloud.instance(context)?.id) return null
+        if (inst.id == PeacockCloud.instance(context)?.id) return null
         if (inst.credentialType != ProviderCredential.apiKey) return null
         if (!inst.providerType.isUsable || inst.providerType == ProviderType.kimiCode) return null
         val baseUrl = (inst.effectiveBaseURL?.takeIf { it.isNotBlank() } ?: defaultBaseUrlOf(inst.providerType)).trimEnd('/')

@@ -79,7 +79,7 @@ import androidx.compose.ui.unit.sp
 import com.openminis.app.R
 import com.openminis.app.ui.components.openExternalUrl
 import io.github.peacockmythos.cloud.AllowanceSignal
-import io.github.peacockmythos.cloud.NanoMuseCloud
+import io.github.peacockmythos.cloud.PeacockCloud
 import io.github.peacockmythos.cloud.RelayAddress
 import io.github.peacockmythos.sysfiles.SystemFiles
 import io.github.peacockmythos.ui.home.MuseTones
@@ -113,10 +113,10 @@ fun CloudAccountScreen(
 ) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
-    var account by remember { mutableStateOf(NanoMuseCloud.account(context)) }
-    var signedIn by remember { mutableStateOf(NanoMuseCloud.isSignedIn(context)) }
-    var sessions by remember { mutableStateOf<List<NanoMuseCloud.Session>>(emptyList()) }
-    var events by remember { mutableStateOf<List<NanoMuseCloud.Event>>(emptyList()) }
+    var account by remember { mutableStateOf(PeacockCloud.account(context)) }
+    var signedIn by remember { mutableStateOf(PeacockCloud.isSignedIn(context)) }
+    var sessions by remember { mutableStateOf<List<PeacockCloud.Session>>(emptyList()) }
+    var events by remember { mutableStateOf<List<PeacockCloud.Event>>(emptyList()) }
     var refreshing by remember { mutableStateOf(false) }
     var showToday by remember { mutableStateOf(true) }
     var passwordDialog by remember { mutableStateOf(false) }
@@ -135,14 +135,14 @@ fun CloudAccountScreen(
         error = null
         scope.launch {
             try {
-                account = NanoMuseCloud.refresh(context)
-                signedIn = NanoMuseCloud.isSignedIn(context)
+                account = PeacockCloud.refresh(context)
+                signedIn = PeacockCloud.isSignedIn(context)
                 if (signedIn) {
-                    sessions = runCatching { NanoMuseCloud.sessions(context) }.getOrDefault(sessions)
-                    events = runCatching { NanoMuseCloud.events(context) }.getOrDefault(events)
+                    sessions = runCatching { PeacockCloud.sessions(context) }.getOrDefault(sessions)
+                    events = runCatching { PeacockCloud.events(context) }.getOrDefault(events)
                 }
             } catch (e: Exception) {
-                error = NanoMuseCloud.describe(context, e)
+                error = PeacockCloud.describe(context, e)
             }
             refreshing = false
         }
@@ -186,7 +186,7 @@ fun CloudAccountScreen(
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                             modifier = Modifier.padding(top = 4.dp),
                         )
-                        if (NanoMuseCloud.signInEnded(context)) {
+                        if (PeacockCloud.signInEnded(context)) {
                             // the relay refused the key; the account's data waits for its return (contract C12)
                             Text(
                                 stringResource(R.string.nm_cloud_sign_in_ended),
@@ -198,7 +198,7 @@ fun CloudAccountScreen(
                     }
                     MuseRowDivider(inset = 16.dp)
                     MuseRow(title = stringResource(R.string.nm_cloud_sign_in), onClick = onSignIn, titleColor = MuseTones.action)
-                    val base = NanoMuseCloud.baseUrl(context)
+                    val base = PeacockCloud.baseUrl(context)
                     if (!RelayAddress.isDefault(base)) {
                         // pointed at someone's own relay: say which, so a sign-in that fails is understood
                         MuseRowDivider(inset = 16.dp)
@@ -260,7 +260,7 @@ fun CloudAccountScreen(
                     MuseRow(
                         title = stringResource(R.string.nm_cloud_server_row),
                         icon = Icons.Outlined.Storage,
-                        value = RelayAddress.display(NanoMuseCloud.baseUrl(context)),
+                        value = RelayAddress.display(PeacockCloud.baseUrl(context)),
                         chevron = false,
                         trailing = {
                             TextButton(onClick = { changeServer = true }) {
@@ -510,7 +510,7 @@ fun CloudAccountScreen(
                             inviteBonusCny = a.inviteBonusCny,
                             inviteeBonusCny = a.inviteeBonusCny,
                             ownKeyDocs = a.ownKeyDocs,
-                            guidance = NanoMuseCloud.guidance(context), // the relay's list for the region first (contract C11)
+                            guidance = PeacockCloud.guidance(context), // the relay's list for the region first (contract C11)
                         ),
                         exhausted = a.exhausted,
                         modifier = Modifier.padding(horizontal = 16.dp),
@@ -581,10 +581,10 @@ fun CloudAccountScreen(
                                             busy = true
                                             scope.launch {
                                                 try {
-                                                    NanoMuseCloud.revokeSession(context, s.prefix)
+                                                    PeacockCloud.revokeSession(context, s.prefix)
                                                     sessions = sessions.filterNot { it.prefix == s.prefix }
                                                 } catch (e: Exception) {
-                                                    error = NanoMuseCloud.describe(context, e)
+                                                    error = PeacockCloud.describe(context, e)
                                                 }
                                                 busy = false
                                             }
@@ -648,7 +648,7 @@ fun CloudAccountScreen(
                     MuseRow(
                         title = stringResource(R.string.nm_cloud_open_provider),
                         icon = Icons.Outlined.Tune,
-                        onClick = { NanoMuseCloud.instance(context)?.let { onOpenProvider(it.id) } },
+                        onClick = { PeacockCloud.instance(context)?.let { onOpenProvider(it.id) } },
                     )
                     MuseRowDivider()
                     MuseRow(title = stringResource(R.string.settings_model_groups), onClick = onOpenModelGroups)
@@ -729,12 +729,12 @@ fun CloudAccountScreen(
                         scope.launch {
                             try {
                                 when (which) {
-                                    Confirm.SIGN_OUT -> { NanoMuseCloud.signOut(context, keep); leave() }
-                                    Confirm.SIGN_OUT_ALL -> { NanoMuseCloud.signOutEverywhere(context, includingThis = true, keep = keep); leave() }
-                                    Confirm.DELETE -> { NanoMuseCloud.deleteAccount(context); leave() }
+                                    Confirm.SIGN_OUT -> { PeacockCloud.signOut(context, keep); leave() }
+                                    Confirm.SIGN_OUT_ALL -> { PeacockCloud.signOutEverywhere(context, includingThis = true, keep = keep); leave() }
+                                    Confirm.DELETE -> { PeacockCloud.deleteAccount(context); leave() }
                                 }
                             } catch (e: Exception) {
-                                error = NanoMuseCloud.describe(context, e)
+                                error = PeacockCloud.describe(context, e)
                             }
                             busy = false
                             confirm = null
@@ -771,12 +771,12 @@ fun CloudAccountScreen(
                         busy = true
                         scope.launch {
                             try {
-                                NanoMuseCloud.signOut(context, keep)
+                                PeacockCloud.signOut(context, keep)
                                 leave()
                                 changeServer = false
                                 onSignIn()
                             } catch (e: Exception) {
-                                error = NanoMuseCloud.describe(context, e)
+                                error = PeacockCloud.describe(context, e)
                                 changeServer = false
                             }
                             busy = false
@@ -859,10 +859,10 @@ private fun PasswordDialog(hasPassword: Boolean, onDismiss: () -> Unit, onSaved:
         busy = true
         scope.launch {
             try {
-                NanoMuseCloud.setPassword(context, if (remove) "" else next, current.takeIf { it.isNotEmpty() })
+                PeacockCloud.setPassword(context, if (remove) "" else next, current.takeIf { it.isNotEmpty() })
                 onSaved(remove)
             } catch (e: Exception) {
-                error = NanoMuseCloud.describe(context, e)
+                error = PeacockCloud.describe(context, e)
             }
             busy = false
         }
@@ -1053,7 +1053,7 @@ internal fun money(v: Double): String = when {
  * how many came and what they added.
  */
 @Composable
-private fun InviteCard(a: NanoMuseCloud.Account) {
+private fun InviteCard(a: PeacockCloud.Account) {
     val context = LocalContext.current
     val clipboard = androidx.compose.ui.platform.LocalClipboard.current
     var copied by remember { mutableStateOf(false) }
@@ -1150,12 +1150,12 @@ fun CommunityNoticeCard(inset: Dp = 16.dp) {
             )
             Spacer(Modifier.height(6.dp))
             Row {
-                TextButton(onClick = { openExternalUrl(context, "https://github.com/nano-muse/nanoMuse") }, contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = 8.dp)) {
+                TextButton(onClick = { openExternalUrl(context, "https://github.com/otc5552/Peacock-Mythos-App") }, contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = 8.dp)) {
                     Icon(Icons.Outlined.Code, contentDescription = null, modifier = Modifier.size(16.dp))
                     Spacer(Modifier.width(6.dp))
                     Text(stringResource(R.string.nm_notice_github))
                 }
-                TextButton(onClick = { openExternalUrl(context, "https://github.com/nano-muse/nanoMuse/issues/new/choose") }, contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = 8.dp)) {
+                TextButton(onClick = { openExternalUrl(context, "https://github.com/otc5552/Peacock-Mythos-App/issues/new/choose") }, contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = 8.dp)) {
                     Icon(Icons.Outlined.BugReport, contentDescription = null, modifier = Modifier.size(16.dp))
                     Spacer(Modifier.width(6.dp))
                     Text(stringResource(R.string.nm_notice_issue))

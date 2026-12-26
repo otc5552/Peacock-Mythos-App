@@ -7,7 +7,7 @@ import com.openminis.app.R
 import com.openminis.app.data.model.ProviderCredential
 import com.openminis.app.data.model.ProviderInstance
 import io.github.peacockmythos.avatar.ImageGen
-import io.github.peacockmythos.cloud.NanoMuseCloud
+import io.github.peacockmythos.cloud.PeacockCloud
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import okhttp3.HttpUrl.Companion.toHttpUrlOrNull
@@ -73,13 +73,13 @@ object MediaModels {
     fun eligibleVideoInstances(context: Context): List<ProviderInstance> {
         val app = context.applicationContext as? MinisApp ?: return emptyList()
         val repo = app.providerRepositoryOrNull ?: return emptyList()
-        val cloudId = NanoMuseCloud.instance(context)?.id
+        val cloudId = PeacockCloud.instance(context)?.id
         val relayModels = if (cloudId == null) {
             emptyList()
         } else {
             RelayMediaPolicy.available(
-                NanoMuseCloud.baseUrl(context),
-                NanoMuseCloud.menuModelIds(context),
+                PeacockCloud.baseUrl(context),
+                PeacockCloud.menuModelIds(context),
                 repo.config.value.modelEntries
                     .filter { it.providerInstanceId == cloudId }
                     .map { it.model.id },
@@ -106,8 +106,8 @@ object MediaModels {
     fun videoSwitchedOff(context: Context): Boolean = prefs(context).getString(KEY_VIDEO_INSTANCE, null) == VIDEO_OFF
 
     private fun hostedVideoModels(context: Context, inst: ProviderInstance): List<String>? {
-        if (inst.id != NanoMuseCloud.instance(context)?.id || !RelayMediaPolicy.isPublicCloud(NanoMuseCloud.baseUrl(context))) return null
-        return NanoMuseCloud.menuModelIds(context).filter { it == RelayMediaPolicy.VIDEO }
+        if (inst.id != PeacockCloud.instance(context)?.id || !RelayMediaPolicy.isPublicCloud(PeacockCloud.baseUrl(context))) return null
+        return PeacockCloud.menuModelIds(context).filter { it == RelayMediaPolicy.VIDEO }
     }
 
     /** The video model Peacock Mythos would pick for [inst]: the catalogue's `defaults.video` for its vendor, else Wan 2.2 Flash. */
@@ -129,7 +129,7 @@ object MediaModels {
         val p = prefs(context)
         val eligible = eligibleVideoInstances(context)
         val saved = if (automatic) null else p.getString(KEY_VIDEO_INSTANCE, null)
-        val cloudId = NanoMuseCloud.instance(context)?.id
+        val cloudId = PeacockCloud.instance(context)?.id
         val inst = when (saved) {
             VIDEO_OFF -> return null
             null -> io.github.peacockmythos.models.SlotOrder.resolve(

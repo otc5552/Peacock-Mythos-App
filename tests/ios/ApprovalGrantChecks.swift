@@ -13,10 +13,10 @@ private func wire(_ resource: String, _ digit: String) -> [String: Any] {
 private enum ApprovalGrantChecks {
     static func main() {
         let prefix = String(repeating: "x", count: 60)
-        let one = NanoMuseApprovalGrantTarget(wire: wire(prefix + "one", "a"))
-        let two = NanoMuseApprovalGrantTarget(wire: wire(prefix + "two", "b"))
+        let one = PeacockApprovalGrantTarget(wire: wire(prefix + "one", "a"))
+        let two = PeacockApprovalGrantTarget(wire: wire(prefix + "two", "b"))
         precondition(one != nil && two != nil && one?.identity != two?.identity)
-        precondition(NanoMuseApprovalGrantTarget(wire: nil) == nil)
+        precondition(PeacockApprovalGrantTarget(wire: nil) == nil)
         precondition(
             Peacock MythosCanRememberApproval(target: one, wireRisk: "destructive", scheduled: false)
         )
@@ -29,22 +29,22 @@ private enum ApprovalGrantChecks {
         precondition(
             !Peacock MythosCanRememberApproval(target: one, wireRisk: "outbound", scheduled: true)
         )
-        precondition(NanoMuseApprovalGrantTarget(wire: [
+        precondition(PeacockApprovalGrantTarget(wire: [
             "version": 1, "tool": "shell", "resource": "x", "action": "not-a-digest",
         ]) == nil)
-        precondition(NanoMuseApprovalGrantTarget(wire: [
+        precondition(PeacockApprovalGrantTarget(wire: [
             "version": 1, "tool": "shell", "resource": "x",
             "action": "sha256:" + String(repeating: "١", count: 64),
         ]) == nil)
 
-        var grants = NanoMuseApprovalSessionGrants()
-        let first = NanoMuseApprovalSessionGrants.Key(
+        var grants = PeacockApprovalSessionGrants()
+        let first = PeacockApprovalSessionGrants.Key(
             sessionId: "chat-one",
             deviceId: "device-one",
             risk: "delete",
             target: one!.identity
         )
-        let otherChat = NanoMuseApprovalSessionGrants.Key(
+        let otherChat = PeacockApprovalSessionGrants.Key(
             sessionId: "chat-two",
             deviceId: first.deviceId,
             risk: first.risk,

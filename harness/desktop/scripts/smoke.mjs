@@ -132,7 +132,7 @@ const cookie = (entry.headers.getSetCookie?.() ?? []).map((c) => c.split(";")[0]
 const origin = new URL(url).origin;
 const ours = {};
 for (const route of ["/peacock_mythos/cloud/status", "/peacock_mythos/rooms/state"]) {
-  const res = await fetch(origin + route, { headers: { cookie, "x-nanomuse": "1", "sec-fetch-site": "same-origin" } });
+  const res = await fetch(origin + route, { headers: { cookie, "x-peacockmythos": "1", "sec-fetch-site": "same-origin" } });
   ours[route] = res.status;
   if (res.status === 200) {
     const body = await res.json().catch(() => ({}));
@@ -164,7 +164,7 @@ console.log(`session admission: ordinary ${created.result?.ok === true ? "create
 let skillsPassed = false;
 let skillsStage = "management catalog";
 try {
-  const headers = { cookie, origin, "x-nanomuse": "1", "sec-fetch-site": "same-origin", "content-type": "application/json" };
+  const headers = { cookie, origin, "x-peacockmythos": "1", "sec-fetch-site": "same-origin", "content-type": "application/json" };
   const catalogResponse = await fetch(origin + "/peacock_mythos/skills/catalog", { headers });
   skillsStage = `management catalog: HTTP ${catalogResponse.status}, JSON ${catalogResponse.headers.get("content-type")?.includes("application/json") === true}`;
   const catalog = await catalogResponse.json();

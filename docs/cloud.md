@@ -46,11 +46,11 @@ and your devices. After the code the app has:
   key you add later asks *Use it for* before any row moves
   ([own-key.md](own-key.md#which-model-does-what)).
 
-Android, iPhone and desktop 1.0.10 hide the hosted media entries in their native pickers. With those installed versions, open the [Cloud image page](https://cloud.nanomuse.cn/app/?image=generate) or [Cloud video page](https://cloud.nanomuse.cn/app/?video=wizshot) in a browser and sign in with your existing account. No reinstall or provider key is needed.
+Android, iPhone and desktop 1.0.10 hide the hosted media entries in their native pickers. With those installed versions, open the [Cloud image page](https://cloud.peacockmythos.local/app/?image=generate) or [Cloud video page](https://cloud.peacockmythos.local/app/?video=wizshot) in a browser and sign in with your existing account. No reinstall or provider key is needed.
 
 For a picture from text, the account uses `musesteamer-air-image` and returns one picture per request. Editing a reference image, including redrawing an avatar in different poses, requires an image-editing provider of your own.
 
-To make a short character video, sign in to the [Cloud video page](https://cloud.nanomuse.cn/app/?video=wizshot) with the same account. Describe the action and supply accessible HTTPS links to a portrait and 10 to 60 seconds of reference speech in WAV format. An optional shot image must have a short edge of at least 720 pixels. If omitted, the portrait serves as the shot image. The page requests four seconds of silent performance from `ernie-wizshot-me`. Reopening the page in the same browser checks the same task. Download the finished clip while its link is valid. Older apps that can send only a prompt or an initial frame can use this page or their own video provider.
+To make a short character video, sign in to the [Cloud video page](https://cloud.peacockmythos.local/app/?video=wizshot) with the same account. Describe the action and supply accessible HTTPS links to a portrait and 10 to 60 seconds of reference speech in WAV format. An optional shot image must have a short edge of at least 720 pixels. If omitted, the portrait serves as the shot image. The page requests four seconds of silent performance from `ernie-wizshot-me`. Reopening the page in the same browser checks the same task. Download the finished clip while its link is valid. Older apps that can send only a prompt or an initial frame can use this page or their own video provider.
 
 *Settings → Peacock Mythos Cloud* (the *Account* screen) shows who is signed in (a
 masked hint, never the number) and since when; sets, changes or removes the
@@ -225,7 +225,7 @@ script of what you wrote; see [Provenance](#provenance)), so the app's later
 word on it (a thumb, why it was stopped) can be joined by the turn's id. The page shows how many turns are kept; turn
 the switch off at any time (nothing more is kept) and delete what was kept
 with one tap; deleting the account deletes it too. Nothing is credited for
-the switch either way. On `cloud.nanomuse.cn` the switch is **on for accounts
+the switch either way. On `cloud.peacockmythos.local` the switch is **on for accounts
 created from relay 0.9 on, until the person turns it off**: the privacy
 policy says so, the page says so next to the switch, and accounts from before
 keep the choice they had made; a self-hosted relay sets its own default with
@@ -344,7 +344,7 @@ them.
 **How it goes.** *Settings → Data controls*' delete removes the record with
 the training turns: every turn of the account and every file only it
 referenced; deleting the account does the same; `RECORD_KEEP_DAYS` (0 on
-`cloud.nanomuse.cn`: kept until you delete it) sweeps older turns once an
+`cloud.peacockmythos.local`: kept until you delete it) sweeps older turns once an
 hour. The files are bounded by `MEDIA_MAX_GB`: past it the least recently
 used go first, the turns stay and show a reference to nothing where those
 pictures were; a clip a profile wears is never trimmed. A file the disk would
@@ -527,7 +527,7 @@ travel, switch or no switch: a chat the desktop runs for another device's task
 for themselves, the feed's daily batch among them (*Feed · <date>*, archived
 when it is done) — those are the agent's workbench, not conversations of the
 person's, and through 1.0.9 the batches did reach the phones as side chats
-once a day ([#713](https://github.com/nano-muse/nanoMuse/issues/713)). The first pull of a fresh
+once a day ([#713](https://github.com/otc5552/Peacock-Mythos-App/issues/713)). The first pull of a fresh
 sign-in asks for the **tail**, the newest 300 messages with the conversations
 they belong to, so a long history opens at once instead of paging from the
 start; the older messages it skipped stay on the relay and are not pulled. While a
@@ -629,10 +629,10 @@ relay's `DAY_OFFSET_H` calendar. Viewing them from a different browser timezone
 does not shift a day's label or move its sign-ups into an adjacent day.
 
 Peacock Mythos is a community project and charges nothing. The public relay at
-`cloud.nanomuse.cn` is paid for by the developer, so each account has a pool
+`cloud.peacockmythos.local` is paid for by the developer, so each account has a pool
 to draw on, for its lifetime, not by the day (relay 0.5):
 
-| | `cloud.nanomuse.cn` |
+| | `cloud.peacockmythos.local` |
 |---|---|
 | sign-up | open to anyone with a mainland China mobile number or an e-mail address |
 | free allowance | **¥10 per account** at the time of writing, for hosted chat, screen operation, picture and video generation; it does not reset. The figure is the relay's to set (it can go up without an app update; the apps print what the relay says, `/v1/config`), and the account page always shows the current one |
@@ -717,7 +717,7 @@ it is off; the person is told `403 account_disabled` when they sign in with a co
 or with the right password (a wrong one is answered like any wrong password).
 
 Peacock Mythos asks for one thing in return: a star on
-[GitHub](https://github.com/nano-muse/nanoMuse), which is what helps the
+[GitHub](https://github.com/otc5552/Peacock-Mythos-App), which is what helps the
 project be found. The moments are the relay's to set, not the app's (0.1.35):
 `GET /v1/nudges` says when an ask is fair: after the third, tenth and
 thirtieth task it finishes for you, on the seventh and thirtieth day you open
@@ -834,7 +834,7 @@ The relay is also the meeting point for the account's devices: the **hub** at
 turns it off, `HUB_FRAME_LIMIT` caps one frame (files and screenshots travel
 inside frames, 16 MB by default).
 
-The apps talk to `https://cloud.nanomuse.cn` by default. *Use a different
+The apps talk to `https://cloud.peacockmythos.local` by default. *Use a different
 server* under the phone's sign-in form takes the address of a relay you run
 yourself ([android.md](android.md), [ios.md](ios.md)); the desktop reads it from
 the plugin's `config.baseURL` ([desktop.md](desktop.md)) and the web console is

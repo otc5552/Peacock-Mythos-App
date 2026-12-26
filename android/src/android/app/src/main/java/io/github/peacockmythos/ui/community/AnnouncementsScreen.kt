@@ -49,7 +49,7 @@ import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.repeatOnLifecycle
 import com.openminis.app.R
 import com.openminis.app.ui.components.openExternalUrl
-import io.github.peacockmythos.cloud.NanoMuseCloud
+import io.github.peacockmythos.cloud.PeacockCloud
 import io.github.peacockmythos.community.Announcement
 import io.github.peacockmythos.community.AnnouncementScope
 import io.github.peacockmythos.community.AnnouncementState
@@ -63,9 +63,9 @@ const val ROUTE_ANNOUNCEMENTS = "nm_announcements"
 @Composable
 private fun announcementState(): Pair<AnnouncementState, Long> {
     val context = LocalContext.current
-    val signedIn by NanoMuseCloud.signedIn(context).collectAsState()
+    val signedIn by PeacockCloud.signedIn(context).collectAsState()
     val selected = AnnouncementScope(
-        NanoMuseCloud.baseUrl(context).trimEnd('/'), NanoMuseCloud.account(context)?.accountId.orEmpty(),
+        PeacockCloud.baseUrl(context).trimEnd('/'), PeacockCloud.account(context)?.accountId.orEmpty(),
     )
     val state by Announcements.state.collectAsState()
     LaunchedEffect(selected, signedIn) { Announcements.refresh(context) }

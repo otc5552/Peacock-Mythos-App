@@ -16,10 +16,10 @@ final class GeminiOAuthManager: NSObject, ObservableObject {
     private let authURL = "https://accounts.google.com/o/oauth2/v2/auth"
     private let tokenURL = "https://oauth2.googleapis.com/token"
     private let userInfoURL = "https://www.googleapis.com/oauth2/v1/userinfo"
-    // nanoMuse: secret-free Gemini OAuth — credentials come from Info.plist or user-supplied
+    // peacockMythos: secret-free Gemini OAuth — credentials come from Info.plist or user-supplied
     // Keychain settings (zero embedded secrets in repository).
-    private var clientID: String { NanoMuseGeminiSignIn.clientID }
-    private var clientSecret: String { NanoMuseGeminiSignIn.clientSecret }
+    private var clientID: String { PeacockGeminiSignIn.clientID }
+    private var clientSecret: String { PeacockGeminiSignIn.clientSecret }
     private let callbackPort: UInt16 = 8085
     private var redirectURI: String { "http://localhost:\(callbackPort)/oauth2callback" }
     private let scopes = "https://www.googleapis.com/auth/cloud-platform https://www.googleapis.com/auth/userinfo.email https://www.googleapis.com/auth/userinfo.profile"
@@ -67,9 +67,9 @@ final class GeminiOAuthManager: NSObject, ObservableObject {
     }
 
     func login(instanceId: String) async throws {
-        // nanoMuse: fail fast when no Google Cloud OAuth Desktop client credentials are configured.
-        guard NanoMuseGeminiSignIn.isAvailable else {
-            throw LLMError.providerError(message: NanoMuseGeminiSignIn.missingMessage)
+        // peacockMythos: fail fast when no Google Cloud OAuth Desktop client credentials are configured.
+        guard PeacockGeminiSignIn.isAvailable else {
+            throw LLMError.providerError(message: PeacockGeminiSignIn.missingMessage)
         }
         logger.info("=== Gemini OAuth login started (instance: \(instanceId)) ===")
         // Defensive cleanup: stop any leftover server from a previous failed attempt
@@ -218,10 +218,10 @@ final class GeminiOAuthManager: NSObject, ObservableObject {
 
     // MARK: - Legacy singleton Keychain (for migration)
 
-    static let legacyKeychainService = "io.github.nanomuse.app.gemini-oauth"
+    static let legacyKeychainService = "io.github.nanomuse.cn.gemini-oauth"
     static let legacyKeychainAccount = "token"
-    static let legacyEmailKey = "io.github.nanomuse.app.gemini-email"
-    static let legacyProjectIDKey = "io.github.nanomuse.app.gemini-gcp-project"
+    static let legacyEmailKey = "io.github.nanomuse.cn.gemini-email"
+    static let legacyProjectIDKey = "io.github.nanomuse.cn.gemini-gcp-project"
 
     static func loadLegacyToken() -> GeminiTokenStorage? {
         let query: [String: Any] = [

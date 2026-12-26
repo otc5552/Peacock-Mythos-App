@@ -1,4 +1,4 @@
-# 基于 DeepSeek Harness 的 Peacock Mythos {#跑在-deepseek-harness-上的-nanomuse}
+# 基于 DeepSeek Harness 的 Peacock Mythos {#跑在-deepseek-harness-上的-peacockmythos}
 
 > **状态：已发布**。代码位于 `main` 分支的 [`harness/`](../../harness/)。从 0.1.30 起，这套实现就是 **Peacock Mythos 桌面版**，也是唯一的桌面应用。Windows、macOS 和 Linux 安装包都内置了 harness（负责组织模型、工具和任务执行的智能体框架）、Peacock Mythos 插件包，以及负责电脑操作的运行时，见 [desktop.md](desktop.md)。插件包也会单独发布为 `dsh-peacock-mythos-<v>.tgz`，供已安装 DeepSeek Harness Desktop 的用户使用，见 [harness/README.md](../../harness/README.md)。
 > 这次替换分两步完成：0.1.27 开始发布插件包，0.1.28 至 0.1.29 将新外壳作为 *Peacock Mythos Harness* 与旧 Electron 应用同时发布，见[阶段](#phases)。本页保留设计与实施计划，[desktop-muse.md](desktop-muse.md) 则逐屏说明窗口的设计。
@@ -18,9 +18,9 @@
 - **账号**。宿主服务 `peacock-mythosCloud` 使用与手机和旧桌面版相同的两个接口 `/v1/auth/code`、`/v1/auth/verify` 登录中继（负责账号和设备通信的服务）。它将 key 以 `PEACOCK_MYTHOS_CLOUD_TOKEN` 存入 dsh 凭据库，并在模型适配器 `dsh-llm-pi-ai` 中添加名为 *Peacock Mythos Cloud* 的服务商，base URL 为中继的 `/v1`。这里直接使用 dsh 的适配器，因为两端都支持 OpenAI Chat Completions 协议。退出登录时，凭据和服务商配置都会删除。设置页通过仅允许同源访问的本机回环 API `/peacock_mythos/cloud/{status,code,verify,refresh,sign-out}` 获取数据。「回环」指通信只在本机内部进行。
 - **形象和名字**。网页组件使用 dsh 的插槽，即插件预留的界面位置，在侧栏品牌区和欢迎区显示小龙及 *Peacock Mythos* 字标，并在设置中添加 Peacock Mythos 账号区域。登录流程为手机号或邮箱、验证码、已登录，随后显示脱敏账号标识、额度和模型。配置补丁会关闭默认品牌插件，静态图片由宿主提供。
 - **口吻**。dsh 网页会话使用智能体预设，预设内的人设优先于全局人设。因此，插件包声明并默认使用 `peacock-mythos` 预设，插件列表与 dsh 的 *Standard* 相同，人设改为 Peacock Mythos。用户仍可选择 *Standard*、*PTC* 或 *Minimal*。
-- **手，首个以插件接入的 Peacock Mythos 能力**。预设将 dsh 的 MCP 客户端连接到 `peacock-mythos mcp`，见 [cli.md](cli.md#audit-and-config)。运行时通过 stdio（程序的标准输入和输出）提供 `computer_screen`、`computer_act` 及它们的描述和参数结构，在 dsh 中分别显示为 `mcp__nanomuse__computer_screen`、`…computer_act`。截图作为 MCP 图片传输，因此视觉模型能够查看屏幕。桥接组件会在模型调用层执行原本由运行时哨兵负责的检查：按回车或提交、使用影响较大的快捷键、点击敏感词清单中的文字时，会先拒绝调用并说明原因。只有用户在对话中同意后，模型才可添加 `confirmed: true` 再调用。dsh 自身的审批策略还可以在工具执行前加入实际的权限拦截。运行时 `config.toml` 中启用的连接器也由同一个服务器提供，包括 `read_emails` / `send_email`、`calendar`、`contacts`。因此，为运行时配置的邮箱或日历也能在桌面版使用，工具出现后，设置 → 连接器会将它们列为已连接。如果运行时不在 `PATH`（系统搜索可执行文件的目录列表）中，可以用 `PEACOCK_MYTHOS_PY` 指定路径。未安装运行时时，预设仍可使用，但没有屏幕操作能力。
+- **手，首个以插件接入的 Peacock Mythos 能力**。预设将 dsh 的 MCP 客户端连接到 `peacock-mythos mcp`，见 [cli.md](cli.md#audit-and-config)。运行时通过 stdio（程序的标准输入和输出）提供 `computer_screen`、`computer_act` 及它们的描述和参数结构，在 dsh 中分别显示为 `mcp__peacockmythos__computer_screen`、`…computer_act`。截图作为 MCP 图片传输，因此视觉模型能够查看屏幕。桥接组件会在模型调用层执行原本由运行时哨兵负责的检查：按回车或提交、使用影响较大的快捷键、点击敏感词清单中的文字时，会先拒绝调用并说明原因。只有用户在对话中同意后，模型才可添加 `confirmed: true` 再调用。dsh 自身的审批策略还可以在工具执行前加入实际的权限拦截。运行时 `config.toml` 中启用的连接器也由同一个服务器提供，包括 `read_emails` / `send_email`、`calendar`、`contacts`。因此，为运行时配置的邮箱或日历也能在桌面版使用，工具出现后，设置 → 连接器会将它们列为已连接。如果运行时不在 `PATH`（系统搜索可执行文件的目录列表）中，可以用 `PEACOCK_MYTHOS_PY` 指定路径。未安装运行时时，预设仍可使用，但没有屏幕操作能力。
 
-这一部分已在全新安装、本地中继环境下完成端到端验证：登录后，无需重启，模型选择器就在 *Peacock Mythos Cloud* 下显示两个对话模型；新会话使用 *Peacock Mythos* 预设；「你是谁？」经中继得到符合 Peacock Mythos 人设的回答；「我屏幕上有什么？」调用一次 `mcp__nanomuse__computer_screen` 后，正确描述了桌面。具体复现步骤见 [`harness/README.md`](../../harness/README.md)。
+这一部分已在全新安装、本地中继环境下完成端到端验证：登录后，无需重启，模型选择器就在 *Peacock Mythos Cloud* 下显示两个对话模型；新会话使用 *Peacock Mythos* 预设；「你是谁？」经中继得到符合 Peacock Mythos 人设的回答；「我屏幕上有什么？」调用一次 `mcp__peacockmythos__computer_screen` 后，正确描述了桌面。具体复现步骤见 [`harness/README.md`](../../harness/README.md)。
 
 第二部分参照 [every-device.md](every-device.md) 中的手机功能，补齐 Android 应用在聊天之外的功能：
 
@@ -33,7 +33,7 @@
 
 第三部分让桌面版接收手机请求，使 Reach 支持双向操作：
 
-- **让其他设备操作本机**。`actions.ts` 移植运行时的 [hub 动作](hub.md)，包括 `shell`、`files`、`file.get` / `file.put`、`open`、`screen`。`shell` 使用登录 shell，限制超时和输出大小，超时返回 124；文件传输保持 8 MiB 限制、`force` 和 `.nanomuse-part` 临时文件重命名机制；截图按平台依次尝试 `screencapture`、PowerShell、`gnome-screenshot` / `spectacle` / `grim` / `scrot` / `import`。名称、数据结构和错误码与运行时相同，手机不需要区分对方是哪种实现。
+- **让其他设备操作本机**。`actions.ts` 移植运行时的 [hub 动作](hub.md)，包括 `shell`、`files`、`file.get` / `file.put`、`open`、`screen`。`shell` 使用登录 shell，限制超时和输出大小，超时返回 124；文件传输保持 8 MiB 限制、`force` 和 `.peacockmythos-part` 临时文件重命名机制；截图按平台依次尝试 `screencapture`、PowerShell、`gnome-screenshot` / `spectacle` / `grim` / `scrot` / `import`。名称、数据结构和错误码与运行时相同，手机不需要区分对方是哪种实现。
 - **远程控制开关**。位于设置中的 Peacock Mythos 账号页「这台电脑」下，与运行时一致。开启时，设备在 `hello` 中声明六种动作；关闭时只声明 `info`、`notify`，其余返回 `not_allowed`，手机看到的提示也与运行时相同。切换后会重新向 hub 发送设备声明，立即更新账号设备列表。权限约定不变：请求方在发送前检查命令，手机和运行时使用哨兵，桌面版显示审批卡片；目标设备不重复询问。
 - **显示实际执行的调用**。其他设备确实在本机完成操作后，会显示提示，例如「Laptop B 在这里运行了：uname -a」或「看了一眼这里的屏幕」。被拒绝的文件路径由请求方看到错误，本机不显示提示。
 - **停止对端任务**。停止 `delegate` 时，会针对该次调用发送 `stop {call}`，结束对端为它创建的执行线程，不再任由任务继续到下一次审批或超时。
@@ -56,12 +56,12 @@
 - **对话样式**。样式限定在 `html[data-nm-muse]`，使用 harness 稳定的界面标记。`[data-composer-card]` 变为包含「+」、消息输入和圆形发送按钮的圆角输入条；`[data-chat-flow-kind="user"]` 的用户气泡在浅色主题下黑底白字，在深色主题下白底黑字；助手步骤使用灰色圆角气泡；对话在顶部的渐隐遮罩下滚动。`[data-approval-key]` 显示带盾牌、标题、蓝色「允许一次」和「拒绝」的权限卡片。欢迎语隐藏，输入框固定到底部。模型、模式、计划控件默认隐藏，打开「开发者」开关后显示。实现仅调整样式，不修改 harness 的 DOM 结构。
 - **设置**。插件包也接管 `sidebar.settings`，关闭默认 `ui-settings-general`。导航按通用、账号、模型、智能体、电脑操作、设备、数据控制、帮助与支持、法律信息分组；其他插件注册的页面放在「高级」，底部为「退出登录」。Peacock Mythos 的通用页声明 `settings.general.item`，供 harness 的权限预设、语言、外观、字号、快捷键等设置挂载，再加上「关于」和「开发者」开关。原有引导协调器及 `settings.open` 快捷键继续使用。harness 的预览提示也继续显示，其确认状态仍存于已关闭插件的设置中。
 - **首次运行**。全窗口引导依次为：带形象和「登录」按钮的欢迎页；「登录或创建账户」，支持手机号或邮箱；六格验证码或密码登录 `/v1/auth/login`；加载指示；可用 ‹ › 切换的权限页面。在 macOS 上先询问是否允许 Peacock Mythos 操作电脑，分别申请辅助功能和录屏权限，每项有「允许」按钮，经外壳桥接申请，成功后显示绿勾。随后是文件访问，展示工作区并用系统选择器「更改」；再是「你的其他设备」；最后显示就绪。
-- **桌面外壳桥接**。`harness/desktop/src/preload.ts` 向页面提供 `window.nanomuseHarness`。页面运行在沙箱中，通过 IPC（进程间通信）调用主进程的 `permissions()`、`requestPermission(kind)`，后者使用 `systemPreferences`；还可打开系统设置面板、调用 `openExternal`、用 `keepAwake` 在会话运行期间防止休眠、用 `setTheme` 让窗口底色跟随页面。桥接会标记当前平台，以便插件包为 macOS 添加留白和可拖动区域，因为 macOS 使用无标题栏的 `hiddenInset` 窗口，窗口控制按钮位于窄栏上方。在浏览器运行 dsh 时没有这套桥接，插件包仍可工作，只有电脑权限卡片和防休眠开关依赖它。
+- **桌面外壳桥接**。`harness/desktop/src/preload.ts` 向页面提供 `window.peacockmythosHarness`。页面运行在沙箱中，通过 IPC（进程间通信）调用主进程的 `permissions()`、`requestPermission(kind)`，后者使用 `systemPreferences`；还可打开系统设置面板、调用 `openExternal`、用 `keepAwake` 在会话运行期间防止休眠、用 `setTheme` 让窗口底色跟随页面。桥接会标记当前平台，以便插件包为 macOS 添加留白和可拖动区域，因为 macOS 使用无标题栏的 `hiddenInset` 窗口，窗口控制按钮位于窄栏上方。在浏览器运行 dsh 时没有这套桥接，插件包仍可工作，只有电脑权限卡片和防休眠开关依赖它。
 - **主题**。应用的浅色和深色主题使用 harness 的样式变量，例如 `--dsw-alias-bg-base`，统一侧栏、气泡和各层背景。强调色来自账号的形象颜色。
 
 这部分已在浏览器、全新安装和开发中继环境下验证：从新数据目录开始，验证码登录，经过文件和设备卡片进入主窗口；聊天列显示主要聊天、旁聊，空白会话名为「新聊天」；顶部状态从已连接切换为等你回复，并显示「停止」；两种主题下的输入条、气泡和审批卡片均正常；审批回答进入资料面板的审批标签；资料面板在聊天右侧；设置包含九个页面。Linux Electron 外壳启动了同一插件包及桥接，并完成截图检查。
 
-## Peacock Mythos 各组件在 dsh 中的位置 {#where-each-part-of-nanomuse-goes}
+## Peacock Mythos 各组件在 dsh 中的位置 {#where-each-part-of-peacockmythos-goes}
 
 | 现有 Peacock Mythos 组件（Python 运行时） | dsh 中的实现 | 状态 |
 | ------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------- | ---------- |
@@ -82,7 +82,7 @@
 | 技能、日程、目标、记忆、子智能体 | 使用 dsh 的 `skill`、`schedule`、`goals`、上下文压缩和委派，不移植原实现 | 按设计使用 dsh |
 | 网页界面、zh-CN | 使用已内置中文的 dsh 网页应用；Peacock Mythos 文案保存在插件包的语言表中 | 已完成 |
 | 桌面外壳 | `harness/desktop` 的 Electron 外壳以 Node 模式将 harness Host 作为子进程启动，内含 dsh、插件包和手的运行时；`desktop-app.yml` 生成 Windows、macOS、Linux 安装包 | 已完成，未签名 |
-| nanomuse.cn/web 浏览器演示 | 继续使用 Python 运行时 | 不变 |
+| peacockmythos.local/web 浏览器演示 | 继续使用 Python 运行时 | 不变 |
 | 手机 | 继续使用 Python 运行时，通过账号和 Reach 与桌面版互通 | 不变 |
 
 ## 实现中需要注意的事项 {#what-we-learned-building-the-slice}
@@ -118,7 +118,7 @@ DeepSeek Harness 使用 MIT 许可证。项目将它作为依赖引入，没有�
 
    **从 0.1.28 起也提供独立外壳**，源码位于 [`harness/desktop/`](../../harness/desktop/)。项目没有重建 dsh 的 `apps/desktop`，因为其流水线还包含私有 Host、主运行时和硬件令牌签名。Peacock Mythos 使用一个较小的 Electron 应用完成相同的核心任务：利用自己的二进制，以 Node 模式将 harness Host 作为子进程启动，使用 `ELECTRON_RUN_AS_NODE` 和 `--expose-internals`。harness 的 `require-builtin` 原生扩展记录了构建时所用 Electron 的指纹，因此外壳固定使用准确的 Electron 版本。
 
-   构建时，npm 会将 dsh 和插件包安装到 `resources/dsh`。应用使用 `~/.nanomuse/desktop` 下独立的 profile，声明插件包并链接应用内的副本。手的运行时以 PyInstaller 打包，预设通过 `PEACOCK_MYTHOS_PY` 找到它。每个发布标签都会触发 `desktop-app.yml`，构建 Windows 安装程序、两种架构的 macOS dmg/zip，以及 Linux AppImage/deb。流水线会以 Node 模式启动一次各平台打包后的 harness，并检查 Windows 安装程序压缩包中是否包含形象的四段视频。electron-builder 的 NSIS 目标默认将视频从压缩包中排除，再逐个添加回来，但会跳过 `node_modules`，而插件视频恰好放在该目录。因此，`electron-builder.yml` 设置 `nsis.preCompressedFileExtensions: []` 关闭这一行为，并由 `tests/installer.test.mjs` 检查。
+   构建时，npm 会将 dsh 和插件包安装到 `resources/dsh`。应用使用 `~/.peacockmythos/desktop` 下独立的 profile，声明插件包并链接应用内的副本。手的运行时以 PyInstaller 打包，预设通过 `PEACOCK_MYTHOS_PY` 找到它。每个发布标签都会触发 `desktop-app.yml`，构建 Windows 安装程序、两种架构的 macOS dmg/zip，以及 Linux AppImage/deb。流水线会以 Node 模式启动一次各平台打包后的 harness，并检查 Windows 安装程序压缩包中是否包含形象的四段视频。electron-builder 的 NSIS 目标默认将视频从压缩包中排除，再逐个添加回来，但会跳过 `node_modules`，而插件视频恰好放在该目录。因此，`electron-builder.yml` 设置 `nsis.preCompressedFileExtensions: []` 关闭这一行为，并由 `tests/installer.test.mjs` 检查。
 
    构建产物会附到发布中，配置了相应 Apple 密钥时，macOS 产物还会签名并公证。0.1.28 和 0.1.29 期间，新外壳以 *Peacock Mythos Harness* 名称与旧桌面版同时发布。**从 0.1.30 起，它成为 Peacock Mythos 桌面版**，安装包名为 `Peacock Mythos-Desktop-<v>-…`。它沿用已停用的 `desktop/app` 的应用 id，因此能覆盖安装旧版，网站下载也指向这一版。
 7. **完善新外壳的日常体验**。补齐聊天之外的动态、点子、目标、资源库页面，手操作本机屏幕时显示的实时舞台、两个平台的签名、自有更新源、与 harness 桌面版相同的 macOS 关闭到 Dock 和 Windows 托盘行为，并为其他设备发来的任务选择工作区。

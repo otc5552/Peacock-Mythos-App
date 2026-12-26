@@ -11,7 +11,7 @@ not change that default. On the phone since
    phone's page: the face at the top with what it is, a description, the seven style chips,
    *Draw four*, and the rest of this list without a card in the chat (the progress comes over
    the socket as `{"kind": "studio", "current"}`). The agent is not run for it.
-2. **Your image provider.** On version 1.0.10, select a provider of your own under *Models* to draw and pose an avatar. [Hosted text-to-image](https://cloud.nanomuse.cn/app/?image=generate) draws individual pictures from a description. The four pose edits require a provider that can edit a reference image. The studio keeps the
+2. **Your image provider.** On version 1.0.10, select a provider of your own under *Models* to draw and pose an avatar. [Hosted text-to-image](https://cloud.peacockmythos.local/app/?image=generate) draws individual pictures from a description. The four pose edits require a provider that can edit a reference image. The studio keeps the
    generated files on your device and uses the provider you selected.
    Four illustrated inspiration cards sit above the description on Android, iPhone, web
    and desktop. Tapping one fills its description and style; it does not replace the face
@@ -111,7 +111,7 @@ built-in one.
 On Android that folder is inside the app's own storage, which no file manager or shell can
 open, so the workbench's menu has *Save to gallery*: it copies the base picture, the mood stills,
 the four candidates of the last generation, the animated moods and your own clips to
-`Pictures/nanoMuse/avatar` and `Movies/nanoMuse/avatar`, each batch named by the minute it
+`Pictures/peacockMythos/avatar` and `Movies/peacockMythos/avatar`, each batch named by the minute it
 was saved, and says how many pictures and clips landed. Nothing goes anywhere but the gallery
 of the same phone; it is the way to keep a face or a clip before clearing the app's data or
-moving to a new phone. ([#664](https://github.com/nano-muse/nanoMuse/issues/664))
+moving to a new phone. ([#664](https://github.com/otc5552/Peacock-Mythos-App/issues/664))

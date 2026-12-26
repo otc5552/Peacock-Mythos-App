@@ -62,12 +62,12 @@ tool can make the requested change, give the exact page and explain what to sele
 | Working folders and filesystem rules | Settings → File system access (设置 → 文件访问) |
 | Connect Cursor, Codex, or another coding agent | Settings → Coding agents (设置 → 编程助手) |
 
-The app's default harness home is `~/.nanomuse/desktop`; on Windows that normally
-means a `.nanomuse\desktop` directory under the user's home. `PEACOCK_MYTHOS_DESKTOP_HOME`
+The app's default harness home is `~/.peacockmythos/desktop`; on Windows that normally
+means a `.peacockmythos\desktop` directory under the user's home. `PEACOCK_MYTHOS_DESKTOP_HOME`
 can move it. The running host's actual `harnessHome` is supplied below; do not
 assume the separate dsh CLI's `~/.dsh` is the desktop's home.
 
-The desktop profile normally lives under `profiles/nanomuse` in that home.
+The desktop profile normally lives under `profiles/peacockmythos` in that home.
 Its `cordis.patch.yml` is the person's patch layer; the installed bundle and
 `cordis.yml` are not the settings file to rewrite. Settings writes are validated
 by the owning service, so use the UI unless a requested, narrowly scoped file

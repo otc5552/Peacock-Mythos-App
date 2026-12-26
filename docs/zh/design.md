@@ -1,4 +1,4 @@
-# 界面设计与设计理由 {#设计-nanomuse-长什么样-为什么这样}
+# 界面设计与设计理由 {#设计-peacockmythos-长什么样-为什么这样}
 
 本页记录 App 的外观规范和设计理由，供后续开发保持风格一致，也帮助贡献者区分既定设计与尚未实现的功能。小龙形象、布局和颜色变量均由项目自行设计。小熊猫相关内容仅用于保留早期设计记录。
 
@@ -63,13 +63,13 @@
 
 聊天顶部使用渐隐遮罩（scrim），让滚动内容逐渐融入背景。遮罩上边缘的 `bg` 不透明度为 80%，中部以下为 35%，底边完全透明。翻阅旧消息时，顶部 80 px 会完全过渡为 `bg`。
 
-底部采用相同方式。消息可以从输入区和底部胶囊栏下方滚过，胶囊栏会模糊其背后的内容。阅读旧消息时，输入区上方有一段高度为 90 的 `bg` 渐隐区域，让文字逐渐消失，避免与输入框重叠。停在最新消息时，输入区背后仅有列表本身的留白。Android 由 `ChatScreen.kt` 的 `NmChatBottomLayout` 和 `nmBottomFade` 实现；iOS 从 1.0.4 起由 `NanoMuseComposerHost` 实现。1.0.3 及之前，iOS 列表在输入区上方结束，胶囊栏背后没有滚动内容，因此看起来像白色底块。
+底部采用相同方式。消息可以从输入区和底部胶囊栏下方滚过，胶囊栏会模糊其背后的内容。阅读旧消息时，输入区上方有一段高度为 90 的 `bg` 渐隐区域，让文字逐渐消失，避免与输入框重叠。停在最新消息时，输入区背后仅有列表本身的留白。Android 由 `ChatScreen.kt` 的 `NmChatBottomLayout` 和 `nmBottomFade` 实现；iOS 从 1.0.4 起由 `PeacockMythosComposerHost` 实现。1.0.3 及之前，iOS 列表在输入区上方结束，胶囊栏背后没有滚动内容，因此看起来像白色底块。
 
 用户气泡中的链接沿用气泡文字颜色，并加下划线。深色网页版的智能体气泡与 `#181819` 背景的亮度差，与手机上 `#1c1c1e` 气泡相对纯黑背景的差异保持相近。
 
 宽屏对话采用居中的 760 宽度列，即网页版切换侧栏前的聊天宽度 `max-w-[760px]`。消息、输入框和胶囊栏位于同一列。输入框与胶囊栏等宽，为列宽减去左右各 16 的边距。智能体回复气泡的最大宽度从 340 增至 600，对应 `wide:max-w-[600px]`。
 
-iPad 在 regular width size class（系统判断为较宽的布局尺寸类别）下使用这一布局，由 `NanoMuseShell.swift` 中的 `NanoMuseColumn` 实现。手机或窄窗口继续按窗口宽度布局，胶囊栏最大宽度为 420，通常不会触及该上限。
+iPad 在 regular width size class（系统判断为较宽的布局尺寸类别）下使用这一布局，由 `PeacockMythosShell.swift` 中的 `PeacockMythosColumn` 实现。手机或窄窗口继续按窗口宽度布局，胶囊栏最大宽度为 420，通常不会触及该上限。
 
 Android 的聊天颜色定义在 `ChatColors.kt`，由 `scripts/rebrand.py` 生成：
 
@@ -81,7 +81,7 @@ Android 的聊天颜色定义在 `ChatColors.kt`，由 `scripts/rebrand.py` 生�
 | 发送与停止按钮（`sendButton`），图标使用背景色 | `#000000` | `#FFFFFF` |
 | 链接与状态行（`link`、`thinking`） | `#015CFB` | `#58A6FF` |
 
-iOS 使用相同配色。`NanoMuseFaces.swift` 中的 `NanoMuseTones.ink` 和 `onInk` 分别控制用户气泡、发送按钮及「回到最新」按钮的底色与内容色，智能体气泡使用 `agentPill`。背景沿用系统的白色或黑色。胶囊栏当前页的圆形指示器也使用相同的 `ink` 和 `onInk`，对应 `tabIndicator` 与 `tabIndicatorGlyph`，详见 [ios.md](ios.md)。
+iOS 使用相同配色。`PeacockMythosFaces.swift` 中的 `PeacockMythosTones.ink` 和 `onInk` 分别控制用户气泡、发送按钮及「回到最新」按钮的底色与内容色，智能体气泡使用 `agentPill`。背景沿用系统的白色或黑色。胶囊栏当前页的圆形指示器也使用相同的 `ink` 和 `onInk`，对应 `tabIndicator` 与 `tabIndicatorGlyph`，详见 [ios.md](ios.md)。
 
 早期小熊猫的毛色为 `#d8632e`，亮部 `#ee8a4c`，暗部 `#9e3f18`；耳朵、尾纹和爪子的深色毛发为 `#bf4f23`。奶油色为 `#fff4e6`，从 `#fffaf2` 渐变至脸颊的 `#f3dfc6`；纹路为 `#2a1a14`，眼睛高光为 `#4a302a`，腮红为 `#f4a0a0`。App 内形象底色为 `#dcebdc`，旧标志底色为 `#2f7a5a`。`mark` 层级仅使用基础色。
 

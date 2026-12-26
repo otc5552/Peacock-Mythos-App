@@ -343,10 +343,10 @@ object ScheduledAgentRunner {
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
         )
         // Peacock Mythos: the agent's own name, as on every other notification it sends.
-        val title = "${io.github.peacockmythos.identity.NanoMuseIdentity.name(context)}: ${task.label.ifBlank { "Scheduled task" }}"
+        val title = "${io.github.peacockmythos.identity.PeacockIdentity.name(context)}: ${task.label.ifBlank { "Scheduled task" }}"
         val notification = NotificationCompat.Builder(context, ScheduledTaskManager.CHANNEL_ID)
-            .setSmallIcon(R.drawable.ic_stat_nanomuse) // Peacock Mythos: flat status-bar mark
-            .setLargeIcon(io.github.peacockmythos.identity.NanoMuseIdentity.face(context)) // Peacock Mythos: the agent is the sender
+            .setSmallIcon(R.drawable.ic_stat_peacockmythos) // Peacock Mythos: flat status-bar mark
+            .setLargeIcon(io.github.peacockmythos.identity.PeacockIdentity.face(context)) // Peacock Mythos: the agent is the sender
             .setContentTitle(title)
             .setContentText(preview)
             .setStyle(NotificationCompat.BigTextStyle().bigText(preview))

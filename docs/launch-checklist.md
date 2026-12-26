@@ -1,8 +1,8 @@
 # Launch checklist: v0.1.0
 
 > **Archived.** This was the working list for the first public release of the Python
-> line. Domains (`nanomuse.dev`), artifacts (two APKs, a rootfs) and the mascot decision
-> (red panda) it mentions are not the current ones: the site is nanomuse.cn, the release
+> line. Domains (`peacockmythos.local`), artifacts (two APKs, a rootfs) and the mascot decision
+> (red panda) it mentions are not the current ones: the site is peacockmythos.local, the release
 > carries one `Peacock Mythos-<version>-arm64.apk`, the default face is the dragon. Kept
 > unchanged as a record; the plan that replaced it is [roadmap.md](roadmap.md).
 
@@ -17,7 +17,7 @@ Decisions this list rests on (see [design.md](design.md) for the reasoning): the
 
 ## 0. What ships, and how we know it is done
 
-**Artifacts**: PyPI `peacock-mythos` · GitHub Release (`peacock-mythos-<ver>-local.apk` with the rootfs inside, `peacock-mythos-<ver>-connect.apk`, the rootfs, checksums) · a mirror at `dl.nanomuse.dev` · Docker image · the site at `nanomuse.dev` with the film · docs. The demo site (`demo.nanomuse.dev`) is already live; aligning it is P1 and not a release artifact.
+**Artifacts**: PyPI `peacock-mythos` · GitHub Release (`peacock-mythos-<ver>-local.apk` with the rootfs inside, `peacock-mythos-<ver>-connect.apk`, the rootfs, checksums) · a mirror at `dl.peacockmythos.local` · Docker image · the site at `peacockmythos.local` with the film · docs. The demo site (`demo.peacockmythos.local`) is already live; aligning it is P1 and not a release artifact.
 
 **Acceptance (P0, all on real phones)**
 
@@ -214,8 +214,8 @@ flowchart LR
 ## 12. Build, CI and release (P0)
 
 - [ ] `rootfs.yml`; `android.yml` builds the local and connect APKs with a size gate
-- [ ] `release.yml`: two APKs, the rootfs, checksums, notes; rsync to `dl.nanomuse.dev` in the same run
-- [x] PyPI pending publisher verified (`nano-muse/nanoMuse` + `release.yml` + environment Any, matching `environment: pypi` / `id-token: write`; the name `peacock-mythos` is free)
+- [ ] `release.yml`: two APKs, the rootfs, checksums, notes; rsync to `dl.peacockmythos.local` in the same run
+- [x] PyPI pending publisher verified (`peacock-mythos/peacockMythos` + `release.yml` + environment Any, matching `environment: pypi` / `id-token: write`; the name `peacock-mythos` is free)
 - [ ] First PyPI release: push a `v*` tag (must equal the `pyproject.toml` version); optionally tighten the environment to `pypi`
 - [ ] Decide whether to publish an `openmuse` 0.7.x transition release that only depends on `peacock-mythos`
 - [ ] Docker; review `showcase.yml`
@@ -236,14 +236,14 @@ flowchart LR
 ## 14. Documentation (P0)
 
 - [ ] `docs/android.md` local mode + the capsule and its permission; `docs/design.md` (mascot v2, identity, Muse UI, the ladder, the permission table, no OAuth, StatusCapsule); `docs/gui.md`; `docs/architecture.md` local topology and the CLI bridge; `docs/configuration.md`; `docs/troubleshooting.md`; `docs/services.md`; `docs/showcase.md`; this checklist kept current
-- [ ] roadmap / README / README_zh in sync; every link to `nanomuse.dev`; screenshots retaken after mascot v2
+- [ ] roadmap / README / README_zh in sync; every link to `peacockmythos.local`; screenshots retaken after mascot v2
 
 ---
 
 ## 15. The site (P0)
 
-- [ ] **Apex online**: a `nanomuse.dev` vhost in the Caddyfile (static `/srv/www/site`), `www` 301, the `dl.` mirror; Cloudflare DNS A records (the token is on the server); fixes the current 500
-- [ ] `pages.yml` publishes twice: the Pages mirror (deploy key pushing to the root of `nano-muse.github.io`, with a canonical link) + rsync to the server; retire the `/nanoMuse/` path; update the repository homepage field
+- [ ] **Apex online**: a `peacockmythos.local` vhost in the Caddyfile (static `/srv/www/site`), `www` 301, the `dl.` mirror; Cloudflare DNS A records (the token is on the server); fixes the current 500
+- [ ] `pages.yml` publishes twice: the Pages mirror (deploy key pushing to the root of `peacock-mythos.github.io`, with a canonical link) + rsync to the server; retire the `/peacockMythos/` path; update the repository homepage field
 - [ ] **Eight sections**, copy written separately in Chinese and English, not translated: Hero (one line + one sentence + Download / GitHub + a quiet "try it in the browser" + a muted looping phone video) / Watch it work / Many hands (four tiles) / A Chinese day (seven case cards with trace links) / It asks first where it matters / Runs on your phone (the local build + what leaves the phone + a row of models) / Install (the three APK steps first, pip / Docker folded) / Footer
 - [ ] Copy rules: headlines ≤ 6 characters / 4 words; one idea per section; numbers over adjectives; banned: 赋能 / 一站式 / 极致 / 丝滑 / seamless / empower; no exclamation marks, no emoji headings; limits stated (Alpha, GUI needs Android 11+, Google login, no payments)
 - [ ] Real screenshots of real apps on one device frame and background; the red panda only in the hero and the ending
@@ -256,7 +256,7 @@ flowchart LR
 
 - [ ] Footage: `scrcpy --record` at 60 fps on a real phone; real 飞书 / 高德 / 12306 MCP / 腾讯会议 / 京东 / 携程 / 美团; no more mock-ups
 - [ ] Assembly: keep `storyboard.html + render.py` with real recordings; or Remotion (licence noted)
-- [ ] Shot list: 0–4 s the red panda + one line → 4–34 s the hero case with no GUI ("if there is an API, it does not tap the screen") → 34–44 s the 京东 login wall → take-over sheet → the run continues → 44–52 s the morning-brief notification + clipboard into the calendar → 52–60 s 美团 stopping before payment, the approval card → 60–66 s "runs on your phone · your key · payment is yours" → end card nanomuse.dev + GitHub; a capsule shot may go into the 4–34 s section (switch to another app, commands scrolling in the capsule)
+- [ ] Shot list: 0–4 s the red panda + one line → 4–34 s the hero case with no GUI ("if there is an API, it does not tap the screen") → 34–44 s the 京东 login wall → take-over sheet → the run continues → 44–52 s the morning-brief notification + clipboard into the calendar → 52–60 s 美团 stopping before payment, the approval card → 60–66 s "runs on your phone · your key · payment is yours" → end card peacockmythos.local + GitHub; a capsule shot may go into the 4–34 s section (switch to another app, commands scrolling in the capsule)
 - [ ] Deliverables: the 16:9 film in Chinese and in English; 9:16 × 3 (the business trip / the morning brief / the phone moving on its own); a 6 s GIF/WebM for the README and the social preview
 - [ ] Sound: CC0 / CC-BY music + light UI sounds, listed in NOTICES; no narration, no TTS; burned-in subtitles
 - [ ] Blur order numbers, phone numbers, addresses; replace `site/media/`
@@ -283,13 +283,13 @@ OAuth subscription login · Shizuku / wadb backend · several instances and mode
 
 **Now (needed during M0–M2)**
 
-- Four decisions (one reply, "as recommended", is enough): version 0.1.0; Muse's missing features / voice / starter quota all after the release; Node preinstalled in the rootfs; `nanomuse.dev` canonical with `nano-muse.github.io` as a mirror
+- Four decisions (one reply, "as recommended", is enough): version 0.1.0; Muse's missing features / voice / starter quota all after the release; Node preinstalled in the rootfs; `peacockmythos.local` canonical with `peacock-mythos.github.io` as a mirror
 - An Android 11+ phone with USB debugging, connected to this machine (`adb devices` sees it); ideally a 小米 or 华为 as a second device
 - A 高德 web-service key; one official DeepSeek key; the 腾讯会议 `tmeet` OAuth step clicked in a browser when we get there; a 飞书 "project group" that can be filmed and one or two accounts that can be @-mentioned
 - [x] The PyPI pending publisher (verified)
-- Confirm `ghcr.io/nano-muse/nanomuse` is public
+- Confirm `ghcr.io/peacock-mythos/peacockmythos` is public
 - The four Android signing secrets (`ANDROID_KEYSTORE_B64` / `ANDROID_KEYSTORE_PASSWORD` / `ANDROID_KEY_ALIAS` / `ANDROID_KEY_PASSWORD`; the keystore lives in `~/.openmuse-release/`): added by the owner, or with explicit authorisation
-- Two deploy keys, pasted once generated: a deploy key for `nano-muse.github.io` and the server rsync user's private key, both as repository secrets
+- Two deploy keys, pasted once generated: a deploy key for `peacock-mythos.github.io` and the server rsync user's private key, both as repository secrets
 - A look at the Hong Kong server's traffic allowance (80 MB × downloads)
 - Whether to publish the `openmuse` 0.7.x transition release
 

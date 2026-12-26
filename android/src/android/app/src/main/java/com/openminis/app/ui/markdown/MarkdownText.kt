@@ -113,7 +113,7 @@ private fun BlockContent(
         // Peacock Mythos: `peacock-mythos-*` fences are app protocol (goal created / goal
         // update) and render as cards, never as code.
         is MarkdownParser.Block.CodeBlock ->
-            if (block.language.startsWith("peacock-mythos-")) io.github.peacockmythos.ui.chat.NanoMuseBlock(block.language, block.code)
+            if (block.language.startsWith("peacock-mythos-")) io.github.peacockmythos.ui.chat.PeacockBlock(block.language, block.code)
             else CodeBlockView(block)
         is MarkdownParser.Block.Blockquote -> BlockquoteView(block, color, baseStyle, mathSpans)
         is MarkdownParser.Block.BulletList -> BulletListView(block, color, baseStyle)

@@ -240,7 +240,7 @@ class Settings:
             site_dir=_str("SITE_DIR"),
             cdn_dir=_str("CDN_DIR"),
             sessions_network=_str("SESSIONS_NETWORK", "peacock-mythos-sessions"),
-            image=_str("PEACOCK_MYTHOS_IMAGE", "ghcr.io/nano-muse/nanomuse:latest"),
+            image=_str("PEACOCK_MYTHOS_IMAGE", "ghcr.io/peacock-mythos/peacockmythos:latest"),
             internal_url=_str("INTERNAL_URL"),
             container_port=_int("CONTAINER_PORT", 8787),
             memory=_str("CONTAINER_MEMORY", "512m"),
@@ -283,7 +283,7 @@ class Settings:
             web_enabled=_bool("WEB_ENABLED", False),
             web_relay_url=_str("WEB_RELAY_URL", "https://cloud.nanomuse.cn").rstrip("/"),
             web_relay_internal_url=_str(
-                "WEB_RELAY_INTERNAL_URL", "http://nanomuse-relay:8787"
+                "WEB_RELAY_INTERNAL_URL", "http://peacockmythos-relay:8787"
             ).rstrip("/"),
             web_network=_str("WEB_NETWORK", "peacock-mythos-web"),
             web_db=_str("WEB_DB", "/data/web.db"),

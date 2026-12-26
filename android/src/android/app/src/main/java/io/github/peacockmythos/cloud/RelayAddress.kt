@@ -78,7 +78,7 @@ object RelayAddress {
     }
 
     /** True when [baseUrl] is Peacock Mythos Cloud itself rather than someone's own relay. */
-    fun isDefault(baseUrl: String): Boolean = baseUrl.trimEnd('/') == NanoMuseCloud.DEFAULT_BASE
+    fun isDefault(baseUrl: String): Boolean = baseUrl.trimEnd('/') == PeacockCloud.DEFAULT_BASE
 
     /**
      * Asks the relay at [baseUrl] whether it is one: `GET /healthz` → `{"ok": true, "version":

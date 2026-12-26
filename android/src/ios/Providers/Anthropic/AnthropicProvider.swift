@@ -40,7 +40,7 @@ final class AnthropicProvider: LLMProvider {
     /// where signature-less thinking blocks are rejected.
     let isOfficialAnthropicEndpoint: Bool
 
-    // nanoMuse: OAuth customization is validated per request by NanoMuseAnthropicPrompt.
+    // peacockMythos: OAuth customization is validated per request by PeacockAnthropicPrompt.
 
     /// Parse the `-<major>-<minor>` (or `-<major>.<minor>`) version out of a Claude model id.
     /// The minor segment is optional: a single-segment version (`claude-fable-5`,
@@ -190,15 +190,15 @@ final class AnthropicProvider: LLMProvider {
     /// Build the effective system prompt.
     /// For Claude Code OAuth, uses array format with the required prefix as a separate text block.
     /// This ensures Anthropic's server-side check sees the exact Claude Code prompt as the first block.
-    // nanoMuse: unavailable OAuth configuration is a recoverable provider error, not a process trap.
+    // peacockMythos: unavailable OAuth configuration is a recoverable provider error, not a process trap.
     func resolveSystemPrompt(_ userPrompt: String?) throws -> MessageParameter.System? {
         let prefix: String?
         do {
-            prefix = try NanoMuseAnthropicPrompt.prefix(
+            prefix = try PeacockAnthropicPrompt.prefix(
                 isOAuth: isClaudeCode,
                 configuredIdentifier: ProviderCustomizationGenerated.anthropicOAuthIdentifierPrompt
             )
-        } catch NanoMuseAnthropicPrompt.ConfigurationError.missingOAuthPrefix {
+        } catch PeacockAnthropicPrompt.ConfigurationError.missingOAuthPrefix {
             throw LLMError.providerError(message: AppLocalized("Claude sign-in is unavailable in this version. Choose another model or use an API key."))
         }
         if let prefix {
@@ -228,7 +228,7 @@ final class AnthropicProvider: LLMProvider {
             model: .other(model.id),
             messages: messages.map { $0.toAnthropicMessage() },
             maxTokens: maxTokens,
-            system: try resolveSystemPrompt(systemPrompt), // nanoMuse: fail before sending if OAuth is unavailable.
+            system: try resolveSystemPrompt(systemPrompt), // peacockMythos: fail before sending if OAuth is unavailable.
             temperature: effectiveTemperature(temperature)
         )
 
@@ -275,7 +275,7 @@ final class AnthropicProvider: LLMProvider {
             model: .other(model.id),
             messages: messages.map { $0.toAnthropicMessage() },
             maxTokens: maxTokens,
-            system: try resolveSystemPrompt(systemPrompt), // nanoMuse: fail before sending if OAuth is unavailable.
+            system: try resolveSystemPrompt(systemPrompt), // peacockMythos: fail before sending if OAuth is unavailable.
             temperature: effectiveTemperature(temperature)
         )
 
@@ -497,7 +497,7 @@ final class AnthropicProvider: LLMProvider {
         if description.contains("429") || description.lowercased().contains("rate") {
             let detailedMessage = Self.extractMessageFromBody(capturedBody)
                 ?? Self.extractAPIErrorMessage(from: description)
-            if NanoMuseRelayRefusal.isPermanentQuota(capturedBody ?? description) {
+            if PeacockRelayRefusal.isPermanentQuota(capturedBody ?? description) {
                 return .rateLimited
             }
             return .transientError(message: detailedMessage)
@@ -506,7 +506,7 @@ final class AnthropicProvider: LLMProvider {
         // Transient server errors (5xx) or inline overloaded_error: retry same model.
         let transientCodes = ["500", "502", "503", "504", "529"]
         if transientCodes.contains(where: { description.contains($0) }) ||
-            NanoMuseRelayRefusal.isTransientError(status: 0, body: capturedBody ?? description) {
+            PeacockRelayRefusal.isTransientError(status: 0, body: capturedBody ?? description) {
             let detailedMessage = Self.extractMessageFromBody(capturedBody)
                 ?? Self.extractAPIErrorMessage(from: description)
             return .transientError(message: detailedMessage)

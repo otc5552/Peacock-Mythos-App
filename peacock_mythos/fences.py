@@ -1,7 +1,7 @@
 """The app-protocol fences the agent writes in a chat and the clients act on.
 
 The same tags, keys and rules as the phones (``onboarding/FirstConversation.kt``,
-``NanoMuseFirstConversation.swift``) and the desktop (``harness/dsh-peacock-mythos/src/fences.ts``),
+``PeacockFirstConversation.swift``) and the desktop (``harness/dsh-peacock-mythos/src/fences.ts``),
 so one agent behaves the same on every device. Only the first conversation's fence is read
 by the runtime today::
 

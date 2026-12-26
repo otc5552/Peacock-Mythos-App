@@ -5,7 +5,7 @@ import { test } from "node:test";
 import { mediaPermissionAllowed, navigationVerdict, ownPage, sameOrigin } from "../out/navigation.js";
 
 const HOST = "http://127.0.0.1:38421/?token=abc";
-const OWN = "file:///opt/nanoMuse/resources/app.asar/resources";
+const OWN = "file:///opt/peacockMythos/resources/app.asar/resources";
 
 test("the Host's origin is a parsed origin, not a prefix of the address", () => {
   assert.equal(sameOrigin("http://127.0.0.1:38421/", HOST), true);
@@ -30,11 +30,11 @@ test("only the shell's own pages come from disk", () => {
   assert.equal(ownPage(`${OWN}/%2e%2e/%2e%2e/etc/passwd`, OWN), false, "percent-encoded dot-segments cannot escape ownResources");
   assert.equal(ownPage(`${OWN}/..%2f..%2fetc%2fpasswd`, OWN), false, "percent-encoded slashes cannot escape ownResources");
   assert.equal(ownPage(`${OWN}/%2e%2e%5c%2e%2e%5csecret.html`, OWN), false, "percent-encoded backslashes cannot escape ownResources");
-  assert.equal(ownPage(`file://evil.example/opt/nanoMuse/resources/app.asar/resources/loading.html`, OWN), false, "a file URL with a remote host is not ours");
+  assert.equal(ownPage(`file://evil.example/opt/peacockMythos/resources/app.asar/resources/loading.html`, OWN), false, "a file URL with a remote host is not ours");
   assert.equal(ownPage(`${OWN}/%ZZ`, OWN), false, "malformed percent-encoding is refused");
   assert.equal(ownPage("http://127.0.0.1:38421/loading.html", OWN), false);
 
-  const winOwn = "file:///C:/Program%20Files/nanoMuse/resources";
+  const winOwn = "file:///C:/Program%20Files/peacockMythos/resources";
   assert.equal(ownPage(`${winOwn}/loading.html?lang=en`, winOwn), true);
   assert.equal(ownPage(`${winOwn}/..%5c..%5cWindows%5cwin.ini`, winOwn), false);
 });

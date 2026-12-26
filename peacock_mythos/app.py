@@ -83,7 +83,7 @@ from peacock_mythos.ui import UI
 from peacock_mythos.vault import CredentialVault
 
 
-class NanoMuseApp:
+class PeacockApp:
     def __init__(
         self,
         settings: Settings,
@@ -615,7 +615,7 @@ class NanoMuseApp:
             "device": bool(s.hub.enabled and self.cloud_signed_in()),
         }
 
-    async def start(self) -> NanoMuseApp:
+    async def start(self) -> PeacockApp:
         """Connect optional MCP servers. Call once before using the agent."""
         if self.mcp is not None:
             for tool in await self.mcp.connect():
@@ -637,7 +637,7 @@ class NanoMuseApp:
         self.reminders.close()
         self.triggers.close()
 
-    async def __aenter__(self) -> NanoMuseApp:
+    async def __aenter__(self) -> PeacockApp:
         return await self.start()
 
     async def __aexit__(self, *exc: object) -> None:
@@ -768,4 +768,4 @@ class NanoMuseApp:
                     unregister_live_host(host_id)
 
 
-__all__ = ["NanoMuseApp"]
+__all__ = ["PeacockApp"]

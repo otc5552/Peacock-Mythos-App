@@ -8,7 +8,7 @@ from typing import Any
 
 import pytest
 
-from peacock_mythos.app import NanoMuseApp
+from peacock_mythos.app import PeacockApp
 from peacock_mythos.config import (
     LLMSettings,
     ReviewSettings,
@@ -271,8 +271,8 @@ async def test_review_never_changes_real_approval_or_delays_execution(
         await reviewer.close()
 
 
-def app_for(settings: Settings, tmp_path: Path) -> NanoMuseApp:
-    app = object.__new__(NanoMuseApp)
+def app_for(settings: Settings, tmp_path: Path) -> PeacockApp:
+    app = object.__new__(PeacockApp)
     app.settings = settings
     app.llm = MockLLM()
     app.vault = CredentialVault(tmp_path / "vault", tmp_path / "vault-key")

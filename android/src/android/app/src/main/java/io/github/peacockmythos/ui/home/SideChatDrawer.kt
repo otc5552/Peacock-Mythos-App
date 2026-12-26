@@ -70,7 +70,7 @@ import com.openminis.app.R
 import com.openminis.app.data.db.ChatSessionEntity
 import com.openminis.app.data.repository.ChatRepository
 import com.openminis.app.ui.theme.ChatColors
-import io.github.peacockmythos.cloud.NanoMuseCloud
+import io.github.peacockmythos.cloud.PeacockCloud
 import io.github.peacockmythos.hub.DeviceConversations
 import io.github.peacockmythos.ui.cloud.deviceConversationColor
 import io.github.peacockmythos.ui.cloud.deviceConversationLabel
@@ -117,7 +117,7 @@ fun SideChatDrawer(
     val hubDevices by io.github.peacockmythos.hub.Hub.devices.collectAsState()
     val context = androidx.compose.ui.platform.LocalContext.current
     var query by remember { mutableStateOf("") }
-    val accountId = NanoMuseCloud.account(context)?.accountId?.takeIf { it.isNotBlank() }
+    val accountId = PeacockCloud.account(context)?.accountId?.takeIf { it.isNotBlank() }
     var deviceChats by remember(accountId) { mutableStateOf(emptyList<JSONObject>()) }
     LaunchedEffect(accountId, currentDeviceChatId) {
         deviceChats = if (accountId == null) emptyList() else runCatching {

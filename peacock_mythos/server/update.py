@@ -28,9 +28,9 @@ from peacock_mythos.logger import logger
 
 INDEX_URL = "https://nanomuse.cn/dl/index.json"
 DOWNLOAD_PAGE = "https://nanomuse.cn/dl/"
-RELEASES_API = "https://api.github.com/repos/nano-muse/nanoMuse/releases/latest"
-RELEASES_PAGE = "https://github.com/nano-muse/nanoMuse/releases/latest"
-RELEASE_TAG_PAGE = "https://github.com/nano-muse/nanoMuse/releases/tag/{tag}"
+RELEASES_API = "https://api.github.com/repos/peacock-mythos/peacockMythos/releases/latest"
+RELEASES_PAGE = "https://github.com/otc5552/Peacock-Mythos-App/releases/latest"
+RELEASE_TAG_PAGE = "https://github.com/otc5552/Peacock-Mythos-App/releases/tag/{tag}"
 CACHE_S = 24 * 3600
 # a check that failed (the runtime came up before the network did) is tried again sooner
 RETRY_S = 3600

@@ -84,7 +84,7 @@ import androidx.lifecycle.Lifecycle
 import kotlinx.coroutines.launch
 import androidx.lifecycle.LifecycleEventObserver
 import com.openminis.app.R
-import io.github.peacockmythos.cloud.NanoMuseCloud
+import io.github.peacockmythos.cloud.PeacockCloud
 import io.github.peacockmythos.hands.Hands
 import io.github.peacockmythos.ui.avatar.AgentAvatarDisc
 import io.github.peacockmythos.ui.avatar.AgentMood
@@ -95,7 +95,7 @@ import io.github.peacockmythos.ui.home.MuseTones
  *
  * 1. **Welcome** — the face, what it is, and the notice that matters most: free, open-source,
  *    non-profit, and what signing in gives. *Sign in — free* (a phone number or an e-mail) is the door most people take
- *    ([io.github.peacockmythos.cloud.NanoMuseCloud], the relay becomes a provider with a default
+ *    ([io.github.peacockmythos.cloud.PeacockCloud], the relay becomes a provider with a default
  *    model in one go); *I have my own API key* is the other, OpenMinis' provider screen.
  * 2. **Models** — only on the own-key path, when the provider has no model group yet
  *    (`OnboardingModelSelectionScreen`); skippable.
@@ -104,7 +104,7 @@ import io.github.peacockmythos.ui.home.MuseTones
  *    else works without them, and *Settings → Hands* has them later.
  * 4. **Meet the agent** — the hand-off into the first conversation.
  *
- * [io.github.peacockmythos.ui.home.NanoMuseHome] shows this instead of the chat until the app has a
+ * [io.github.peacockmythos.ui.home.PeacockHome] shows this instead of the chat until the app has a
  * model to talk to and *Start* has been tapped.
  */
 object FirstRunSetup {
@@ -174,7 +174,7 @@ object FirstRunSetup {
     }
 }
 
-private const val PRIVACY_URL = NanoMuseCloud.PRIVACY_URL
+private const val PRIVACY_URL = PeacockCloud.PRIVACY_URL
 
 @Composable
 fun FirstRunSetupScreen(
@@ -193,7 +193,7 @@ fun FirstRunSetupScreen(
     var handsSeen by remember { mutableStateOf(FirstRunSetup.handsGuideSeen(context)) }
     var sourceChosen by remember { mutableStateOf(FirstRunSetup.sourceChosen(context)) }
     // a sign-in that created the account owes the password page; answered (or skipped) once
-    var fresh by remember(signedIn) { mutableStateOf(signedIn && NanoMuseCloud.freshAccount(context)) }
+    var fresh by remember(signedIn) { mutableStateOf(signedIn && PeacockCloud.freshAccount(context)) }
     var passwordAnswered by remember { mutableStateOf(false) }
     val stage = FirstRunSetup.stage(
         signedIn, hasGroups, sourceChosen, modelsSkipped, handsSeen,
@@ -232,7 +232,7 @@ fun FirstRunSetupScreen(
                         onOwnKey = { FirstRunSetup.markSourceChosen(context); sourceChosen = true; onAddProvider() },
                     )
                     FirstRunSetup.Stage.PASSWORD -> PasswordPage(
-                        onDone = { NanoMuseCloud.clearFreshAccount(context); passwordAnswered = true; fresh = false },
+                        onDone = { PeacockCloud.clearFreshAccount(context); passwordAnswered = true; fresh = false },
                     )
                     FirstRunSetup.Stage.SOURCE -> SourcePage(
                         onCloud = { FirstRunSetup.markSourceChosen(context); sourceChosen = true },
@@ -348,10 +348,10 @@ private fun PasswordPage(onDone: () -> Unit) {
             busy = true
             scope.launch {
                 try {
-                    NanoMuseCloud.setPassword(context, next, null)
+                    PeacockCloud.setPassword(context, next, null)
                     onDone()
                 } catch (e: Exception) {
-                    error = NanoMuseCloud.describe(context, e)
+                    error = PeacockCloud.describe(context, e)
                 }
                 busy = false
             }

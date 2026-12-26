@@ -24,7 +24,7 @@ extension AIChatViewModel {
             if attempt > 0 {
                 let delay = Self.retryDelays[attempt - 1]
                 self.autoRetryAttempt = attempt
-                // Keep UI calm via NanoMuseWaitLine rather than flashing a red error banner.
+                // Keep UI calm via PeacockWaitLine rather than flashing a red error banner.
                 chatMessage?.error = nil
                 for remaining in stride(from: delay, through: 1, by: -1) {
                     self.autoRetryCountdown = remaining
@@ -93,7 +93,7 @@ extension AIChatViewModel {
         provider initialProvider: any AgentProvider,
         messages: [AgentMessage],
         baseSystemPrompt: String,
-        volatileSystemPromptSuffix: NanoMusePromptCacheLayout.VolatileSuffix,
+        volatileSystemPromptSuffix: PeacockPromptCacheLayout.VolatileSuffix,
         systemPrompt initialSystemPrompt: String?,
         tools: [AgentToolDefinition],
         model: LLMModel,
@@ -209,8 +209,8 @@ extension AIChatViewModel {
                 currentEntryId = nextEntryId
                 currentProvider = await makeAgentProvider(for: nextEntry)
                 // Rebuild system prompt for the new model's capabilities
-                // nanoMuse: model metadata and session state remain after the cache-stable base.
-                currentSystemPrompt = NanoMusePromptCacheLayout.buildWithSuffix(
+                // peacockMythos: model metadata and session state remain after the cache-stable base.
+                currentSystemPrompt = PeacockPromptCacheLayout.buildWithSuffix(
                     stableSections: [baseSystemPrompt],
                     leadingVolatileSections: [
                         nextEntry.model.capabilityPromptFragment,
@@ -263,8 +263,8 @@ extension AIChatViewModel {
                     triedEntries.insert(nextEntryId)
                     currentEntryId = nextEntryId
                     currentProvider = await makeAgentProvider(for: nextEntry)
-                    // nanoMuse: preserve the stable-prefix / volatile-suffix boundary on fallback.
-                    currentSystemPrompt = NanoMusePromptCacheLayout.buildWithSuffix(
+                    // peacockMythos: preserve the stable-prefix / volatile-suffix boundary on fallback.
+                    currentSystemPrompt = PeacockPromptCacheLayout.buildWithSuffix(
                         stableSections: [baseSystemPrompt],
                         leadingVolatileSections: [
                             nextEntry.model.capabilityPromptFragment,
@@ -346,8 +346,8 @@ extension AIChatViewModel {
                     triedEntries.insert(nextEntryId)
                     currentEntryId = nextEntryId
                     currentProvider = await makeAgentProvider(for: nextEntry)
-                    // nanoMuse: preserve the stable-prefix / volatile-suffix boundary on fallback.
-                    currentSystemPrompt = NanoMusePromptCacheLayout.buildWithSuffix(
+                    // peacockMythos: preserve the stable-prefix / volatile-suffix boundary on fallback.
+                    currentSystemPrompt = PeacockPromptCacheLayout.buildWithSuffix(
                         stableSections: [baseSystemPrompt],
                         leadingVolatileSections: [
                             nextEntry.model.capabilityPromptFragment,
@@ -372,7 +372,7 @@ extension AIChatViewModel {
         provider: any AgentProvider,
         messages: [AgentMessage],
         baseSystemPrompt: String,
-        volatileSystemPromptSuffix: NanoMusePromptCacheLayout.VolatileSuffix,
+        volatileSystemPromptSuffix: PeacockPromptCacheLayout.VolatileSuffix,
         systemPrompt: String?,
         tools: [AgentToolDefinition],
         model: LLMModel,

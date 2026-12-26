@@ -5,7 +5,7 @@
 # the phone (site/page/, with MobileGym's own gesture keys and State Builder) at /.
 #
 # Build context is the repository root (see docker-compose.yml), so the Peacock Mythos app module can
-# be copied straight from demo/mobilegym/apps/nanoMuse, and the page from demo/showcase/site.
+# be copied straight from demo/mobilegym/apps/peacockMythos, and the page from demo/showcase/site.
 
 FROM node:22-bookworm-slim AS site
 ARG MOBILEGYM_REPO=https://github.com/Purewhiter/mobilegym.git
@@ -30,7 +30,7 @@ RUN ref="${MOBILEGYM_REF:-$(grep -v '^#' /src/mobilegym.ref | tr -d '[:space:]')
  && git -C mobilegym fetch -q --depth 1 origin "${ref}" \
  && git -C mobilegym checkout -q --detach FETCH_HEAD \
  && echo "MobileGym ${ref} is $(git -C mobilegym rev-parse HEAD)"
-COPY demo/mobilegym/apps/nanoMuse mobilegym/apps/nanoMuse
+COPY demo/mobilegym/apps/peacockMythos mobilegym/apps/peacockMythos
 # the showcase's one change to MobileGym's seed (张伟's 微信 message invites to a hike, for the
 # page's weather line); the build fails if upstream's sentence is no longer there as expected
 COPY demo/mobilegym/patch-seed.sh /src/patch-seed.sh
@@ -40,7 +40,7 @@ WORKDIR /src/mobilegym
 # extra dependency); --no-save keeps MobileGym's lockfile as upstream has it
 RUN npm ci --no-audit --no-fund \
  && npm install --no-save --no-audit --no-fund modern-screenshot@^4.7.0 \
- && VITE_NANOMUSE_DEMO="${PEACOCK_MYTHOS_DEMO}" VITE_CDN_BASE="${MOBILEGYM_CDN_BASE}" npm run build \
+ && VITE_PEACOCK_DEMO="${PEACOCK_MYTHOS_DEMO}" VITE_CDN_BASE="${MOBILEGYM_CDN_BASE}" npm run build \
  && mv dist/index.html dist/phone.html
 # the page at /, with MobileGym's own chrome (gesture keys, State Builder, power) composed in
 COPY demo/showcase/site/page /src/site/page
@@ -57,6 +57,6 @@ RUN xcaddy build \
 
 FROM caddy:2
 LABEL org.opencontainers.image.licenses="GPL-3.0-or-later" \
-      org.opencontainers.image.source="https://github.com/nano-muse/nanoMuse"
+      org.opencontainers.image.source="https://github.com/otc5552/Peacock-Mythos-App"
 COPY --from=caddy-build /usr/bin/caddy /usr/bin/caddy
 COPY --from=site /src/mobilegym/dist /srv/site

@@ -221,12 +221,12 @@ def chat(
 
 
 async def _chat(settings: Settings, show_thinking: bool, resume: bool) -> None:
-    from peacock_mythos.app import NanoMuseApp
+    from peacock_mythos.app import PeacockApp
     from peacock_mythos.console import ConsoleUI
 
     ui = ConsoleUI(console, show_thinking=show_thinking, name=settings.agent.name)
     _banner(settings)
-    async with NanoMuseApp(settings, ui) as muse:
+    async with PeacockApp(settings, ui) as muse:
         if resume:
             sessions = sorted((settings.data_dir / "sessions").glob("*.json"))
             if sessions:
@@ -325,7 +325,7 @@ def run(
     settings = _settings(config, auto)
 
     async def _run() -> None:
-        from peacock_mythos.app import NanoMuseApp
+        from peacock_mythos.app import PeacockApp
         from peacock_mythos.console import ConsoleUI
 
         ui = ConsoleUI(
@@ -334,7 +334,7 @@ def run(
             name=settings.agent.name,
         )
         _banner(settings)
-        async with NanoMuseApp(settings, ui) as muse:
+        async with PeacockApp(settings, ui) as muse:
             await muse.run(task)
 
     _run_async(_run())
@@ -428,13 +428,13 @@ def daemon(
     settings = _settings(config, auto=True)
 
     async def _loop() -> None:
-        from peacock_mythos.app import NanoMuseApp
+        from peacock_mythos.app import PeacockApp
         from peacock_mythos.console import ConsoleUI
 
         ui = ConsoleUI(console, quiet=True, unattended=True)
         _banner(settings)
         while True:
-            async with NanoMuseApp(settings, ui) as muse:
+            async with PeacockApp(settings, ui) as muse:
                 active = muse.goals.list("active")
                 console.print(f"[dim]{len(active)} active goal(s)[/dim]")
                 for goal in active:
@@ -590,13 +590,13 @@ def goals_run(
 
     async def _run() -> None:
         from peacock_mythos import prompts
-        from peacock_mythos.app import NanoMuseApp
+        from peacock_mythos.app import PeacockApp
         from peacock_mythos.console import ConsoleUI
         from peacock_mythos.schema import Role
 
         ui = ConsoleUI(console, show_thinking=show_thinking, name=settings.agent.name)
         _banner(settings)
-        async with NanoMuseApp(settings, ui) as muse:
+        async with PeacockApp(settings, ui) as muse:
             summary = await muse.advance_goal(goal_id, source="cli_run")
             _quiet, shown = prompts.split_quiet(summary or "")
             if shown and (
@@ -1223,7 +1223,7 @@ def triggers_add(
         from peacock_mythos.vault import CredentialVault
 
         if not CredentialVault(s.vault_file, s.vault_key_file).get(CLOUD_KEY):
-            # the same gate as the app and the server (NanoMuseApp.trigger_kinds): with no
+            # the same gate as the app and the server (PeacockApp.trigger_kinds): with no
             # Cloud key no hub session opens, so the trigger would never fire
             console.print(
                 "[red]join the hub first: sign in to Peacock Mythos Cloud in the app[/red]"
@@ -1299,11 +1299,11 @@ def memory_recall(
     limit: Annotated[int, typer.Option(help="At most this many memories")] = 10,
 ) -> None:
     """What the agent would recall for a message: keyword hits and, when an embedding endpoint is set up, hits by meaning, fused, with each memory's closeness shown."""
-    from peacock_mythos.app import NanoMuseApp
+    from peacock_mythos.app import PeacockApp
     from peacock_mythos.console import ConsoleUI
 
     s = _settings(config)
-    app_ = NanoMuseApp(s, ConsoleUI(console))
+    app_ = PeacockApp(s, ConsoleUI(console))
 
     async def go() -> None:
         try:
@@ -1367,12 +1367,12 @@ def memory_tidy(
 
     The model proposes, Peacock Mythos checks (nothing invented, nothing you wrote dropped), and every change is logged so `memory restore` can undo it.
     """
-    from peacock_mythos.app import NanoMuseApp
+    from peacock_mythos.app import PeacockApp
     from peacock_mythos.console import ConsoleUI
     from peacock_mythos.memory import tidy
 
     s = _settings(config)
-    muse = NanoMuseApp(s, ConsoleUI(console))  # resolves a key kept in the vault
+    muse = PeacockApp(s, ConsoleUI(console))  # resolves a key kept in the vault
     if muse.memory is None:
         console.print("[red]memory is disabled in the config[/red]")
         raise typer.Exit(1)
@@ -1910,7 +1910,7 @@ async def _doctor(settings: Settings, check_model: bool) -> None:
     import platform
     import sys
 
-    from peacock_mythos.app import NanoMuseApp
+    from peacock_mythos.app import PeacockApp
     from peacock_mythos.console import ConsoleUI
     from peacock_mythos.logger import setup_logging
     from peacock_mythos.schema import Message
@@ -1951,9 +1951,9 @@ async def _doctor(settings: Settings, check_model: bool) -> None:
     llm = settings.llm
     key = llm.api_key or ""
     key_state = "no key"
-    app_: NanoMuseApp | None = None
+    app_: PeacockApp | None = None
     try:
-        app_ = NanoMuseApp(settings, ConsoleUI(console))
+        app_ = PeacockApp(settings, ConsoleUI(console))
     except Exception as exc:  # noqa: BLE001
         line(False, f"could not start: {type(exc).__name__}: {exc}", "the app does not start")
     if app_ is not None and key:

@@ -295,8 +295,8 @@ fun AppearanceScreen(
     var selectedAppIcon by remember { mutableStateOf(AppIconRepository.current(context)) }
     var headerModel by remember { mutableStateOf(prefs.getBoolean(KEY_NM_HEADER_MODEL, false)) } // Peacock Mythos
     var showSteps by remember { mutableStateOf(prefs.getBoolean(KEY_NM_SHOW_STEPS, true)) } // Peacock Mythos: on by default
-    var finalReplyOnly by remember { mutableStateOf(io.github.peacockmythos.speech.NanoMuseSpeechPrefs.finalReplyOnly(context)) } // Peacock Mythos: on by default
-    var showVoiceInput by remember { mutableStateOf(io.github.peacockmythos.speech.NanoMuseSpeechPrefs.showVoiceInputButton(context)) } // Peacock Mythos: off by default
+    var finalReplyOnly by remember { mutableStateOf(io.github.peacockmythos.speech.PeacockSpeechPrefs.finalReplyOnly(context)) } // Peacock Mythos: on by default
+    var showVoiceInput by remember { mutableStateOf(io.github.peacockmythos.speech.PeacockSpeechPrefs.showVoiceInputButton(context)) } // Peacock Mythos: off by default
     var avatarSize by remember { mutableStateOf(io.github.peacockmythos.ui.avatar.AvatarSize.current(context)) } // Peacock Mythos
 
     val fontsModified = chatInputLevel != 0 || messageLevel != 0 || appBaseLevel != 0
@@ -353,7 +353,7 @@ fun AppearanceScreen(
                 checked = finalReplyOnly,
                 onCheckedChange = {
                     finalReplyOnly = it
-                    io.github.peacockmythos.speech.NanoMuseSpeechPrefs.setFinalReplyOnly(context, it)
+                    io.github.peacockmythos.speech.PeacockSpeechPrefs.setFinalReplyOnly(context, it)
                 },
                 showDivider = true,
             )
@@ -365,7 +365,7 @@ fun AppearanceScreen(
                 checked = showVoiceInput,
                 onCheckedChange = {
                     showVoiceInput = it
-                    io.github.peacockmythos.speech.NanoMuseSpeechPrefs.setShowVoiceInputButton(context, it)
+                    io.github.peacockmythos.speech.PeacockSpeechPrefs.setShowVoiceInputButton(context, it)
                 },
                 showDivider = false,
             )

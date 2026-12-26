@@ -330,7 +330,7 @@ export interface MemoryItem {
 export interface ActivityStep {
   at: number
   kind: 'start' | 'tool' | 'answer' | 'end'
-  /** The tool's name (`bash`, `mcp__nanomuse__computer_act`…), or empty. */
+  /** The tool's name (`bash`, `mcp__peacockmythos__computer_act`…), or empty. */
   name: string
   /** One line: what the step did, from the call's arguments. */
   title: string
@@ -734,7 +734,7 @@ export default class PeacockMythosRooms extends Service {
   }
 
   /**
-   * Start was pressed: the main chat, opened on the agent's own folder (`~/nanoMuse`,
+   * Start was pressed: the main chat, opened on the agent's own folder (`~/peacockMythos`,
    * registered as a workspace so the composer is live at once), bound as the first
    * conversation. The app speaks first there, from the browser, at no cost in tokens; the
    * model only hears from the person. A second Start lands in the same chat while it lives.
@@ -1931,7 +1931,7 @@ export default class PeacockMythosRooms extends Service {
     return created.sessionId
   }
 
-  /** Where the room's own creations go: `~/nanoMuse/Library` (`~/nanoMuse/构件` in Chinese). */
+  /** Where the room's own creations go: `~/peacockMythos/Library` (`~/peacockMythos/构件` in Chinese). */
   libraryFolder(): string {
     return join(homeDir(), 'Peacock Mythos', this.lang.startsWith('zh') ? '构件' : 'Library')
   }
@@ -1939,7 +1939,7 @@ export default class PeacockMythosRooms extends Service {
   // ---- the agent's sessions -------------------------------------------------------------
 
   /**
-   * A chat the person will see. It starts in the home workspace (`~/nanoMuse`, as the main
+   * A chat the person will see. It starts in the home workspace (`~/peacockMythos`, as the main
    * chat does; never the bare home folder, #705); a `preset` of `workspace-write` (used for
    * the Library's creations, whose cwd is the Library folder) lets the agent write there
    * without asking — everything outside still asks, as the deployment's presets say.
@@ -2981,7 +2981,7 @@ You planned this for today. Would you like help preparing the next step?`
           const sc = this.ctx.get('sessionController')
           if (!sc) return send(res, 503, { error: { code: 'no_sessions', message: 'Not available yet' } })
           const which = String(body.which ?? '')
-          const folder = which === 'home' ? homeDir() : which === 'downloads' ? await downloadsDir() : which === 'state' ? join(dshHome(), 'peacock-mythos') : which === 'runtime' ? join(homeDir(), '.nanomuse') : this.libraryFolder()
+          const folder = which === 'home' ? homeDir() : which === 'downloads' ? await downloadsDir() : which === 'state' ? join(dshHome(), 'peacock-mythos') : which === 'runtime' ? join(homeDir(), '.peacockmythos') : this.libraryFolder()
           await mkdir(folder, { recursive: true })
           await sc.openWorkspacePath({ path: folder, action: 'reveal' }, new AbortController().signal)
           return send(res, 204)

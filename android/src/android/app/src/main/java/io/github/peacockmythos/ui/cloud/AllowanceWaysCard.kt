@@ -55,7 +55,7 @@ import com.openminis.app.R
 import io.github.peacockmythos.cloud.AllowanceSignal
 import io.github.peacockmythos.cloud.Capabilities
 import io.github.peacockmythos.cloud.CatalogueProvider
-import io.github.peacockmythos.cloud.NanoMuseCloud
+import io.github.peacockmythos.cloud.PeacockCloud
 import io.github.peacockmythos.cloud.OwnKeyPresets
 import io.github.peacockmythos.cloud.ProviderCatalogue
 import io.github.peacockmythos.cloud.Region
@@ -95,7 +95,7 @@ fun AllowanceWaysCard(
 ) {
     val context = LocalContext.current
     val clipboard = LocalClipboard.current
-    val account = remember { NanoMuseCloud.account(context) }
+    val account = remember { PeacockCloud.account(context) }
     val inviteBonus = info.inviteBonusCny.takeIf { it > 0 } ?: account?.inviteBonusCny?.takeIf { it > 0 } ?: 5.0
     val inviteeBonus = info.inviteeBonusCny.takeIf { it > 0 } ?: account?.inviteeBonusCny?.takeIf { it > 0 } ?: inviteBonus
     var copied by remember { mutableStateOf(false) }
@@ -120,7 +120,7 @@ fun AllowanceWaysCard(
     val chinese = remember { ProviderCatalogue.chinese(context) }
     val ways = remember(info.guidance, mainland) {
         Ways.resolve(
-            info.guidance ?: NanoMuseCloud.guidance(context), ProviderCatalogue.load(context), mainland, chinese,
+            info.guidance ?: PeacockCloud.guidance(context), ProviderCatalogue.load(context), mainland, chinese,
             claudeSignIn = io.github.peacockmythos.cloud.ClaudeSignIn.available,
             geminiSignIn = io.github.peacockmythos.cloud.GeminiSignIn.isAvailable(context),
         )
@@ -129,7 +129,7 @@ fun AllowanceWaysCard(
     val vendors = ways.vendors
     val signIns = ways.signIns
     val locals = ways.locals
-    val signedIn = remember { NanoMuseCloud.isSignedIn(context) }
+    val signedIn = remember { PeacockCloud.isSignedIn(context) }
     var more by remember { mutableStateOf(false) }
 
     Surface(

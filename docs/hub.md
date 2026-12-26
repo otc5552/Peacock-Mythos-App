@@ -200,7 +200,7 @@ chat somebody is typing in on the computer or in the web console stays where it 
 person is there), a card inside a task another device sent goes back to that device inside the
 call ([above](#what-you-can-say)), and the Python runtime (`peacock-mythos serve`) pushes nothing yet — its
 scheduled tasks' cards wait in the web app
-([#704](https://github.com/nano-muse/nanoMuse/issues/704)):
+([#704](https://github.com/otc5552/Peacock-Mythos-App/issues/704)):
 
 ```
 → event {to:"*", body:{stage:"approval", approval_id, preview, preview_zh, reason, app,
@@ -467,19 +467,19 @@ computer's own hands) is in [every-device.md](every-device.md).
 - Peacock Mythos Desktop: [`harness/dsh-peacock-mythos/src/hub.ts`](../harness/dsh-peacock-mythos/src/hub.ts)
   (the socket, reconnect), [`harness/dsh-peacock-mythos/src/actions.ts`](../harness/dsh-peacock-mythos/src/actions.ts)
   (what this computer does for others, the card before a remote action); see [desktop.md](desktop.md).
-- iOS: [`PeacockMythos/NanoMuseHub.swift`](../android/src/ios/NanoMuse/NanoMuseHub.swift):
+- iOS: [`PeacockMythos/PeacockMythosHub.swift`](../android/src/ios/PeacockMythos/PeacockMythosHub.swift):
   `info`, `open`, `notify`, `task` (its `language` is honoured), `stop`; `screen` is
   refused (`no_screen`), the shell and files actions with `not_supported`. A step of a
   `task` that needs approval is not sent back as an `event`: with Peacock Mythos in front the
   phone shows its own card, in the background the step is declined and the answer says so.
   The other way round, a `task` the phone sends (`@〈device〉`,
-  [`NanoMuseDeviceMention.swift`](../android/src/ios/NanoMuse/NanoMuseDeviceMention.swift))
+  [`PeacockMythosDeviceMention.swift`](../android/src/ios/PeacockMythos/PeacockMythosDeviceMention.swift))
   has its `approval` events answered on the phone's card
-  ([`NanoMuseRemoteApproval.swift`](../android/src/ios/NanoMuse/NanoMuseRemoteApproval.swift))
+  ([`PeacockMythosRemoteApproval.swift`](../android/src/ios/PeacockMythos/PeacockMythosRemoteApproval.swift))
   and `approve` sent back; `approval_result` closes the card. A computer's pushed card
   ([above](#a-computer-s-own-cards-on-the-phone)) lands on the same card with *Allow once*,
   *Always in this task* and *Deny*. The reply is drawn while that
-  device works ([`NanoMuseDeviceReply.swift`](../android/src/ios/NanoMuse/NanoMuseDeviceReply.swift)):
+  device works ([`PeacockMythosDeviceReply.swift`](../android/src/ios/PeacockMythos/PeacockMythosDeviceReply.swift)):
   `tool`/`tool_result` as step capsules, `text` as it comes; the chat's stop sends `stop {call}`.
 - Runtime (`peacock-mythos serve`): [`peacock_mythos/cloud.py`](../peacock_mythos/cloud.py)
   (the account), [`peacock_mythos/hub/client.py`](../peacock_mythos/hub/client.py) (the

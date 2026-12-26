@@ -64,7 +64,7 @@ arXiv 2026
 
 面向手机、电脑和网页的开源个人智能体。
 
-[论文](https://arxiv.org/abs/2610.08699) · [项目](https://nanomuse.cn/) · [代码](https://github.com/nano-muse/nanoMuse)
+[论文](https://arxiv.org/abs/2610.08699) · [项目](https://github.com/otc5552/Peacock-Mythos-App) · [代码](https://github.com/otc5552/Peacock-Mythos-App)
 
 ### 手机 GUI 智能体综述 {#phone-gui-agent-survey}
 

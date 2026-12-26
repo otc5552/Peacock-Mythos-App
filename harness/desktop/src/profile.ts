@@ -9,7 +9,7 @@ export const BUNDLE = "dsh-peacock-mythos";
 const DEFAULT_BUNDLES = ["@deepseek-ai/dsh-base", "@deepseek-ai/dsh-web-app", "@deepseek-ai/dsh-experimental-schedule-bundle", BUNDLE];
 
 /**
- * The profile the Host boots: `~/.nanomuse/desktop/profiles/nanomuse`. Three small files the
+ * The profile the Host boots: `~/.peacockmythos/desktop/profiles/peacockmythos`. Three small files the
  * harness reads (the manifest with the bundle list, the empty root, the person's own patch
  * layer, which dsh writes settings into) and one link: `node_modules/dsh-peacock-mythos` → the copy
  * under resources, which is how the Loader finds a bundle that is not among the harness's own

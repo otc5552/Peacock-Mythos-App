@@ -44,9 +44,9 @@ class ModelCapacityTest {
             val model = OpenAIModelsApi.fetchModels("test-key", server.url("/v1").toString()).single()
             assertEquals(98304, model.contextWindow)
             assertEquals(4096, model.maxOutputTokens)
-            val fallbackParser = NanoMuseCloud::class.java.getDeclaredMethod("modelFromRelay", JSONObject::class.java)
+            val fallbackParser = PeacockCloud::class.java.getDeclaredMethod("modelFromRelay", JSONObject::class.java)
                 .apply { isAccessible = true }
-            val fallback = fallbackParser.invoke(NanoMuseCloud,
+            val fallback = fallbackParser.invoke(PeacockCloud,
                 JSONObject("""{"id":"test-chat","context_length":98304,"max_output_tokens":4096}""")) as LLMModel
             assertEquals(model.contextWindow, fallback.contextWindow)
             assertEquals(model.maxOutputTokens, fallback.maxOutputTokens)

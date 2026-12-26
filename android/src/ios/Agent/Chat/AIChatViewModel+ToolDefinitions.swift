@@ -126,7 +126,7 @@ extension AIChatViewModel {
                     "viewport_height": AgentToolParam(type: .integer, description: "Viewport height in CSS pixels for set_viewport (e.g. 1080). Required together with viewport_width unless reset=true."),
                     "reset": AgentToolParam(type: .boolean, description: "For set_viewport: when true, clear the session-level viewport override and fall back to the global browser setting."),
                     "full_page": AgentToolParam(type: .boolean, description: "For screenshot: capture the entire scrollable page by temporarily resizing the WebView to document.documentElement.scrollHeight. Default false captures viewport only. Capped at 32768px tall; when capped, result text includes 'Truncated: true' and the original height."),
-                    // nanoMuse: for hand_over
+                    // peacockMythos: for hand_over
                     "reason": AgentToolParam(type: .string, description: "For hand_over: what the person has to do on the page, a few words in their language (e.g. '登录携程')."),
                 ],
                 required: ["tool_title", "action"],
@@ -137,12 +137,12 @@ extension AIChatViewModel {
         if includeMemoryTools {
             tools.append(AgentToolDefinition(
                 name: "memory_write",
-                description: "Save persistent memory across sessions. Route each fact to ONE home: target='user' for durable user profile/preferences (USER.md), target='global' for durable projects/decisions/conventions (GLOBAL.md), target='daily' (default) for today's working notes (YYYY-MM-DD.md). Never store passwords, API keys, tokens, or secrets. Mention updates to USER.md or GLOBAL.md in one short line.", // nanoMuse: single-home routing across daily/global/user
+                description: "Save persistent memory across sessions. Route each fact to ONE home: target='user' for durable user profile/preferences (USER.md), target='global' for durable projects/decisions/conventions (GLOBAL.md), target='daily' (default) for today's working notes (YYYY-MM-DD.md). Never store passwords, API keys, tokens, or secrets. Mention updates to USER.md or GLOBAL.md in one short line.", // peacockMythos: single-home routing across daily/global/user
                 parameters: [
                     "tool_title": AgentToolParam(type: .string, description: "A concise 5-10 word summary of what this tool call does, shown to the user (e.g. 'Save user preference for Python', 'Note today's project context'). Use the same language as the user."),
                     "content": AgentToolParam(type: .string, description: "The memory content to write. Use concise Markdown with a short heading (## Topic) and context about what was done/learned."),
-                    "target": AgentToolParam(type: .string, description: "Where to store the note: 'daily' (default, today's YYYY-MM-DD.md), 'global' (GLOBAL.md for durable projects/decisions/conventions), or 'user' (USER.md for durable user profile and communication preferences).", enumValues: ["daily", "global", "user"]), // nanoMuse:
-                    "replace": AgentToolParam(type: .boolean, description: "Only for target='global' or 'user': set true to replace the whole file with a pruned/updated version (a .bak backup is kept automatically). Defaults to false."), // nanoMuse:
+                    "target": AgentToolParam(type: .string, description: "Where to store the note: 'daily' (default, today's YYYY-MM-DD.md), 'global' (GLOBAL.md for durable projects/decisions/conventions), or 'user' (USER.md for durable user profile and communication preferences).", enumValues: ["daily", "global", "user"]), // peacockMythos:
+                    "replace": AgentToolParam(type: .boolean, description: "Only for target='global' or 'user': set true to replace the whole file with a pruned/updated version (a .bak backup is kept automatically). Defaults to false."), // peacockMythos:
                 ],
                 required: ["tool_title", "content"],
                 propertyOrdering: ["tool_title", "content", "target", "replace"]

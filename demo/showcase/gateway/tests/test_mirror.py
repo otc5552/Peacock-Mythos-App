@@ -247,7 +247,7 @@ def test_the_windows_feed_moves_only_to_a_complete_set(tmp_path: Path, monkeypat
     capsys.readouterr()
     assert rs.main() == 0
     assert os.readlink(root / "win") == "v2" and not (root / "v1").exists()
-    assert "v3/nanoMuse-Desktop-1.0.3-win-x64.exe: not the SHA-512" in capsys.readouterr().err
+    assert "v3/peacockMythos-Desktop-1.0.3-win-x64.exe: not the SHA-512" in capsys.readouterr().err
     # nothing kept carries a set any more: the link goes rather than dangling
     tags[:] = ["v4", "v3"]
     (root / "v4").mkdir()

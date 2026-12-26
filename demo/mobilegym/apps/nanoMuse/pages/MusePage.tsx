@@ -3,9 +3,9 @@ import { useLocation } from 'react-router-dom';
 import { realNow } from '@/os/TimeService';
 import { IcOffline, IcWarning } from '../res/icons';
 import { attachFrame } from '../host';
-import { useNanoMuseStore } from '../state';
-import { useNanoMuseGestures } from '../hooks/useNanoMuseGestures';
-import { fmt, useNanoMuseStrings } from '../res/strings';
+import { usePeacockStore } from '../state';
+import { usePeacockGestures } from '../hooks/usePeacockGestures';
+import { fmt, usePeacockStrings } from '../res/strings';
 
 /**
  * The Peacock Mythos web app, full screen. `?thread=` and `?tab=` on this route are forwarded to
@@ -14,13 +14,13 @@ import { fmt, useNanoMuseStrings } from '../res/strings';
  * first-run setup — the rest of it stays behind the avatar.
  */
 export default function MusePage() {
-  const serverUrl = useNanoMuseStore((s) => s.serverUrl);
-  const token = useNanoMuseStore((s) => s.token);
-  const demo = useNanoMuseStore((s) => s.demo);
-  const link = useNanoMuseStore((s) => s.link);
-  const { bindTap, go } = useNanoMuseGestures();
+  const serverUrl = usePeacockStore((s) => s.serverUrl);
+  const token = usePeacockStore((s) => s.token);
+  const demo = usePeacockStore((s) => s.demo);
+  const link = usePeacockStore((s) => s.link);
+  const { bindTap, go } = usePeacockGestures();
   const location = useLocation();
-  const s = useNanoMuseStrings();
+  const s = usePeacockStrings();
 
   // first launch: nothing configured yet → setup
   useEffect(() => {
@@ -46,8 +46,8 @@ export default function MusePage() {
   const trouble = link === 'unauthorized' || link === 'unreachable';
   // a hosted showcase session that has run out: the server behind serverUrl is gone for good
   const demoOver = demo !== null && trouble && (realNow() / 1000 > demo.expiresAt || link === 'unauthorized');
-  const webTheme = useNanoMuseStore((s) => s.webTheme);
-  const setWebTheme = useNanoMuseStore((s) => s.setWebTheme);
+  const webTheme = usePeacockStore((s) => s.webTheme);
+  const setWebTheme = usePeacockStore((s) => s.setWebTheme);
   // a new frame comes up light (the web app's default) until it reports otherwise
   useEffect(() => {
     setWebTheme('light');

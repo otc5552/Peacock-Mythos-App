@@ -34,7 +34,7 @@ const COMPUTER_SECTION = 'peacock-mythos-computer'
 const PERMISSIONS_SECTION = 'peacock-mythos-permissions'
 const FILES_SECTION = 'peacock-mythos-files'
 const HARNESS_MCP_DOCS = 'https://github.com/deepseek-ai/deepseek-harness/blob/main/docs/subsystems/mcp.md'
-const RUNTIME_DOCS = 'https://github.com/nano-muse/nanoMuse/blob/main/docs/configuration.md#connectors'
+const RUNTIME_DOCS = 'https://github.com/otc5552/Peacock-Mythos-App/blob/main/docs/configuration.md#connectors'
 const REGISTRY_SITE = 'https://registry.modelcontextprotocol.io/'
 const API = '/peacock_mythos/connectors'
 
@@ -44,7 +44,7 @@ const API = '/peacock_mythos/connectors'
 async function connectorsCall<T = undefined>(path: string, body?: unknown): Promise<T> {
   const res = await fetch(`${API}/${path}`, {
     method: body === undefined ? 'GET' : 'POST',
-    headers: { 'content-type': 'application/json', 'x-nanomuse': '1' },
+    headers: { 'content-type': 'application/json', 'x-peacockmythos': '1' },
     ...(body === undefined ? {} : { body: JSON.stringify(body) }),
   })
   if (res.status === 204) return undefined as T
@@ -198,12 +198,12 @@ export function makeConnectorsSection(t: Translate) {
       { id: 'email', mark: builtinMark(IconMail), title: t('cnEmail'), sub: has('read_emails') ? t('cnEmailOn') : t('cnEmailOff'), about: t('cnEmailAbout'), on: has('read_emails', 'send_email'), group: 'builtin', tools: pick('read_emails', 'send_email'), connect: { steps: [
         { text: t('cnStepAddress'), command: 'peacock-mythos vault set EMAIL_ADDRESS' },
         { text: t('cnStepPassword'), command: 'peacock-mythos vault set EMAIL_PASSWORD' },
-        { text: t('cnStepConfig', { file: '~/.nanomuse/config.toml' }), command: '[connectors.email]\nenabled = true\nimap_host = "imap.gmail.com"\nsmtp_host = "smtp.gmail.com"' },
+        { text: t('cnStepConfig', { file: '~/.peacockmythos/config.toml' }), command: '[connectors.email]\nenabled = true\nimap_host = "imap.gmail.com"\nsmtp_host = "smtp.gmail.com"' },
         { text: t('cnStepRestart') },
       ] } },
       { id: 'calendar', mark: builtinMark(IconCalendar), title: t('cnCalendar'), sub: has('calendar') ? t('cnCalendarOn') : t('cnCalendarOff'), about: t('cnCalendarAbout'), on: has('calendar'), group: 'builtin', tools: pick('calendar'), connect: { steps: [
         { text: t('cnStepFeed'), command: 'peacock-mythos vault set CALENDAR_WORK' },
-        { text: t('cnStepConfig', { file: '~/.nanomuse/config.toml' }), command: '[connectors.calendar]\nenabled = true\n[[connectors.calendar.feeds]]\nname = "Work"\nurl = "{{vault:CALENDAR_WORK}}"' },
+        { text: t('cnStepConfig', { file: '~/.peacockmythos/config.toml' }), command: '[connectors.calendar]\nenabled = true\n[[connectors.calendar.feeds]]\nname = "Work"\nurl = "{{vault:CALENDAR_WORK}}"' },
         { text: t('cnStepRestart') },
       ] } },
       { id: 'contacts', mark: builtinMark(IconUsers), title: t('cnContacts'), sub: has('contacts') ? t('cnContactsOn') : t('cnContactsOff'), about: t('cnContactsAbout'), on: has('contacts'), group: 'builtin', tools: pick('contacts'), connect: { steps: [

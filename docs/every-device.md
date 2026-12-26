@@ -240,7 +240,7 @@ state is [sync.md](sync.md). On the desktop and the web console
 the 0.1.39 rule above still holds, and the memory files are per device.
 Code: the runtime's `peacock_mythos/sync/engine.py` and the session list in
 `peacock_mythos/server/api.py`, the desktop's `harness/dsh-peacock-mythos/src/{sync,cloud}.ts`,
-Android's `io.github.peacockmythos.sync.*`, the iPhone's `PeacockMythos/NanoMuseSync.swift`.
+Android's `io.github.peacockmythos.sync.*`, the iPhone's `PeacockMythos/PeacockMythosSync.swift`.
 
 ## The computer: Peacock Mythos Desktop
 
@@ -282,7 +282,7 @@ adds the hub, the Cloud account and the hands to it.
   computer*) is retired; those come back on the harness's seams
   ([harness.md](harness.md), phase 7). The web app still lays itself out the
   Muse way on a wide window for anyone who opens `peacock-mythos serve` in a browser.
-- **The standard-library binary** (`desktop/nanomuse_desktop`) was the
+- **The standard-library binary** (`desktop/peacockmythos_desktop`) was the
   zero-install fallback for a machine without Python and the origin of
   `peacock_mythos/hub`; dropped in 0.1.39, since Peacock Mythos Desktop carries the runtime.
 
@@ -369,18 +369,18 @@ Hands events shown while it works. None of it blocks the desktop work.
 
 ## The browser: a demo on a simulated phone
 
-[nanomuse.cn/web](https://nanomuse.cn/web/) leads to the showcase: a simulated
+[peacockmythos.local/web](https://github.com/otc5552/Peacock-Mythos-App) leads to the showcase: a simulated
 phone in the browser (MobileGym, with the Peacock Mythos app brought to the front:
-`demo/mobilegym/apps/nanoMuse`) and, behind it, a private Peacock Mythos of the
+`demo/mobilegym/apps/peacockMythos`) and, behind it, a private Peacock Mythos of the
 visitor's own that the showcase gateway starts for the visit, the
-`ghcr.io/nano-muse/nanomuse` image on a network with no way out but the
+`ghcr.io/peacock-mythos/peacockmythos` image on a network with no way out but the
 gateway, talking with the showcase's model, gone when the visit ends. A visitor
 signs in to Peacock Mythos Cloud first (a code to a phone or an inbox, or the
 account's password; `demo/showcase/gateway/showcase_gateway/visitors.py`), so
 the project knows who is trying it and the same account is there on the day
 the app is installed. The page says so plainly: this is a demo, a long way from
 the Android app, and where the apps are. The homepage at
-[nanomuse.cn](https://nanomuse.cn/) shows the same page in a frame (`?embed=1`,
+[peacockmythos.local](https://github.com/otc5552/Peacock-Mythos-App) shows the same page in a frame (`?embed=1`,
 no header of its own). The phone turns itself on; the Muse behind it is started
 once the page has reason to think a person is looking (a few seconds in view,
 or a pointer, key or wheel), never for a scripted browser, and never before the
@@ -430,7 +430,7 @@ the hands elsewhere; the hub is already enough for them.
 
 Released with 0.1.19: the APK, the desktop installers (`Peacock Mythos-Desktop-…`,
 [`.github/workflows/desktop-app.yml`](../.github/workflows/desktop-app.yml)),
-the terminal binary (dropped in 0.1.39), and Peacock Mythos Web at nanomuse.cn/web (the demo on a
+the terminal binary (dropped in 0.1.39), and Peacock Mythos Web at peacockmythos.local/web (the demo on a
 simulated phone since 0.1.26).
 
 ## Debugging it all on one machine
@@ -457,9 +457,9 @@ for d in a b; do
 done
 # ambient provider keys would be picked up as the model; clear them for a clean first run
 env -u OPENAI_API_KEY -u DASHSCOPE_API_KEY -u ANTHROPIC_API_KEY -u OPENAI_BASE_URL \
-  .venv/bin/nanomuse serve -c /tmp/nm-dev/a/config.toml --no-auth --no-qr --port 8799 > /tmp/nm-dev/a/serve.log 2>&1 &
+  .venv/bin/peacockmythos serve -c /tmp/nm-dev/a/config.toml --no-auth --no-qr --port 8799 > /tmp/nm-dev/a/serve.log 2>&1 &
 env -u OPENAI_API_KEY -u DASHSCOPE_API_KEY -u ANTHROPIC_API_KEY -u OPENAI_BASE_URL \
-  .venv/bin/nanomuse serve -c /tmp/nm-dev/b/config.toml --no-auth --no-qr --port 8798 > /tmp/nm-dev/b/serve.log 2>&1 &
+  .venv/bin/peacockmythos serve -c /tmp/nm-dev/b/config.toml --no-auth --no-qr --port 8798 > /tmp/nm-dev/b/serve.log 2>&1 &
 
 # 3. sign both in with the same e-mail in the first run (the code is in relay.log:
 #    grep -i code /tmp/nm-dev/cloud/relay.log), pick "Use the Cloud model" on each.

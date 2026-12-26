@@ -63,12 +63,12 @@ describe("connectWs", () => {
   it("reconnects after an ordinary drop, and stops for good when the gateway says the session is gone", () => {
     vi.useFakeTimers();
     vi.stubGlobal("WebSocket", FakeSocket);
-    stubWindow({ protocol: "https:", host: "s1.s.nanomuse.dev" });
+    stubWindow({ protocol: "https:", host: "s1.s.peacockmythos.local" });
     const gone = vi.fn();
     const closed = vi.fn();
     connectWs({ onMessage: () => undefined, onClose: closed, onGone: gone });
     expect(FakeSocket.made).toHaveLength(1);
-    expect(FakeSocket.made[0].url.startsWith("wss://s1.s.nanomuse.dev/ws")).toBe(true);
+    expect(FakeSocket.made[0].url.startsWith("wss://s1.s.peacockmythos.local/ws")).toBe(true);
 
     // a drop mid-way: one retry after the first backoff step
     FakeSocket.made[0].onclose?.({ code: 1006 });

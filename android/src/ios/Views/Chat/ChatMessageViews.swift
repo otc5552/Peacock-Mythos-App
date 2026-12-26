@@ -147,8 +147,8 @@ private struct UserBubbleSurface: ViewModifier {
                         .strokeBorder(style: StrokeStyle(lineWidth: 1.5, dash: [6, 4]))
                         .foregroundStyle(ChatColors.secondaryText.opacity(0.5))
                 )
-        } else if NanoMuseShellPrefs.shell { // nanoMuse: Muse's user pill: the ink colour, black in light and white in dark, 18 pt, no glass (Android: ChatColors.userBubble)
-            content.background(shape.fill(NanoMuseTones.ink)) // nanoMuse:
+        } else if PeacockShellPrefs.shell { // peacockMythos: Muse's user pill: the ink colour, black in light and white in dark, 18 pt, no glass (Android: ChatColors.userBubble)
+            content.background(shape.fill(PeacockTones.ink)) // peacockMythos:
         } else if #available(iOS 26.0, *) {
             content.glassEffect(.regular, in: shape)
         } else {
@@ -215,7 +215,7 @@ struct ChatMessageRow: View {
     /// All text block contents joined, for "Copy All".
     private var fullReplyText: String {
         message.blocks
-            .filter { if case .text = $0.kind { return NanoMuseSteps.hasVisibleText($0.content) }; return false } // nanoMuse: skip whitespace-only tool separators
+            .filter { if case .text = $0.kind { return PeacockSteps.hasVisibleText($0.content) }; return false } // peacockMythos: skip whitespace-only tool separators
             .map(\.content)
             .joined(separator: "\n\n")
     }
@@ -379,14 +379,14 @@ struct ChatMessageRow: View {
                     QueuedAttachmentPreview(attachments: message.inputAttachments)
                 }
 
-                if let wake = message.nmRoutine { // nanoMuse: a routine's prompt is one quiet line, not a bubble in the person's voice
-                    NanoMuseRoutineWakeRow(label: wake.label, at: wake.at)
+                if let wake = message.nmRoutine { // peacockMythos: a routine's prompt is one quiet line, not a bubble in the person's voice
+                    PeacockRoutineWakeRow(label: wake.label, at: wake.at)
                 } else if !userDisplayText.isEmpty {
                     HStack(spacing: 6) {
                         Text(userDisplayText)
                             .font(.system(size: FontSettings.shared.scaledMessage(16.5)))
-                            // nanoMuse: on the ink pill the text takes the canvas colour (white on black in light, black on white in dark); a queued line keeps upstream's grey (Android: ChatColors.onUserBubble)
-                            .foregroundStyle(message.isQueued ? ChatColors.secondaryText : (NanoMuseShellPrefs.shell ? NanoMuseTones.onInk : ChatColors.primaryText)) // nanoMuse:
+                            // peacockMythos: on the ink pill the text takes the canvas colour (white on black in light, black on white in dark); a queued line keeps upstream's grey (Android: ChatColors.onUserBubble)
+                            .foregroundStyle(message.isQueued ? ChatColors.secondaryText : (PeacockShellPrefs.shell ? PeacockTones.onInk : ChatColors.primaryText)) // peacockMythos:
                             .padding(.horizontal, 14)
                             .padding(.vertical, 10)
                             .modifier(UserBubbleSurface(isQueued: message.isQueued))
@@ -404,7 +404,7 @@ struct ChatMessageRow: View {
                         }
                     }
                 }
-                NanoMuseFromDeviceCaption(message.nmFromDevice, working: message.nmWorkingDevice) // nanoMuse: C8 "From Pixel 8" + C9 "{device} is working…"
+                PeacockFromDeviceCaption(message.nmFromDevice, working: message.nmWorkingDevice) // peacockMythos: C8 "From Pixel 8" + C9 "{device} is working…"
             }
             .modifier(MinisOpenURLHandler())
             .contentShape(Rectangle())
@@ -428,14 +428,14 @@ struct ChatMessageRow: View {
                         Label(AppLocalized("Copy Screenshot"), systemImage: "camera.viewfinder")
                     }
                 }
-                if let onEdit, message.nmFromDevice == nil { // nanoMuse: C8 — another device's line is read-only here
+                if let onEdit, message.nmFromDevice == nil { // peacockMythos: C8 — another device's line is read-only here
                     Button {
                         onEdit()
                     } label: {
                         Label("Edit", systemImage: "square.and.pencil")
                     }
                 }
-                if let onRetry, message.nmFromDevice == nil { // nanoMuse: C8
+                if let onRetry, message.nmFromDevice == nil { // peacockMythos: C8
                     Button {
                         onRetry()
                     } label: {
@@ -485,7 +485,7 @@ struct ChatMessageRow: View {
     private var assistantRow: some View {
         VStack(alignment: .leading, spacing: 8) {
             // Assistant label
-            if !NanoMuseShellPrefs.shell { // nanoMuse: in the Muse shell the grey bubble is the agent's; no label over it
+            if !PeacockShellPrefs.shell { // peacockMythos: in the Muse shell the grey bubble is the agent's; no label over it
             HStack(spacing: 6) {
                 Image(systemName: "sparkles")
                     .font(.system(size: 18, weight: .semibold))
@@ -502,7 +502,7 @@ struct ChatMessageRow: View {
                     .foregroundStyle(ChatColors.primaryText)
             }
             .padding(.top, 4)
-            } // nanoMuse:
+            } // peacockMythos:
 
             ForEach(message.blocks) { block in
                 AssistantBlockView(
@@ -538,28 +538,28 @@ struct ChatMessageRow: View {
                 )
             }
 
-            NanoMuseFromDeviceCaption(message.nmFromDevice) // nanoMuse: C8 — "From Pixel 8" under a synced reply
+            PeacockFromDeviceCaption(message.nmFromDevice) // peacockMythos: C8 — "From Pixel 8" under a synced reply
 
             // Typing indicator — "request out, nothing back yet", evaluated per
             // ROUND. See `ChatMessage.shouldShowTypingIndicator`.
             if isActiveMessage && (message.shouldShowTypingIndicator || autoRetryAttempt > 0) {
                 TypingIndicator()
-                NanoMuseWaitLine(
+                PeacockWaitLine(
                     onCancel: onStop,
                     retryAttempt: autoRetryAttempt,
                     retryMax: AIChatViewModel.retryDelays.count,
                     retryCountdown: autoRetryCountdown
-                ) // nanoMuse: under the dots, how long this step has waited and how many are ahead at the relay
+                ) // peacockMythos: under the dots, how long this step has waited and how many are ahead at the relay
             }
 
             // Inline error + retry
             if let error = message.error {
-                // nanoMuse: a provider that could not be reached (or refused the region, or whose sign-in ran out) is a card, not the transport's text
-                if let reach = NanoMuseProviderReach.classify(error) {
-                    NanoMuseProviderReachCard(reach: reach, onRetry: onRetry)
+                // peacockMythos: a provider that could not be reached (or refused the region, or whose sign-in ran out) is a card, not the transport's text
+                if let reach = PeacockProviderReach.classify(error) {
+                    PeacockProviderReachCard(reach: reach, onRetry: onRetry)
                 } else {
                     inlineError(error)
-                    NanoMuseCloudOnceRow(onRetry: onRetry) // nanoMuse: "Use nanoMuse Cloud this time" after a key of one's own failed
+                    PeacockCloudOnceRow(onRetry: onRetry) // peacockMythos: "Use peacockMythos Cloud this time" after a key of one's own failed
                 }
             }
 
@@ -726,13 +726,13 @@ struct ChatMessageRow: View {
 
     @ViewBuilder
     private func inlineError(_ error: String) -> some View {
-        // nanoMuse: tap banner or Details to view and copy the full error instead of 2-line truncation
-        NanoMuseInlineErrorBanner( // nanoMuse:
-            error: error, // nanoMuse:
-            autoRetryAttempt: autoRetryAttempt, // nanoMuse:
-            autoRetryCountdown: autoRetryCountdown, // nanoMuse:
-            onRetry: onRetry // nanoMuse:
-        ) // nanoMuse:
+        // peacockMythos: tap banner or Details to view and copy the full error instead of 2-line truncation
+        PeacockInlineErrorBanner( // peacockMythos:
+            error: error, // peacockMythos:
+            autoRetryAttempt: autoRetryAttempt, // peacockMythos:
+            autoRetryCountdown: autoRetryCountdown, // peacockMythos:
+            onRetry: onRetry // peacockMythos:
+        ) // peacockMythos:
     }
 
     private var resumeBanner: some View {

@@ -205,7 +205,7 @@ class Recorder:
 
 
 async def run_agent(tree: Path, endpoint: str, model: str, token: str, timeout_s: int) -> Recorder:
-    from peacock_mythos.app import NanoMuseApp
+    from peacock_mythos.app import PeacockApp
     from peacock_mythos.config import Settings
 
     os.environ["PEACOCK_MYTHOS_MODEL"] = model
@@ -228,7 +228,7 @@ async def run_agent(tree: Path, endpoint: str, model: str, token: str, timeout_s
     cwd = os.getcwd()
     os.chdir(tree)
     try:
-        async with NanoMuseApp(settings, recorder) as muse:  # type: ignore[arg-type]
+        async with PeacockApp(settings, recorder) as muse:  # type: ignore[arg-type]
             await asyncio.wait_for(muse.run(TASK), timeout=timeout_s)
     finally:
         os.chdir(cwd)

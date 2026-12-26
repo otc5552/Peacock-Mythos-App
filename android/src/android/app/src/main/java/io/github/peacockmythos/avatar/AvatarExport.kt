@@ -21,8 +21,8 @@ import java.util.Locale
  * what is there to the phone's gallery through MediaStore, where the person can keep it,
  * reuse it or carry it to another phone: the base picture, the mood stills, the candidates
  * of the last generation, the animated moods and — most of all — a clip of their own, which
- * never leaves the phone otherwise. Pictures land in `Pictures/nanoMuse/avatar`, clips in
- * `Movies/nanoMuse/avatar`, each batch under one time stamp so nothing is overwritten.
+ * never leaves the phone otherwise. Pictures land in `Pictures/peacockMythos/avatar`, clips in
+ * `Movies/peacockMythos/avatar`, each batch under one time stamp so nothing is overwritten.
  * Nothing is uploaded anywhere: it is a copy from a private folder to a visible one.
  */
 object AvatarExport {

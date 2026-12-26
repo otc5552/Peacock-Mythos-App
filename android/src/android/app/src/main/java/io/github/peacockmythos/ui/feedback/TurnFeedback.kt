@@ -17,7 +17,7 @@ import kotlinx.coroutines.flow.asStateFlow
  * for a turn the person started — a routine's or another device's turn gets no card). The
  * chat's streaming flag calls [turnEnded] at every end, which reports a turn that ended in an
  * error. The thumbs keep what was voted per reply for the screen ([votes]). The desktop twin is
- * `src/client/Feedback.tsx`; the iOS one `NanoMuseFeedback.swift`.
+ * `src/client/Feedback.tsx`; the iOS one `PeacockFeedback.swift`.
  */
 object TurnFeedback {
     /** The chat whose Stop is being asked about, and when it was pressed. */

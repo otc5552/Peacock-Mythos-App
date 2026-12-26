@@ -1,9 +1,9 @@
 # Peacock Mythos configuration
-# Copy to config/config.toml (or ~/.nanomuse/config.toml) and edit.
+# Copy to config/config.toml (or ~/.peacockmythos/config.toml) and edit.
 # String values may reference environment variables: "${VAR}" or "${VAR:-default}".
 
 # Where memory, goals, vault, audit log and sessions are stored.
-data_dir = "~/.nanomuse"
+data_dir = "~/.peacockmythos"
 log_level = "INFO"
 
 # ------------------------------------------------------------------------------

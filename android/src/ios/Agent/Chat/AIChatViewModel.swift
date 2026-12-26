@@ -299,7 +299,7 @@ final class AIChatViewModel: ObservableObject, SpeechControlling {
             // [T-deferred-sync-reload] If a send is in flight, don't
             // reload mid-stream — that would re-snapshot messages and
             // could clobber the streaming assistant block / hide the
-            // "nanoMuse is thinking" indicator. Flip a flag instead; the
+            // "peacockMythos is thinking" indicator. Flip a flag instead; the
             // $isProcessing observer below picks it up and replays one
             // reload as soon as the send completes. This avoids waiting
             // the full sync-timer cycle (~60s) for the next refresh.
@@ -563,14 +563,14 @@ final class AIChatViewModel: ObservableObject, SpeechControlling {
     /// Updated on every isProcessing flip and on send entry.
     nonisolated(unsafe) var _deinitSnapshot: String = "isProcessing=false session=nil draft=nil"
 
-    // nanoMuse: authorize unattended steps only during an active, directly composed turn.
+    // peacockMythos: authorize unattended steps only during an active, directly composed turn.
     private(set) var directLocalAgentTurn: UUID?
 
     @Published var isProcessing = false {
         didSet {
-            if !isProcessing { // nanoMuse: revoke on Stop as well as completion
+            if !isProcessing { // peacockMythos: revoke on Stop as well as completion
                 directLocalAgentTurn = nil
-                NanoMuseBrowserHandOver.shared.cancel(sessionKey: nmSessionKey)
+                PeacockBrowserHandOver.shared.cancel(sessionKey: nmSessionKey)
             }
             _deinitSnapshot = "isProcessing=\(isProcessing) session=\(sessionId ?? "nil") draft=\(draftId ?? "nil")"
             if isProcessing && !oldValue {
@@ -601,7 +601,7 @@ final class AIChatViewModel: ObservableObject, SpeechControlling {
                 // runs on release (60s timer / leave session / background).
                 beginPostStopSyncHold()
                 StreamingHangLogger.shared.release(reason: "isProcessing=false session=\(sessionId ?? "nil")")
-                nmAfterTurn() // nanoMuse: goals, the feed and the naming flow read the reply just finished
+                nmAfterTurn() // peacockMythos: goals, the feed and the naming flow read the reply just finished
                 // [T-ios-ui-frozen-on-tool-while-loop-runs] Force one snapshot
                 // re-apply from the CURRENT in-memory messages at loop end.
                 //
@@ -1224,7 +1224,7 @@ final class AIChatViewModel: ObservableObject, SpeechControlling {
     /// for the [SuspendState] transition trace.
     private static func shortFrame(_ raw: String) -> String {
         // Raw frame looks like:
-        // "3   nanoMuse   0x0000000104abcd12 $s5Minis... mangled ... + 40"
+        // "3   peacockMythos   0x0000000104abcd12 $s5Minis... mangled ... + 40"
         // Prefer the human name after the mangled symbol if present, else the
         // whitespace-collapsed tail.
         let parts = raw.split(separator: " ", omittingEmptySubsequences: true)
@@ -1826,7 +1826,7 @@ final class AIChatViewModel: ObservableObject, SpeechControlling {
         return _cachedTimeString
     }
 
-    // nanoMuse: all request-varying runtime values belong in the deterministic suffix, never
+    // peacockMythos: all request-varying runtime values belong in the deterministic suffix, never
     // inside baseSystemPrompt, so a time/language/model-count change preserves the static prefix.
     private var runtimeContextFragment: String {
         "Current time (approximate): \(approximateTimeString) (\(TimeZone.current.identifier)). "
@@ -1914,7 +1914,7 @@ final class AIChatViewModel: ObservableObject, SpeechControlling {
             + "- shell_execute supports multi-line commands directly — quoting and special characters are handled automatically. "
             + "However, commands MUST NOT exceed 1000 characters. If longer, write a script file with file_write first, then run it.\n"
             + "- The default shell is BusyBox ash. `**` recursive glob (globstar) is not supported — use `find <dir> -name '*.ext'` for recursive search, piped to `xargs` for tools like `wc`. "
-            + "You do NOT need to hand-rewrite bash-specific syntax to POSIX: when a command uses bashisms (arrays arr=(...)/${arr[@]}, [[ ]], (( )), brace ranges {1..9}, process substitution, etc.), nanoMuse automatically installs and runs it under bash. Write the script naturally in whichever shell dialect is clearest; only globstar has no automatic fallback.\n"
+            + "You do NOT need to hand-rewrite bash-specific syntax to POSIX: when a command uses bashisms (arrays arr=(...)/${arr[@]}, [[ ]], (( )), brace ranges {1..9}, process substitution, etc.), peacockMythos automatically installs and runs it under bash. Write the script naturally in whichever shell dialect is clearest; only globstar has no automatic fallback.\n"
             + "- Python packages: many PyPI packages (numpy, pandas, scipy, pillow, etc.) lack musllinux_aarch64 wheels and will fail to build from source. "
             + "Use Alpine's native packages instead: `apk search py3-<name>` then `apk add py3-numpy py3-pandas py3-matplotlib py3-pillow py3-scipy py3-requests`. "
             + "Only fall back to `pip install` for pure-Python packages not available via apk. "
@@ -1941,12 +1941,12 @@ final class AIChatViewModel: ObservableObject, SpeechControlling {
             + "apple-player play <file> opens a native audio/video player and returns a session_id; use pause/resume/seek/status/stop to control playback. "
             + "apple-healthkit covers the full HealthKit catalog — 100+ quantity types (body, vitals, cardio fitness, mobility, sleep, audio exposure, nutrition, ...), 60+ category types (symptoms, reproductive, sleep, cardio events), characteristics (sex, DOB, blood type), and special samples (workouts, ECG, audiogram, vision-rx, GAD-7/PHQ-9, state-of-mind). Run `apple-healthkit types` to discover every supported metric with one-line descriptions, then use `apple-healthkit batch --types t1,t2,... --days N` to fetch MULTIPLE metrics in a single call (one authorization prompt, one envelope). Prefer batch over multiple per-metric calls. Use `log --type ... --value ...` to write samples.\n"
             + "apple-homekit controls HomeKit smart home devices. Use progressive disclosure: list (compact overview) → search --query/--type/--room (filter) → get --name (full detail with characteristics). set --name --characteristic --value to control devices. scenes lists scenes, trigger --name executes one.\n"
-            + "apple-alarm sets alarms and timers via AlarmKit (iOS 26+). Alarms can only be viewed in the nanoMuse home screen (alarm icon in the top-right toolbar) or by opening minis://views/alarm. "
-            + "After setting an alarm, tell the user it is visible on the nanoMuse home screen and they can tap the alarm icon or open minis://views/alarm to manage it.\n"
+            + "apple-alarm sets alarms and timers via AlarmKit (iOS 26+). Alarms can only be viewed in the peacockMythos home screen (alarm icon in the top-right toolbar) or by opening minis://views/alarm. "
+            + "After setting an alarm, tell the user it is visible on the peacockMythos home screen and they can tap the alarm icon or open minis://views/alarm to manage it.\n"
             + "apple-vision provides image analysis via the Vision framework. Subcommands: ocr (text recognition, --lang, --level fast/accurate), barcode (QR/barcode detection), classify (image classification), detect (rectangle detection), faces (face detection), analyze (combined ocr+classify+barcode+faces), "
             + "similarity <img1> <img2> [img3...] (feature-print based image similarity comparison with --threshold 0.0-1.0, returns pairwise distance/similarity scores and duplicate groups), "
             + "overlap <img1> <img2> [img3...] (detect vertical overlapping regions between consecutive image pairs — uses anchor row scan + multi-row verification to find exact stitch points; returns overlap_px, confidence, and region coordinates). Both similarity and overlap accept --threshold 0.0-1.0 (default 0.9). overlap also accepts --skip-top <px> and --skip-bottom <px> to exclude fixed UI (status bar, tab bar) that would cause false matches.\n"
-            + "minis-open <url-or-path>: Opens a resource inside nanoMuse without leaving the chat. Accepts http/https URLs (→ built-in WebKit preview) and chat-resource file paths under /var/minis/** (→ built-in file preview, routed by extension: images to the image viewer, .md to markdown preview, .html to HTML preview, .pdf/office docs to QuickLook, audio/video to the media player, else share sheet). Examples: `minis-open https://example.com`, `minis-open /var/minis/workspace/report.md`, `minis-open /var/minis/attachments/chart.png`. Prefer this over `apple-open` for anything that can be previewed in-app so the user doesn't lose conversation context. Use `apple-open` for non-web schemes (tel:, mailto:, maps://, settings, etc.) or when the user explicitly wants the system handler.\n"
+            + "minis-open <url-or-path>: Opens a resource inside peacockMythos without leaving the chat. Accepts http/https URLs (→ built-in WebKit preview) and chat-resource file paths under /var/minis/** (→ built-in file preview, routed by extension: images to the image viewer, .md to markdown preview, .html to HTML preview, .pdf/office docs to QuickLook, audio/video to the media player, else share sheet). Examples: `minis-open https://example.com`, `minis-open /var/minis/workspace/report.md`, `minis-open /var/minis/attachments/chart.png`. Prefer this over `apple-open` for anything that can be previewed in-app so the user doesn't lose conversation context. Use `apple-open` for non-web schemes (tel:, mailto:, maps://, settings, etc.) or when the user explicitly wants the system handler.\n"
             + "minis-sessions-cli: Manage chat sessions. `list` recent or by date range, `search --keywords` cross-session, `messages --id` to read, `send` to create/continue a session, `retry` to re-run, `status` to check, `open` to navigate the app UI. Run --help for full options.\n"
             + "minis-model-use: Invoke other LLM models pre-configured by the user. "
             + "Use `minis-model-use list` to see them (includes each model's modality capabilities like image_output, audio_output, etc.), "
@@ -1975,7 +1975,7 @@ final class AIChatViewModel: ObservableObject, SpeechControlling {
             + "The optional init_command parameter pre-fills (NOT executes) a command; it MUST be fully percent-encoded (spaces → %20, & → %26, | → %7C, etc.). "
             + "Only use this for genuinely interactive sessions — for everything else, use shell_execute. "
             + "Examples: [Open Terminal](minis://open_terminal), [Login to SSH](minis://open_terminal?init_command=ssh%20user%40host).\n\n"
-            + "minis-config: read or change nanoMuse settings programmatically. Run `minis-config --help` to see subcommands and `minis-config topic-help <topic>` for details on a specific area. For array-valued fields (e.g. `models`, `groups`, `envvars`, `defaults.agentLoopEntries`) the `get` subcommand accepts `--filter <keywords>` (whitespace-AND, case-insensitive substring match against each element's JSON) and `--page <N> --page-size <N>` (default 20, max 100) — use these instead of dumping the full list when you only need a subset, and check the response's `pagination` / `agent_hint` fields for the next-page command. Every write triggers a confirmation sheet in-app and is logged to a revertable audit (1000-entry rolling log). After a successful change the response includes a `user_message` field — relay it (or paraphrase) so the user knows how to review or revert via Logs → Config Changes. If the call returns `permission_denied`, the user has disabled minis-config in Settings → Permissions; relay that message and don't retry. You CAN add a provider (`add providers` with providerType + label, optional customBaseURL/appendV1Suffix/imageEndpointMode) and write its API key — set `providers.<id>.apiKey` (or include `apiKey` in the add payload) with either a literal key or a `$$ENV_VAR` reference resolved from the user's environment variables. Secrets are write-only: `get` never echoes an API key, and reading `providers.<id>.apiKey` / `.oauthToken` still returns permission_denied. Do not try to read API keys/OAuth tokens, or to set OAuth tokens (minted by the in-app login), permission levels, or environment-variable values — those stay locked.\n\n"
+            + "minis-config: read or change peacockMythos settings programmatically. Run `minis-config --help` to see subcommands and `minis-config topic-help <topic>` for details on a specific area. For array-valued fields (e.g. `models`, `groups`, `envvars`, `defaults.agentLoopEntries`) the `get` subcommand accepts `--filter <keywords>` (whitespace-AND, case-insensitive substring match against each element's JSON) and `--page <N> --page-size <N>` (default 20, max 100) — use these instead of dumping the full list when you only need a subset, and check the response's `pagination` / `agent_hint` fields for the next-page command. Every write triggers a confirmation sheet in-app and is logged to a revertable audit (1000-entry rolling log). After a successful change the response includes a `user_message` field — relay it (or paraphrase) so the user knows how to review or revert via Logs → Config Changes. If the call returns `permission_denied`, the user has disabled minis-config in Settings → Permissions; relay that message and don't retry. You CAN add a provider (`add providers` with providerType + label, optional customBaseURL/appendV1Suffix/imageEndpointMode) and write its API key — set `providers.<id>.apiKey` (or include `apiKey` in the add payload) with either a literal key or a `$$ENV_VAR` reference resolved from the user's environment variables. Secrets are write-only: `get` never echoes an API key, and reading `providers.<id>.apiKey` / `.oauthToken` still returns permission_denied. Do not try to read API keys/OAuth tokens, or to set OAuth tokens (minted by the in-app login), permission levels, or environment-variable values — those stay locked.\n\n"
             + "Environment variables:\n"
             + "- Shell environment variables may contain sensitive API keys, tokens, or passwords. "
             + "NEVER echo, print, cat, or otherwise output their values to stdout/stderr. "
@@ -2221,7 +2221,7 @@ final class AIChatViewModel: ObservableObject, SpeechControlling {
 
     // MARK: - Send Message
 
-    func send() { send(fromFeedComposer: false) } // nanoMuse: programmatic messages never enter the personal Feed index
+    func send() { send(fromFeedComposer: false) } // peacockMythos: programmatic messages never enter the personal Feed index
 
     func send(fromFeedComposer: Bool) {
         // Read-only mode — cannot send messages
@@ -2240,12 +2240,12 @@ final class AIChatViewModel: ObservableObject, SpeechControlling {
 
         let text = inputText.trimmingCharacters(in: .whitespacesAndNewlines)
         let pendingAttachments = attachments
-        // nanoMuse: only accept a send explicitly made from the local chat composer.
-        let feedTicket = fromFeedComposer && pendingAttachments.isEmpty && sessionSource == nil && NanoMuseFeedChatContext.textLength.contains(text.count)
-            ? NanoMuseFeedChatIndex.ticket(session: sessionId, memory: memoryEnabled) : nil
-        // nanoMuse: source discovery uses only direct composer text in the current local main chat.
+        // peacockMythos: only accept a send explicitly made from the local chat composer.
+        let feedTicket = fromFeedComposer && pendingAttachments.isEmpty && sessionSource == nil && PeacockFeedChatContext.textLength.contains(text.count)
+            ? PeacockFeedChatIndex.ticket(session: sessionId, memory: memoryEnabled) : nil
+        // peacockMythos: source discovery uses only direct composer text in the current local main chat.
         let watchTicket = fromFeedComposer && pendingAttachments.isEmpty && sessionSource == nil && (2...6000).contains(text.count)
-            ? NanoMusePublicWatches.shared.captureTicket(session: sessionId, memory: memoryEnabled) : nil
+            ? PeacockPublicWatches.shared.captureTicket(session: sessionId, memory: memoryEnabled) : nil
         #if DEBUG
         logger.info("🔑DRAFT [vm=\(self.vmInstanceId)] send() text=\(text.count)ch attachments=\(pendingAttachments.count) isProcessing=\(self.isProcessing) sessionId=\(self.sessionId ?? "nil") draftId=\(self.draftId ?? "nil") inputText='\(String(self.inputText.prefix(30)))'")
         #else
@@ -2255,7 +2255,7 @@ final class AIChatViewModel: ObservableObject, SpeechControlling {
             logger.warning("🔑DRAFT [vm=\(self.vmInstanceId)] send() GUARD FAILED — text.isEmpty=\(text.isEmpty) attachments.isEmpty=\(pendingAttachments.isEmpty) isProcessing=\(self.isProcessing)")
             return
         }
-        // nanoMuse: "change your avatar to …" (and a pick while the options are up) is handled in the app, not by the model.
+        // peacockMythos: "change your avatar to …" (and a pick while the options are up) is handled in the app, not by the model.
         if pendingAttachments.isEmpty, nmInterceptSend(text) { return }
 
         // Don't stop TTS here — let the previous reply finish playing. The stream
@@ -2667,16 +2667,16 @@ final class AIChatViewModel: ObservableObject, SpeechControlling {
             // compact can later resolve boundaries by id.
             if let persistedId = await self.persistAgentMessage(userMessage), userIdx < self.agentHistory.count {
                 self.agentHistory[userIdx].dbMessageId = persistedId
-                // nanoMuse: retain only an opaque pointer, recheck the original row when preparing a card.
+                // peacockMythos: retain only an opaque pointer, recheck the original row when preparing a card.
                 if let feedTicket, let sid = self.sessionId, userMsg.nmRoutine == nil {
-                    NanoMuseFeedChatIndex.record(feedTicket, session: sid, message: persistedId)
+                    PeacockFeedChatIndex.record(feedTicket, session: sid, message: persistedId)
                 }
-                if let watchTicket, let sid = self.sessionId, userMsg.nmRoutine == nil { // nanoMuse: observe only after the user's turn is safely stored.
-                    NanoMusePublicWatches.shared.observe(watchTicket, session: sid, id: persistedId, text: text, memory: self.memoryEnabled)
+                if let watchTicket, let sid = self.sessionId, userMsg.nmRoutine == nil { // peacockMythos: observe only after the user's turn is safely stored.
+                    PeacockPublicWatches.shared.observe(watchTicket, session: sid, id: persistedId, text: text, memory: self.memoryEnabled)
                 }
             }
-            if let sid = self.sessionId { NanoMuseSync.shared.userMessageSent(session: sid) } // nanoMuse: C8 — the person's line goes up now, the reply when the turn ends
-            if let wake = userMsg.nmRoutine, userIdx < self.agentHistory.count, let mid = self.agentHistory[userIdx].dbMessageId { NanoMuseRoutineWakes.shared.record(mid: mid, label: wake.label, at: wake.at) } // nanoMuse: a routine's row keeps its mark across reloads
+            if let sid = self.sessionId { PeacockSync.shared.userMessageSent(session: sid) } // peacockMythos: C8 — the person's line goes up now, the reply when the turn ends
+            if let wake = userMsg.nmRoutine, userIdx < self.agentHistory.count, let mid = self.agentHistory[userIdx].dbMessageId { PeacockRoutineWakes.shared.record(mid: mid, label: wake.label, at: wake.at) } // peacockMythos: a routine's row keeps its mark across reloads
 
             // Wait for kernel to finish booting
             while self.kernelStatus == .booting {
@@ -2705,7 +2705,7 @@ final class AIChatViewModel: ObservableObject, SpeechControlling {
             defer { concurrency.releaseSlot(sessionId: sid) }
 
             do {
-                // nanoMuse: allow interactive local turns (main chat, side chat, ideas/goals) to hand over
+                // peacockMythos: allow interactive local turns (main chat, side chat, ideas/goals) to hand over
                 // the browser even in Unattended mode; only background/routine/shortcut/hub runs stay unattended.
                 try Task.checkCancellation()
                 let isInteractiveLocal = fromFeedComposer || (userMsg.nmRoutine == nil && sessionSource != "shortcut" && sessionSource != "hub" && sessionSource != "cron")
@@ -3966,8 +3966,8 @@ final class AIChatViewModel: ObservableObject, SpeechControlling {
             self?.dumpQueueSnapshot("stop-AFTER+500ms")
         }
         isSuspended = false
-        NanoMuseDeviceReply.stop(in: self) // nanoMuse: a task this chat gave another device (@device) ends there too
-        if isProcessing, let sid = sessionId { NanoMuseFeedback.shared.stopped(session: sid) } // nanoMuse: the record hears the Stop; the chat asks why, once (relay 0.31)
+        PeacockDeviceReply.stop(in: self) // peacockMythos: a task this chat gave another device (@device) ends there too
+        if isProcessing, let sid = sessionId { PeacockFeedback.shared.stopped(session: sid) } // peacockMythos: the record hears the Stop; the chat asks why, once (relay 0.31)
         if let sid = sessionId {
             SessionConcurrencyManager.shared.cancelWait(sessionId: sid)
         }
@@ -4604,7 +4604,7 @@ final class AIChatViewModel: ObservableObject, SpeechControlling {
             // content, no committed prior iteration, and history does not
             // end with a tool_result (would mean Case 1 owns it). The
             // placeholder ChatMessage runAgentLoop pushed would otherwise
-            // render as a bare "nanoMuse" header bubble with the typing
+            // render as a bare "peacockMythos" header bubble with the typing
             // indicator hosted on it. Drop the placeholder so the UI snaps
             // back to idle. Boundary against #566/#569 8bb0bf83: a candidate
             // with any non-empty text block or any tool_use block is kept
@@ -4829,11 +4829,11 @@ final class AIChatViewModel: ObservableObject, SpeechControlling {
                 activeGroupId = gid
             }
         }
-        let tools = NanoMusePromptDiet.tools(makeAgentTools()) // nanoMuse: browser_use worded densely
+        let tools = PeacockPromptDiet.tools(makeAgentTools()) // peacockMythos: browser_use worded densely
 
         let activeModel = ProviderConfigStore.shared.entry(for: entry.id)?.model ?? selectedModel
         let skillFragment = sessionId.flatMap { SkillStore.shared.skillPromptFragment(for: $0) }
-        // nanoMuse: keep MCP, memory, USER.md/session addenda, and runtime data together in the
+        // peacockMythos: keep MCP, memory, USER.md/session addenda, and runtime data together in the
         // volatile suffix. Model capability/behavior fragments lead that suffix on both builds.
         let mcpFragment = sessionId.flatMap { MCPStore.shared.systemPromptSnippet(for: $0) }
         var globalMemoryFragment: String?
@@ -4857,11 +4857,11 @@ final class AIChatViewModel: ObservableObject, SpeechControlling {
             memoryStatusFragment,
             nmSystemPromptAddenda(),
         ]
-        let commonVolatileSuffix = NanoMusePromptCacheLayout.makeVolatileSuffix(
+        let commonVolatileSuffix = PeacockPromptCacheLayout.makeVolatileSuffix(
             volatileSections: commonVolatileSections,
             runtimeContext: runtimeContextFragment
         )
-        var userSystemPrompt = NanoMusePromptCacheLayout.buildWithSuffix(
+        var userSystemPrompt = PeacockPromptCacheLayout.buildWithSuffix(
             stableSections: [baseSystemPrompt],
             leadingVolatileSections: [
                 activeModel.capabilityPromptFragment,
@@ -5308,9 +5308,9 @@ final class AIChatViewModel: ObservableObject, SpeechControlling {
                 }
                 logger.info("🔀AGENT_LOOP provider updated after fallback: \(prevEntryId ?? "nil") → \(newEntryId)")
                 provider = await makeAgentProvider(for: newEntry)
-                // nanoMuse: fallback changes only the model-specific head of the volatile suffix;
+                // peacockMythos: fallback changes only the model-specific head of the volatile suffix;
                 // the cache-stable base and deterministic session suffix keep the same boundary.
-                userSystemPrompt = NanoMusePromptCacheLayout.buildWithSuffix(
+                userSystemPrompt = PeacockPromptCacheLayout.buildWithSuffix(
                     stableSections: [baseSystemPrompt],
                     leadingVolatileSections: [
                         newEntry.model.capabilityPromptFragment,
@@ -5522,7 +5522,7 @@ final class AIChatViewModel: ObservableObject, SpeechControlling {
                         var lastRetryError: Error = streamError
                         for retryIndex in 0..<Self.retryDelays.count {
                             let baseDelay = Self.retryDelays[retryIndex]
-                            let hinted = NanoMuseRelaySignal.shared.peek()?.retryAfterS ?? 0
+                            let hinted = PeacockRelaySignal.shared.peek()?.retryAfterS ?? 0
                             let delaySec = max(baseDelay, min(hinted, 30))
                             await MainActor.run {
                                 self.autoRetryAttempt = retryIndex + 1
@@ -5863,7 +5863,7 @@ final class AIChatViewModel: ObservableObject, SpeechControlling {
                 }
 
                 // Flush any remaining unspoken text (streaming TTS already spoke most sentences)
-                if NanoMuseVoicePrefs.finalReplyOnly { // nanoMuse: speak only the final reply once the tool loop finishes
+                if PeacockVoicePrefs.finalReplyOnly { // peacockMythos: speak only the final reply once the tool loop finishes
                     nmSpeakFinalReply(streamResult.assistantText)
                 } else {
                     let remainingSpeak: String
@@ -5939,7 +5939,7 @@ final class AIChatViewModel: ObservableObject, SpeechControlling {
                 agentHistory[assistantAgentIdx].dbMessageId = raw.id
             }
             // Flush any remaining unspoken text (streaming TTS already spoke most sentences)
-            if !NanoMuseVoicePrefs.finalReplyOnly { // nanoMuse: skip intermediate tool-turn text under finalReplyOnly
+            if !PeacockVoicePrefs.finalReplyOnly { // peacockMythos: skip intermediate tool-turn text under finalReplyOnly
                 let remainingSpeak: String
                 if streamResult.spokenTextOffset < streamResult.assistantText.count {
                     let startIdx = streamResult.assistantText.index(streamResult.assistantText.startIndex, offsetBy: streamResult.spokenTextOffset)
@@ -6412,10 +6412,10 @@ final class AIChatViewModel: ObservableObject, SpeechControlling {
         parsedMarkdown: MarkdownContent?,
         cacheAttributedString shouldCacheAttributedString: Bool
     ) {
-        let wasBlank = !NanoMuseSteps.hasVisibleText(block.content) // nanoMuse: wait for visible text before caching or reconfiguring
-        let hasVisible = NanoMuseSteps.hasVisibleText(text) // nanoMuse:
+        let wasBlank = !PeacockSteps.hasVisibleText(block.content) // peacockMythos: wait for visible text before caching or reconfiguring
+        let hasVisible = PeacockSteps.hasVisibleText(text) // peacockMythos:
         block.content = text
-        if hasVisible { // nanoMuse: avoid caching markdown or attributed text for whitespace-only tool separators
+        if hasVisible { // peacockMythos: avoid caching markdown or attributed text for whitespace-only tool separators
             if let parsedMarkdown {
                 block.cachedMarkdown = parsedMarkdown
             } else if block.cachedMarkdown == nil {
@@ -6553,7 +6553,7 @@ final class AIChatViewModel: ObservableObject, SpeechControlling {
     /// Returns `true` if a user-chosen level was written, so the caller can
     /// keep the group-default seeding (createInitialBinding) from clobbering it.
     ///
-    // nanoMuse: nil means no choice; an explicit Off must also survive the group-default seed.
+    // peacockMythos: nil means no choice; an explicit Off must also survive the group-default seed.
     @discardableResult
     func flushPendingThinkingLevel() -> Bool {
         guard let pending = pendingThinkingLevel, let sid = sessionId else { return false }

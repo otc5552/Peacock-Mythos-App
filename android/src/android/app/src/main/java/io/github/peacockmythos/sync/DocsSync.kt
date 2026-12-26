@@ -9,7 +9,7 @@ import com.openminis.app.agent.SoulMDParser
 import com.openminis.app.agent.SoulMetadata
 import com.openminis.app.agent.SoulStore
 import com.openminis.app.logging.AppLogger
-import io.github.peacockmythos.cloud.NanoMuseCloud
+import io.github.peacockmythos.cloud.PeacockCloud
 import io.github.peacockmythos.hub.Hub
 import io.github.peacockmythos.sysfiles.SystemFiles
 import java.io.File
@@ -79,7 +79,7 @@ object DocsSync {
     fun pullSoon(context: Context) {
         val ctx = context.applicationContext
         app = ctx
-        if (unsupported || !NanoMuseCloud.isSignedIn(ctx)) return
+        if (unsupported || !PeacockCloud.isSignedIn(ctx)) return
         worker.execute {
             runCatching { syncAllBlocking(ctx) }
                 .onFailure { AppLogger.warning(TAG, "syncAll failed: ${it.message}") }
@@ -89,7 +89,7 @@ object DocsSync {
     fun changed(docName: String) {
         if (applying || unsupported || docName !in SYNCED_NAMES) return
         val ctx = app ?: return
-        if (!NanoMuseCloud.isSignedIn(ctx)) return
+        if (!PeacockCloud.isSignedIn(ctx)) return
         pendingPushes.remove(docName)?.cancel(false)
         val future = worker.schedule(
             {
@@ -104,7 +104,7 @@ object DocsSync {
     }
 
     private fun syncAllBlocking(context: Context) {
-        if (unsupported || !NanoMuseCloud.isSignedIn(context)) return
+        if (unsupported || !PeacockCloud.isSignedIn(context)) return
         val pulled = pullBlocking(context, force = true)
         if (!pulled) return
         val p = prefs(context)
@@ -121,8 +121,8 @@ object DocsSync {
         val p = prefs(context)
         val since = if (force) 0 else p.getInt(KEY_SINCE_REV, 0)
         val reply = try {
-            NanoMuseCloud.docs(context, sinceRev = since, meta = false)
-        } catch (e: NanoMuseCloud.CloudException) {
+            PeacockCloud.docs(context, sinceRev = since, meta = false)
+        } catch (e: PeacockCloud.CloudException) {
             if (e.status == 404 || e.status == 405) {
                 unsupported = true
                 AppLogger.info(TAG, "relay does not expose /v1/me/docs yet; skipping")
@@ -170,7 +170,7 @@ object DocsSync {
     }
 
     private fun pushDocBlocking(context: Context, name: String) {
-        if (unsupported || !NanoMuseCloud.isSignedIn(context)) return
+        if (unsupported || !PeacockCloud.isSignedIn(context)) return
         val local = readLocal(context, name) ?: return
         if (local.untouched || local.text.isBlank()) return
         val p = prefs(context)
@@ -184,9 +184,9 @@ object DocsSync {
             if (baseRev >= 0) put("base_rev", baseRev)
         }
         try {
-            val saved = NanoMuseCloud.putDoc(context, name, body)
+            val saved = PeacockCloud.putDoc(context, name, body)
             recordSaved(p, name, saved, hash)
-        } catch (e: NanoMuseCloud.CloudException) {
+        } catch (e: PeacockCloud.CloudException) {
             if (e.status == 404 || e.status == 405) {
                 unsupported = true
                 return
@@ -211,7 +211,7 @@ object DocsSync {
                         put("device", Hub.deviceId(context))
                         put("base_rev", remoteRev)
                     }
-                    val saved = NanoMuseCloud.putDoc(context, "memory", retry)
+                    val saved = PeacockCloud.putDoc(context, "memory", retry)
                     recordSaved(p, "memory", saved, sha256Hex(merged))
                 } else if (remoteMs >= local.updatedAtMs) {
                     writeLocal(context, name, remoteText)
@@ -223,7 +223,7 @@ object DocsSync {
                         put("device", Hub.deviceId(context))
                         put("base_rev", remoteRev)
                     }
-                    val saved = NanoMuseCloud.putDoc(context, name, retry)
+                    val saved = PeacockCloud.putDoc(context, name, retry)
                     recordSaved(p, name, saved, hash)
                 }
                 return

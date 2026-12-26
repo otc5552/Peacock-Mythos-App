@@ -17,7 +17,7 @@ const runtime: RuntimeSettings = {
 };
 const policy: NudgesPolicy = {
   version: 1, star: {
-    enabled: true, url: "https://github.com/nano-muse/nanoMuse", cooldown_days: 7, max_asks: 4,
+    enabled: true, url: "https://github.com/otc5552/Peacock-Mythos-App", cooldown_days: 7, max_asks: 4,
     text: "original", text_zh: "", moments: { signed_in: true, tasks: [3, 10], new_look: true, exhausted: true, days_used: [7], goal_done: true },
   },
 };

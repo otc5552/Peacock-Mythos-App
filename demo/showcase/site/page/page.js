@@ -2,7 +2,7 @@
 // buttons. The phone is MobileGym in a frame on this origin, booted and framed by MobileGym's own
 // scripts (state-builder.js powers it on into #demo-frame and runs the State Builder; boot-hero.js
 // runs the gesture keys and the power button). The Peacock Mythos app on the phone exposes
-// window.__NANOMUSE__ on the frame's window (demo/mobilegym/apps/nanoMuse/host.ts), which is how
+// window.__PEACOCK__ on the frame's window (demo/mobilegym/apps/peacockMythos/host.ts), which is how
 // a tap here becomes text in the chat there. The whole stage fits one screen: the phone is scaled
 // to the room there is beside the panel.
 (function () {
@@ -13,14 +13,14 @@
   var status = document.getElementById("status");
   var lookGroup = document.getElementById("group-look");
   // ?embed=1 (the inline script in index.html sets data-embed): this page is the frame on the
-  // project site, nanomuse.cn. The site has the header, so ours is hidden (page.css); links
+  // project site, peacockmythos.local. The site has the header, so ours is hidden (page.css); links
   // out of the page open in the top window, not inside the frame; the site tells us its
   // language and theme over postMessage ({type: "peacock-mythos:lang", lang} / {type: "peacock-mythos:theme",
   // theme}), the first paint taking them from ?lang= and ?theme=. Nothing on this page
   // scrolls, so a wheel turned over the frame reaches the site by itself (the browser hands a
   // scroll on to the parent when the frame has nowhere to go).
   var embed = root.getAttribute("data-embed") === "1";
-  var EMBEDDERS = ["https://nanomuse.cn", "https://www.nanomuse.cn", "https://nano-muse.github.io"];
+  var EMBEDDERS = ["https://github.com/otc5552/Peacock-Mythos-App", "https://www.peacockmythos.local", "https://peacock-mythos.github.io"];
   // the page that holds the frame, when it is one of ours (a local preview of the site counts
   // while this page is served locally too)
   var embedder = (function () {
@@ -63,7 +63,7 @@
     var api = w && w.__OS__ && w.__OS__.locale;
     try {
       if (api && typeof api.setLocale === "function") api.setLocale(lang() === "zh" ? "zh-Hans" : "en");
-      var h = w && w.__NANOMUSE__;
+      var h = w && w.__PEACOCK__;
       if (h && typeof h.language === "function") h.language(lang());
     } catch (e) {
       /* a phone that is going away */
@@ -140,7 +140,7 @@
 
   // ---- the phone's Peacock Mythos app ---------------------------------------------------------
   var hostWindow = null; // the frame's window the host below belongs to
-  var host = null; // window.__NANOMUSE__ of the frame
+  var host = null; // window.__PEACOCK__ of the frame
   var state = null; // what it last told us
   var launched = false;
   var flash = null; // a short message in the status line, over the regular one
@@ -155,7 +155,7 @@
     return renewedAt > 0 && Date.now() - renewedAt < 20000;
   }
   function adopt(w) {
-    var api = w && w.__NANOMUSE__;
+    var api = w && w.__PEACOCK__;
     if (!api || host) return !!host;
     host = api;
     hostWindow = w;
@@ -199,7 +199,7 @@
   // Peacock Mythos's icon at the top of the dock beside the phone (compose.mjs puts it there): a tap
   // brings the app to the front — or turns the phone on — and it is lit while the app is on
   // the screen.
-  var dockApp = document.querySelector("[data-nanomuse-open]");
+  var dockApp = document.querySelector("[data-peacockmythos-open]");
   function showApp() {
     if (!phoneWindow()) powerOn();
     else if (host) host.open();

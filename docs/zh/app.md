@@ -2,7 +2,7 @@
 
 联系人搜索和最近编程工作区会在切换查询、助手或设备时清空旧结果，之后返回的旧请求也不会覆盖当前结果。
 
-> **旧版 Python 实现的设计记录**，对应 `peacock_mythos/` + `web/`，历史标签为 `pre-openminis`。本文介绍通过浏览器访问的 `peacock-mythos serve` 网页版。早期桌面版也使用这一界面，当前[桌面版](desktop.md)已改用 DeepSeek Harness。nanomuse.cn/web 则是运行在模拟手机上的演示。`android/` 手机 App 基于 OpenMinis，见 [android.md](android.md)，首次使用先登录账号，再设置模型。各端默认使用内置小龙，也可使用[形象工作室](avatar.md)绘制的形象。旧版小熊猫和玩偶已移除，旧配置仍引用它们时也显示小龙。
+> **旧版 Python 实现的设计记录**，对应 `peacock_mythos/` + `web/`，历史标签为 `pre-openminis`。本文介绍通过浏览器访问的 `peacock-mythos serve` 网页版。早期桌面版也使用这一界面，当前[桌面版](desktop.md)已改用 DeepSeek Harness。peacockmythos.local/web 则是运行在模拟手机上的演示。`android/` 手机 App 基于 OpenMinis，见 [android.md](android.md)，首次使用先登录账号，再设置模型。各端默认使用内置小龙，也可使用[形象工作室](avatar.md)绘制的形象。旧版小熊猫和玩偶已移除，旧配置仍引用它们时也显示小龙。
 
 `peacock-mythos serve` 在同一个进程中运行常驻智能体，并提供适合手机访问的网页界面。前端是 React 单页应用，构建结果保存在 `peacock_mythos/server/static/`，随 Python 包发布；后端使用 FastAPI，通过 WebSocket 持续推送实时事件。
 
@@ -107,7 +107,7 @@ hub 自动重连时，设备触发器会保留上次观察到的在线状态。�
 - 「记忆」：按类别显示全部记忆，支持手动添加。「忘掉」会删除，模型不再读到该项，并在「最近的改动」保留原文。每轮按关键词选取相关记忆；连接 → 按含义召回配置 embedding（将文字转换为可比较向量）接口后，也能按语义匹配。例如写邮件给房东，可以找到房东姓名，即使两句话没有共同词。「整理」可手动执行，智能体也会每新增八行或每周自动执行，主动性「关闭」时除外。相同事实合并、变化事实留新版、非个人事实的一次性请求删除。模型只提案，Peacock Mythos 检查合并不增加原文没有的词、不删除用户亲写内容，每次最多移除记忆库五分之一。「最近的改动」列出合并、删除、更新和遗忘，保留旧文并支持「撤销」。产生修改的整理会显示在动态。
 - 「技能」：保存周回顾、旅行规划、收件箱处理等任务步骤，见[技能](#skills)。
 - 「连接」：管理模型和外部服务，以下说明各配置卡片。
-- 「设置」：名称、形象、颜色、性格、如何称呼你；哨兵模式，平衡为 `ask`、谨慎为 `strict`、放手为 `auto`；命令是否在[沙箱](sentinel.md#the-sandbox)运行；主动性、跟进间隔和免打扰，见[后台工作](#background-work)；通知；Android 旧版「保持运行」的电池、悬浮窗、闹钟权限、重启自启和日志导出，见 [archive/android-python-line.md](../archive/android-python-line.md#keeping-it-running)；「显示思考过程」、应用语言、回复语言。版本信息始终显示已安装版本和最新版本，如「最新版 0.1.x，你已经在用了」「0.1.x 已发布 · 更新」「没能检查到最新版本 · 现在检查」。先查 `nanomuse.cn/dl/index.json`，再查 GitHub。
+- 「设置」：名称、形象、颜色、性格、如何称呼你；哨兵模式，平衡为 `ask`、谨慎为 `strict`、放手为 `auto`；命令是否在[沙箱](sentinel.md#the-sandbox)运行；主动性、跟进间隔和免打扰，见[后台工作](#background-work)；通知；Android 旧版「保持运行」的电池、悬浮窗、闹钟权限、重启自启和日志导出，见 [archive/android-python-line.md](../archive/android-python-line.md#keeping-it-running)；「显示思考过程」、应用语言、回复语言。版本信息始终显示已安装版本和最新版本，如「最新版 0.1.x，你已经在用了」「0.1.x 已发布 · 更新」「没能检查到最新版本 · 现在检查」。先查 `peacockmythos.local/dl/index.json`，再查 GitHub。
 
 「连接」中的**模型**卡提供百炼、OpenRouter、DeepSeek、OpenAI、Ollama 及自定义 OpenAI 兼容服务商预设，设置模型名、工具调用模式和 API key。服务能力和 ChatGPT 登录见 [web.md](web.md)。key 以 `LLM_API_KEY` 写入保险库，并立即应用到所有对话。「测试」让模型返回一个词。托管对话和附图理解使用 `deepseek-v4.1-flash-1017`，屏幕操作使用 `qwen3.5-397b-a17b`。
 
@@ -298,7 +298,7 @@ Android 和 iPhone 都能自己检查这些公开来源，电脑关机也可以�
 | POST | `/api/firstrun/pick` `{name}` | 在 `ask_agent_name` 阶段选名，保存到配置档案，并切到 `named`。当前不需要选择返回 409，名称为空返回 400。 |
 | POST | `/api/firstrun/dismiss` | 关闭选名界面，首次流程进入 `done`。 |
 | GET | `/api/nudges`（`?refresh=1`） | 获取 GitHub star 提示策略。中继 `/v1/nudges` 每日和登录时读取，覆盖内置默认值，返回 `{star{enabled, url, moments{signed_in, tasks[], new_look, exhausted, days_used[], goal_done}, cooldown_days, max_asks, text, text_zh}, version, source}`。`text` / `text_zh` 是中继指定的卡片说明，最多 200 字符，未指定用 App 自带文字。 |
-| GET | `/api/update`（`?refresh=1`） | 返回 `{current, enabled, latest, newer, url, download_url, checked_at, source (nanomuse.cn · github), error}`。先查 `nanomuse.cn/dl/index.json`，再查 GitHub `releases/latest`；成功缓存一天，失败缓存一小时。 |
+| GET | `/api/update`（`?refresh=1`） | 返回 `{current, enabled, latest, newer, url, download_url, checked_at, source (peacockmythos.local · github), error}`。先查 `peacockmythos.local/dl/index.json`，再查 GitHub `releases/latest`；成功缓存一天，失败缓存一小时。 |
 | GET / PUT | `/api/sync/state` · `{enabled}` | 读取或修改[设备间对话同步](every-device.md#the-same-conversations-everywhere)：`{enabled, available, paused, cursor, last_pull_at, last_push_at, error, relay}`。`available` 表示已登录且配置允许；401 后 `paused` 保持到下次登录；`relay` 为中继 `{enabled, cursor, counts{conversations, messages}, limits}`，无法读取为 `null`。`PUT {enabled: false}` 关闭本机同步并删除该账号中继同步数据，其他设备下次上传或拉取收到 `sync_off` 后跟随关闭。`PUT {enabled: true}` 重开并上传本机聊天。中继错误按原状态、代号返回，例如 `409 sync_off`。0.1.38 起还含本机默认关闭的 `side_chats`，只同步主要聊天；以及来自 hub、十分钟后过期的 `working`，格式 `[{thread, cid, device, device_name, at}]`。`PUT {side_chats: true}` 上传本机旁聊并从头拉取账号旁聊一次，`false` 则之后只保留本地。 |
 | POST | `/api/sync/delete` | 清空中继全部同步对话，开关不变，返回状态。 |
 | POST | `/api/sync/pull` | 立即拉取并应用其他设备变更，返回 `{applied, …state}`。 |

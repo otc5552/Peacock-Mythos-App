@@ -1,8 +1,8 @@
 import Foundation
 
-// nanoMuse: preserve the failed provider host without making this shared error type depend on
-// NanoMuseProviderReach, because the OAuth XCTest target also compiles this file directly.
-func nanoMuseProviderHostTag(_ error: Error) -> String {
+// peacockMythos: preserve the failed provider host without making this shared error type depend on
+// PeacockProviderReach, because the OAuth XCTest target also compiles this file directly.
+func peacockMythosProviderHostTag(_ error: Error) -> String {
     let ns = error as NSError
     let host: String?
     if let url = ns.userInfo[NSURLErrorFailingURLErrorKey] as? URL {
@@ -33,8 +33,8 @@ enum LLMError: LocalizedError {
         case .invalidAPIKey(let detail):
             return detail.isEmpty ? "Invalid API key" : "Invalid API key: \(detail)"
         case .networkError(let error):
-            // nanoMuse: include the host for the chat's reach card.
-            return "Network error: \(error.localizedDescription)" + nanoMuseProviderHostTag(error)
+            // peacockMythos: include the host for the chat's reach card.
+            return "Network error: \(error.localizedDescription)" + peacockMythosProviderHostTag(error)
         case .providerError(let message):
             return "Provider error: \(message)"
         case .transientError(let message):

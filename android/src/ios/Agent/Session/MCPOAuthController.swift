@@ -89,7 +89,7 @@ final class MCPOAuthController: NSObject, ObservableObject {
 
     // MARK: - Keychain (non-synchronizable — secrets never ride iCloud)
 
-    nonisolated private static let keychainService = "io.github.nanomuse.app.mcp-oauth"
+    nonisolated private static let keychainService = "io.github.nanomuse.cn.mcp-oauth"
 
     nonisolated private static func keychainSet(_ data: Data, account: String) {
         let match: [String: Any] = [
@@ -369,24 +369,24 @@ final class MCPOAuthController: NSObject, ObservableObject {
         if let resource {
             form["resource"] = resource
         }
-        // nanoMuse: Request JSON and keep provider bodies out of user-visible errors.
+        // peacockMythos: Request JSON and keep provider bodies out of user-visible errors.
         let encodedForm = Data(form.map { "\($0.key)=\(Self.formEncode($0.value))" }
             .joined(separator: "&").utf8)
-        let req = NanoMuseMcpOAuthTokens.request(endpoint: URL(string: oauth.tokenEndpoint)!, form: encodedForm)
-        let tokens: NanoMuseMcpOAuthTokens.Tokens
+        let req = PeacockMcpOAuthTokens.request(endpoint: URL(string: oauth.tokenEndpoint)!, form: encodedForm)
+        let tokens: PeacockMcpOAuthTokens.Tokens
         do {
             let (data, resp) = try await URLSession.shared.data(for: req)
-            tokens = try NanoMuseMcpOAuthTokens.parse(
+            tokens = try PeacockMcpOAuthTokens.parse(
                 status: (resp as? HTTPURLResponse)?.statusCode ?? 0, data: data)
         } catch {
-            let code = (error as? NanoMuseMcpOAuthTokens.Failure)?.code ?? "connection_failed"
+            let code = (error as? PeacockMcpOAuthTokens.Failure)?.code ?? "connection_failed"
             logger.error("[Authorize] token exchange failed: \(code)")
             throw OAuthError.exchangeFailed(String(format: AppLocalized(
                 "Connector sign-in failed (%@). Check the connection and OAuth settings, then try again."), code))
         }
         let expiresIn = tokens.expiresIn
         let stored = StoredTokens(
-            // nanoMuse: Persist only validated token fields.
+            // peacockMythos: Persist only validated token fields.
             accessToken: tokens.accessToken,
             refreshToken: tokens.refreshToken,
             expiresAt: expiresIn > 0 ? Date().timeIntervalSince1970 + expiresIn : 0

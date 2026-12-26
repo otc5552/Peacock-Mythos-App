@@ -869,7 +869,7 @@ test('service: another computer’s agents through the hub, and a remote send fo
     { id: 'pc-old', name: 'Old', online: true, actions: ['info'] },
     { id: 'pc-off', name: 'Away', online: false, actions: [...CODING_ACTIONS] },
   ])
-  const svc = new CodingService({ hub, env: { ...process.env, PEACOCK_MYTHOS_CODING_HOME: '/nonexistent/nanomuse-test' } })
+  const svc = new CodingService({ hub, env: { ...process.env, PEACOCK_MYTHOS_CODING_HOME: '/nonexistent/peacockmythos-test' } })
   assert.deepEqual(await svc.remote('pc-2', 'coding.agents', {}), { agents: [] })
   assert.deepEqual(await svc.remote('studio', 'coding.sessions', { limit: 5 }), { sessions: [] })
   await assert.rejects(svc.remote('pc-old', 'coding.agents', {}), (e) => e.code === 'not_supported')
@@ -893,7 +893,7 @@ test('service: another computer’s agents through the hub, and a remote send fo
 })
 
 test('remote: a tool call counts once whatever phases the CLI emits, and notes never', async () => {
-  const svc = new CodingService({ hub: fakeHub(), env: { ...process.env, PEACOCK_MYTHOS_CODING_HOME: '/nonexistent/nanomuse-test' } })
+  const svc = new CodingService({ hub: fakeHub(), env: { ...process.env, PEACOCK_MYTHOS_CODING_HOME: '/nonexistent/peacockmythos-test' } })
   svc.remote = async (_device, _action, _args, onEvent) => {
     onEvent({ kind: 'tool', text: 'started a call', phase: 'started' })
     onEvent({ kind: 'tool', text: 'the call finished', phase: 'completed' })
@@ -918,7 +918,7 @@ test('remote: streamed tool counts match each runner before a final result arriv
     claude: [{ type: 'assistant', message: { content: [{ type: 'tool_use', name: 'shell' }] } }],
   }
   for (const [agent, frames] of Object.entries(cases)) {
-    const svc = new CodingService({ hub: fakeHub(), env: { ...process.env, PEACOCK_MYTHOS_CODING_HOME: '/nonexistent/nanomuse-test' } })
+    const svc = new CodingService({ hub: fakeHub(), env: { ...process.env, PEACOCK_MYTHOS_CODING_HOME: '/nonexistent/peacockmythos-test' } })
     const local = new Run('local', agent, '', '', 'test')
     let onEvent
     let reject
@@ -942,7 +942,7 @@ test('remote: streamed tool counts match each runner before a final result arriv
 
 test('remote: a final count reconciles missed events and ignores invalid values', async () => {
   for (const [tools, expected] of [[3, 3], [0, 0], [undefined, 1], [-1, 1], [NaN, 1], ['3', 1]]) {
-    const svc = new CodingService({ hub: fakeHub(), env: { ...process.env, PEACOCK_MYTHOS_CODING_HOME: '/nonexistent/nanomuse-test' } })
+    const svc = new CodingService({ hub: fakeHub(), env: { ...process.env, PEACOCK_MYTHOS_CODING_HOME: '/nonexistent/peacockmythos-test' } })
     svc.remote = async (_device, _action, _args, onEvent) => {
       onEvent({ kind: 'tool', phase: 'completed' })
       return { status: 'done', tools }

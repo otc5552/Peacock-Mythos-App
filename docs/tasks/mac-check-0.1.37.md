@@ -12,7 +12,7 @@
 
 ## 0. 背景
 
-- 仓库 https://github.com/nano-muse/nanoMuse （GPL-3.0-or-later）。桌面端在 `harness/`：
+- 仓库 https://github.com/otc5552/Peacock-Mythos-App （GPL-3.0-or-later）。桌面端在 `harness/`：
   `harness/dsh-peacock-mythos` 是跑在 DeepSeek Harness（dsh）里的 Peacock Mythos 插件包，`harness/desktop`
   是 Electron 外壳（`src/main.ts` 主进程、`src/operator.ts` 操作器、`src/mac-permissions.ts`
   权限模块、`src/preload.ts`、`resources/*.html`），`peacock_mythos/` 是 Python 运行时（电脑端的「双手」，
@@ -54,7 +54,7 @@ xcode-select --install 2>/dev/null || true          # 命令行工具（git、co
 brew install node@22 pnpm python@3.12 cliclick
 export PATH="/opt/homebrew/opt/node@22/bin:$PATH"    # Intel Mac 是 /usr/local/opt/node@22/bin
 node -v   # v22.x
-git clone https://github.com/nano-muse/nanoMuse.git && cd Peacock Mythos
+git clone https://github.com/otc5552/Peacock-Mythos-App && cd Peacock Mythos
 git checkout -b mac-check-0.1.37
 ```
 
@@ -64,7 +64,7 @@ git checkout -b mac-check-0.1.37
 cd harness/dsh-peacock-mythos && pnpm install --frozen-lockfile && pnpm build && pnpm typecheck && pnpm test
 cd ../desktop && node scripts/prepare-dsh.mjs
 cd ../.. && python3.12 -m venv .venv && .venv/bin/pip install -e ".[hands]"
-export PEACOCK_MYTHOS_PY="$PWD/.venv/bin/nanomuse"
+export PEACOCK_MYTHOS_PY="$PWD/.venv/bin/peacockmythos"
 cd harness/desktop && npm ci && npm run typecheck
 ```
 
@@ -83,17 +83,17 @@ cd harness/desktop && npm ci && npm run typecheck
 - **打包态**（本任务单的所有权限项都用它）：
   ```bash
   npm run dist:dir && ../../scripts/desktop-app/package-mac.sh arm64     # Intel 用 x64
-  open dist/mac-arm64/nanoMuse.app                                        # 或 dist/mac/
+  open dist/mac-arm64/peacockMythos.app                                        # 或 dist/mac/
   ```
   bundle id `io.github.peacockmythos.desktop`。重测首次授权：
   `tccutil reset ScreenCapture io.github.peacockmythos.desktop; tccutil reset Accessibility io.github.peacockmythos.desktop`。
-- 数据目录 `~/.nanomuse/desktop`（日志 `desktop.log`）。从头开始：`mv ~/.nanomuse/desktop ~/.nanomuse/desktop.bak`。
+- 数据目录 `~/.peacockmythos/desktop`（日志 `desktop.log`）。从头开始：`mv ~/.peacockmythos/desktop ~/.peacockmythos/desktop.bak`。
 
 ## 3. 检查清单（每项都要做，记录证据）
 
 ### A. 原生模块进了包并能加载
 
-- `dist/mac-arm64/nanoMuse.app/Contents/Resources/app.asar.unpacked/node_modules/@computer-use/` 下应有
+- `dist/mac-arm64/peacockMythos.app/Contents/Resources/app.asar.unpacked/node_modules/@computer-use/` 下应有
   `libnut-darwin/build/Release/libnut.node`、`node-mac-permissions/build/Release/permissions.node`、
   `mac-screen-capture-permissions/build/Release/screencapturepermissions.node`（`asarUnpack` 覆盖
   `**/node_modules/@computer-use/**`）。
@@ -106,7 +106,7 @@ cd harness/desktop && npm ci && npm run typecheck
 
 ### B. 启动时的权限提示（点 1）
 
-- 做法：`tccutil reset` 两项后，`open dist/mac-arm64/nanoMuse.app`。
+- 做法：`tccutil reset` 两项后，`open dist/mac-arm64/peacockMythos.app`。
 - 预期：窗口起来的同时（不等 boot 完），系统弹出「屏幕录制」请求和「辅助功能」请求各一次，
   两项都归在 **Peacock Mythos Desktop** 名下，并且「系统设置 → 隐私与安全性 → 屏幕录制」面板被打开一次。
   再次启动（权限仍未授予）：面板再开一次、系统对话框**不**再弹（macOS 只提示一次，之后只能去面板开）。
@@ -168,7 +168,7 @@ cd harness/desktop && npm ci && npm run typecheck
 
 ### F. 签名脚本（点 6）
 
-- ad-hoc：`codesign --verify --deep --strict dist/mac-arm64/nanoMuse.app` 应 `signature ok`；
+- ad-hoc：`codesign --verify --deep --strict dist/mac-arm64/peacockMythos.app` 应 `signature ok`；
   `codesign -dv --verbose=2 ".../app.asar.unpacked/node_modules/@computer-use/node-mac-permissions/build/Release/permissions.node"`
   应显示 ad-hoc 的新签名（0.1.37 起内层循环是 `for inner in runtime dsh app.asar.unpacked`）；
   若仍是 npm 发布时的签名或无签名，说明 `find … -name '*.node'` 那一遍漏了它，修脚本。
@@ -189,7 +189,7 @@ cd harness/desktop && npm ci && npm run typecheck
   动了 Python 就 `.venv/bin/ruff check peacock-mythos tests && .venv/bin/mypy peacock-mythos && .venv/bin/pytest tests -q`。
 - `CHANGELOG.md` 的 `## [Unreleased]` 下按平台小节（Desktop / Runtime）写一句话，过去式。
 - 提交：`git add -A && git commit -s -m "fix(desktop): <一句话>"`；推送 `git push -u origin mac-check-0.1.37`；
-  `gh pr create --base main --title "Mac check 0.1.37: <摘要>" --body-file <报告文件>`。不要把 `~/.nanomuse`、
+  `gh pr create --base main --title "Mac check 0.1.37: <摘要>" --body-file <报告文件>`。不要把 `~/.peacockmythos`、
   密钥、带 token 的日志放进提交。
 
 ## 5. 报告格式

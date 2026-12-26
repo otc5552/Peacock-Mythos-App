@@ -34,7 +34,7 @@ final class OAuthHTTPClient: HTTPClient {
         config.protocolClasses = [OAuthURLProtocol.self]
         config.httpAdditionalHeaders = (config.httpAdditionalHeaders ?? [:]).merging(
             ["X-Minis-OAuth-UUID": rid]) { _, new in new }
-        NanoMuseProxy.apply(to: config) // nanoMuse: Settings → Network, the proxy for own providers
+        PeacockProxy.apply(to: config) // peacockMythos: Settings → Network, the proxy for own providers
         let session = URLSession(configuration: config)
         self.underlying = URLSessionHTTPClientAdapter(urlSession: session)
     }

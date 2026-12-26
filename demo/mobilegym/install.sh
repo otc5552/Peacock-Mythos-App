@@ -19,9 +19,9 @@ if [ ! -f "$target/os/createAppStore.ts" ] || [ ! -d "$target/apps" ]; then
   exit 1
 fi
 
-rm -rf "$target/apps/nanoMuse"
-cp -R "$here/apps/nanoMuse" "$target/apps/nanoMuse"
-echo "installed apps/nanoMuse into $target"
+rm -rf "$target/apps/peacockMythos"
+cp -R "$here/apps/peacockMythos" "$target/apps/peacockMythos"
+echo "installed apps/peacockMythos into $target"
 # the module's one dependency beyond MobileGym's own: it renders the phone's screenshot in the
 # tab. --no-save leaves the checkout's package.json and lockfile untouched.
 if [ -d "$target/node_modules" ] && [ ! -d "$target/node_modules/modern-screenshot" ]; then

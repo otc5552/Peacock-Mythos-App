@@ -683,12 +683,12 @@ private let logger = AppLogger(category: "ConfigOffload")
         // a local `.confirmationDialog` and stacking ConfigConfirmSheet
         // on top of the open Logs sheet would either fail (iOS doesn't
         // allow nested sheets) or queue silently behind it.
-        // nanoMuse: bind unattended changes to the host's mounted chat, not the shell's audit label.
+        // peacockMythos: bind unattended changes to the host's mounted chat, not the shell's audit label.
         let autoApproved = !skipConfirmation
-            && NanoMuseSafetyLevel.localActionApproval(sessionId: ISHExecutionCoordinator.mountedSessionIdSnapshot) != nil
-            && resolvedItems.allSatisfy(NanoMuseSafetyLevel.canApplyUnattendedConfig)
-        if !skipConfirmation && NanoMuseSafetyLevel.current == .unattended && !autoApproved {
-            return ["ok": false, "error": "permission_denied", "reason": NanoMuseSafetyLevel.needsPermission]
+            && PeacockSafetyLevel.localActionApproval(sessionId: ISHExecutionCoordinator.mountedSessionIdSnapshot) != nil
+            && resolvedItems.allSatisfy(PeacockSafetyLevel.canApplyUnattendedConfig)
+        if !skipConfirmation && PeacockSafetyLevel.current == .unattended && !autoApproved {
+            return ["ok": false, "error": "permission_denied", "reason": PeacockSafetyLevel.needsPermission]
         }
         let outcome: PendingConfigChange.Outcome
         if skipConfirmation || autoApproved {
@@ -813,7 +813,7 @@ private let logger = AppLogger(category: "ConfigOffload")
                         id: auditId, at: now, actor: actor,
                         sessionId: sessionId, scope: a.scope, key: finalKey,
                         oldValueJSON: a.oldJSON, newValueJSON: a.newJSON,
-                        confirmedAt: autoApproved ? nil : now, status: .applied, revertOf: nil, // nanoMuse: mode approval is not a confirmation timestamp
+                        confirmedAt: autoApproved ? nil : now, status: .applied, revertOf: nil, // peacockMythos: mode approval is not a confirmation timestamp
                         caption: caption
                     ))
                     auditIds.append(auditId)

@@ -51,7 +51,7 @@ def package_tree(tmp_path: Path) -> PackageTree:
     app_dir = tmp_path / "desktop"
     for folder in ("mac", "mac-arm64"):
         app = app_dir / "dist" / folder / "Peacock Mythos.app"
-        runtime = app / "Contents/Resources/runtime/nanomuse"
+        runtime = app / "Contents/Resources/runtime/peacockmythos"
         runtime.parent.mkdir(parents=True)
         runtime.write_bytes(b"fixture native executable")
         runtime.chmod(0o755)

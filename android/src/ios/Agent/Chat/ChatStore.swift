@@ -1072,7 +1072,7 @@ actor ChatStore {
             memDiagLogger.error("[MemDiag] createSession prepare FAILED sid=\(session.id.prefix(8))")
         }
         sqlite3_finalize(stmt)
-        Task { @MainActor [id = session.id] in NanoMuseAccountData.shared.claim(id) } // nanoMuse: the chat belongs to whoever is signed in now (contract C12)
+        Task { @MainActor [id = session.id] in PeacockAccountData.shared.claim(id) } // peacockMythos: the chat belongs to whoever is signed in now (contract C12)
 
         // Deliberately NOT marking the Session dirty here. A freshly-created
         // session has no messages yet — it's a placeholder the user may never
@@ -2428,41 +2428,41 @@ actor ChatStore {
         listFolders().first(where: { $0.id == id })
     }
 
-    // nanoMuse: identify an exact public source update already delivered through conversation sync.
-    func nmMatchingPublicNotices(session: String, item: NanoMuseWatchItem) -> [String] {
-        NanoMuseOutreachJournal.matchingPublicNotices(db: db, session: session, item: item)
+    // peacockMythos: identify an exact public source update already delivered through conversation sync.
+    func nmMatchingPublicNotices(session: String, item: PeacockWatchItem) -> [String] {
+        PeacockOutreachJournal.matchingPublicNotices(db: db, session: session, item: item)
     }
 
-    // nanoMuse: suppress paid reviews after the daily delivery even across process restarts.
+    // peacockMythos: suppress paid reviews after the daily delivery even across process restarts.
     func nmPublicReviewReady(owner: String, day: String, session: String) -> Bool {
-        NanoMuseOutreachJournal.readyForPublicReview(db: db, owner: owner, session: session, day: day, at: Date())
+        PeacockOutreachJournal.readyForPublicReview(db: db, owner: owner, session: session, day: day, at: Date())
     }
 
-    // nanoMuse: persist assistant outreach and its daily receipt together, then refresh live chat consumers.
-    func nmDeliverOutreach(owner: String, session: String, day: String, now: Date, references: [NanoMuseFeedChatContext.Reference],
-                           goal: NanoMuseGoal?, permit: NanoMuseOutreachPermit, version: UInt,
-                           calendarItem: NanoMuseOutreachJournal.Candidate? = nil, publicItem: NanoMuseOutreachJournal.Candidate? = nil) -> NanoMuseOutreachJournal.Result {
+    // peacockMythos: persist assistant outreach and its daily receipt together, then refresh live chat consumers.
+    func nmDeliverOutreach(owner: String, session: String, day: String, now: Date, references: [PeacockFeedChatContext.Reference],
+                           goal: PeacockGoal?, permit: PeacockOutreachPermit, version: UInt,
+                           calendarItem: PeacockOutreachJournal.Candidate? = nil, publicItem: PeacockOutreachJournal.Candidate? = nil) -> PeacockOutreachJournal.Result {
         let result = permit.perform(version) {
             let prefs = UserDefaults.standard
-            let fromCalendar = calendarItem != nil && !NanoMuseCalendarWatch.selected.isEmpty && NanoMuseCalendarReader.readable
-            let fromChat = NanoMuseChatOutreach.chatEnabled(in: prefs)
+            let fromCalendar = calendarItem != nil && !PeacockCalendarWatch.selected.isEmpty && PeacockCalendarReader.readable
+            let fromChat = PeacockChatOutreach.chatEnabled(in: prefs)
             guard !Task.isCancelled, fromChat || fromCalendar,
-                  (prefs.object(forKey: "nanomuse.shell.enabled") as? Bool ?? true),
-                  prefs.string(forKey: "nanomuse.main_chat.session") == session else { return .later }
-            return NanoMuseOutreachJournal.write(db: db, owner: owner, session: session, day: day, at: now, allowEmpty: fromCalendar || publicItem != nil, candidate: {
+                  (prefs.object(forKey: "peacockmythos.shell.enabled") as? Bool ?? true),
+                  prefs.string(forKey: "peacockmythos.main_chat.session") == session else { return .later }
+            return PeacockOutreachJournal.write(db: db, owner: owner, session: session, day: day, at: now, allowEmpty: fromCalendar || publicItem != nil, candidate: {
                 if let publicItem { return fromChat ? publicItem : nil }
                 if fromCalendar { return calendarItem }
                 guard fromChat else { return nil }
-                if !references.isEmpty && NanoMuseFeedChatIndex.allowsChatCheckIn(in: prefs)
+                if !references.isEmpty && PeacockFeedChatIndex.allowsChatCheckIn(in: prefs)
                     && (prefs.object(forKey: "memory.global.enabled") as? Bool ?? true) {
-                    let turns = NanoMuseFeedChatContext.read(references, db: db)
-                    if let item = NanoMuseFeedChatContext.outstanding(turns, now: now).first(where: { Calendar.current.isDate($0.due, inSameDayAs: now) }) {
+                    let turns = PeacockFeedChatContext.read(references, db: db)
+                    if let item = PeacockFeedChatContext.outstanding(turns, now: now).first(where: { Calendar.current.isDate($0.due, inSameDayAs: now) }) {
                         let text = item.update.map { String(format: AppLocalized("You mentioned “%@” and later said “%@”. It is on your plan today. Can I help you get ready?"), item.request, $0) }
                             ?? String(format: AppLocalized("You mentioned “%@”. It is on your plan today. Can I help you get ready?"), item.request)
                         return .init(text: text, goalID: nil)
                     }
                 }
-                guard let goal, prefs.object(forKey: NanoMuseGoalDeadline.preference) as? Bool ?? true else { return nil }
+                guard let goal, prefs.object(forKey: PeacockGoalDeadline.preference) as? Bool ?? true else { return nil }
                 let text = goal.steps.first(where: { !$0.done }).map {
                     String(format: AppLocalized("“%@” is due today. How is the next step, “%@”, going?"), goal.title, $0.text)
                 } ?? String(format: AppLocalized("“%@” is due today. How is it going?"), goal.title)
@@ -2479,9 +2479,9 @@ actor ChatStore {
         return result
     }
 
-    // nanoMuse: the Feed reads a bounded set of original local composer turns using this actor's database.
-    func nmFeedTurns(_ references: [NanoMuseFeedChatContext.Reference]) -> [NanoMuseFeedChatContext.Turn] {
-        NanoMuseFeedChatContext.read(references, db: db)
+    // peacockMythos: the Feed reads a bounded set of original local composer turns using this actor's database.
+    func nmFeedTurns(_ references: [PeacockFeedChatContext.Reference]) -> [PeacockFeedChatContext.Turn] {
+        PeacockFeedChatContext.read(references, db: db)
     }
 
     func getMemoryEnabled(sessionId: String) -> Bool {
@@ -2523,7 +2523,7 @@ actor ChatStore {
     }
 
     func setMemoryEnabled(sessionId: String, enabled: Bool) {
-        defer { NotificationCenter.default.post(name: .nmFeedChatChanged, object: nil) } // nanoMuse: revalidate derived cards
+        defer { NotificationCenter.default.post(name: .nmFeedChatChanged, object: nil) } // peacockMythos: revalidate derived cards
         let sql = "UPDATE sessions SET memory_enabled = ? WHERE id = ?"
         var stmt: OpaquePointer?
         if sqlite3_prepare_v2(db, sql, -1, &stmt, nil) == SQLITE_OK {
@@ -2534,7 +2534,7 @@ actor ChatStore {
         sqlite3_finalize(stmt)
     }
 
-    // nanoMuse: async so approval-grant invalidation completes before deletion returns.
+    // peacockMythos: async so approval-grant invalidation completes before deletion returns.
     func deleteSession(_ id: String) async {
         invalidateSessionListCache()
         // Queue cloud deletions BEFORE removing local rows so the SELECTs
@@ -2560,7 +2560,7 @@ actor ChatStore {
     /// cloud already has the deletion, re-queueing it would just create a
     /// noisy round-trip and risk a delete-loop with peers that haven't
     /// yet drained the same tombstone.
-    // nanoMuse: synced deletion waits for the same approval-grant invalidation.
+    // peacockMythos: synced deletion waits for the same approval-grant invalidation.
     func deleteSessionLocalOnly(_ id: String) async {
         await deleteSessionLocalRowsOnly(id)
     }
@@ -2577,11 +2577,11 @@ actor ChatStore {
         return sqlite3_step(stmt) == SQLITE_ROW
     }
 
-    // nanoMuse: the low-level delete synchronously crosses to the grant owner.
+    // peacockMythos: the low-level delete synchronously crosses to the grant owner.
     private func deleteSessionLocalRowsOnly(_ id: String) async {
-        defer { NotificationCenter.default.post(name: .nmFeedChatChanged, object: nil) } // nanoMuse: revalidate derived cards
-        // nanoMuse: every local and synced deletion invalidates this chat's approval grants.
-        await MainActor.run { NanoMuseRemoteApprovals.shared.resetSessionGrants(for: id) }
+        defer { NotificationCenter.default.post(name: .nmFeedChatChanged, object: nil) } // peacockMythos: revalidate derived cards
+        // peacockMythos: every local and synced deletion invalidates this chat's approval grants.
+        await MainActor.run { PeacockRemoteApprovals.shared.resetSessionGrants(for: id) }
         // [T-ios-listsessions-cache] Invalidate here (the low-level row delete)
         // so ALL callers are covered — deleteSession AND deleteSessionLocalOnly.
         invalidateSessionListCache()
@@ -3091,7 +3091,7 @@ actor ChatStore {
     }
 
     func deleteMessages(sessionId: String) {
-        defer { NotificationCenter.default.post(name: .nmFeedChatChanged, object: nil) } // nanoMuse: revalidate derived cards
+        defer { NotificationCenter.default.post(name: .nmFeedChatChanged, object: nil) } // peacockMythos: revalidate derived cards
         invalidateSessionListCache()
         // Mark every message dirty for cloud deletion BEFORE the DELETE so other
         // devices remove them on next sync. Without this, Clear Chat wipes
@@ -3167,7 +3167,7 @@ actor ChatStore {
     /// keepCount-th row (ascending, 1-based), then delete strictly AFTER it.
     /// This is correct regardless of whether sort_order is dense or shifted.
     func deleteMessagesAfter(sessionId: String, keepCount: Int) {
-        defer { NotificationCenter.default.post(name: .nmFeedChatChanged, object: nil) } // nanoMuse: revalidate derived cards
+        defer { NotificationCenter.default.post(name: .nmFeedChatChanged, object: nil) } // peacockMythos: revalidate derived cards
         invalidateSessionListCache()
         // DIAG: snapshot state before delete
         let beforeStats = sessionWriteStats(sessionId: sessionId)
@@ -4414,10 +4414,10 @@ actor ChatStore {
         return order
     }
 
-    /// nanoMuse: C8 — a text pulled from another device moves its chat up the list, as a local one would.
-    func nmTouchSession(_ sessionId: String) { // nanoMuse:
-        touchSession(sessionId) // nanoMuse:
-    } // nanoMuse:
+    /// peacockMythos: C8 — a text pulled from another device moves its chat up the list, as a local one would.
+    func nmTouchSession(_ sessionId: String) { // peacockMythos:
+        touchSession(sessionId) // peacockMythos:
+    } // peacockMythos:
 
     private func touchSession(_ sessionId: String) {
         invalidateSessionListCache()
@@ -6779,7 +6779,7 @@ extension ChatStore {
     /// Used when a remote device signals a message-level deletion (retry / manual delete)
     /// that should propagate across devices.
     func deleteLocalMessage(messageId: String) {
-        defer { NotificationCenter.default.post(name: .nmFeedChatChanged, object: nil) } // nanoMuse: revalidate derived cards
+        defer { NotificationCenter.default.post(name: .nmFeedChatChanged, object: nil) } // peacockMythos: revalidate derived cards
         invalidateSessionListCache()
         let sql = "DELETE FROM messages WHERE id = ?"
         var stmt: OpaquePointer?

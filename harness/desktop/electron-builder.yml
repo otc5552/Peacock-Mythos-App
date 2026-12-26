@@ -51,7 +51,7 @@ linux:
     - target: deb
     # the same unpacked app as an archive: for machines where the AppImage cannot mount
     # (no FUSE, or fusermount not permitted — `--appimage-extract-and-run` is the other way)
-    # and the .deb does not apply; unpack anywhere and run ./nanomuse-desktop (docs/desktop.md)
+    # and the .deb does not apply; unpack anywhere and run ./peacockmythos-desktop (docs/desktop.md)
     - target: tar.gz
   # Default Linux x64 naming; arm64 builds override linux.artifactName via scripts/dist-linux-arm64.mjs
   # because electron-builder's ${arch} expands to amd64/arm64 for .deb rather than x64/arm64.
@@ -82,7 +82,7 @@ win:
   # publisher certificate (docs/desktop.md): the SHA-512 is the installer's own integrity.
   publish:
     provider: generic
-    url: "https://nanomuse.cn/dl/win/"
+    url: "https://github.com/otc5552/Peacock-Mythos-App/dl/win/"
 nsis:
   oneClick: false
   perMachine: false
@@ -114,6 +114,6 @@ mac:
   # Contents/Helpers is nested code, which package-mac.sh signs before the outer app.
   # Nothing is signed here (identity: null), so the helper arrives as build.sh left it.
   extraFiles:
-    - from: mac/computer-use/build/nanoMuse Computer Use.app
-      to: Helpers/nanoMuse Computer Use.app
+    - from: mac/computer-use/build/peacockMythos Computer Use.app
+      to: Helpers/peacockMythos Computer Use.app
       filter: ["**/*"]

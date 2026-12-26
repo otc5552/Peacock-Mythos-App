@@ -105,7 +105,7 @@ def _our_keys() -> set[str]:
 
 
 @pytest.mark.skipif(not (IOS / "PeacockMythos").is_dir(), reason="no iOS tree in this checkout")
-def test_every_nanomuse_string_is_in_the_catalogue_in_every_locale() -> None:
+def test_every_peacockmythos_string_is_in_the_catalogue_in_every_locale() -> None:
     """A user-visible string is added in English first, then 简体中文, then every other locale the
     catalogue already has (AGENTS.md). The keys our own views use must therefore exist and carry
     all nine languages; upstream's strings are upstream's business."""

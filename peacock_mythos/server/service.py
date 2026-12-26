@@ -1,7 +1,7 @@
 """The always-on Peacock Mythos: threads, background workers, goals scheduler, ideas, profile.
 
 This is the piece that keeps working after you close the app. It owns one
-:class:`~peacock_mythos.app.NanoMuseApp` (LLM, tools, Sentinel, vault, memory, goals)
+:class:`~peacock_mythos.app.PeacockApp` (LLM, tools, Sentinel, vault, memory, goals)
 and runs one agent per *thread* — the main chat plus any side chats — so the
 user can fire off several requests without waiting for the last one to finish.
 """
@@ -30,7 +30,7 @@ from urllib.parse import urlsplit
 
 from peacock_mythos import __version__, prompts
 from peacock_mythos.agent import Incoming, MuseAgent
-from peacock_mythos.app import NanoMuseApp
+from peacock_mythos.app import PeacockApp
 from peacock_mythos.avatar import AvatarStudio
 from peacock_mythos.background import spawn
 from peacock_mythos.bridge.server import Bridge
@@ -443,7 +443,7 @@ class MuseService:
             shots_dir=settings.agent.workspace.resolve() / "screenshots",
         )
         self.phone.on_change = self.publish_phone
-        self.app = NanoMuseApp(settings, ui=self.ui, llm=llm, session_id="app", phone=self.phone)
+        self.app = PeacockApp(settings, ui=self.ui, llm=llm, session_id="app", phone=self.phone)
         self._shadow_host_id = f"service:{os.getpid()}:{new_id()}"
         self._active_deliveries: set[str] = set()
         # a hold belongs to the chat whose run is acting (docs/browser.md, contract C1)

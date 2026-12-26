@@ -165,8 +165,8 @@ final class OpenAIAgentProvider: AgentProvider {
             Self.injectThinkingParams(into: &body, model: model, level: thinkingLevel, isOpenRouter: provider.useOpenRouterCompat, maxTokens: maxTokens, offEffort: offEffort, unifiedReasoningEffort: provider.usesUnifiedReasoningEffort, isMistral: provider.isMistral, isXAI: provider.isXAI, isDashScope: provider.isDashScope, providerInstanceId: provider.providerInstanceId)
         }
 
-        // nanoMuse: OpenCode Go wants one stable id per conversation (NanoMuseOpenCodeSession); so does the account's relay (NanoMuseCloudHeaders)
-        let opencodeSession = NanoMuseOpenCodeSession.wants(provider.customBaseURL) || NanoMuseCloudHeaders.isCloud(provider.extraHeaders) ? Self.derivePromptCacheKey(from: messages) : nil
+        // peacockMythos: OpenCode Go wants one stable id per conversation (PeacockOpenCodeSession); so does the account's relay (PeacockCloudHeaders)
+        let opencodeSession = PeacockOpenCodeSession.wants(provider.customBaseURL) || PeacockCloudHeaders.isCloud(provider.extraHeaders) ? Self.derivePromptCacheKey(from: messages) : nil
         let (lineStream, _) = try await provider.streamRaw(body: body, isResponsesAPI: false, opencodeSession: opencodeSession)
 
         return AsyncThrowingStream { continuation in
@@ -243,14 +243,14 @@ final class OpenAIAgentProvider: AgentProvider {
                         guard let data = payload.data(using: .utf8),
                               let event = try? JSONSerialization.jsonObject(with: data) as? [String: Any] else { continue }
 
-                        // Check for error in SSE stream (OpenRouter / nanoMuse Cloud / proxy providers)
+                        // Check for error in SSE stream (OpenRouter / peacockMythos Cloud / proxy providers)
                         if let error = event["error"] as? [String: Any] {
                             let message = error["message"] as? String ?? "Unknown streaming error"
                             let statusInt = (error["status"] as? Int) ?? (error["code"] as? Int) ?? 0
                             logger.error("SSE stream error (status=\(statusInt)): \(message)")
                             throw self.provider.mapHTTPError(statusCode: statusInt, body: payload)
                         }
-                        if let status = event["nanomuse"] as? [String: Any] { NanoMuseStreamStatus.note(status) } // nanoMuse: the relay's "queued, N ahead" before the model speaks (docs/cloud.md)
+                        if let status = event["peacockmythos"] as? [String: Any] { PeacockStreamStatus.note(status) } // peacockMythos: the relay's "queued, N ahead" before the model speaks (docs/cloud.md)
 
                         // Usage
                         if let usage = event["usage"] as? [String: Any] {
@@ -544,8 +544,8 @@ final class OpenAIAgentProvider: AgentProvider {
             body["service_tier"] = "priority"
         }
 
-        // nanoMuse: OpenCode Go wants one stable id per conversation (NanoMuseOpenCodeSession); so does the account's relay (NanoMuseCloudHeaders)
-        let opencodeSession = NanoMuseOpenCodeSession.wants(provider.customBaseURL) || NanoMuseCloudHeaders.isCloud(provider.extraHeaders) ? Self.derivePromptCacheKey(from: messages) : nil
+        // peacockMythos: OpenCode Go wants one stable id per conversation (PeacockOpenCodeSession); so does the account's relay (PeacockCloudHeaders)
+        let opencodeSession = PeacockOpenCodeSession.wants(provider.customBaseURL) || PeacockCloudHeaders.isCloud(provider.extraHeaders) ? Self.derivePromptCacheKey(from: messages) : nil
         let (lineStream, _) = try await provider.streamRaw(body: body, isResponsesAPI: true, opencodeSession: opencodeSession)
 
         return AsyncThrowingStream { continuation in
@@ -1768,7 +1768,7 @@ final class OpenAIAgentProvider: AgentProvider {
         return Self.dedupeResponsesCallIds(result)
     }
 
-    // nanoMuse: Responses rejects duplicate function_call call_id values across the
+    // peacockMythos: Responses rejects duplicate function_call call_id values across the
     // whole input. Rename later calls deterministically and queue each rewritten id so
     // parallel/repeated function_call_output items keep the same pairing. Deliberately
     // inspect call_id only: reasoning item ids and function_call item ids are untouched.

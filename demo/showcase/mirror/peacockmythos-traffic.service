@@ -1,0 +1,18 @@
+# One pass of the traffic counter (mirror/traffic.py): the site's access log since the last run
+# into /var/lib/peacockmythos-traffic/traffic.db, plus GitHub's stars and release download counts.
+# peacock-mythos-traffic.timer runs it every ten minutes; install.sh links the script to
+# /usr/local/bin/peacockmythos-traffic. `peacock-mythos-traffic --report` shows the last two weeks.
+[Unit]
+Description=Peacock Mythos site traffic: count the day's visits and downloads
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+# TRAFFIC_* / GITHUB_TOKEN overrides, if any (see traffic.py); absent is fine
+EnvironmentFile=-/etc/default/peacockmythos-site-mirror
+StateDirectory=peacock-mythos-traffic
+ExecStart=/usr/local/bin/peacockmythos-traffic
+Nice=10
+IOSchedulingClass=idle
+TimeoutStartSec=10min

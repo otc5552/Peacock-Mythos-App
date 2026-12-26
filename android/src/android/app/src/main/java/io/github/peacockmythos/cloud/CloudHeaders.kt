@@ -18,7 +18,7 @@ import okhttp3.Response
  * `OpenAIProvider.buildRequest` adds it to a request whose row carries [DEVICE], and with it
  * (relay 0.31) where the call sits: who started the turn, the turn and the step, the screen
  * task's trajectory ([Provenance]). Any other provider gets none. The iOS twin is
- * NanoMuseCloudHeaders.swift.
+ * PeacockCloudHeaders.swift.
  */
 object CloudHeaders {
     const val DEVICE = "X-PeacockMythos-Device"
@@ -26,7 +26,7 @@ object CloudHeaders {
 
     /** The headers for a provider row: the device for the Cloud's instance, nothing for any other. */
     fun forInstance(context: Context?, instance: ProviderInstance): Map<String, String> {
-        if (context == null || NanoMuseCloud.instance(context)?.id != instance.id) return emptyMap()
+        if (context == null || PeacockCloud.instance(context)?.id != instance.id) return emptyMap()
         return mapOf(DEVICE to Hub.deviceId(context).take(80))
     }
 

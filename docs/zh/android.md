@@ -16,11 +16,11 @@
 
 沙箱的 offload 抽象套接字用于 proot 与 App 通信，也采用专用名称 `io.github.peacockmythos.app.native-offload`，而非上游的 `native-offload`。抽象套接字名称在整台设备共享，同名会让后启动的 App 失败。如果专用名称仍被 Peacock Mythos 的旧进程占用，服务端会改用带进程标识的名称，并通知 proot，见 `io.github.peacockmythos.sandbox.OffloadSocketName`。相关选择见 [roadmap.md](roadmap.md)。早期 WebView 包装 Python 服务、提供两种 APK 的方案只作为历史记录保存在 [archive/android-python-line.md](../archive/android-python-line.md)，当前下载版本不再采用。
 
-每个版本只提供 `Peacock Mythos-<version>-arm64.apk`，适用于 arm64-v8a、Android 8.0 / API 26 及以上，`targetSdk` 为 35。各版本使用同一签名密钥，新 APK 可覆盖安装并保留数据。App 未上架 Play 商店。设置 → 版本 会对照已安装版本和最新版，先查询 `nanomuse.cn/dl/index.json`，再查询仓库 GitHub Releases，显示「最新 0.1.x，你用的就是它」或「0.1.x 已发布，点此更新」，并提供下载。
+每个版本只提供 `Peacock Mythos-<version>-arm64.apk`，适用于 arm64-v8a、Android 8.0 / API 26 及以上，`targetSdk` 为 35。各版本使用同一签名密钥，新 APK 可覆盖安装并保留数据。App 未上架 Play 商店。设置 → 版本 会对照已安装版本和最新版，先查询 `peacockmythos.local/dl/index.json`，再查询仓库 GitHub Releases，显示「最新 0.1.x，你用的就是它」或「0.1.x 已发布，点此更新」，并提供下载。
 
 ## 安装 {#install}
 
-1. 从[最新版本](https://github.com/nano-muse/nanoMuse/releases/latest)下载 `Peacock Mythos-<version>-arm64.apk`。如需校验文件完整性，执行 `sha256sum -c Peacock Mythos-<version>-arm64.apk.sha256`。
+1. 从[最新版本](https://github.com/otc5552/Peacock-Mythos-App/releases/latest)下载 `Peacock Mythos-<version>-arm64.apk`。如需校验文件完整性，执行 `sha256sum -c Peacock Mythos-<version>-arm64.apk.sha256`。
 2. 打开 APK，按 Android 提示允许浏览器或文件管理器安装应用，只需授权一次。
 3. **登录并选择模型**。 首屏可用手机号或邮箱接收验证码，设置过密码后也可用密码。账号用于设备互联，见 [hub.md](hub.md)，并提供起始模型及免费额度。写本文时每账号为 ¥10，邀请朋友注册并完成首次请求后，双方还会获得额度；具体数字以 App 显示的中继数据为准。详见 [cloud.md](cloud.md)，之后也可[使用自己的 key](own-key.md)。key 是调用模型服务的密钥。回答模型可使用账号模型、自有 key 对应的 OpenAI 兼容端点，或 App 内置的 OAuth 登录。端点是接收请求的服务地址，OAuth 是不用向 App 提供密码的授权登录流程。
 
@@ -132,13 +132,13 @@ Claude 登录要求每次请求开头包含 Anthropic 规定的标识，该值�
 
 **按能力提供功能**。 `cloud/Capabilities.kt` 决定候选来源：设置 → 模型 → 生成图片、形象工作室及 `peacock-mythos-media image` 只选支持 `image` 的厂商；视频只选支持 `video` 且 App 已接入其 API 的厂商，目前为百炼；屏幕选择器只列支持 `vision` 的模型。Codex 登录的 ChatGPT 仅支持对话和视觉，不提供图片、视频接口，不列入绘图来源。目录未识别的网关、自建中继、Peacock Mythos Cloud 继续按模型自己声明的能力判断。没有配置对应能力时，页面说明「画图需要有图像模型的服务商：百炼、OpenAI、Gemini 或 OpenRouter。」，不直接报错。
 
-**检查 key 可用的视频模型**。 百炼 `/models` 不列视频模型，App 会用不计费的空任务逐个探测 `VideoGen.KNOWN_DASHSCOPE_MODELS` 中本版本已知模型，先探测万相 2.2 Flash，结果缓存一天。「视频」选择器除探测结果外，也保留你手动列入该服务商的模型：名称含 `t2v`、`i2v` 等视频标识，或详情输出模态包含 `video`，都按原样列出，不以探测成功为前提。手动新增模型或升级后已知模型列表变化，会立即重新探测，无需等满一天。「图像与视频模型」仍允许手填任意模型 ID，见 [#508](https://github.com/nano-muse/nanoMuse/issues/508)。
+**检查 key 可用的视频模型**。 百炼 `/models` 不列视频模型，App 会用不计费的空任务逐个探测 `VideoGen.KNOWN_DASHSCOPE_MODELS` 中本版本已知模型，先探测万相 2.2 Flash，结果缓存一天。「视频」选择器除探测结果外，也保留你手动列入该服务商的模型：名称含 `t2v`、`i2v` 等视频标识，或详情输出模态包含 `video`，都按原样列出，不以探测成功为前提。手动新增模型或升级后已知模型列表变化，会立即重新探测，无需等满一天。「图像与视频模型」仍允许手填任意模型 ID，见 [#508](https://github.com/otc5552/Peacock-Mythos-App/issues/508)。
 
 形象工作室开始新一轮候选图生成时，会替换上一组。旧请求稍后完成或失败，都不会再改动新组的图片格和文件。「重新生成」立即发起新请求，不必等待旧图保存完成。
 
 **无法连接服务商**。 `net/ProviderReach.kt`、`ui/chat/ProviderReachCard.kt` 会把连接失败显示为说明卡片，而非红色错误横幅。可识别 OkHttp 的 `failed to connect to chatgpt.com/… (port 443)`、`Unable to resolve host`、TLS 或超时错误，以及 OpenAI 的地区不支持。卡片说明情况，建议使用本机 VPN、设置 → 网络 的代理或其他自有 key 服务商，并提供「重试」，原错误放在「详情」。上游 `mapHttpError` 会丢弃 401/403/429 响应体，`ReachSignal` 通过 `OpenAIProvider` 的一处 `// Peacock Mythos:` 改动短暂保留，再以 `nm_reach:` 标准行写入消息，因此登录过期能显示「重新登录」，套餐时间段额度用尽能显示「ChatGPT 套餐暂时没有剩余了」、OpenAI 原因及恢复时间。普通 key 的「Invalid API key」保持上游处理。中继 `daily_cap` 429 与 `allowance_exhausted` 一样进入额度卡片，说明今日份额已用完，次日恢复。卡片也列出本机模型方案，包括电脑上的 Ollama、LM Studio、vLLM；已登录时还列出你的电脑，聊天输入 `@` 加设备名即可交给它执行。
 
-**中继拒绝请求**。 `cloud/RelayRefusal.kt` 和 `ui/chat/RelayRefusalCard.kt` 用手机当前语言显示具体说明及适当按钮，不只展示状态码、JSON 或「Rate limited」。`AllowanceSignal.noteHttpError` 在响应体完整时经 `OpenAIProvider` 同一处 `// Peacock Mythos:` 接入读取，以 `nm_relay:` 标准行存入消息。`413 too_large`，包括中继代理的普通 413，会说明消息太大，可缩短、移除附件或新建聊天，并提供「新聊天」。`400 content_rejected`，包括自有 key 返回 `DataInspectionFailed`，会说明服务商内容审核拒绝请求，建议改写，反复出现时新建聊天，因为触发内容也可能在旧消息中；提供「新聊天」「重试」。`ChatViewModel.shouldSplitOnError` 不对这种错误拆分重试，因为缩小请求仍包含相同内容。`401 bad_key` / `account_deleted` 提供「登录」；`403 not_invited` / `account_disabled` / `signup_closed` 提供「打开设置」；`429 too_many_in_flight` / `locked` / `rate_limited` / `provider_busy` 提供「重试」，并使用 `retry_after` 等待时间；`404 model_not_offered` 提供「打开设置」；`503 service_paused`、`sync_paused`、`hub_paused`、其他 5xx 或空响应提供「重试」。`429 allowance_exhausted`、`daily_cap` 继续显示额度卡片，中继 0.22 返回 `paused: true` 时，说明额度暂停发放而非耗尽，剩余额度保留。提示由 `NanoMuseCloud.describe` 提供，与登录、账号页一致，覆盖 17 种语言的 `nm_cloud_err_*`。测试为 `RelayRefusalTest`、`GuidanceTest`。
+**中继拒绝请求**。 `cloud/RelayRefusal.kt` 和 `ui/chat/RelayRefusalCard.kt` 用手机当前语言显示具体说明及适当按钮，不只展示状态码、JSON 或「Rate limited」。`AllowanceSignal.noteHttpError` 在响应体完整时经 `OpenAIProvider` 同一处 `// Peacock Mythos:` 接入读取，以 `nm_relay:` 标准行存入消息。`413 too_large`，包括中继代理的普通 413，会说明消息太大，可缩短、移除附件或新建聊天，并提供「新聊天」。`400 content_rejected`，包括自有 key 返回 `DataInspectionFailed`，会说明服务商内容审核拒绝请求，建议改写，反复出现时新建聊天，因为触发内容也可能在旧消息中；提供「新聊天」「重试」。`ChatViewModel.shouldSplitOnError` 不对这种错误拆分重试，因为缩小请求仍包含相同内容。`401 bad_key` / `account_deleted` 提供「登录」；`403 not_invited` / `account_disabled` / `signup_closed` 提供「打开设置」；`429 too_many_in_flight` / `locked` / `rate_limited` / `provider_busy` 提供「重试」，并使用 `retry_after` 等待时间；`404 model_not_offered` 提供「打开设置」；`503 service_paused`、`sync_paused`、`hub_paused`、其他 5xx 或空响应提供「重试」。`429 allowance_exhausted`、`daily_cap` 继续显示额度卡片，中继 0.22 返回 `paused: true` 时，说明额度暂停发放而非耗尽，剩余额度保留。提示由 `PeacockMythosCloud.describe` 提供，与登录、账号页一致，覆盖 17 种语言的 `nm_cloud_err_*`。测试为 `RelayRefusalTest`、`GuidanceTest`。
 
 **设置 → 网络**。 `net/OwnProviderProxy.kt`、`ui/net/NetworkScreen.kt`、`minis://settings/network` 提供自有服务商 HTTP 代理，可填主机、端口及可选用户名、密码，默认关闭，仅保存在此手机。普通设置存在 `SharedPreferences`，密码单独加密存入 `peacock-mythos_proxy_secrets` 的 `EncryptedSharedPreferences`，与服务商 key 的方式相同。1.0.3 保存在普通文件的密码会在首次读取时迁移。`MinisApp.onCreate` 将它设为进程默认 `ProxySelector`，每个 OkHttp 客户端每次请求都查询：目录主机、`chatgpt.com`、`auth.openai.com`、已配置服务商自定义 Base URL 使用代理；中继和局域网地址不使用，其他主机沿用系统设置。因此 hub、中继、沙箱镜像不受影响。服务商客户端使用 `OwnProviderProxy.authenticator` 处理代理密码。「测试」通过当前代理请求 `https://chatgpt.com/`，报告状态及毫秒耗时，测试为 `ProviderReachTest`、`OwnProviderProxyTest`。
 
@@ -208,7 +208,7 @@ Lint 静态检查使用比 AGP 8.7.3 自带版本更新的版本，由 `gradle.p
 `scripts/rebrand.py` 定义 `VERSION_NAME`、`VERSION_CODE` 并将 Peacock Mythos 名称应用到 OpenMinis 代码树；原生组件构建见 `android/BUILDING.md`。未配置发布签名时，release 也会用 debug 密钥签名，可以安装，但无法更新正式签名的 App。要发布自己的签名版本，先创建密钥并保存在仓库外：
 
 ```bash
-keytool -genkeypair -keystore ~/.nanomuse-release/peacock_mythos.jks -alias peacock-mythos \
+keytool -genkeypair -keystore ~/.peacockmythos-release/peacock_mythos.jks -alias peacock-mythos \
         -keyalg RSA -keysize 4096 -validity 10950
 ```
 
@@ -236,12 +236,12 @@ wsl --install -d Ubuntu
 sudo apt update
 sudo apt install -y git curl unzip zip build-essential pkg-config openjdk-21-jdk-headless
 mkdir -p ~/src
-git clone --config core.autocrlf=false https://github.com/nano-muse/nanoMuse.git ~/src/nanoMuse
-cd ~/src/nanoMuse
+git clone --config core.autocrlf=false https://github.com/otc5552/Peacock-Mythos-App ~/src/peacockMythos
+cd ~/src/peacockMythos
 git submodule update --init android/deps/proot
 ```
 
-安装 [Linux 版 Go](https://go.dev/doc/install)，将 `go` 加入 Ubuntu 的 `PATH`。[Android 工作流](https://github.com/nano-muse/nanoMuse/blob/main/.github/workflows/android.yml)使用 Go 1.26。另下载 Linux 版 Android SDK Command-Line Tools，按 [sdkmanager 安装说明](https://developer.android.com/tools/sdkmanager)设置，SDK 路径用 `$HOME/Android/Sdk`，确保命令位于 `$HOME/Android/Sdk/cmdline-tools/latest/bin/sdkmanager`。Windows Android Studio 安装的 SDK 不包含本次构建需要的 Linux NDK 工具。
+安装 [Linux 版 Go](https://go.dev/doc/install)，将 `go` 加入 Ubuntu 的 `PATH`。[Android 工作流](https://github.com/otc5552/Peacock-Mythos-App/blob/main/.github/workflows/android.yml)使用 Go 1.26。另下载 Linux 版 Android SDK Command-Line Tools，按 [sdkmanager 安装说明](https://developer.android.com/tools/sdkmanager)设置，SDK 路径用 `$HOME/Android/Sdk`，确保命令位于 `$HOME/Android/Sdk/cmdline-tools/latest/bin/sdkmanager`。Windows Android Studio 安装的 SDK 不包含本次构建需要的 Linux NDK 工具。
 
 ```bash
 export JAVA_HOME=/usr/lib/jvm/java-21-openjdk-amd64
@@ -281,13 +281,13 @@ Gradle 会在 Ubuntu 的 `$HOME/.android/debug.keystore` 创建 debug 签名密�
 
 ## 发布 {#releases}
 
-修改 `android/` 后，`.github/workflows/android.yml` 会构建 debug APK，对应「debug APK · arm64-v8a」检查。发布使用 `scripts/release-apk.sh <version>`：核对 `rebrand.py`、Gradle 版本，用 release 密钥构建 `:app:assembleRelease`，输出 `dist/nanoMuse-<version>-arm64.apk` 及 `.sha256`。带 `--publish` 时创建 `v<version>` 标签，并将两文件与 `docs/releases/v<version>.md` 说明发布到 GitHub release。工作区未提交干净或当前提交不在 `main` 时拒绝发布。release 不上传 debug 签名 APK，因为正式签名版本无法覆盖它。`versionName` 必须与标签及 Python 包版本一样保持一致。
+修改 `android/` 后，`.github/workflows/android.yml` 会构建 debug APK，对应「debug APK · arm64-v8a」检查。发布使用 `scripts/release-apk.sh <version>`：核对 `rebrand.py`、Gradle 版本，用 release 密钥构建 `:app:assembleRelease`，输出 `dist/peacockMythos-<version>-arm64.apk` 及 `.sha256`。带 `--publish` 时创建 `v<version>` 标签，并将两文件与 `docs/releases/v<version>.md` 说明发布到 GitHub release。工作区未提交干净或当前提交不在 `main` 时拒绝发布。release 不上传 debug 签名 APK，因为正式签名版本无法覆盖它。`versionName` 必须与标签及 Python 包版本一样保持一致。
 
 ## 代码位置 {#where-things-are}
 
 | 路径（`android/src/android/app/src/main/java/io/github/peacock_mythos/`） | 作用 |
 | --- | --- |
-| `cloud/NanoMuseCloud.kt` | 处理验证码、密码登录，加密存储 key，读取 `/v1/me`、用量、会话及本地化错误；读取中继模型菜单和 `for: chat` / `for: gui` 两类默认模型。 |
+| `cloud/PeacockMythosCloud.kt` | 处理验证码、密码登录，加密存储 key，读取 `/v1/me`、用量、会话及本地化错误；读取中继模型菜单和 `for: chat` / `for: gui` 两类默认模型。 |
 | `cloud/Region.kt`、`cloud/ProviderCatalogue.kt`、`cloud/Capabilities.kt`、`cloud/OwnKeyPresets.kt`、`cloud/ProfileSync.kt` | 按地区排列服务商，大陆先百炼，其他地区先 OpenRouter、OpenAI。从 `assets/peacock_mythos/providers.json` 读取自有 key 目录，识别已配置服务商及其能力，生成不可用提示。用 `?preset=<id>[:oauth]` 预填表单，同步中继 profile 中的名字、形象、连接器。 |
 | `sync/` | 实现约定 C7–C10。`SyncEngine` 决定上传、下载，每个映射保存 `owner`，只同步当前账号；`ConversationSync` 决定时机，其 `hidden` 使 `ChatRepository.observeSessions()` 隐藏其他账号聊天。另有 `LocalChats` 和基于 Room 的 `peacock-mythos_sync.db`，其中 `session_owners` 属于 C12。 |
 | `account/` | 实现 C12（0.1.40），见 [sync.md](sync.md)。`AccountScope` 定义聊天归属、账号标识、列表过滤、key 被拒后的保留规则：`keepOnRefusedKey` 保留全部，除非中继返回 `account_deleted`，均有单元测试。`AccountData` 为各聊天写归属记录；`leave` 删除或单独保存聊天、记忆、动态、目标、例程、形象、偏好，`enter` 恢复账号数据。「资源库」同样只列出聊天列表可见会话的工作区，避免共用手机时暴露其他账号文件，检查位于有单元测试的 `library/LibraryIndex.shows`。 |
@@ -302,7 +302,7 @@ Gradle 会在 Ubuntu 的 `$HOME/.android/debug.keystore` 创建 debug 签名密�
 | `net/ModelBlip` | 为沙箱 `model_use` 加重试：网络错误、临时错误、5xx 分别等待一秒、两秒后再试，与聊天及 iOS 桥接一致；其他错误立即抛出。网关上游无响应的 `HTTP 0` 也视为临时错误，见 #640。 |
 | `hands/` | 包含无障碍执行服务、屏幕提示层、浮动胶囊和屏幕读取器。`Hands.screenModel` 按顺序选择：显式选择；具备视觉能力的自有对话服务商默认模型；Cloud 的 `gui` 推荐；自有 key 备用；能看图的聊天模型；Vision Group。 |
 | `ui/coding/` | 提供电脑编程助手的手机界面。 |
-| `backup/` | 在上游 设置 → 备份与恢复（`minis://settings/backup`）扩展备份。「对话里的文件」默认开启，关闭后只导出消息，文件以墓碑记录即仅有条目、无实际内容的方式列入，各其他类别不变，可将 1.5 GB 包缩成几 MB，适配限制上传大小的服务器，见 [#561](https://github.com/nano-muse/nanoMuse/issues/561)。`BackupHints` 将目标 `413` 解释为服务器上传上限。沙箱 `peacock-mythos-backup run` 使用页面保存的选项和全部启用目标执行一次备份，`BackupRun` 写入历史，`status`、`history`、`choices` 可读取，便于定时任务备份。加密开启时拒绝命令行备份，因为口令只在页面输入、不进入 shell；未启用目标时也拒绝，见 [#560](https://github.com/nano-muse/nanoMuse/issues/560)。 |
+| `backup/` | 在上游 设置 → 备份与恢复（`minis://settings/backup`）扩展备份。「对话里的文件」默认开启，关闭后只导出消息，文件以墓碑记录即仅有条目、无实际内容的方式列入，各其他类别不变，可将 1.5 GB 包缩成几 MB，适配限制上传大小的服务器，见 [#561](https://github.com/otc5552/Peacock-Mythos-App/issues/561)。`BackupHints` 将目标 `413` 解释为服务器上传上限。沙箱 `peacock-mythos-backup run` 使用页面保存的选项和全部启用目标执行一次备份，`BackupRun` 写入历史，`status`、`history`、`choices` 可读取，便于定时任务备份。加密开启时拒绝命令行备份，因为口令只在页面输入、不进入 shell；未启用目标时也拒绝，见 [#560](https://github.com/otc5552/Peacock-Mythos-App/issues/560)。 |
 | `connectors/`、`ui/connectors/` | `ConnectorsCatalogue` 读取连接器资源目录；`McpAuthDiscovery` 发现授权及注册；`Connectors` 连接、刷新令牌；`SharedConnectors` 发布本机连接清单到 profile 并读取其他设备清单。另提供 设置 → 连接器 页面。 |
 | `ui/cloud/` | 提供登录页、账号页和设备设置。 |
 | `res/values*/nm_strings.xml` | 保存 Peacock Mythos 全部界面文字，共十七种语言：英语、简体中文、繁體中文、德语、西班牙语、菲律宾语、法语、印尼语、日语、韩语、马来语、波兰语、巴西葡萄牙语、罗马尼亚语、俄语、泰语、土耳其语。各文件键保持一致，英语中标记 `translatable="false"` 的中继地址示例、`Peacock Mythos Cloud` 产品名除外。缺少翻译时使用英语。 |

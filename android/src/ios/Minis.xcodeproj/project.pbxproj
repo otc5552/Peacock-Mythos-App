@@ -1017,10 +1017,10 @@
 		E5L200SS1 /* SessionsOffload.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = SessionsOffload.m; sourceTree = "<group>"; };
 		E5L200SS3 /* SessionsOffloadBridge.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SessionsOffloadBridge.swift; sourceTree = "<group>"; };
 		E5LC00002 /* Localizable.xcstrings */ = {isa = PBXFileReference; lastKnownFileType = text.json.xcstrings; path = Localizable.xcstrings; sourceTree = "<group>"; };
-		E5NP00011 /* preset-moss-courier.webp */ = {isa = PBXFileReference; lastKnownFileType = image.webp; name = "preset-moss-courier.webp"; path = "NanoMuse/Resources/preset-moss-courier.webp"; sourceTree = SOURCE_ROOT; };
-		E5NP00012 /* preset-tide-tinker.webp */ = {isa = PBXFileReference; lastKnownFileType = image.webp; name = "preset-tide-tinker.webp"; path = "NanoMuse/Resources/preset-tide-tinker.webp"; sourceTree = SOURCE_ROOT; };
-		E5NP00013 /* preset-dusk-moth.webp */ = {isa = PBXFileReference; lastKnownFileType = image.webp; name = "preset-dusk-moth.webp"; path = "NanoMuse/Resources/preset-dusk-moth.webp"; sourceTree = SOURCE_ROOT; };
-		E5NP00014 /* preset-copper-acorn.webp */ = {isa = PBXFileReference; lastKnownFileType = image.webp; name = "preset-copper-acorn.webp"; path = "NanoMuse/Resources/preset-copper-acorn.webp"; sourceTree = SOURCE_ROOT; };
+		E5NP00011 /* preset-moss-courier.webp */ = {isa = PBXFileReference; lastKnownFileType = image.webp; name = "preset-moss-courier.webp"; path = "Peacock/Resources/preset-moss-courier.webp"; sourceTree = SOURCE_ROOT; };
+		E5NP00012 /* preset-tide-tinker.webp */ = {isa = PBXFileReference; lastKnownFileType = image.webp; name = "preset-tide-tinker.webp"; path = "Peacock/Resources/preset-tide-tinker.webp"; sourceTree = SOURCE_ROOT; };
+		E5NP00013 /* preset-dusk-moth.webp */ = {isa = PBXFileReference; lastKnownFileType = image.webp; name = "preset-dusk-moth.webp"; path = "Peacock/Resources/preset-dusk-moth.webp"; sourceTree = SOURCE_ROOT; };
+		E5NP00014 /* preset-copper-acorn.webp */ = {isa = PBXFileReference; lastKnownFileType = image.webp; name = "preset-copper-acorn.webp"; path = "Peacock/Resources/preset-copper-acorn.webp"; sourceTree = SOURCE_ROOT; };
 		E5LD00003 /* ToolLoopDetector.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ToolLoopDetector.swift; sourceTree = "<group>"; };
 		E5LOCK101 /* SessionLockStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SessionLockStore.swift; sourceTree = "<group>"; };
 		E5LOCK102 /* FaceIDProtectionSettingsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FaceIDProtectionSettingsView.swift; sourceTree = "<group>"; };
@@ -1216,7 +1216,7 @@
 		E5EXC0001 /* PBXFileSystemSynchronizedBuildFileExceptionSet */ = {
 			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
 			membershipExceptions = (
-				/* nanoMuse: Standalone scripts have top-level entry points and are not XCTest sources. */
+				/* peacockMythos: Standalone scripts have top-level entry points and are not XCTest sources. */
 				Standalone/AnnouncementChecks.swift,
 				Standalone/BackupPackageNameTests.swift,
 				Standalone/BackupZipContainmentTests.swift,
@@ -1235,7 +1235,7 @@
 
 /* Begin PBXFileSystemSynchronizedRootGroup section */
 		AA0838CB2F3CA8A900049557 /* Terminal */ = {isa = PBXFileSystemSynchronizedRootGroup; explicitFileTypes = {}; explicitFolders = (); path = Terminal; sourceTree = "<group>"; };
-		4E4D0000000000000000AA01 /* NanoMuse */ = {isa = PBXFileSystemSynchronizedRootGroup; explicitFileTypes = {"Resources/public-watches.js" = text; /* nanoMuse: copy the engine as a bundle resource. */}; explicitFolders = (); path = NanoMuse; sourceTree = "<group>"; };
+		4E4D0000000000000000AA01 /* Peacock */ = {isa = PBXFileSystemSynchronizedRootGroup; explicitFileTypes = {"Resources/public-watches.js" = text; /* peacockMythos: copy the engine as a bundle resource. */}; explicitFolders = (); path = Peacock; sourceTree = "<group>"; };
 		AA8A568C2F6FBB7A00A3E54E /* MinisUITests */ = {isa = PBXFileSystemSynchronizedRootGroup; explicitFileTypes = {}; explicitFolders = (); path = MinisUITests; sourceTree = "<group>"; };
 		BB1000012F700000000000AA /* MinisTests */ = {isa = PBXFileSystemSynchronizedRootGroup; exceptions = (E5EXC0001 /* PBXFileSystemSynchronizedBuildFileExceptionSet */, ); explicitFileTypes = {}; explicitFolders = (); path = MinisTests; sourceTree = "<group>"; };
 /* End PBXFileSystemSynchronizedRootGroup section */
@@ -1486,7 +1486,7 @@
 				E5L000030 /* NativeOffloads */,
 				E54000030 /* Debug */,
 				E5CR00100 /* Diagnostics */,
-				4E4D0000000000000000AA01 /* NanoMuse */,
+				4E4D0000000000000000AA01 /* Peacock */,
 				E51000013 /* Assets.xcassets */,
 				E51000033 /* Preview Content */,
 				AA71B0212F44BEB200A28A5E /* Launch Screen.storyboard */,
@@ -2401,7 +2401,7 @@
 			);
 			fileSystemSynchronizedGroups = (
 				AA0838CB2F3CA8A900049557 /* Terminal */,
-				4E4D0000000000000000AA01 /* NanoMuse */,
+				4E4D0000000000000000AA01 /* Peacock */,
 			);
 			name = Minis;
 			packageProductDependencies = (
@@ -3237,7 +3237,7 @@
 				GENERATE_INFOPLIST_FILE = YES;
 				IPHONEOS_DEPLOYMENT_TARGET = 26.2;
 				MARKETING_VERSION = 1.0.11;
-				PRODUCT_BUNDLE_IDENTIFIER = io.github.nanomuse.MinisUITests;
+				PRODUCT_BUNDLE_IDENTIFIER = io.github.peacockmythos.MinisUITests;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				STRING_CATALOG_GENERATE_SYMBOLS = NO;
 				SWIFT_EMIT_LOC_STRINGS = NO;
@@ -3257,7 +3257,7 @@
 				GENERATE_INFOPLIST_FILE = YES;
 				IPHONEOS_DEPLOYMENT_TARGET = 26.2;
 				MARKETING_VERSION = 1.0.11;
-				PRODUCT_BUNDLE_IDENTIFIER = io.github.nanomuse.MinisUITests;
+				PRODUCT_BUNDLE_IDENTIFIER = io.github.peacockmythos.MinisUITests;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				STRING_CATALOG_GENERATE_SYMBOLS = NO;
 				SWIFT_EMIT_LOC_STRINGS = NO;
@@ -3289,7 +3289,7 @@
 				);
 				IPHONEOS_DEPLOYMENT_TARGET = 26.2;
 				MARKETING_VERSION = 1.0.11;
-				PRODUCT_BUNDLE_IDENTIFIER = io.github.nanomuse.MinisTests;
+				PRODUCT_BUNDLE_IDENTIFIER = io.github.peacockmythos.MinisTests;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				STRING_CATALOG_GENERATE_SYMBOLS = NO;
 				SWIFT_EMIT_LOC_STRINGS = NO;
@@ -3318,7 +3318,7 @@
 				);
 				IPHONEOS_DEPLOYMENT_TARGET = 26.2;
 				MARKETING_VERSION = 1.0.11;
-				PRODUCT_BUNDLE_IDENTIFIER = io.github.nanomuse.MinisTests;
+				PRODUCT_BUNDLE_IDENTIFIER = io.github.peacockmythos.MinisTests;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				STRING_CATALOG_GENERATE_SYMBOLS = NO;
 				SWIFT_EMIT_LOC_STRINGS = NO;
@@ -3483,11 +3483,11 @@
 					"$(SRCROOT)/Vendor/cppjieba/include",
 				);
 				INFOPLIST_FILE = "$(SRCROOT)/Info.plist";
-				INFOPLIST_KEY_CFBundleDisplayName = nanoMuse;
+				INFOPLIST_KEY_CFBundleDisplayName = peacockMythos;
 				INFOPLIST_KEY_NSLocalNetworkUsageDescription = "VM requires network access for SLIRP networking";
 				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
 				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
-				INFOPLIST_KEY_UILaunchStoryboardName = NanoMuseLaunch;
+				INFOPLIST_KEY_UILaunchStoryboardName = PeacockLaunch;
 				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPad = "UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
 				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPhone = "UIInterfaceOrientationPortrait UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
 				IPHONEOS_DEPLOYMENT_TARGET = 16.0;
@@ -3503,7 +3503,7 @@
 					"-lfakefs",
 				);
 				OTHER_SWIFT_FLAGS = "";
-				PRODUCT_BUNDLE_IDENTIFIER = io.github.nanomuse.app;
+				PRODUCT_BUNDLE_IDENTIFIER = io.github.nanomuse.cn;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SWIFT_EMIT_LOC_STRINGS = YES;
 				SWIFT_OBJC_BRIDGING_HEADER = "$(SRCROOT)/MinisApp-Bridging-Header.h";
@@ -3538,11 +3538,11 @@
 					"$(SRCROOT)/Vendor/cppjieba/include",
 				);
 				INFOPLIST_FILE = "$(SRCROOT)/Info.plist";
-				INFOPLIST_KEY_CFBundleDisplayName = nanoMuse;
+				INFOPLIST_KEY_CFBundleDisplayName = peacockMythos;
 				INFOPLIST_KEY_NSLocalNetworkUsageDescription = "VM requires network access for SLIRP networking";
 				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
 				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
-				INFOPLIST_KEY_UILaunchStoryboardName = NanoMuseLaunch;
+				INFOPLIST_KEY_UILaunchStoryboardName = PeacockLaunch;
 				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPad = "UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
 				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPhone = "UIInterfaceOrientationPortrait UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
 				IPHONEOS_DEPLOYMENT_TARGET = 16.0;
@@ -3558,7 +3558,7 @@
 					"-lfakefs",
 				);
 				OTHER_SWIFT_FLAGS = "";
-				PRODUCT_BUNDLE_IDENTIFIER = io.github.nanomuse.app;
+				PRODUCT_BUNDLE_IDENTIFIER = io.github.nanomuse.cn;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SWIFT_EMIT_LOC_STRINGS = YES;
 				SWIFT_OBJC_BRIDGING_HEADER = "$(SRCROOT)/MinisApp-Bridging-Header.h";
@@ -3576,7 +3576,7 @@
 				DEVELOPMENT_TEAM = "";
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = ShareExtension/Info.plist;
-				INFOPLIST_KEY_CFBundleDisplayName = "Share to nanoMuse";
+				INFOPLIST_KEY_CFBundleDisplayName = "Share to peacockMythos";
 				INFOPLIST_KEY_NSHumanReadableCopyright = "";
 				IPHONEOS_DEPLOYMENT_TARGET = 16.0;
 				LD_RUNPATH_SEARCH_PATHS = (
@@ -3585,7 +3585,7 @@
 					"@executable_path/../../Frameworks",
 				);
 				MARKETING_VERSION = 1.0.11;
-				PRODUCT_BUNDLE_IDENTIFIER = io.github.nanomuse.app.ShareExtension;
+				PRODUCT_BUNDLE_IDENTIFIER = io.github.nanomuse.cn.ShareExtension;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SKIP_INSTALL = YES;
 				SWIFT_EMIT_LOC_STRINGS = YES;
@@ -3603,7 +3603,7 @@
 				DEVELOPMENT_TEAM = "";
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = ShareExtension/Info.plist;
-				INFOPLIST_KEY_CFBundleDisplayName = "Share to nanoMuse";
+				INFOPLIST_KEY_CFBundleDisplayName = "Share to peacockMythos";
 				INFOPLIST_KEY_NSHumanReadableCopyright = "";
 				IPHONEOS_DEPLOYMENT_TARGET = 16.0;
 				LD_RUNPATH_SEARCH_PATHS = (
@@ -3612,7 +3612,7 @@
 					"@executable_path/../../Frameworks",
 				);
 				MARKETING_VERSION = 1.0.11;
-				PRODUCT_BUNDLE_IDENTIFIER = io.github.nanomuse.app.ShareExtension;
+				PRODUCT_BUNDLE_IDENTIFIER = io.github.nanomuse.cn.ShareExtension;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SKIP_INSTALL = YES;
 				SWIFT_EMIT_LOC_STRINGS = YES;
@@ -3630,7 +3630,7 @@
 				DEVELOPMENT_TEAM = "";
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = FileProvider/Info.plist;
-				INFOPLIST_KEY_CFBundleDisplayName = "nanoMuse Files";
+				INFOPLIST_KEY_CFBundleDisplayName = "peacockMythos Files";
 				INFOPLIST_KEY_NSHumanReadableCopyright = "";
 				IPHONEOS_DEPLOYMENT_TARGET = 16.0;
 				LD_RUNPATH_SEARCH_PATHS = (
@@ -3639,7 +3639,7 @@
 					"@executable_path/../../Frameworks",
 				);
 				MARKETING_VERSION = 1.0.11;
-				PRODUCT_BUNDLE_IDENTIFIER = io.github.nanomuse.app.FileProvider;
+				PRODUCT_BUNDLE_IDENTIFIER = io.github.nanomuse.cn.FileProvider;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SKIP_INSTALL = YES;
 				SWIFT_EMIT_LOC_STRINGS = YES;
@@ -3657,7 +3657,7 @@
 				DEVELOPMENT_TEAM = "";
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = FileProvider/Info.plist;
-				INFOPLIST_KEY_CFBundleDisplayName = "nanoMuse Files";
+				INFOPLIST_KEY_CFBundleDisplayName = "peacockMythos Files";
 				INFOPLIST_KEY_NSHumanReadableCopyright = "";
 				IPHONEOS_DEPLOYMENT_TARGET = 16.0;
 				LD_RUNPATH_SEARCH_PATHS = (
@@ -3666,7 +3666,7 @@
 					"@executable_path/../../Frameworks",
 				);
 				MARKETING_VERSION = 1.0.11;
-				PRODUCT_BUNDLE_IDENTIFIER = io.github.nanomuse.app.FileProvider;
+				PRODUCT_BUNDLE_IDENTIFIER = io.github.nanomuse.cn.FileProvider;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SKIP_INSTALL = YES;
 				SWIFT_EMIT_LOC_STRINGS = YES;
@@ -3693,7 +3693,7 @@
 					"@executable_path/../../Frameworks",
 				);
 				MARKETING_VERSION = 1.0.11;
-				PRODUCT_BUNDLE_IDENTIFIER = io.github.nanomuse.app.AgentWidget;
+				PRODUCT_BUNDLE_IDENTIFIER = io.github.nanomuse.cn.AgentWidget;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SKIP_INSTALL = YES;
 				SWIFT_EMIT_LOC_STRINGS = YES;
@@ -3720,7 +3720,7 @@
 					"@executable_path/../../Frameworks",
 				);
 				MARKETING_VERSION = 1.0.11;
-				PRODUCT_BUNDLE_IDENTIFIER = io.github.nanomuse.app.AgentWidget;
+				PRODUCT_BUNDLE_IDENTIFIER = io.github.nanomuse.cn.AgentWidget;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SKIP_INSTALL = YES;
 				SWIFT_EMIT_LOC_STRINGS = YES;

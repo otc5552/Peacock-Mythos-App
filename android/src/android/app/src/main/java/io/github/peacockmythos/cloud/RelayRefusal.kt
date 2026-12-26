@@ -11,7 +11,7 @@ import org.json.JSONObject
  * the words are the phone's own, in every locale (`nm_cloud_err_*`).
  *
  * Pure Kotlin: the unit tests run it without Android. The sentence itself is
- * [NanoMuseCloud.describe] of [toException], which has the strings.
+ * [PeacockCloud.describe] of [toException], which has the strings.
  */
 object RelayRefusal {
     /** What the relay said, in the words the cards are keyed by. */
@@ -85,9 +85,9 @@ object RelayRefusal {
         /** The allowance card is the answer (the pool spent, paused, or today's share spent). */
         val isAllowance: Boolean get() = kind == Kind.EXHAUSTED || kind == Kind.ALLOWANCE_PAUSED || kind == Kind.DAILY_CAP
 
-        /** The [NanoMuseCloud.CloudException] [NanoMuseCloud.describe] turns into the sentence. */
-        fun toException(): NanoMuseCloud.CloudException =
-            NanoMuseCloud.CloudException(code, message, status, retryAfterS = retryAfterS, paused = paused)
+        /** The [PeacockCloud.CloudException] [PeacockCloud.describe] turns into the sentence. */
+        fun toException(): PeacockCloud.CloudException =
+            PeacockCloud.CloudException(code, message, status, retryAfterS = retryAfterS, paused = paused)
     }
 
     /** The error type the relay stamps on every refusal (`docs/cloud.md` → Protocol). */

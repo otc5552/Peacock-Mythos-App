@@ -7,7 +7,7 @@ another project's code, names or links back in.
 
 ## Where it came from
 
-It began as a fork of the GPL-3.0-or-later project nanoMuse, whose Android app is itself built on
+It began as a fork of the GPL-3.0-or-later project peacockMythos, whose Android app is itself built on
 OpenMinis. That debt is real and is recorded where a licence requires it: `NOTICE`,
 `THIRD_PARTY_NOTICES.md` and `CITATION.cff` keep the upstream copyright and licence text. Those
 notices are a legal obligation, not a pointer to follow; the code, the application id

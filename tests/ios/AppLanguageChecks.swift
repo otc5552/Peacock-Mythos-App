@@ -6,7 +6,7 @@ private enum AppLanguageChecks {
     static func main() throws {
         let languages = ["en", "zh-Hans", "zh-Hant", "ja", "ko", "es", "fr", "de", "ru"]
         for code in [""] + languages {
-            precondition(NanoMuseAppLanguage.normalizedCode(code, localizations: languages) == code)
+            precondition(PeacockAppLanguage.normalizedCode(code, localizations: languages) == code)
         }
         let aliases = [
             "zh-CN": "zh-Hans", "zh_SG": "zh-Hans", "zh": "zh-Hans",
@@ -15,16 +15,16 @@ private enum AppLanguageChecks {
             " en_US ": "en", "ja-JP": "ja", "fr-CA": "fr", "es-419": "es", " \n": "",
         ]
         for (alias, code) in aliases {
-            precondition(NanoMuseAppLanguage.normalizedCode(alias, localizations: languages) == code)
+            precondition(PeacockAppLanguage.normalizedCode(alias, localizations: languages) == code)
         }
 
-        let suite = "NanoMuseAppLanguageChecks-" + UUID().uuidString
+        let suite = "PeacockAppLanguageChecks-" + UUID().uuidString
         let defaults = UserDefaults(suiteName: suite)!
         defer { defaults.removePersistentDomain(forName: suite) }
-        defaults.set("en", forKey: NanoMuseAppLanguage.preferenceKey)
+        defaults.set("en", forKey: PeacockAppLanguage.preferenceKey)
         var activeLanguage: String? = "en"
         var prepared = false
-        try NanoMuseAppLanguage.write(
+        try PeacockAppLanguage.write(
             "zh-CN", defaults: defaults, localizations: languages,
             prepareForRemount: { prepared = true },
             setLanguage: {
@@ -39,7 +39,7 @@ private enum AppLanguageChecks {
 
         // A repeated write repairs the old defaults-only mismatch without another remount.
         activeLanguage = "en"
-        try NanoMuseAppLanguage.write(
+        try PeacockAppLanguage.write(
             "zh-Hans", defaults: defaults, localizations: languages,
             prepareForRemount: { preconditionFailure("The stored selection did not change") },
             setLanguage: { activeLanguage = $0 }
@@ -49,20 +49,20 @@ private enum AppLanguageChecks {
         for invalid in ["xx", "pt-BR", "Base", "system", "en-Cyrl", "zh-Latn", "en--US",
                         "../en", "en-US/private", String(repeating: "a", count: 17)] {
             do {
-                try NanoMuseAppLanguage.write(
+                try PeacockAppLanguage.write(
                     invalid, defaults: defaults, localizations: languages,
                     prepareForRemount: { preconditionFailure("Invalid language remounted views") },
                     setLanguage: { _ in preconditionFailure("Invalid language changed the bundle") }
                 )
                 preconditionFailure("Unsupported language was accepted: \(invalid)")
-            } catch NanoMuseAppLanguage.WriteError.unsupportedLanguage {
+            } catch PeacockAppLanguage.WriteError.unsupportedLanguage {
                 precondition(defaults.string(forKey: "appLanguage") == "zh-Hans")
                 precondition(activeLanguage == "zh-Hans")
             }
         }
-        precondition(NanoMuseAppLanguage.normalizedCode("zh-TW", localizations: ["en"]) == nil)
+        precondition(PeacockAppLanguage.normalizedCode("zh-TW", localizations: ["en"]) == nil)
 
-        try NanoMuseAppLanguage.write(
+        try PeacockAppLanguage.write(
             "", defaults: defaults, localizations: languages,
             prepareForRemount: {}, setLanguage: { activeLanguage = $0 }
         )
@@ -72,7 +72,7 @@ private enum AppLanguageChecks {
         for (saved, expected) in [("zh-CN", "zh-Hans"), ("zh-TW", "zh-Hant"),
                                   ("en", "en"), ("", ""), ("unknown", "unknown")] {
             defaults.set(saved, forKey: "appLanguage")
-            NanoMuseAppLanguage.restore(
+            PeacockAppLanguage.restore(
                 defaults: defaults, localizations: languages,
                 setLanguage: { activeLanguage = $0 }
             )

@@ -51,7 +51,7 @@ def test_doctor_reports_the_setup_without_calling_the_model(tmp_path, monkeypatc
     for var in ("DEEPSEEK_API_KEY", "OPENAI_API_KEY", "PEACOCK_MYTHOS_CONFIG"):
         monkeypatch.delenv(var, raising=False)
     monkeypatch.chdir(tmp_path)  # no ./config/config.toml here…
-    monkeypatch.setattr(config_module, "DEFAULT_DATA_DIR", tmp_path / "home")  # …nor ~/.nanomuse/
+    monkeypatch.setattr(config_module, "DEFAULT_DATA_DIR", tmp_path / "home")  # …nor ~/.peacockmythos/
     monkeypatch.setenv("PEACOCK_MYTHOS_DATA_DIR", str(tmp_path / "data"))
     monkeypatch.setenv("PEACOCK_MYTHOS_WORKSPACE", str(tmp_path / "ws"))
     monkeypatch.setenv("PEACOCK_MYTHOS_LLM_BASE_URL", "http://localhost:11434/v1")

@@ -18,7 +18,7 @@ from fastapi.testclient import TestClient
 
 from peacock_mythos_cloud import analytics as an
 from peacock_mythos_cloud.api import create_app
-from peacock_mythos_cloud.client import is_app, is_nanomuse_client, platform_of, ua_family
+from peacock_mythos_cloud.client import is_app, is_peacockmythos_client, platform_of, ua_family
 from peacock_mythos_cloud.config import Settings
 from peacock_mythos_cloud.db import Database
 from peacock_mythos_cloud.senders import LogSender
@@ -53,8 +53,8 @@ def test_platform_of_tells_the_apps_apart_and_names_the_rest():
         assert platform_of(ua) == "other", ua
         assert not is_app(platform_of(ua))
     assert is_app("ios") and is_app("browser")
-    assert is_nanomuse_client("runtime") and is_nanomuse_client("browser")
-    assert not is_nanomuse_client("minis") and not is_nanomuse_client("other")
+    assert is_peacockmythos_client("runtime") and is_peacockmythos_client("browser")
+    assert not is_peacockmythos_client("minis") and not is_peacockmythos_client("other")
 
 
 def test_ua_family_groups_by_the_first_token():
@@ -99,7 +99,7 @@ def test_request_shape_counts_without_reading():
         "hands": False,
     }
     assert an.request_shape({"messages": "nonsense", "tools": 3})["messages"] == 0
-    assert an.is_hands_tool("mcp__nanomuse__computer_click") and an.is_hands_tool("android_swipe") and not an.is_hands_tool("web_search")
+    assert an.is_hands_tool("mcp__peacockmythos__computer_click") and an.is_hands_tool("android_swipe") and not an.is_hands_tool("web_search")
 
 
 def test_tool_names_from_replies_and_chunks_are_joined_distinct_and_cut():

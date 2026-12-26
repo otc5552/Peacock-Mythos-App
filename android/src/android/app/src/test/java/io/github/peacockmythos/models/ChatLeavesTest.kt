@@ -50,7 +50,7 @@ class ChatLeavesTest {
 
     @Test fun `the Cloud switch is refused while only the account could answer`() {
         // signed in, no provider of the person's own: the picker lists the relay alone, so
-        // nothing could take the chat; NanoMuseCloud.setModelsOn(false) leaves the switch on
+        // nothing could take the chat; PeacockCloud.setModelsOn(false) leaves the switch on
         val onlyCloud = listOf(group(cloud, true, "deepseek-v4.1-flash", "qwen3.8-27b"))
         assertNull(ModelSlots.nextChat(onlyCloud, leaving = cloud.id))
         // one own chat model is enough for the move

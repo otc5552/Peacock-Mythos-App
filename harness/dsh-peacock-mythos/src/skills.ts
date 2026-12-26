@@ -142,7 +142,7 @@ export function skillsHandler(ctx: Context, registry: PeacockMythosSkills) {
         return
       }
       if (req.method === 'POST' && url.pathname === `${SKILLS_PREFIX}/toggle`) {
-        if (req.headers['x-nanomuse'] !== '1') { send(res, 403, { error: { code: 'forbidden', message: 'Request not allowed' } }); return }
+        if (req.headers['x-peacockmythos'] !== '1') { send(res, 403, { error: { code: 'forbidden', message: 'Request not allowed' } }); return }
         const body = await json(req, 16 * 1024)
         if (typeof body.name !== 'string' || typeof body.disabled !== 'boolean' || (body.scope !== 'global' && body.scope !== 'workspace') || (body.workspace !== undefined && typeof body.workspace !== 'string')) throw new Error('skills_bad_request')
         if (body.scope === 'workspace') {

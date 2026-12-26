@@ -2,7 +2,7 @@ package io.github.peacockmythos.hub
 
 import android.content.Context
 import android.util.AtomicFile
-import io.github.peacockmythos.cloud.NanoMuseCloud
+import io.github.peacockmythos.cloud.PeacockCloud
 import org.json.JSONObject
 import java.io.File
 import java.io.FileNotFoundException
@@ -54,7 +54,7 @@ internal class PersistentTaskEndpoint(private val journal: PersistentTurns) {
         @Volatile private var instance: PersistentTaskEndpoint? = null
 
         fun owner(context: Context, call: IncomingCall): TurnOwner {
-            val account = NanoMuseCloud.account(context)?.accountId?.takeIf { it.isNotBlank() }
+            val account = PeacockCloud.account(context)?.accountId?.takeIf { it.isNotBlank() }
                 ?: throw HubActions.Refused("not_allowed", "Sign in to use persistent conversations")
             return TurnOwner(account, call.from.optString("id"), call.args.optString("conversation"))
         }

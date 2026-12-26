@@ -2,9 +2,9 @@
 // the launcher icon, which is the Peacock Mythos mark in its own colours (res/mark.tsx, the same N the
 // Android app's launcher icon has).
 import { AlertTriangle, ChevronLeft, Cloud, Hand, KeyRound, Link2, MessageCircle, Monitor, RefreshCw, Unplug } from 'lucide-react';
-import { NanoMuseMark } from './mark';
+import { PeacockMark } from './mark';
 
-export const IcLauncher = NanoMuseMark;
+export const IcLauncher = PeacockMark;
 export const IcBack = ChevronLeft;
 export const IcLink = Link2;
 export const IcRetry = RefreshCw;

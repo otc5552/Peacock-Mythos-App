@@ -94,7 +94,7 @@ def slot(**kw: Any) -> LLMSettings:
     return LLMSettings(**{**base, **kw})
 
 
-async def test_go_calls_carry_the_conversation_and_name_nanomuse(wire: Wire):
+async def test_go_calls_carry_the_conversation_and_name_peacockmythos(wire: Wire):
     llm = create_llm(slot(provider="opencode-go", base_url=None))
     with session.conversation("thread-1"):
         await llm.ask([Message.user("hi")])

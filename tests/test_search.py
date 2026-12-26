@@ -24,7 +24,7 @@ from peacock_mythos.vault import CredentialVault
 DDG_ROWS = [
     {
         "title": "Peacock Mythos",
-        "href": "https://github.com/nano-muse/nanoMuse",
+        "href": "https://github.com/otc5552/Peacock-Mythos-App",
         "body": "An agent.",
     },
     {"title": "Muse", "href": "https://example.com/muse", "body": "Something else."},
@@ -201,7 +201,7 @@ async def test_you_without_a_key(wire: Wire, ddg):
     assert req.method == "GET" and req.url.host == "api.you.com"
     assert req.url.path == "/v1/agents/search"
     assert "X-API-Key" not in req.headers
-    assert req.headers["User-Agent"] == "youdotcom-integration/nano-muse-nanomuse"
+    assert req.headers["User-Agent"] == "youdotcom-integration/peacock-mythos-peacockmythos"
     assert req.url.params["query"] == "peacock-mythos" and req.url.params["count"] == "3"
     assert req.url.params["country"] == "CN"
     await p.search("x", 1, "")
@@ -237,7 +237,7 @@ async def test_you_with_a_key(wire: Wire, ddg):
         and req.url == "https://ydc-index.io/v1/search?query=peacock-mythos&count=2"
     )
     assert req.headers["X-API-Key"] == "ydc-key"
-    assert req.headers["User-Agent"] == "youdotcom-integration/nano-muse-nanomuse"
+    assert req.headers["User-Agent"] == "youdotcom-integration/peacock-mythos-peacockmythos"
     # a refused key reads as one, not as the keyless limit
     wire.status = 401
     _, note = await p.search("peacock-mythos", 2, "")
@@ -259,7 +259,7 @@ def _parallel_reply(rows: list[dict[str, Any]], structured: bool = True) -> dict
 
 PARALLEL_ROWS = [
     {
-        "url": "https://github.com/nano-muse/nanoMuse",
+        "url": "https://github.com/otc5552/Peacock-Mythos-App",
         "title": "Peacock Mythos",
         "publish_date": None,
         "excerpts": ["# Peacock Mythos\n\nAn open-source  personal agent.", "On every device."],
@@ -281,7 +281,7 @@ async def test_parallel_without_a_key(wire: Wire, ddg):
     assert [(r.title, r.url, r.snippet) for r in results] == [
         (
             "Peacock Mythos",
-            "https://github.com/nano-muse/nanoMuse",
+            "https://github.com/otc5552/Peacock-Mythos-App",
             "# Peacock Mythos An open-source personal agent. On every device.",
         ),
         ("Docs", "https://nanomuse.cn/docs/", ""),
@@ -335,7 +335,7 @@ async def test_parallel_reads_an_event_stream(monkeypatch: pytest.MonkeyPatch):
     )
     p = WebSearchProvider(SearchSettings(provider="parallel", fallback=False))
     results, _ = await p.search("peacock-mythos", 2, "")
-    assert [r.url for r in results] == ["https://github.com/nano-muse/nanoMuse"]
+    assert [r.url for r in results] == ["https://github.com/otc5552/Peacock-Mythos-App"]
 
 
 async def test_parallel_errors_are_said(wire: Wire, ddg):
@@ -439,7 +439,7 @@ def test_parallel_is_saved_and_others_kept(settings: Settings):
 KEENABLE_ROWS = [
     {
         "title": "Peacock Mythos",
-        "url": "https://github.com/nano-muse/nanoMuse",
+        "url": "https://github.com/otc5552/Peacock-Mythos-App",
         "description": "",
         "snippet": "Peacock Mythos\n\nAn open-source  personal agent.\nOn every device.",
         "acquired_at": "2026-10-20T08:00:00Z",
@@ -461,7 +461,7 @@ async def test_keenable_without_a_key(wire: Wire, ddg):
     assert [(r.title, r.url, r.snippet) for r in results] == [
         (
             "Peacock Mythos",
-            "https://github.com/nano-muse/nanoMuse",
+            "https://github.com/otc5552/Peacock-Mythos-App",
             "Peacock Mythos An open-source personal agent. On every device.",
         ),
         ("Docs", "https://nanomuse.cn/docs/", "d" * 400),
@@ -519,7 +519,7 @@ def test_keenable_is_saved_and_others_kept(settings: Settings):
 SPECSTREAM_SOURCES = [
     {
         "title": "Peacock Mythos",
-        "url": "https://github.com/nano-muse/nanoMuse",
+        "url": "https://github.com/otc5552/Peacock-Mythos-App",
         "snippet": "page summary",
         "highlights": ["An open-source personal agent.", "On every\ndevice."],
     },
@@ -540,7 +540,7 @@ async def test_specstream(wire: Wire, ddg):
     assert [(r.title, r.url, r.snippet) for r in results] == [
         (
             "Peacock Mythos",
-            "https://github.com/nano-muse/nanoMuse",
+            "https://github.com/otc5552/Peacock-Mythos-App",
             "An open-source personal agent. On every device.",
         ),
         ("Docs", "https://nanomuse.cn/docs/", "d" * 400),
@@ -608,7 +608,7 @@ async def test_specstream_without_a_key_sends_nothing(wire: Wire, ddg):
 
 AIMLAPI_ROWS = [
     {
-        "url": "https://github.com/nano-muse/nanoMuse",
+        "url": "https://github.com/otc5552/Peacock-Mythos-App",
         "title": "Peacock Mythos",
         "snippet": "An\n agent.",
     },
@@ -638,7 +638,7 @@ async def test_aimlapi(wire: Wire, ddg):
     results, note = await p.search("peacock-mythos agent", 2, "cn-zh")
     assert note == "" and ddg == []
     assert [(r.title, r.url, r.snippet) for r in results] == [
-        ("Peacock Mythos", "https://github.com/nano-muse/nanoMuse", "An agent."),
+        ("Peacock Mythos", "https://github.com/otc5552/Peacock-Mythos-App", "An agent."),
         ("Docs", "https://nanomuse.cn/docs/", "d" * 400),
     ]
     req = wire.requests[0]

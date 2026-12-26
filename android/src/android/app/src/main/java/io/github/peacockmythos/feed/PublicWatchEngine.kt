@@ -25,7 +25,7 @@ internal class PublicWatchEngine(private val source: String) {
     }
     @Volatile private var program: Script? = null
 
-    enum class Entry(val function: String) { LEDGER("NanoMuseWatch"), READER("NanoMusePublicRead") }
+    enum class Entry(val function: String) { LEDGER("PeacockWatch"), READER("PeacockPublicRead") }
 
     fun run(entry: Entry, input: JSONObject): JSONObject {
         deadline.set(System.nanoTime() + TimeUnit.SECONDS.toNanos(6))

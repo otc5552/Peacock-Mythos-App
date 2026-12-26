@@ -52,8 +52,8 @@ stamp=$(date -u +%Y%m%d-%H%M%S)
 # python's sqlite3 backup API writes a consistent snapshot to a new file.
 docker exec -i peacock-mythos-relay python - "$stamp" <<'EOF'
 import sqlite3, sys
-src = sqlite3.connect("/srv/nanomuse-cloud/data/cloud.db")
-dst = sqlite3.connect(f"/srv/nanomuse-cloud/data/.backup-{sys.argv[1]}.db")
+src = sqlite3.connect("/srv/peacockmythos-cloud/data/cloud.db")
+dst = sqlite3.connect(f"/srv/peacockmythos-cloud/data/.backup-{sys.argv[1]}.db")
 with dst:
     src.backup(dst)
 dst.close(); src.close()

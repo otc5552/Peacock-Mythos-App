@@ -2,7 +2,7 @@ package io.github.peacockmythos.community
 
 import android.content.Context
 import android.os.SystemClock
-import io.github.peacockmythos.cloud.NanoMuseCloud
+import io.github.peacockmythos.cloud.PeacockCloud
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -26,8 +26,8 @@ object Announcements {
     fun refresh(context: Context, force: Boolean = false) {
         val app = context.applicationContext
         val selected = AnnouncementScope(
-            NanoMuseCloud.baseUrl(app).trimEnd('/'),
-            NanoMuseCloud.account(app)?.accountId.orEmpty(),
+            PeacockCloud.baseUrl(app).trimEnd('/'),
+            PeacockCloud.account(app)?.accountId.orEmpty(),
         )
         val saved = prefs(app)
         val prefix = selected.storageKey

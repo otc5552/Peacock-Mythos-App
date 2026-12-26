@@ -396,7 +396,7 @@ def test_skill_folders_are_readable_in_the_box(tmp_path: Path, monkeypatch: pyte
     monkeypatch.setattr("peacock_mythos.sandbox.shutil.which", lambda _name: "/usr/bin/bwrap")
     monkeypatch.setattr("peacock_mythos.sandbox.platform.system", lambda: "Linux")
     ws = tmp_path / "ws"
-    data = ws / ".nanomuse"  # a data dir inside the workspace: masked …
+    data = ws / ".peacockmythos"  # a data dir inside the workspace: masked …
     skills = data / "skills"  # … but the skills under it are bound back, read-only
     skills.mkdir(parents=True)
     box = Sandbox(

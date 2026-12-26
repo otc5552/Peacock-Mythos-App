@@ -285,7 +285,7 @@ extension ConfigRegistry {
             reader: { .string(currentFile().body) },
             writer: { v in
                 guard case .string(let s) = v else { throw ConfigError.typeMismatch(expected: "string") }
-                // nanoMuse: long SOUL.md is allowed (soft warning in UI, never blocks save).
+                // peacockMythos: long SOUL.md is allowed (soft warning in UI, never blocks save).
                 var file = currentFile()
                 file.body = s
                 do {
@@ -1070,8 +1070,8 @@ extension ConfigRegistry {
             cases: ["auto", "light", "dark", "legacy_light", "legacy_dark"],
             defaultIndex: 0
         ))
-        // nanoMuse: approved language changes must update the active bundle as well as defaults.
-        r.register(NanoMuseAppLanguageField())
+        // peacockMythos: approved language changes must update the active bundle as well as defaults.
+        r.register(PeacockAppLanguageField())
         r.register(AppStorageIntCodedEnumField(
             path: "appearance.launchScreen",
             displayName: "Launch screen",

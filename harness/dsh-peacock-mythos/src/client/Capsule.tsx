@@ -18,8 +18,8 @@ import { BlackScreenNotice, type BlackScreenPerms } from './HandsCheck.tsx'
 export function describeCall(t: Translate, c: LiveCall): string {
   const a = c.args
   const device = a.device || t('otherDevice')
-  if (c.name === 'mcp__nanomuse__computer_screen') return t('handsLooking')
-  if (c.name === 'mcp__nanomuse__computer_act') {
+  if (c.name === 'mcp__peacockmythos__computer_screen') return t('handsLooking')
+  if (c.name === 'mcp__peacockmythos__computer_act') {
     const action = (a.action ?? '').toLowerCase()
     if (action === 'click' || action === 'tap' || action === 'double_click' || action === 'right_click') return a.label ? t('handsClick', { label: a.label }) : t('handsClickSomewhere')
     if (action === 'type' || action === 'text') return t('handsType', { text: a.text ?? '' })

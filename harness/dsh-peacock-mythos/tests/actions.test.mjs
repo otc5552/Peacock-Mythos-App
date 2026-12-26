@@ -143,7 +143,7 @@ test('files, file.get and file.put: listing, limits and the force rule', async (
     const tooLarge = join(dir, 'too-large.bin')
     await assert.rejects(filePut({ path: tooLarge, data: oversized }), (e) => e.code === 'too_large')
     await assert.rejects(access(tooLarge))
-    assert.equal((await readdir(dir)).some((name) => name.endsWith('.nanomuse-part')), false)
+    assert.equal((await readdir(dir)).some((name) => name.endsWith('.peacockmythos-part')), false)
   })
 })
 
@@ -167,7 +167,7 @@ test('file.put enforces the 8 MiB limit before and after decoding and leaves no 
     assert.equal(oversized.length, FILE_ENCODED_LIMIT)
     await assert.rejects(filePut({ path: decodedTooLarge, data: oversized }), (e) => e.code === 'too_large')
     await assert.rejects(access(decodedTooLarge))
-    assert.equal((await readdir(dir)).some((name) => name.endsWith('.nanomuse-part')), false)
+    assert.equal((await readdir(dir)).some((name) => name.endsWith('.peacockmythos-part')), false)
   })
 })
 
@@ -185,7 +185,7 @@ test('open: a URL goes to the platform opener, a missing path is refused', async
   assert.equal((await open({ url: 'https://nanomuse.cn/' }, broken)).ok, false)
 
   await assert.rejects(open({ url: '' }, fake), (e) => e.code === 'usage')
-  await assert.rejects(open({ url: '/definitely/not/here/nanomuse' }, fake), (e) => e.code === 'not_found')
+  await assert.rejects(open({ url: '/definitely/not/here/peacockmythos' }, fake), (e) => e.code === 'not_found')
 
   // Windows: PowerShell's Start-Process with the target as an encoded literal, so cmd never reads %NAME% or & in a URL
   const winCalls = []

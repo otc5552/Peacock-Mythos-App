@@ -108,7 +108,7 @@ test('a runtime that dies or never answers is reported, not hung', async () => {
 })
 
 test('a command that cannot start is reported', async () => {
-  const r = await checkScreenshot({ command: join(tmpdir(), 'no-such-nanomuse-binary'), args: ['mcp'], timeoutMs: 2000 })
+  const r = await checkScreenshot({ command: join(tmpdir(), 'no-such-peacockmythos-binary'), args: ['mcp'], timeoutMs: 2000 })
   assert.equal(r.ok, false)
   assert.match(r.error, /could not start the runtime|the runtime stopped/)
 })

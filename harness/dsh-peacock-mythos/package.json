@@ -5,7 +5,7 @@
   "license": "GPL-3.0-or-later",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/nano-muse/nanoMuse.git",
+    "url": "git+https://github.com/otc5552/Peacock-Mythos-App",
     "directory": "harness/dsh-peacock-mythos"
   },
   "type": "module",
@@ -76,7 +76,7 @@
     "bundle": {
       "patch": [
         "./cordis.patch.yml",
-        "./presets/nanomuse.patch.yml"
+        "./presets/peacockmythos.patch.yml"
       ]
     },
     "client": {

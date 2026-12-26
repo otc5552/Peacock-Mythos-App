@@ -500,8 +500,8 @@ async def test_admin_series_and_traffic(tmp_path):
         ("/", "Mozilla/5.0", "text/html; charset=utf-8", 200),
         ("/own-key/", "Mozilla/5.0 (X11)", "text/html", 200),
         ("/", "Googlebot/2.1", "text/html", 200),
-        ("/dl/v0.1.22/nanoMuse-0.1.22-arm64.apk", "Mozilla/5.0", "application/octet-stream", 200),
-        ("/dl/v0.1.22/nanoMuse-0.1.22-arm64.apk.sha256", "Mozilla/5.0", "application/octet-stream", 200),
+        ("/dl/v0.1.22/peacockMythos-0.1.22-arm64.apk", "Mozilla/5.0", "application/octet-stream", 200),
+        ("/dl/v0.1.22/peacockMythos-0.1.22-arm64.apk.sha256", "Mozilla/5.0", "application/octet-stream", 200),
     ):
         rec = {
             "ts": ts,
@@ -511,7 +511,7 @@ async def test_admin_series_and_traffic(tmp_path):
                 "host": "nanomuse.cn",
                 "uri": uri,
                 "client_ip": "203.0.113.7",
-                "headers": {"User-Agent": [ua], "Referer": ["https://github.com/nano-muse/nanoMuse"]},
+                "headers": {"User-Agent": [ua], "Referer": ["https://github.com/otc5552/Peacock-Mythos-App"]},
             },
             "resp_headers": {"Content-Type": [ctype]},
         }

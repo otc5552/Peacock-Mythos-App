@@ -1,4 +1,4 @@
-# 自己运行 Peacock Mythos {#自己部署-nanomuse}
+# 自己运行 Peacock Mythos {#自己部署-peacockmythos}
 
 Peacock Mythos 可以在你自己的设备上运行，使用时不一定要经过我们提供的服务器。下面按维护工作从少到多，介绍三种做法。多数人只需给 App 填入自己的模型 key；家庭或小团队如果还想自己管理登录账号，可以部署中继；需要在自己的机器上使用网页版，则部署 Python 运行时。
 
@@ -7,7 +7,7 @@ Peacock Mythos 可以在你自己的设备上运行，使用时不一定要经�
 | | 需要运行什么 | 可以做什么 |
 |---|---|---|
 | [1. 不部署服务器，使用自己的 key](#_1-no-server-your-own-key) | 不需要额外运行服务 | App 直接向模型服务商发请求；登录和设备发现仍使用社区中继 |
-| [2. 部署自己的中继](#_2-your-own-relay) | 在小型 VPS 或家用服务器上运行 Peacock Mythos Cloud | 自己管理账号、登录验证码、hub 和对话同步；账号信息不经过 nanomuse.cn |
+| [2. 部署自己的中继](#_2-your-own-relay) | 在小型 VPS 或家用服务器上运行 Peacock Mythos Cloud | 自己管理账号、登录验证码、hub 和对话同步；账号信息不经过 peacockmythos.local |
 | [3. 为网页版部署自己的运行时](#_3-a-runtime-of-your-own-for-the-web-app) | 在 Docker 中运行 Python 运行时 | 在常开的电脑上运行网页版和执行设备操作的「手」 |
 
 ## 1. 不部署服务器，使用自己的 key {#_1-no-server-your-own-key}
@@ -16,7 +16,7 @@ Peacock Mythos 可以在你自己的设备上运行，使用时不一定要经�
 
 ## 2. 部署自己的中继 {#_2-your-own-relay}
 
-Peacock Mythos Cloud 是 nanomuse.cn 使用的中继服务。它提供邮箱或手机号登录，通过一个兼容 OpenAI 的接口提供账号可用的模型，还负责 hub、对话同步、`/app` 网页控制台和 `/app/admin/` 管理页。它由一个 Python 服务和一个 SQLite 数据库文件组成，代码在仓库的 [`cloud/`](../../cloud/README.md) 目录中，也可以部署到你自己的服务器上。
+Peacock Mythos Cloud 是 peacockmythos.local 使用的中继服务。它提供邮箱或手机号登录，通过一个兼容 OpenAI 的接口提供账号可用的模型，还负责 hub、对话同步、`/app` 网页控制台和 `/app/admin/` 管理页。它由一个 Python 服务和一个 SQLite 数据库文件组成，代码在仓库的 [`cloud/`](../../cloud/README.md) 目录中，也可以部署到你自己的服务器上。
 
 ### 准备条件 {#what-you-need}
 
@@ -28,7 +28,7 @@ Peacock Mythos Cloud 是 nanomuse.cn 使用的中继服务。它提供邮箱或�
 ### 用脚本部署 {#in-one-command}
 
 ```bash
-git clone https://github.com/nano-muse/nanoMuse.git && cd Peacock Mythos
+git clone https://github.com/otc5552/Peacock-Mythos-App && cd Peacock Mythos
 bash scripts/self-host.sh
 ```
 
@@ -61,11 +61,11 @@ bash scripts/self-host.sh --local --bind 0.0.0.0   # 同一网络里的手机也
 
 ### 让各个 App 连接你的中继 {#pointing-the-apps-at-it}
 
-各个 App 默认登录 `https://cloud.nanomuse.cn`。使用自建中继时，需要分别修改服务器地址。同一账号的所有设备必须连接同一个中继，因为设备互联和对话都由它管理。
+各个 App 默认登录 `https://cloud.peacockmythos.local`。使用自建中继时，需要分别修改服务器地址。同一账号的所有设备必须连接同一个中继，因为设备互联和对话都由它管理。
 
 - **Android**（0.1.38）。点击登录表单下方的「使用其他服务器」，填写中继地址。「检查」会请求服务器的 `/healthz` 并显示版本；「使用这个服务器」会保存地址，重启 App 后仍然有效。在自己的网络之外必须使用 `https://`；私有地址允许使用明文 `http://`，包括 `10.x`、`172.16-31.x`、`192.168.x`、`localhost`，以及 `.local` 或 `.ts.net` 域名。设置 → 账号中会显示当前服务器；点击「更换」会先退出手机上的账号，见 [android.md](android.md)。
 - **iPhone / iPad**。登录页有相同入口，规则也相同。
-- **Peacock Mythos 桌面版**。中继地址由插件 cloud 配置项中的 `baseURL` 决定。桌面版配置目录是 `~/.nanomuse/desktop/profiles/peacock_mythos/`，Windows 上为 `%USERPROFILE%\.nanomuse\desktop\profiles\peacock-mythos\`；也可以通过 `PEACOCK_MYTHOS_DESKTOP_HOME` 更改目录。将以下内容加入其中的 `cordis.patch.yml`，然后重启应用：
+- **Peacock Mythos 桌面版**。中继地址由插件 cloud 配置项中的 `baseURL` 决定。桌面版配置目录是 `~/.peacockmythos/desktop/profiles/peacock_mythos/`，Windows 上为 `%USERPROFILE%\.peacockmythos\desktop\profiles\peacock-mythos\`；也可以通过 `PEACOCK_MYTHOS_DESKTOP_HOME` 更改目录。将以下内容加入其中的 `cordis.patch.yml`，然后重启应用：
 
   ```yaml
   - id: peacock-mythos-cloud
@@ -99,7 +99,7 @@ bash scripts/self-host.sh        # Enter through the questions; secrets and acco
 ```bash
 cd cloud && docker compose exec -T relay python - > cloud-$(date -u +%Y%m%d).db <<'EOF'
 import os, shutil, sqlite3, sys
-src = sqlite3.connect("/srv/nanomuse-cloud/data/cloud.db")
+src = sqlite3.connect("/srv/peacockmythos-cloud/data/cloud.db")
 dst = sqlite3.connect("/tmp/backup.db")
 src.backup(dst)
 dst.close(); src.close()
@@ -129,7 +129,7 @@ Caddy 证书保存在 `caddy_data` 卷中；如果丢失，Caddy 会重新申请
 
 ## 3. 为网页版部署自己的运行时 {#_3-a-runtime-of-your-own-for-the-web-app}
 
-手机 App 和桌面版都自带智能体，网页版则连接 Python 运行时。在 nanomuse.cn 上，每位访客都有自己的运行时容器。你也可以在自己的机器上用 Docker 运行它，然后通过任意浏览器打开随附的网页版：
+手机 App 和桌面版都自带智能体，网页版则连接 Python 运行时。在 peacockmythos.local 上，每位访客都有自己的运行时容器。你也可以在自己的机器上用 Docker 运行它，然后通过任意浏览器打开随附的网页版：
 
 ```bash
 cp .env.example .env && $EDITOR .env      # a model key, PEACOCK_MYTHOS_SERVER_TOKEN; PEACOCK_MYTHOS_CLOUD_BASE_URL for your own relay

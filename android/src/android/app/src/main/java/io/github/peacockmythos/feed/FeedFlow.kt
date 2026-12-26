@@ -22,7 +22,7 @@ import io.github.peacockmythos.deeplink.OwnScheme
 import io.github.peacockmythos.goals.GoalSessions
 import io.github.peacockmythos.guard.SessionAccess
 import io.github.peacockmythos.goals.GoalStore
-import io.github.peacockmythos.identity.NanoMuseIdentity
+import io.github.peacockmythos.identity.PeacockIdentity
 import io.github.peacockmythos.sysfiles.SystemFiles
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -305,9 +305,9 @@ object FeedFlow {
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
         )
         val notification = NotificationCompat.Builder(context, ScheduledTaskManager.CHANNEL_ID)
-            .setSmallIcon(R.drawable.ic_stat_nanomuse)
-            .setLargeIcon(NanoMuseIdentity.face(context))
-            .setContentTitle("${NanoMuseIdentity.name(context)}: ${context.getString(R.string.nm_feed_session_title)}")
+            .setSmallIcon(R.drawable.ic_stat_peacockmythos)
+            .setLargeIcon(PeacockIdentity.face(context))
+            .setContentTitle("${PeacockIdentity.name(context)}: ${context.getString(R.string.nm_feed_session_title)}")
             .setVisibility(NotificationCompat.VISIBILITY_SECRET)
             .setContentText(body)
             .setStyle(NotificationCompat.BigTextStyle().bigText(body))

@@ -3,7 +3,7 @@
   "private": true,
   "version": "1.1.0",
   "description": "Peacock Mythos Desktop: the Peacock Mythos desktop built on DeepSeek Harness. The harness's web app in a window of our own, with Peacock Mythos's account, face, Hands and Reach as plugins and the runtime for the hands bundled.",
-  "homepage": "https://nanomuse.cn/",
+  "homepage": "https://github.com/otc5552/Peacock-Mythos-App/",
   "license": "GPL-3.0-or-later",
   "engines": {
     "node": ">=22"

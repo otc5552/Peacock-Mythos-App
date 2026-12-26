@@ -195,14 +195,14 @@ test('a screen run opens at the first computer call and stays through the gaps b
   assert.equal(runs.current(), null)
   // a Reach call or a connector's tool does not take this screen
   assert.equal(runs.began('s1', 'device_screen', 1000), false)
-  assert.equal(runs.began('s1', 'mcp__nanomuse__read_emails', 1000), false)
+  assert.equal(runs.began('s1', 'mcp__peacockmythos__read_emails', 1000), false)
   assert.equal(runs.current(), null)
-  assert.equal(runs.began('s1', 'mcp__nanomuse__computer_screen', 1000), true)
+  assert.equal(runs.began('s1', 'mcp__peacockmythos__computer_screen', 1000), true)
   assert.deepEqual(runs.current(), { sessionId: 's1', since: 1000 })
   runs.ended('s1', 1800)
   // the model thinks: nothing in flight, the run is still on
   assert.deepEqual(runs.current(), { sessionId: 's1', since: 1000 })
-  assert.equal(runs.began('s1', 'mcp__nanomuse__computer_act', 9000), false, 'the same run goes on')
+  assert.equal(runs.began('s1', 'mcp__peacockmythos__computer_act', 9000), false, 'the same run goes on')
   runs.ended('s1', 9700)
   assert.deepEqual(runs.current(), { sessionId: 's1', since: 1000 })
   // the turn ends: the screen is free
@@ -214,9 +214,9 @@ test('a screen run opens at the first computer call and stays through the gaps b
 
 test('the newest of several sessions on the screen is the one shown, and the idle sweep is the safety net', () => {
   const runs = new ScreenRuns()
-  runs.began('old', 'mcp__nanomuse__computer_screen', 1000)
+  runs.began('old', 'mcp__peacockmythos__computer_screen', 1000)
   runs.ended('old', 1500)
-  runs.began('new', 'mcp__nanomuse__computer_act', 2000)
+  runs.began('new', 'mcp__peacockmythos__computer_act', 2000)
   assert.deepEqual(runs.current(), { sessionId: 'new', since: 2000 })
   assert.equal(runs.size, 2)
   // not quiet for long enough: nothing closes

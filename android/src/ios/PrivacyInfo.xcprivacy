@@ -7,7 +7,7 @@
 	<key>NSPrivacyTrackingDomains</key>
 	<array/>
 	<key>NSPrivacyCollectedDataTypes</key>
-	<!-- nanoMuse: what the app sends to nanoMuse Cloud when a person signs in (docs/privacy.md):
+	<!-- peacockMythos: what the app sends to peacockMythos Cloud when a person signs in (docs/privacy.md):
 	     the sign-in address and the account id, the device's id and name for the hub, the chats
 	     (the record, conversation sync, the training set while "Help improve" is on), the face
 	     pictures and clips, and the usage counts the relay keeps per account. Nothing is used

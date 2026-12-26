@@ -3,7 +3,7 @@ package io.github.peacockmythos.net
 import android.content.Context
 import android.content.SharedPreferences
 import com.openminis.app.data.model.ProviderConfig
-import io.github.peacockmythos.cloud.NanoMuseCloud
+import io.github.peacockmythos.cloud.PeacockCloud
 import io.github.peacockmythos.cloud.ProviderCatalogue
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -153,7 +153,7 @@ object OwnProviderProxy {
         // later off the main thread, since opening the encrypted file goes through the keystore
         current = settings(prefs(app))
         scope.launch { config(app) }
-        relayHost = hostOf(NanoMuseCloud.baseUrl(app))
+        relayHost = hostOf(PeacockCloud.baseUrl(app))
         val catalogue = runCatching { ProviderCatalogue.load(app) }.getOrDefault(emptyList())
             .flatMap { listOfNotNull(it.baseUrl, it.baseUrlGlobal) }
             .mapNotNull { hostOf(it).takeIf(String::isNotBlank) }
@@ -162,10 +162,10 @@ object OwnProviderProxy {
         if (providers != null) {
             scope.launch {
                 providers.collect { cfg ->
-                    val relayId = runCatching { NanoMuseCloud.instance(app)?.id }.getOrNull()
+                    val relayId = runCatching { PeacockCloud.instance(app)?.id }.getOrNull()
                     val custom = cfg.instances.filter { it.id != relayId }.mapNotNull { it.customBaseURL }
                         .mapNotNull { hostOf(it).takeIf(String::isNotBlank) }
-                    rebuildHosts(catalogue, custom, hostOf(NanoMuseCloud.baseUrl(app)))
+                    rebuildHosts(catalogue, custom, hostOf(PeacockCloud.baseUrl(app)))
                 }
             }
         }

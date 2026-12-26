@@ -744,7 +744,7 @@ class Settings:
     privacy_url: str = field(default_factory=lambda: _env("PRIVACY_URL", "https://nanomuse.cn/privacy/"))
     # REPO_URL is the project's repository, which the apps point to when they ask for a
     # star — at the first sign-in, when the allowance is used up, after the first task.
-    repo_url: str = field(default_factory=lambda: _env("REPO_URL", "https://github.com/nano-muse/nanoMuse"))
+    repo_url: str = field(default_factory=lambda: _env("REPO_URL", "https://github.com/otc5552/Peacock-Mythos-App"))
 
     code_ttl_s: int = field(default_factory=lambda: _int("CODE_TTL_S", 600))
     code_per_identifier_10m: int = field(default_factory=lambda: _int("CODE_PER_IDENTIFIER_10M", 3))
@@ -856,7 +856,7 @@ class Settings:
     # Peacock Mythos Web's gateway on the same docker network (http://gateway:8000/api/web/info):
     # how many kept accounts and running sessions; empty = not asked
     web_info_url: str = field(default_factory=lambda: _env("WEB_INFO_URL"))
-    # the showcase's visitors (demo.nanomuse.dev/api/demo/admin, its SHOWCASE_ADMIN_TOKEN):
+    # the showcase's visitors (demo.nanomuse.cn/api/demo/admin, its SHOWCASE_ADMIN_TOKEN):
     # who tried the phone in the browser from where and with what, every demo and what it
     # used — shown on the admin page and in the account drawer; empty = not asked
     web_admin_url: str = field(default_factory=lambda: _env("WEB_ADMIN_URL"))

@@ -10,12 +10,12 @@
 
 ## 0. 背景
 
-- 仓库 https://github.com/nano-muse/nanoMuse （GPL-3.0-or-later）。桌面端在 `harness/`：
+- 仓库 https://github.com/otc5552/Peacock-Mythos-App （GPL-3.0-or-later）。桌面端在 `harness/`：
   `harness/dsh-peacock-mythos` 是跑在 DeepSeek Harness（dsh）里的 Peacock Mythos 插件包（TypeScript，React
   通过 `h()` 写，样式在 `src/client/styles.ts` 一个文件里），`harness/desktop` 是 Electron 外壳
   （`src/main.ts` 主进程、`src/preload.ts`、`resources/*.html` 启动页/发光层/胶囊），
   `peacock_mythos/` 是 Python 运行时（电脑端的「双手」，`peacock_mythos/computer/`），由外壳作为子进程拉起。
-- 文档：`docs/desktop.md`（是什么、数据目录 `~/.nanomuse/desktop`、`desktop.log`）、
+- 文档：`docs/desktop.md`（是什么、数据目录 `~/.peacockmythos/desktop`、`desktop.log`）、
   `docs/desktop-muse.md`（界面逐项说明，含「Computer use」一节）、`docs/gui.md`（双手/坐标约定）、
   `CONTRIBUTING.md`（代码约定）。`CHANGELOG.md` 顶部 `## [Unreleased]` 记录未发布改动。
 - 0.1.35 在 Mac 上已知的问题：**点顶部中央的形象没有反应**（Linux 正常）。0.1.36 的修法是
@@ -33,7 +33,7 @@ xcode-select --install 2>/dev/null || true          # 命令行工具（git、co
 brew install node@22 pnpm python@3.12 cliclick       # Node 22（CI 同版本）、pnpm 11、Python 3.12、cliclick（读/写鼠标位置）
 export PATH="/opt/homebrew/opt/node@22/bin:$PATH"    # Intel Mac 是 /usr/local/opt/node@22/bin
 node -v   # v22.x
-git clone https://github.com/nano-muse/nanoMuse.git && cd Peacock Mythos
+git clone https://github.com/otc5552/Peacock-Mythos-App && cd Peacock Mythos
 git checkout -b mac-check-0.1.36
 ```
 
@@ -47,7 +47,7 @@ pnpm install --frozen-lockfile && pnpm build && pnpm typecheck && pnpm test
 cd ../desktop && node scripts/prepare-dsh.mjs
 # 2.3 运行时：开发时不用 PyInstaller，直接用 venv 里的可执行文件
 cd ../.. && python3.12 -m venv .venv && .venv/bin/pip install -e ".[hands]"
-export PEACOCK_MYTHOS_PY="$PWD/.venv/bin/nanomuse"
+export PEACOCK_MYTHOS_PY="$PWD/.venv/bin/peacockmythos"
 # 2.4 外壳
 cd harness/desktop && npm ci && npm run typecheck
 ```
@@ -59,12 +59,12 @@ cd harness/desktop && npm ci && npm run typecheck
 - **打包态**（验证权限、启动页、Dock 图标等）：
   ```bash
   npm run dist:dir && ../../scripts/desktop-app/package-mac.sh arm64     # Intel 用 x64
-  open dist/mac-arm64/nanoMuse.app                                        # 或 dist/mac/
+  open dist/mac-arm64/peacockMythos.app                                        # 或 dist/mac/
   ```
   本地没有证书时是 ad-hoc 签名；首次打开若被 Gatekeeper 拦下，系统设置 → 隐私与安全性 → 仍要打开。
   bundle id 是 `io.github.peacockmythos.desktop`。重测权限提示用
   `tccutil reset ScreenCapture io.github.peacockmythos.desktop; tccutil reset Accessibility io.github.peacockmythos.desktop`。
-- 数据目录 `~/.nanomuse/desktop`（日志 `desktop.log`）。想从头开始：`mv ~/.nanomuse/desktop ~/.nanomuse/desktop.bak`。
+- 数据目录 `~/.peacockmythos/desktop`（日志 `desktop.log`）。想从头开始：`mv ~/.peacockmythos/desktop ~/.peacockmythos/desktop.bak`。
 - 看渲染进程内部：加 `--remote-debugging-port=9333` 启动，然后用 CDP（`curl 127.0.0.1:9333/json`
   拿到 webSocketDebuggerUrl，用 node 的 `ws` 或 `chrome-remote-interface` 执行 `Runtime.evaluate`）。
   检查完关掉，不要带着调试端口长期运行。
@@ -201,7 +201,7 @@ cd harness/desktop && npm ci && npm run typecheck
   改了什么、为什么。
 - 提交：`git add -A && git commit -s -m "fix(desktop): <一句话>"`；推送 `git push -u origin mac-check-0.1.36`；
   `gh pr create --base main --title "Mac check 0.1.36: <摘要>" --body-file <报告文件>`（没有 gh 就把
-  分支名和报告发回来）。不要把 `~/.nanomuse`、密钥、带 token 的日志放进提交。
+  分支名和报告发回来）。不要把 `~/.peacockmythos`、密钥、带 token 的日志放进提交。
 
 ## 5. 报告格式
 

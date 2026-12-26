@@ -9,7 +9,7 @@ import com.openminis.app.MinisApp
 import com.openminis.app.logging.AppLogger
 import com.openminis.app.service.SessionActivityTracker
 import io.github.peacockmythos.account.AccountData
-import io.github.peacockmythos.cloud.NanoMuseCloud
+import io.github.peacockmythos.cloud.PeacockCloud
 import io.github.peacockmythos.guard.RiskGate
 import io.github.peacockmythos.hub.Hub
 import kotlinx.coroutines.CoroutineScope
@@ -203,7 +203,7 @@ object ConversationSync {
     }
 
     /** Signed in, and the switch is on, and the relay has not refused the key. */
-    fun active(context: Context): Boolean = !halted && _enabled.value && NanoMuseCloud.isSignedIn(context)
+    fun active(context: Context): Boolean = !halted && _enabled.value && PeacockCloud.isSignedIn(context)
 
     // ── triggers ──────────────────────────────────────────────────────────
 
@@ -515,13 +515,13 @@ object ConversationSync {
 
     private fun engine(ctx: Context): SyncEngine? {
         val repo = (ctx.applicationContext as? MinisApp)?.chatRepositoryOrNull ?: return null
-        val token = NanoMuseCloud.apiKey(ctx) ?: return null
+        val token = PeacockCloud.apiKey(ctx) ?: return null
         // the ids are per account: the relay's id for it, or the key itself on a relay that gives none
         val account = accountKey(ctx) ?: return null
         return SyncEngine(
             store = RoomSyncStore(ctx),
             chats = RoomChats(ctx, repo),
-            api = RelaySyncApi(NanoMuseCloud.baseUrl(ctx), token, "Peacock Mythos-Android/${BuildConfig.VERSION_NAME}"),
+            api = RelaySyncApi(PeacockCloud.baseUrl(ctx), token, "Peacock Mythos-Android/${BuildConfig.VERSION_NAME}"),
             deviceId = Hub.deviceId(ctx),
             account = account,
             sideChats = { _sideChats.value },

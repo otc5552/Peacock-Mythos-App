@@ -547,7 +547,7 @@ extension AIChatViewModel {
         case "browser_use":
             var browserResult: BrowserActionResult
             if let input = BrowserActionInput.parse(from: argsJson) {
-                if input.action == .handOver { // nanoMuse: hand the browser to the user for login or verification
+                if input.action == .handOver { // peacockMythos: hand the browser to the user for login or verification
                     browserResult = await nmBrowserHandOver(input: input)
                 } else {
                     do {

@@ -7,7 +7,7 @@
  * a model budget. Visitors may also bring their own model key; it goes to the gateway and stays
  * there, the container never sees it.
  *
- * `VITE_NANOMUSE_DEMO` at build time (e.g. `/api/demo`) is what turns this on; a normal
+ * `VITE_PEACOCK_DEMO` at build time (e.g. `/api/demo`) is what turns this on; a normal
  * MobileGym checkout has it empty and the app asks for a server address instead.
  */
 

@@ -15,6 +15,6 @@ export const DATA_SECTION = 'peacock-mythos-data'
 export const ROOM_PANELS = [FEED_PANEL, IDEAS_PANEL, GOALS_PANEL, LIBRARY_PANEL, DEVICES_PANEL] as const
 
 /** Where a problem with Peacock Mythos is reported. */
-export const REPO_URL = 'https://github.com/nano-muse/nanoMuse'
-export const ISSUES_URL = 'https://github.com/nano-muse/nanoMuse/issues'
-export const DOCS_URL = 'https://nanomuse.cn/docs/desktop'
+export const REPO_URL = 'https://github.com/otc5552/Peacock-Mythos-App'
+export const ISSUES_URL = 'https://github.com/otc5552/Peacock-Mythos-App/issues'
+export const DOCS_URL = 'https://github.com/otc5552/Peacock-Mythos-App/docs/desktop'

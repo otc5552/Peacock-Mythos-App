@@ -87,9 +87,9 @@ HANDS_PREFIXES = (
     "gui_",
     "computer_",
     "screen_",
-    "mcp__nanomuse__computer",
-    "mcp__nanomuse__phone",
-    "mcp__nanomuse__screen",
+    "mcp__peacockmythos__computer",
+    "mcp__peacockmythos__phone",
+    "mcp__peacockmythos__screen",
     "operator_",
     "hands_",
 )

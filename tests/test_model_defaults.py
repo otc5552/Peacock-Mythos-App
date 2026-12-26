@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from pathlib import Path
 
-from peacock_mythos.app import NanoMuseApp
+from peacock_mythos.app import PeacockApp
 from peacock_mythos.cloud import CLOUD_KEY, DEFAULT_CHAT_MODEL, DEFAULT_GUI_MODEL, model_url
 from peacock_mythos.config import LLMSettings, Settings
 from peacock_mythos.llm.mock import MockLLM
@@ -63,7 +63,7 @@ def test_defaults_and_presets():
 
 
 def test_hands_model_follows_the_account(settings: Settings):
-    app = NanoMuseApp(settings, ui=AutoApproveUI(), llm=MockLLM([]))  # type: ignore[arg-type]
+    app = PeacockApp(settings, ui=AutoApproveUI(), llm=MockLLM([]))  # type: ignore[arg-type]
     # own key, nothing under [gui]: the hands use the chat model
     assert not app.llm_is_cloud() and app.gui_model() == settings.llm.model
     # the account as the model: the relay's hands model, not the chat one
@@ -83,7 +83,7 @@ def test_hands_model_follows_the_account(settings: Settings):
 
 def test_hands_model_shares_the_chat_models_proxy(settings: Settings):
     settings.llm.proxy = "http://127.0.0.1:7890"
-    app = NanoMuseApp(settings, ui=AutoApproveUI(), llm=MockLLM([]))  # type: ignore[arg-type]
+    app = PeacockApp(settings, ui=AutoApproveUI(), llm=MockLLM([]))  # type: ignore[arg-type]
     # same host as the chat model: reached the same way
     assert app.make_gui_llm().settings.proxy == "http://127.0.0.1:7890"  # type: ignore[attr-defined]
     # a [gui] model on its own host is not sent through the chat model's proxy

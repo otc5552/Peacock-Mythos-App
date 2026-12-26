@@ -1,84 +1,84 @@
 <p align="center">
-  <img src="https://raw.githubusercontent.com/nano-muse/nanoMuse/main/assets/brand/nanomuse-cover.png" alt="nanoMuse: открытый персональный агент для всех ваших устройств">
+  <img src="https://raw.githubusercontent.com/peacock-mythos/peacockMythos/main/assets/brand/peacockmythos-cover.png" alt="peacockMythos: открытый персональный агент для всех ваших устройств">
 </p>
 
 <p align="center">
-  <a href="https://github.com/nano-muse/nanoMuse/blob/main/README.md">English</a> |
-  <a href="https://github.com/nano-muse/nanoMuse/blob/main/docs/readme/README_zh.md">简体中文</a> |
-  <a href="https://github.com/nano-muse/nanoMuse/blob/main/docs/readme/README_zh-TW.md">繁體中文</a> |
-  <a href="https://github.com/nano-muse/nanoMuse/blob/main/docs/readme/README_es.md">Español</a> |
-  <a href="https://github.com/nano-muse/nanoMuse/blob/main/docs/readme/README_fr.md">Français</a> |
-  <a href="https://github.com/nano-muse/nanoMuse/blob/main/docs/readme/README_id.md">Bahasa Indonesia</a> |
-  <a href="https://github.com/nano-muse/nanoMuse/blob/main/docs/readme/README_ja.md">日本語</a> |
-  <a href="https://github.com/nano-muse/nanoMuse/blob/main/docs/readme/README_ko.md">한국어</a> |
-  <a href="https://github.com/nano-muse/nanoMuse/blob/main/docs/readme/README_ru.md">Русский</a> |
-  <a href="https://github.com/nano-muse/nanoMuse/blob/main/docs/readme/README_vi.md">Tiếng Việt</a>
+  <a href="https://github.com/otc5552/Peacock-Mythos-App/blob/main/README.md">English</a> |
+  <a href="https://github.com/otc5552/Peacock-Mythos-App/blob/main/docs/readme/README_zh.md">简体中文</a> |
+  <a href="https://github.com/otc5552/Peacock-Mythos-App/blob/main/docs/readme/README_zh-TW.md">繁體中文</a> |
+  <a href="https://github.com/otc5552/Peacock-Mythos-App/blob/main/docs/readme/README_es.md">Español</a> |
+  <a href="https://github.com/otc5552/Peacock-Mythos-App/blob/main/docs/readme/README_fr.md">Français</a> |
+  <a href="https://github.com/otc5552/Peacock-Mythos-App/blob/main/docs/readme/README_id.md">Bahasa Indonesia</a> |
+  <a href="https://github.com/otc5552/Peacock-Mythos-App/blob/main/docs/readme/README_ja.md">日本語</a> |
+  <a href="https://github.com/otc5552/Peacock-Mythos-App/blob/main/docs/readme/README_ko.md">한국어</a> |
+  <a href="https://github.com/otc5552/Peacock-Mythos-App/blob/main/docs/readme/README_ru.md">Русский</a> |
+  <a href="https://github.com/otc5552/Peacock-Mythos-App/blob/main/docs/readme/README_vi.md">Tiếng Việt</a>
 </p>
 <p align="center">
-  <a href="https://trendshift.io/repositories/286894?utm_source=trendshift-badge&amp;utm_medium=badge&amp;utm_campaign=badge-trendshift-286894" target="_blank" rel="noopener noreferrer"><img src="https://trendshift.io/api/badge/trendshift/repositories/286894/daily?language=Swift" alt="nano-muse%2FnanoMuse | Trendshift" width="250" height="55"/></a>
+  <a href="https://trendshift.io/repositories/286894?utm_source=trendshift-badge&amp;utm_medium=badge&amp;utm_campaign=badge-trendshift-286894" target="_blank" rel="noopener noreferrer"><img src="https://trendshift.io/api/badge/trendshift/repositories/286894/daily?language=Swift" alt="peacock-mythos%2FpeacockMythos | Trendshift" width="250" height="55"/></a>
 </p>
 <p align="center">
-  <a href="https://github.com/nano-muse/nanoMuse/stargazers"><img src="https://img.shields.io/github/stars/nano-muse/nanoMuse?style=flat&label=stars" alt="Звёзды GitHub"></a>
-  <a href="https://github.com/nano-muse/nanoMuse/releases"><img src="https://img.shields.io/github/downloads/nano-muse/nanoMuse/total?label=downloads" alt="Загрузки"></a>
-  <img src="https://hits.sh/github.com/nano-muse/nanoMuse.svg?label=visitors&color=0a66e4&extraCount=16719" alt="Visitors">
-  <a href="https://github.com/nano-muse/nanoMuse/actions/workflows/ci.yml"><img src="https://github.com/nano-muse/nanoMuse/actions/workflows/ci.yml/badge.svg?branch=main" alt="Test Suite"></a>
-  <a href="https://github.com/nano-muse/nanoMuse/blob/main/LICENSE"><img src="https://img.shields.io/github/license/nano-muse/nanoMuse?label=license" alt="GPL-3.0-or-later"></a>
+  <a href="https://github.com/otc5552/Peacock-Mythos-App/stargazers"><img src="https://img.shields.io/github/stars/peacock-mythos/peacockMythos?style=flat&label=stars" alt="Звёзды GitHub"></a>
+  <a href="https://github.com/otc5552/Peacock-Mythos-App/releases"><img src="https://img.shields.io/github/downloads/peacock-mythos/peacockMythos/total?label=downloads" alt="Загрузки"></a>
+  <img src="https://hits.sh/github.com/otc5552/Peacock-Mythos-App?label=visitors&color=0a66e4&extraCount=16719" alt="Visitors">
+  <a href="https://github.com/otc5552/Peacock-Mythos-App/actions/workflows/ci.yml"><img src="https://github.com/otc5552/Peacock-Mythos-App/actions/workflows/ci.yml/badge.svg?branch=main" alt="Test Suite"></a>
+  <a href="https://github.com/otc5552/Peacock-Mythos-App/blob/main/LICENSE"><img src="https://img.shields.io/github/license/peacock-mythos/peacockMythos?label=license" alt="GPL-3.0-or-later"></a>
   <a href="https://arxiv.org/abs/2610.08699"><img src="https://img.shields.io/badge/arXiv-2610.08699-b31b1b" alt="Статья на arXiv"></a>
   <br>
-  <a href="https://demo.nanomuse.dev/"><img src="https://img.shields.io/badge/%D0%9F%D0%BE%D0%BF%D1%80%D0%BE%D0%B1%D0%BE%D0%B2%D0%B0%D1%82%D1%8C-demo.nanomuse.dev-0a66e4" alt="Попробовать в браузере"></a>
-  <a href="https://nanomuse.cn/"><img src="https://img.shields.io/badge/%D0%A1%D0%B0%D0%B9%D1%82-nanomuse.cn-0a66e4" alt="Сайт"></a>
+  <a href="https://github.com/otc5552/Peacock-Mythos-App/"><img src="https://img.shields.io/badge/%D0%9F%D0%BE%D0%BF%D1%80%D0%BE%D0%B1%D0%BE%D0%B2%D0%B0%D1%82%D1%8C-demo.peacockmythos.local-0a66e4" alt="Попробовать в браузере"></a>
+  <a href="https://github.com/otc5552/Peacock-Mythos-App/"><img src="https://img.shields.io/badge/%D0%A1%D0%B0%D0%B9%D1%82-peacockmythos.local-0a66e4" alt="Сайт"></a>
   <a href="https://discord.gg/bkTySmm28X"><img src="https://img.shields.io/badge/Discord-join-5865F2?logo=discord&logoColor=white" alt="Discord"></a>
 </p>
 
 <p align="center">
   Новости и общение:
-  <a href="https://x.com/nanoMuse_Agent"><picture><source media="(prefers-color-scheme: dark)" srcset="../images/community/x-dark.svg"><img src="../images/community/x.svg" width="18" height="18" alt=""></picture>&nbsp;X</a> ·
+  <a href="https://x.com/peacockMythos_Agent"><picture><source media="(prefers-color-scheme: dark)" srcset="../images/community/x-dark.svg"><img src="../images/community/x.svg" width="18" height="18" alt=""></picture>&nbsp;X</a> ·
   <a href="https://www.xiaohongshu.com/user/profile/64a55d07000000002a03469e"><img src="../images/community/xiaohongshu.svg" width="18" height="18" alt="">&nbsp;Xiaohongshu</a> ·
-  <a href="https://nanomuse.cn/community/#wechat"><img src="../images/community/wechat.svg" width="18" height="18" alt="">&nbsp;Группа WeChat</a> ·
-  <a href="https://nanomuse.cn/community/#feishu"><img src="../images/community/feishu.svg" width="18" height="18" alt="">&nbsp;Группа Feishu</a> ·
+  <a href="https://github.com/otc5552/Peacock-Mythos-App/community/#wechat"><img src="../images/community/wechat.svg" width="18" height="18" alt="">&nbsp;Группа WeChat</a> ·
+  <a href="https://github.com/otc5552/Peacock-Mythos-App/community/#feishu"><img src="../images/community/feishu.svg" width="18" height="18" alt="">&nbsp;Группа Feishu</a> ·
   <a href="https://discord.gg/bkTySmm28X"><img src="../images/community/discord.svg" width="18" height="18" alt="">&nbsp;Discord</a>
 </p>
 
-**nanoMuse — открытый персональный агент для всех ваших устройств.** Один агент со своим именем и обликом, того же рода, что [Muse](https://about.fb.com/news/2026/09/introducing-muse-personal-ai-agent/) от Meta: он делает дела, а не отвечает на вопросы, продолжает работать при закрытом приложении, помнит вас и останавливается спросить перед тем, что нельзя отменить.
+**peacockMythos — открытый персональный агент для всех ваших устройств.** Один агент со своим именем и обликом, того же рода, что [Muse](https://about.fb.com/news/2026/09/introducing-muse-personal-ai-agent/) от Meta: он делает дела, а не отвечает на вопросы, продолжает работать при закрытом приложении, помнит вас и останавливается спросить перед тем, что нельзя отменить.
 
-*nano* значит полный комплект, достаточно небольшой, чтобы вы запустили и развернули его сами: приложение для телефона, приложение для компьютера, веб-консоль и реле, которое их связывает: всё это лежит в этом репозитории, под GPL-3.0-or-later. **[Бесплатно, открыто, некоммерчески. Давайте строить вместе.](../../CONTRIBUTING.md)** После входа вы получаете бесплатный лимит на модели через реле сообщества (его оплачивает разработчик); когда он кончится, [подключите свой ключ](../own-key.md). То же реле работает на вашем собственном сервере, и тогда ничего не покидает дом. Последняя версия: **1.0.11 Lantern**, [заметки о выпуске](https://github.com/nano-muse/nanoMuse/releases/tag/v1.0.11) · [попробовать в браузере](https://demo.nanomuse.dev/).
+*nano* значит полный комплект, достаточно небольшой, чтобы вы запустили и развернули его сами: приложение для телефона, приложение для компьютера, веб-консоль и реле, которое их связывает: всё это лежит в этом репозитории, под GPL-3.0-or-later. **[Бесплатно, открыто, некоммерчески. Давайте строить вместе.](../../CONTRIBUTING.md)** После входа вы получаете бесплатный лимит на модели через реле сообщества (его оплачивает разработчик); когда он кончится, [подключите свой ключ](../own-key.md). То же реле работает на вашем собственном сервере, и тогда ничего не покидает дом. Последняя версия: **1.0.11 Lantern**, [заметки о выпуске](https://github.com/otc5552/Peacock-Mythos-App/releases/tag/v1.0.11) · [попробовать в браузере](https://github.com/otc5552/Peacock-Mythos-App).
 
 > [!NOTE]
-> **nanoMuse продолжает развиваться**
+> **peacockMythos продолжает развиваться**
 >
-> Персональный агент не должен жить только в чужом облаке, поэтому nanoMuse делает открытую и недорогую альтернативу: на ваших собственных устройствах, с моделью, которую выбираете вы, и с реле, которое можно поднять самому. Мы хотим строить его вместе с разработчиками и пользователями со всего мира, чтобы у каждого был по-настоящему свой персональный агент. Откройте [issue](https://github.com/nano-muse/nanoMuse/issues/new/choose) или пришлите [pull request](../../CONTRIBUTING.md); и то и другое помогает nanoMuse становиться лучше.
+> Персональный агент не должен жить только в чужом облаке, поэтому peacockMythos делает открытую и недорогую альтернативу: на ваших собственных устройствах, с моделью, которую выбираете вы, и с реле, которое можно поднять самому. Мы хотим строить его вместе с разработчиками и пользователями со всего мира, чтобы у каждого был по-настоящему свой персональный агент. Откройте [issue](https://github.com/otc5552/Peacock-Mythos-App/issues/new/choose) или пришлите [pull request](../../CONTRIBUTING.md); и то и другое помогает peacockMythos становиться лучше.
 
 https://github.com/user-attachments/assets/c7694d5a-9450-4f99-9254-5d70560d7565
 
-<p align="center"><a href="https://nanomuse.cn/media/film/nanomuse-film-en-web.mp4">English</a> · <a href="https://nanomuse.cn/media/film/nanomuse-film-zh-web.mp4">中文</a> · <a href="https://nanomuse.cn/#film">nanomuse.cn</a></p>
+<p align="center"><a href="https://github.com/otc5552/Peacock-Mythos-App/media/film/peacockmythos-film-en-web.mp4">English</a> · <a href="https://github.com/otc5552/Peacock-Mythos-App/media/film/peacockmythos-film-zh-web.mp4">中文</a> · <a href="https://github.com/otc5552/Peacock-Mythos-App/#film">peacockmythos.local</a></p>
 
 ## 🗞️ Новости
 
-- `2026-12-06` 💬 Присоединяйтесь к [сообществу nanoMuse](https://nanomuse.cn/community/) в WeChat, Xiaohongshu, Feishu и Discord.
+- `2026-12-06` 💬 Присоединяйтесь к [сообществу peacockMythos](https://github.com/otc5552/Peacock-Mythos-App) в WeChat, Xiaohongshu, Feishu и Discord.
 - `2026-12-01` 🎉 [MobileForge](https://mobile-forge.github.io/), наша работа по адаптации мобильных GUI-агентов без разметки, принята на AAAI 2027!
-- `2026-11-28` 🎤 Мы представили архитектуру и алгоритмы nanoMuse на [SEE Conf 2026](https://seeconf.antgroup.com/) ([слайды](https://github.com/antgroup/SEEConf/blob/main/2026/%E5%8D%93%E8%B6%8A%20AI%20%E5%B7%A5%E7%A8%8B%E5%AE%9E%E8%B7%B5/3.%E5%88%98%E5%B9%BF%E4%B9%89%EF%BC%9AnanoMuse-%20Personal%20Agent%20%E7%9A%84%E7%B3%BB%E7%BB%9F%E6%9E%B6%E6%9E%84%E4%B8%8E%E7%AE%97%E6%B3%95%E5%AE%9E%E8%B7%B5.pdf)).
+- `2026-11-28` 🎤 Мы представили архитектуру и алгоритмы peacockMythos на [SEE Conf 2026](https://seeconf.antgroup.com/) ([слайды](https://github.com/antgroup/SEEConf/blob/main/2026/%E5%8D%93%E8%B6%8A%20AI%20%E5%B7%A5%E7%A8%8B%E5%AE%9E%E8%B7%B5/3.%E5%88%98%E5%B9%BF%E4%B9%89%EF%BC%9ApeacockMythos-%20Personal%20Agent%20%E7%9A%84%E7%B3%BB%E7%BB%9F%E6%9E%B6%E6%9E%84%E4%B8%8E%E7%AE%97%E6%B3%95%E5%AE%9E%E8%B7%B5.pdf)).
 - `2026-10-21` ⭐ 2 000 звёзд на GitHub и первое место в списке Swift на GitHub Trending ([Trendshift](https://trendshift.io/repositories/286894)).
 - `2026-10-13` ⭐ 1 000 звёзд на GitHub.
-- `2026-10-09` 🚀 Вышла [1.0.0 Keel](https://github.com/nano-muse/nanoMuse/releases/tag/v1.0.0) для телефонов, компьютеров и браузера.
+- `2026-10-09` 🚀 Вышла [1.0.0 Keel](https://github.com/otc5552/Peacock-Mythos-App/releases/tag/v1.0.0) для телефонов, компьютеров и браузера.
 - `2026-10-08` 🤗 Представлена на 2-м месте в [HF Daily Paper](https://huggingface.co/papers/2610.08699).
-- `2026-10-07` 📄 [Статья о nanoMuse](https://arxiv.org/abs/2610.08699) доступна на arXiv.
-- `2026-09-25` 🎉 nanoMuse вышел на Android под GPL-3.0-or-later.
+- `2026-10-07` 📄 [Статья о peacockMythos](https://arxiv.org/abs/2610.08699) доступна на arXiv.
+- `2026-09-25` 🎉 peacockMythos вышел на Android под GPL-3.0-or-later.
 
-Все версии: [releases](https://github.com/nano-muse/nanoMuse/releases).
+Все версии: [releases](https://github.com/otc5552/Peacock-Mythos-App/releases).
 
 ## Установка
 
 | | |
 |---|---|
-| **Браузер** | [demo.nanomuse.dev](https://demo.nanomuse.dev/): nanoMuse на симулированном телефоне, после входа. Это демо; настоящие приложения ниже |
-| **Android** 8.0+, arm64 | [nanoMuse-1.0.11-arm64.apk](https://github.com/nano-muse/nanoMuse/releases/download/v1.0.11/nanoMuse-1.0.11-arm64.apk): все версии подписаны одним ключом и ставятся поверх предыдущей |
+| **Браузер** | [demo.peacockmythos.local](https://github.com/otc5552/Peacock-Mythos-App): peacockMythos на симулированном телефоне, после входа. Это демо; настоящие приложения ниже |
+| **Android** 8.0+, arm64 | [peacockMythos-1.0.11-arm64.apk](https://github.com/otc5552/Peacock-Mythos-App/releases/download/v1.0.11/peacockMythos-1.0.11-arm64.apk): все версии подписаны одним ключом и ставятся поверх предыдущей |
 | **iPhone / iPad** | [TestFlight](https://testflight.apple.com/join/ZHexbDqc): бета, прошедшая бета-проверку Apple; ссылка устанавливает её · [iOS](../ios.md) |
-| **macOS** 12+ | [Apple Silicon](https://github.com/nano-muse/nanoMuse/releases/download/v1.0.11/nanoMuse-Desktop-1.0.11-mac-arm64.dmg) · [Intel](https://github.com/nano-muse/nanoMuse/releases/download/v1.0.11/nanoMuse-Desktop-1.0.11-mac-x64.dmg). Без нотаризации: в первый раз правый клик → «Открыть» |
-| **Windows** 10+ | [nanoMuse-Desktop-1.0.11-win-x64.exe](https://github.com/nano-muse/nanoMuse/releases/download/v1.0.11/nanoMuse-Desktop-1.0.11-win-x64.exe): один раз нажмите «Выполнить в любом случае» |
-| **Linux** | [AppImage (x64)](https://github.com/nano-muse/nanoMuse/releases/download/v1.0.11/nanoMuse-Desktop-1.0.11-linux-x64.AppImage) · [.deb (x64)](https://github.com/nano-muse/nanoMuse/releases/download/v1.0.11/nanoMuse-Desktop-1.0.11-linux-x64.deb) · [.deb (arm64)](https://github.com/nano-muse/nanoMuse/releases/download/v1.0.11/nanoMuse-Desktop-1.0.11-linux-arm64.deb) · [tar.gz (x64)](https://github.com/nano-muse/nanoMuse/releases/download/v1.0.11/nanoMuse-Desktop-1.0.11-linux-x64.tar.gz) |
+| **macOS** 12+ | [Apple Silicon](https://github.com/otc5552/Peacock-Mythos-App/releases/download/v1.0.11/peacockMythos-Desktop-1.0.11-mac-arm64.dmg) · [Intel](https://github.com/otc5552/Peacock-Mythos-App/releases/download/v1.0.11/peacockMythos-Desktop-1.0.11-mac-x64.dmg). Без нотаризации: в первый раз правый клик → «Открыть» |
+| **Windows** 10+ | [peacockMythos-Desktop-1.0.11-win-x64.exe](https://github.com/otc5552/Peacock-Mythos-App/releases/download/v1.0.11/peacockMythos-Desktop-1.0.11-win-x64.exe): один раз нажмите «Выполнить в любом случае» |
+| **Linux** | [AppImage (x64)](https://github.com/otc5552/Peacock-Mythos-App/releases/download/v1.0.11/peacockMythos-Desktop-1.0.11-linux-x64.AppImage) · [.deb (x64)](https://github.com/otc5552/Peacock-Mythos-App/releases/download/v1.0.11/peacockMythos-Desktop-1.0.11-linux-x64.deb) · [.deb (arm64)](https://github.com/otc5552/Peacock-Mythos-App/releases/download/v1.0.11/peacockMythos-Desktop-1.0.11-linux-arm64.deb) · [tar.gz (x64)](https://github.com/otc5552/Peacock-Mythos-App/releases/download/v1.0.11/peacockMythos-Desktop-1.0.11-linux-x64.tar.gz) |
 | **Docker** | `bash scripts/self-host.sh --local` для своего реле; `docker compose up -d app` для веб-приложения на своём сервере; см. [самостоятельный хостинг](../self-hosting.md) |
 
-Все загрузки берутся из [последнего выпуска на GitHub](https://github.com/nano-muse/nanoMuse/releases/latest); те же файлы лежат на [nanomuse.cn/dl](https://nanomuse.cn/dl/), если GitHub у вас медленный. Откройте приложение, войдите по e-mail или по номеру телефона материкового Китая, и у агента есть модель, чтобы думать. Телефон, компьютер и веб делят один аккаунт и показывают одни и те же разговоры.
+Все загрузки берутся из [последнего выпуска на GitHub](https://github.com/otc5552/Peacock-Mythos-App/releases/latest); те же файлы лежат на [peacockmythos.local/dl](https://github.com/otc5552/Peacock-Mythos-App), если GitHub у вас медленный. Откройте приложение, войдите по e-mail или по номеру телефона материкового Китая, и у агента есть модель, чтобы думать. Телефон, компьютер и веб делят один аккаунт и показывают одни и те же разговоры.
 
 ## Что он умеет
 
@@ -103,17 +103,17 @@ https://github.com/user-attachments/assets/c7694d5a-9450-4f99-9254-5d70560d7565
 
 ## Как это устроено
 
-На каждом устройстве работает свой агент: на телефоне — внутри APK (Alpine Linux под proot, шелл, браузер, MCP), на компьютере — внутри nanoMuse Desktop (DeepSeek Harness плюс Python-рантайм для рук). После входа они встречаются на реле и могут просить друг друга о чём-то; текст разговоров идёт через реле, файлы и скриншоты остаются там, где были сделаны.
+На каждом устройстве работает свой агент: на телефоне — внутри APK (Alpine Linux под proot, шелл, браузер, MCP), на компьютере — внутри peacockMythos Desktop (DeepSeek Harness плюс Python-рантайм для рук). После входа они встречаются на реле и могут просить друг друга о чём-то; текст разговоров идёт через реле, файлы и скриншоты остаются там, где были сделаны.
 
 <p align="center">
-  <img src="https://raw.githubusercontent.com/nano-muse/nanoMuse/main/assets/brand/devices-loop.png" alt="Android, компьютер (Mac, Windows, Linux), iPhone и iPad и веб-приложение вокруг одного аккаунта: реле авторизует устройства в аккаунте и передаёт разговор между ними" width="92%">
+  <img src="https://raw.githubusercontent.com/peacock-mythos/peacockMythos/main/assets/brand/devices-loop.png" alt="Android, компьютер (Mac, Windows, Linux), iPhone и iPad и веб-приложение вокруг одного аккаунта: реле авторизует устройства в аккаунте и передаёт разговор между ними" width="92%">
 </p>
 
 Об устройствах — [docs/every-device.md](../every-device.md), о кадрах — [docs/hub.md](../hub.md), о реле — [docs/cloud.md](../cloud.md), о том, что оно хранит, — [docs/privacy.md](../privacy.md).
 
 ## В сравнении с Muse и OpenMinis
 
-| | Meta Muse | OpenMinis | nanoMuse |
+| | Meta Muse | OpenMinis | peacockMythos |
 |---|---|---|---|
 | Где работает агент | Облачная VM на каждого пользователя | Телефон, на котором установлен | Ваш телефон, ваш компьютер или ваш сервер, один аккаунт на всё |
 | Приложения без API | Недоступны; VM не касается ваших устройств | CLI доступности на Android | Экран как рука и на телефоне, и на компьютере: скриншоты, сначала API, вход берёте на себя вы. Не на iOS, где система не позволяет |
@@ -123,7 +123,7 @@ https://github.com/user-attachments/assets/c7694d5a-9450-4f99-9254-5d70560d7565
 
 ## Документация
 
-[nanomuse.cn/docs](https://nanomuse.cn/docs/): установка по платформам, все устройства, руки, коннекторы, память, самостоятельный хостинг, протоколы. Исходники лежат в [docs/](../); что менялось от версии к версии, записано в [CHANGELOG](../../CHANGELOG.md) и [docs/releases/](../releases/).
+[peacockmythos.local/docs](https://github.com/otc5552/Peacock-Mythos-App): установка по платформам, все устройства, руки, коннекторы, память, самостоятельный хостинг, протоколы. Исходники лежат в [docs/](../); что менялось от версии к версии, записано в [CHANGELOG](../../CHANGELOG.md) и [docs/releases/](../releases/).
 
 ## Самостоятельный хостинг
 
@@ -131,7 +131,7 @@ https://github.com/user-attachments/assets/c7694d5a-9450-4f99-9254-5d70560d7565
 
 ## Участие
 
-Поручите ему настоящее дело, расскажите, что сломалось, потом выберите что-то небольшое и конкретное: в [CONTRIBUTING.md](../../CONTRIBUTING.md) — настройка и соглашения, в [AGENTS.md](../../AGENTS.md) — правила для агента-программиста в этом дереве, в [дорожной карте](../roadmap.md) — с чего начать. [Issues](https://github.com/nano-muse/nanoMuse/issues) · [Discussions](https://github.com/nano-muse/nanoMuse/discussions) · [Присоединиться к сообществу](https://nanomuse.cn/community/).
+Поручите ему настоящее дело, расскажите, что сломалось, потом выберите что-то небольшое и конкретное: в [CONTRIBUTING.md](../../CONTRIBUTING.md) — настройка и соглашения, в [AGENTS.md](../../AGENTS.md) — правила для агента-программиста в этом дереве, в [дорожной карте](../roadmap.md) — с чего начать. [Issues](https://github.com/otc5552/Peacock-Mythos-App/issues) · [Discussions](https://github.com/otc5552/Peacock-Mythos-App/discussions) · [Присоединиться к сообществу](https://github.com/otc5552/Peacock-Mythos-App).
 
 ## Сопровождающие
 
@@ -194,13 +194,13 @@ https://github.com/user-attachments/assets/c7694d5a-9450-4f99-9254-5d70560d7565
 
 ## ⭐️ Цитирование
 
-Если nanoMuse вам пригодился, будем рады ссылкам на наши работы.
+Если peacockMythos вам пригодился, будем рады ссылкам на наши работы.
 
-[Наши исследования](https://nanomuse.cn/research/).
+[Наши исследования](https://github.com/otc5552/Peacock-Mythos-App).
 
 ```bibtex
 @article{liu2026nanomuse,
-  title={nanoMuse: An Open-Source Personal Agent for Every Device You Own},
+  title={peacockMythos: An Open-Source Personal Agent for Every Device You Own},
   author={Liu, Guangyi and Liu, Yong and Zhang, Jiangning},
   journal={arXiv preprint arXiv:2610.08699},
   year={2026}
@@ -258,9 +258,9 @@ https://github.com/user-attachments/assets/c7694d5a-9450-4f99-9254-5d70560d7565
 
 ## Благодарности
 
-nanoMuse опирается на работу других людей; условия изложены в [THIRD_PARTY_NOTICES.md](../../THIRD_PARTY_NOTICES.md).
+peacockMythos опирается на работу других людей; условия изложены в [THIRD_PARTY_NOTICES.md](../../THIRD_PARTY_NOTICES.md).
 
-- [OpenMinis](https://github.com/OpenMinis/OpenMinis): агент на устройстве, на котором построено приложение для телефона, с [proot](https://github.com/nano-muse/proot) и [Alpine Linux](https://alpinelinux.org/) для песочницы.
+- [OpenMinis](https://github.com/OpenMinis/OpenMinis): агент на устройстве, на котором построено приложение для телефона, с [proot](https://github.com/otc5552/Peacock-Mythos-App) и [Alpine Linux](https://alpinelinux.org/) для песочницы.
 - [DeepSeek Harness](https://github.com/deepseek-ai/deepseek-harness): агентный harness, плагином к которому является приложение для компьютера.
 - [UI-TARS-desktop](https://github.com/bytedance/UI-TARS-desktop) (ByteDance): оператор рук на компьютере портирован с их кода, а маркеры сцены следуют их ScreenMarker.
 - Идеи отдельного экрана Android, его просмотра в реальном времени, передачи управления пользователю и показа истории шагов мы почерпнули из проекта [Mika](https://github.com/wangzan101/Mika) автора wangzan101. Код сопряжения для беспроводной отладки адаптирован по лицензии Apache-2.0.
@@ -268,13 +268,13 @@ nanoMuse опирается на работу других людей; усло�
 
 ## Отказ от ответственности
 
-nanoMuse — независимый проект сообщества, не связанный с Meta Platforms, Inc. и не поддерживаемый ею; Muse — их торговая марка. Дракон принадлежит проекту.
+peacockMythos — независимый проект сообщества, не связанный с Meta Platforms, Inc. и не поддерживаемый ею; Muse — их торговая марка. Дракон принадлежит проекту.
 
 ## Лицензия
 
 [GPL-3.0-or-later](../../LICENSE). Приложение для телефона основано на OpenMinis 1.13 (GPL-3.0) и изменяется с 2026-09-24; см. [NOTICE](../../NOTICE). Более ранние версии линии Python были под MIT (тег `pre-openminis`).
 
 <p align="center">
-  <em>Спасибо, что заглянули ✨ nanoMuse.</em><br><br>
-  <img src="https://hits.sh/github.com/nano-muse/nanoMuse.svg?label=visitors&color=0a66e4&extraCount=16719" alt="Visitors">
+  <em>Спасибо, что заглянули ✨ peacockMythos.</em><br><br>
+  <img src="https://hits.sh/github.com/otc5552/Peacock-Mythos-App?label=visitors&color=0a66e4&extraCount=16719" alt="Visitors">
 </p>

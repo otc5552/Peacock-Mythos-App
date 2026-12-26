@@ -639,7 +639,7 @@ fun ChatScreen(
                     finalSpoken = true
                     val finalMsg = viewModel.messages.value.lastOrNull { it.id == nmLastAssistantId }
                     val finalText = if (finalMsg != null) {
-                        io.github.peacockmythos.speech.NanoMuseSpeechPrefs.extractFinalReplyText(
+                        io.github.peacockmythos.speech.PeacockSpeechPrefs.extractFinalReplyText(
                             finalMsg.toolBlocks,
                             finalMsg.content,
                         )
@@ -2645,7 +2645,7 @@ fun ChatScreen(
                             // Peacock Mythos: while the agent works or waits, the
                             // status line says what it is doing (Muse's
                             // "Generating options" / "正在等待批准").
-                            val nmStatusLine = io.github.peacockmythos.ui.header.rememberNanoMuseStatusLine(
+                            val nmStatusLine = io.github.peacockmythos.ui.header.rememberPeacockStatusLine(
                                 isStreaming = isStreaming,
                                 mood = nmMood,
                                 replying = nmReplying,
@@ -2692,7 +2692,7 @@ fun ChatScreen(
                             // Peacock Mythos: outside the home shell the status line
                             // takes the model rows' slot; inside the home shell it
                             // is inside the name tag, so the rows stay put.
-                            if (nmStatusLine != null && !nmMuseHeader) io.github.peacockmythos.ui.header.NanoMuseStatusLine(nmStatusLine, nmMood)
+                            if (nmStatusLine != null && !nmMuseHeader) io.github.peacockmythos.ui.header.PeacockStatusLine(nmStatusLine, nmMood)
                             // Peacock Mythos: no model rows under the name unless the Setting asks for them.
                             else if (!nmHideModelRows)
                             // Model picker subtitle: green dot + group +
@@ -3803,13 +3803,13 @@ fun ChatScreen(
                     is FlatChatItem.AssistantThinking -> grayedMap[originalMessageId(messageId)] == true
                     is FlatChatItem.AssistantToolUse -> grayedMap[originalMessageId(messageId)] == true
                     is FlatChatItem.AssistantInfo -> false  // system rows never grayed
-                    is FlatChatItem.NanoMuseNaming -> false // Peacock Mythos
-                    is FlatChatItem.NanoMuseAvatarOptions -> false // Peacock Mythos
-                    is FlatChatItem.NanoMuseAvatarShare -> false // Peacock Mythos
-                    is FlatChatItem.NanoMuseAvatarConfirm -> false // Peacock Mythos
-                    is FlatChatItem.NanoMuseAllowance -> false // Peacock Mythos
+                    is FlatChatItem.PeacockNaming -> false // Peacock Mythos
+                    is FlatChatItem.PeacockAvatarOptions -> false // Peacock Mythos
+                    is FlatChatItem.PeacockAvatarShare -> false // Peacock Mythos
+                    is FlatChatItem.PeacockAvatarConfirm -> false // Peacock Mythos
+                    is FlatChatItem.PeacockAllowance -> false // Peacock Mythos
                     is FlatChatItem.HandsReplay -> grayedMap[originalMessageId(messageId)] == true // Peacock Mythos
-                    is FlatChatItem.NanoMuseThumbs -> false // Peacock Mythos
+                    is FlatChatItem.PeacockThumbs -> false // Peacock Mythos
                     is FlatChatItem.AssistantTyping -> false
                     is FlatChatItem.AssistantError -> grayedMap[originalMessageId(messageId)] == true
                     is FlatChatItem.AssistantLegacyContent -> grayedMap[originalMessageId(messageId)] == true
@@ -4458,7 +4458,7 @@ fun ChatScreen(
                             // A chip names the agent (and sends the name as the
                             // user's message, as Muse does); the dashed row
                             // hands over to the composer.
-                            is FlatChatItem.NanoMuseNaming -> {
+                            is FlatChatItem.PeacockNaming -> {
                                 val nmCard by viewModel.nmNamingCard.collectAsState()
                                 nmCard?.let { card ->
                                     io.github.peacockmythos.ui.onboarding.NamingCard(
@@ -4473,25 +4473,25 @@ fun ChatScreen(
                             }
                             // Peacock Mythos: the four candidates for a new face;
                             // tapping one adopts it (typing "第二个" works too).
-                            is FlatChatItem.NanoMuseAvatarOptions -> io.github.peacockmythos.ui.avatar.AvatarOptionsCard(
+                            is FlatChatItem.PeacockAvatarOptions -> io.github.peacockmythos.ui.avatar.AvatarOptionsCard(
                                 onPick = { index -> viewModel.nmChooseAvatar(index) },
                                 onAgain = { viewModel.nmRegenerateAvatar() },
                                 onDismiss = { viewModel.nmCancelAvatar() },
                             )
                             // Peacock Mythos: the new face is done — show it off.
-                            is FlatChatItem.NanoMuseAvatarShare -> io.github.peacockmythos.ui.avatar.AvatarShareCard(
+                            is FlatChatItem.PeacockAvatarShare -> io.github.peacockmythos.ui.avatar.AvatarShareCard(
                                 description = item.description,
                                 onDismiss = { viewModel.nmDismissAvatarShare() },
                             )
                             // Peacock Mythos: what the face costs on the Cloud allowance — drawn only after the yes.
-                            is FlatChatItem.NanoMuseAvatarConfirm -> io.github.peacockmythos.ui.avatar.AvatarConfirmCard(
+                            is FlatChatItem.PeacockAvatarConfirm -> io.github.peacockmythos.ui.avatar.AvatarConfirmCard(
                                 text = item.text,
                                 blocked = viewModel.nmAvatarConfirmBlocked(),
                                 onConfirm = { viewModel.nmConfirmAvatar() },
                                 onDismiss = { viewModel.nmDeclineAvatar() },
                             )
                             // Peacock Mythos: the relay refused the turn for a spent allowance — the two ways on.
-                            is FlatChatItem.NanoMuseAllowance -> {
+                            is FlatChatItem.PeacockAllowance -> {
                                 val info by viewModel.nmAllowance.collectAsState()
                                 info?.let {
                                     io.github.peacockmythos.ui.cloud.AllowanceWaysCard(
@@ -4505,7 +4505,7 @@ fun ChatScreen(
                                 nmDisplayedSessionId, item.runId, onOpen = { handsReplay = it },
                             )
                             // Peacock Mythos: the two thumbs under the newest finished reply (and under an older one that was voted on)
-                            is FlatChatItem.NanoMuseThumbs -> io.github.peacockmythos.ui.feedback.ThumbsRow(
+                            is FlatChatItem.PeacockThumbs -> io.github.peacockmythos.ui.feedback.ThumbsRow(
                                 sessionId = viewModel.activeSessionId,
                                 messageId = item.messageId.substringBefore('#'),
                                 newest = !isStreaming && item.messageId.substringBefore('#') == messages.lastOrNull { it.role == "assistant" }?.id,
@@ -6766,7 +6766,7 @@ fun ChatScreen(
                         // Peacock Mythos: built-in online voice recognition is off by default so
                         // users use keyboard dictation instead; in the pill the mic gives way
                         // to send/stop whenever hidden or when there is something to send.
-                        val nmVoiceToggleAllowed = io.github.peacockmythos.speech.NanoMuseSpeechPrefs
+                        val nmVoiceToggleAllowed = io.github.peacockmythos.speech.PeacockSpeechPrefs
                             .shouldShowComposerMic(nmShowVoiceInput, com.openminis.app.ui.chat.voice.VoiceModePrefs.isVoiceActive)
                         val nmPillBusy = nmPill && (inputText.isNotBlank() || attachments.isNotEmpty() || isStreaming || !nmVoiceToggleAllowed)
                         if (com.openminis.app.speech.SpeechRecognitionManager.hasMicrophoneHardware && nmVoiceToggleAllowed && !nmPillBusy) {

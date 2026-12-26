@@ -119,9 +119,9 @@ other iPhone without its owner row; on that phone it is claimed by whoever is
 signed in there. The owners file, the sync tables and the folders put aside are
 in the iPhone's device backup like the rest of the app's data.
 
-Code: `PeacockMythos/NanoMuseAccountData.swift` (owners, `leave`, `enter`, the
-Keychain), `NanoMuseSync.shows` and `dropTable`, `NanoMuseSignOutSheet.swift`,
-the hooks in `ChatStore.createSession` and `NanoMuseShell`.
+Code: `PeacockMythos/PeacockMythosAccountData.swift` (owners, `leave`, `enter`, the
+Keychain), `PeacockMythosSync.shows` and `dropTable`, `PeacockMythosSignOutSheet.swift`,
+the hooks in `ChatStore.createSession` and `PeacockMythosShell`.
 
 ## The relay
 

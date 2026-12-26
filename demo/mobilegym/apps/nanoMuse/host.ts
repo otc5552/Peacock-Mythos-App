@@ -1,13 +1,13 @@
 import { PEACOCK_MYTHOS_CONFIG } from './data';
 import { endDemoSession, setReplyLanguage, type ReplyLanguage } from './demo';
-import { useNanoMuseStore, type DemoRecord, type LinkState } from './state';
+import { usePeacockStore, type DemoRecord, type LinkState } from './state';
 
 /**
  * The phone as a guest of a page.
  *
  * The showcase site puts the simulator in a frame and wraps a page around it — what the Muse
  * can do here, a few things to try, how long the session has. Same origin, so that page talks
- * to this app through `window.__NANOMUSE__` on the frame's window (the way MobileGym itself
+ * to this app through `window.__PEACOCK__` on the frame's window (the way MobileGym itself
  * exposes `__OS__` and `__SIM_INPUT__`) and hears from it through `subscribe`:
  *
  *   open()           bring the Peacock Mythos app to the front
@@ -81,7 +81,7 @@ let name = '';
 let queued: string | null = null;
 
 function current(): HostState {
-  const s = useNanoMuseStore.getState();
+  const s = usePeacockStore.getState();
   return {
     configured: !!s.serverUrl,
     link: s.link,
@@ -108,7 +108,7 @@ function notify() {
 
 function webOrigin(): string {
   try {
-    return new URL(useNanoMuseStore.getState().serverUrl).origin;
+    return new URL(usePeacockStore.getState().serverUrl).origin;
   } catch {
     return '*';
   }
@@ -139,7 +139,7 @@ function draft(text: string) {
 }
 
 async function reset() {
-  const s = useNanoMuseStore.getState();
+  const s = usePeacockStore.getState();
   if (s.demo && PEACOCK_MYTHOS_CONFIG.demoGateway) {
     await endDemoSession(PEACOCK_MYTHOS_CONFIG.demoGateway, s.demo.id, s.token);
   }
@@ -155,7 +155,7 @@ async function reset() {
  * Muse already running, leaves this a no-op.
  */
 async function start(): Promise<boolean> {
-  if (!starter || useNanoMuseStore.getState().serverUrl) return false;
+  if (!starter || usePeacockStore.getState().serverUrl) return false;
   openApp();
   return starter();
 }
@@ -173,7 +173,7 @@ function replyLanguageFor(code: string): ReplyLanguage {
  * the showcase's own sessions; a server of the person's keeps its setting.
  */
 function applyLanguage() {
-  const s = useNanoMuseStore.getState();
+  const s = usePeacockStore.getState();
   if (!s.demo || !s.serverUrl || !s.token) return;
   const language = wanted ?? replyLanguageFor(String(os()?.locale?.getLocale?.() ?? ''));
   void setReplyLanguage(s.serverUrl, s.token, language);
@@ -208,7 +208,7 @@ export function installHost() {
     const data = ev.data as { type?: unknown; name?: unknown; theme?: unknown } | null;
     if (!data || (data.type !== 'peacock-mythos:ready' && data.type !== 'peacock-mythos:theme')) return;
     // the web app's colour scheme, so the strips around its frame match it (it cannot be seen from outside)
-    if (data.theme === 'light' || data.theme === 'dark') useNanoMuseStore.getState().setWebTheme(data.theme);
+    if (data.theme === 'light' || data.theme === 'dark') usePeacockStore.getState().setWebTheme(data.theme);
     if (data.type !== 'peacock-mythos:ready') return;
     web = 'ready';
     name = typeof data.name === 'string' ? data.name : '';
@@ -218,11 +218,11 @@ export function installHost() {
     }
     notify();
   });
-  useNanoMuseStore.subscribe((s, prev) => {
+  usePeacockStore.subscribe((s, prev) => {
     if (s.serverUrl !== prev.serverUrl || s.link !== prev.link || s.demo !== prev.demo || s.ticket !== prev.ticket)
       notify();
     // a hosted Muse has just been given: it answers in the page's language
     if (s.demo && s.demo.id !== prev.demo?.id) applyLanguage();
   });
-  (window as unknown as { __NANOMUSE__?: typeof host }).__NANOMUSE__ = host;
+  (window as unknown as { __PEACOCK__?: typeof host }).__PEACOCK__ = host;
 }

@@ -9,7 +9,7 @@ ROOT = Path(__file__).resolve().parents[1]
 SOURCES = ROOT / "android/src/shared/public-watches"
 OUTPUTS = (
     ROOT / "android/src/android/app/src/main/assets/peacock_mythos/public-watches.js",
-    ROOT / "android/src/ios/NanoMuse/Resources/public-watches.js",
+    ROOT / "android/src/ios/Peacock/Resources/public-watches.js",
 )
 
 

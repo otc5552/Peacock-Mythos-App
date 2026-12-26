@@ -1632,7 +1632,7 @@ def create_app(
         # 0.28 `apps_only`: the allowance is for Peacock Mythos; a pool worker, an SDK or another
         # app on a Peacock Mythos key is told where to go instead. Members are on the operator's
         # own bill by choice and may call from whatever they like.
-        if cloud.controls.on("apps_only") and not caller.member and not client_info.is_nanomuse_client(who.platform):
+        if cloud.controls.on("apps_only") and not caller.member and not client_info.is_peacockmythos_client(who.platform):
             record_call(call, "refused", "client_not_supported", request_id=request_id)
             cloud.note(caller.account_id, "client.refused", call.family)
             raise CloudError(
@@ -2059,7 +2059,7 @@ def create_app(
         if (
             cloud.controls.on("apps_only")
             and not caller.member
-            and not client_info.is_nanomuse_client(who.platform)
+            and not client_info.is_peacockmythos_client(who.platform)
             and who.ua.strip() != "node"
         ):
             family = client_info.ua_family(who.ua)

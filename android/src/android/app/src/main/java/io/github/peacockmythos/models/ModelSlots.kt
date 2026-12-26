@@ -12,7 +12,7 @@ import com.openminis.app.data.repository.ProviderRepository
 import io.github.peacockmythos.avatar.ImageGen
 import io.github.peacockmythos.cloud.Capabilities
 import io.github.peacockmythos.cloud.CatalogueProvider
-import io.github.peacockmythos.cloud.NanoMuseCloud
+import io.github.peacockmythos.cloud.PeacockCloud
 import io.github.peacockmythos.cloud.ProviderCatalogue
 import io.github.peacockmythos.hands.Hands
 import io.github.peacockmythos.home.MainChat
@@ -84,9 +84,9 @@ object ModelSlots {
 
     /** The provider's name as the rows show it: `Peacock Mythos Cloud` for the relay, the person's label otherwise. */
     fun providerLabel(context: Context, inst: ProviderInstance): String =
-        if (isCloud(context, inst)) NanoMuseCloud.LABEL else inst.label.ifBlank { inst.providerType.name }
+        if (isCloud(context, inst)) PeacockCloud.LABEL else inst.label.ifBlank { inst.providerType.name }
 
-    fun isCloud(context: Context, inst: ProviderInstance): Boolean = NanoMuseCloud.instance(context)?.id == inst.id
+    fun isCloud(context: Context, inst: ProviderInstance): Boolean = PeacockCloud.instance(context)?.id == inst.id
 
     /** The catalogue's entry for [inst], when it knows the vendor. */
     fun catalogueOf(context: Context, inst: ProviderInstance): CatalogueProvider? =
@@ -183,7 +183,7 @@ object ModelSlots {
     /** The person's own providers that are switched on and hold a credential, in the order they were added; never the relay. */
     fun ownInstances(context: Context): List<ProviderInstance> {
         val repo = repo(context) ?: return emptyList()
-        val cloudId = NanoMuseCloud.instance(context)?.id
+        val cloudId = PeacockCloud.instance(context)?.id
         return repo.config.value.instances.filter { it.isEnabled && it.id != cloudId && repo.hasAnyCredential(it) }
     }
 
@@ -201,8 +201,8 @@ object ModelSlots {
                 !ImageGen.looksLikeImageModel(it.model.id) && !VideoGen.looksLikeVideoModel(it.model.id)
         }
         if (!isCloud(context, inst)) return all
-        val lane = NanoMuseCloud.chatLaneIds(context)
-        return if (lane.isEmpty()) all.filter { !NanoMuseCloud.isCatalogModel(context, it.model.id) }
+        val lane = PeacockCloud.chatLaneIds(context)
+        return if (lane.isEmpty()) all.filter { !PeacockCloud.isCatalogModel(context, it.model.id) }
         else lane.mapNotNull { id -> all.firstOrNull { it.model.id == id } }
     }
 
@@ -215,8 +215,8 @@ object ModelSlots {
                 it.model.hasImageInput && (it.model.isTextOutput || isCodexOAuthChatModel(inst, it.model.id))
         }
         if (!isCloud(context, inst)) return all
-        val lane = NanoMuseCloud.guiLaneIds(context)
-        return if (lane.isEmpty()) all.filter { !NanoMuseCloud.isCatalogModel(context, it.model.id) }
+        val lane = PeacockCloud.guiLaneIds(context)
+        return if (lane.isEmpty()) all.filter { !PeacockCloud.isCatalogModel(context, it.model.id) }
         else lane.mapNotNull { id -> all.firstOrNull { it.model.id == id } }
     }
 
@@ -228,7 +228,7 @@ object ModelSlots {
      * provider listed them, so a collapsed group shows the rows that matter.
      */
     fun groups(context: Context, slot: Slot): List<Group> {
-        val cloud = NanoMuseCloud.instance(context)?.takeIf { NanoMuseCloud.modelsOn(context) }
+        val cloud = PeacockCloud.instance(context)?.takeIf { PeacockCloud.modelsOn(context) }
         val own = ownInstances(context)
         val now = if (isChosen(context, slot)) current(context, slot) else null
         fun ordered(opts: List<Option>): List<Option> = PickerList.order(
@@ -252,13 +252,13 @@ object ModelSlots {
 
     private fun options(context: Context, slot: Slot, inst: ProviderInstance, cloud: Boolean): List<Option> = when (slot) {
         Slot.CHAT -> {
-            val rec = if (cloud) NanoMuseCloud.recommendedModelId(context) else defaultOf(context, inst, slot)
+            val rec = if (cloud) PeacockCloud.recommendedModelId(context) else defaultOf(context, inst, slot)
             chatEntriesOf(context, inst).map {
                 Option(inst, it.model.id, it.id, recommended = it.model.id.equals(rec, ignoreCase = true), displayName = it.model.displayName)
             }
         }
         Slot.HANDS -> {
-            val rec = if (cloud) NanoMuseCloud.sightedModelId(context) else defaultOf(context, inst, slot)
+            val rec = if (cloud) PeacockCloud.sightedModelId(context) else defaultOf(context, inst, slot)
             handsEntriesOf(context, inst).map {
                 Option(inst, it.model.id, it.id, recommended = it.model.id.equals(rec, ignoreCase = true), displayName = it.model.displayName)
             }
@@ -349,7 +349,7 @@ object ModelSlots {
         val config = repo.config.value
         val entry = config.modelEntries.firstOrNull { it.id == entryId } ?: return false
         val inst = config.instances.firstOrNull { it.id == entry.providerInstanceId } ?: return false
-        if (NanoMuseCloud.drawsOrFilms(entry.model) || ImageGen.looksLikeImageModel(entry.model.id)) return false
+        if (PeacockCloud.drawsOrFilms(entry.model) || ImageGen.looksLikeImageModel(entry.model.id)) return false
         val name = providerLabel(context, inst)
         val picked = groupId?.let { id -> config.modelGroups.firstOrNull { it.id == id && entryId in it.memberEntryIds } }
         if (picked != null && MainChatFollow.keepAsIs(picked.name, name, picked.memberEntryIds.map { id -> config.modelEntries.firstOrNull { it.id == id }?.providerInstanceId })) {

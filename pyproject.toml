@@ -85,9 +85,9 @@ peacock-mythos-open = "peacock_mythos.bridge.cli:open_main"
 [project.urls]
 Homepage = "https://nanomuse.cn"
 Documentation = "https://nanomuse.cn/docs/"
-Repository = "https://github.com/nano-muse/nanoMuse"
-Issues = "https://github.com/nano-muse/nanoMuse/issues"
-Changelog = "https://github.com/nano-muse/nanoMuse/blob/main/CHANGELOG.md"
+Repository = "https://github.com/otc5552/Peacock-Mythos-App"
+Issues = "https://github.com/otc5552/Peacock-Mythos-App/issues"
+Changelog = "https://github.com/otc5552/Peacock-Mythos-App/blob/main/CHANGELOG.md"
 
 [tool.hatch.build.targets.wheel]
 packages = ["peacock_mythos"]

@@ -34,23 +34,23 @@
 
   | | |
   |---|---|
-  | Browser | [demo.nanomuse.dev](https://demo.nanomuse.dev/): a Peacock Mythos on a simulated phone, after a sign-in; a demo, the apps below are the real thing |
+  | Browser | [demo.peacockmythos.local](https://github.com/otc5552/Peacock-Mythos-App): a Peacock Mythos on a simulated phone, after a sign-in; a demo, the apps below are the real thing |
   | Android 8.0+, arm64 | `Peacock Mythos-<version>-arm64.apk` |
   | iPhone, iPad | [TestFlight](https://testflight.apple.com/join/ZHexbDqc): a beta; build <n>, delivered once Apple's beta review has passed |
   | Windows 10+ | `Peacock Mythos-Desktop-<version>-win-x64.exe` (the desktop app, on DeepSeek Harness) |
   | macOS 12+ | `Peacock Mythos-Desktop-<version>-mac-arm64.dmg` / `-mac-x64.dmg` (or the `.zip`: unzip, drag to Applications) |
-  | Linux | `Peacock Mythos-Desktop-<version>-linux-x64.deb` / `-linux-arm64.deb`, plus x64 `.AppImage` (needs FUSE; `--appimage-extract-and-run` without) / `.tar.gz` (unpack anywhere, run `./nanomuse-desktop`) |
-  | DeepSeek Harness Desktop you already run | `dsh-peacock-mythos-<version>.tgz`: `dsh plugin --profile desktop add …` ([how](https://github.com/nano-muse/nanoMuse/blob/main/harness/README.md)) |
+  | Linux | `Peacock Mythos-Desktop-<version>-linux-x64.deb` / `-linux-arm64.deb`, plus x64 `.AppImage` (needs FUSE; `--appimage-extract-and-run` without) / `.tar.gz` (unpack anywhere, run `./peacockmythos-desktop`) |
+  | DeepSeek Harness Desktop you already run | `dsh-peacock-mythos-<version>.tgz`: `dsh plugin --profile desktop add …` ([how](https://github.com/otc5552/Peacock-Mythos-App/blob/main/harness/README.md)) |
 
-  In our measurements GitHub's own downloads are quick from China as well; if they fail where you are, the same files are on [nanomuse.cn/dl/v<version>/](https://nanomuse.cn/dl/v<version>/) within fifteen minutes.
+  In our measurements GitHub's own downloads are quick from China as well; if they fail where you are, the same files are on [peacockmythos.local/dl/v<version>/](https://github.com/otc5552/Peacock-Mythos-App) within fifteen minutes.
 
 ## Community
 
-Peacock Mythos is open source, free and non-profit. Sign in with a phone number or an e-mail and you get a starting allowance; the developer pays for it. The account page shows what is left and how to add more. When it is gone, use your own key or a plan you already pay for ([how](https://github.com/nano-muse/nanoMuse/blob/main/docs/own-key.md)). With an account, the text of your conversations is kept on Peacock Mythos Cloud so that your devices show the same chats; one switch in Data controls turns it off and deletes it; nothing is sold ([privacy policy](https://nanomuse.cn/privacy/)); delete the account whenever you want.
+Peacock Mythos is open source, free and non-profit. Sign in with a phone number or an e-mail and you get a starting allowance; the developer pays for it. The account page shows what is left and how to add more. When it is gone, use your own key or a plan you already pay for ([how](https://github.com/otc5552/Peacock-Mythos-App/blob/main/docs/own-key.md)). With an account, the text of your conversations is kept on Peacock Mythos Cloud so that your devices show the same chats; one switch in Data controls turns it off and deletes it; nothing is sold ([privacy policy](https://github.com/otc5552/Peacock-Mythos-App)); delete the account whenever you want.
 
-A stable version is not the last word: Peacock Mythos keeps evolving, and the [roadmap](https://github.com/nano-muse/nanoMuse/blob/main/docs/roadmap.md) says what comes next. We use it every day and know where it is rough; tell us where it broke for you and what you want it to do. Thanks to everyone who tried a build and reported what broke. [Open an issue](https://github.com/nano-muse/nanoMuse/issues/new/choose) · [send a pull request](https://github.com/nano-muse/nanoMuse/blob/main/CONTRIBUTING.md) · [Discussions](https://github.com/nano-muse/nanoMuse/discussions) · [Discord](https://discord.gg/bkTySmm28X) · [star the repo](https://github.com/nano-muse/nanoMuse); if it is useful to you, a star helps others find it.
+A stable version is not the last word: Peacock Mythos keeps evolving, and the [roadmap](https://github.com/otc5552/Peacock-Mythos-App/blob/main/docs/roadmap.md) says what comes next. We use it every day and know where it is rough; tell us where it broke for you and what you want it to do. Thanks to everyone who tried a build and reported what broke. [Open an issue](https://github.com/otc5552/Peacock-Mythos-App/issues/new/choose) · [send a pull request](https://github.com/otc5552/Peacock-Mythos-App/blob/main/CONTRIBUTING.md) · [Discussions](https://github.com/otc5552/Peacock-Mythos-App/discussions) · [Discord](https://discord.gg/bkTySmm28X) · [star the repo](https://github.com/otc5552/Peacock-Mythos-App); if it is useful to you, a star helps others find it.
 
-Based on [OpenMinis](https://github.com/OpenMinis/OpenMinis) 1.13 (GPL-3.0), modified since 2026-09-24. The complete corresponding source of this build is tag `v<version>` plus the `android/deps/proot` submodule ([nano-muse/proot](https://github.com/nano-muse/proot)). The whole repository is GPL-3.0-or-later. Peacock Mythos Desktop carries DeepSeek Harness unmodified, with its licence files inside; *harness* in the name is the word, not DeepSeek's. Peacock Mythos is not affiliated with Meta; Muse is a trademark of Meta Platforms, Inc. The desktop follows what Muse's app looks like and does, written down from using it; none of Meta's assets, code or content is in it.
+Based on [OpenMinis](https://github.com/OpenMinis/OpenMinis) 1.13 (GPL-3.0), modified since 2026-09-24. The complete corresponding source of this build is tag `v<version>` plus the `android/deps/proot` submodule ([peacock-mythos/proot](https://github.com/otc5552/Peacock-Mythos-App)). The whole repository is GPL-3.0-or-later. Peacock Mythos Desktop carries DeepSeek Harness unmodified, with its licence files inside; *harness* in the name is the word, not DeepSeek's. Peacock Mythos is not affiliated with Meta; Muse is a trademark of Meta Platforms, Inc. The desktop follows what Muse's app looks like and does, written down from using it; none of Meta's assets, code or content is in it.
 
 <!-- pull requests -->
 
@@ -75,22 +75,22 @@ Based on [OpenMinis](https://github.com/OpenMinis/OpenMinis) 1.13 (GPL-3.0), mod
 
   | | |
   |---|---|
-  | 浏览器 | [demo.nanomuse.dev](https://demo.nanomuse.dev/)：模拟手机里的一个 Peacock Mythos，登录后体验；这是演示，下面的应用才是正式版 |
+  | 浏览器 | [demo.peacockmythos.local](https://github.com/otc5552/Peacock-Mythos-App)：模拟手机里的一个 Peacock Mythos，登录后体验；这是演示，下面的应用才是正式版 |
   | Android 8.0+，arm64 | `Peacock Mythos-<version>-arm64.apk` |
   | iPhone、iPad | [TestFlight](https://testflight.apple.com/join/ZHexbDqc)：测试版，公开链接等 Apple 审核；第 <n> 个构建，通过后即可安装 |
   | Windows 10+ | `Peacock Mythos-Desktop-<version>-win-x64.exe`（桌面 App，基于 DeepSeek Harness） |
   | macOS 12+ | `Peacock Mythos-Desktop-<version>-mac-arm64.dmg` / `-mac-x64.dmg`（或 `.zip`：解压后拖进「应用程序」） |
-  | Linux | `Peacock Mythos-Desktop-<version>-linux-x64.deb` / `-linux-arm64.deb`，x64 另有 `.AppImage`（需要 FUSE；没有就加 `--appimage-extract-and-run`）/ `.tar.gz`（解压到任意位置，运行 `./nanomuse-desktop`）|
-  | 已在用 DeepSeek Harness Desktop | `dsh-peacock-mythos-<version>.tgz`：`dsh plugin --profile desktop add …`（[怎么装](https://github.com/nano-muse/nanoMuse/blob/main/harness/README.md)） |
+  | Linux | `Peacock Mythos-Desktop-<version>-linux-x64.deb` / `-linux-arm64.deb`，x64 另有 `.AppImage`（需要 FUSE；没有就加 `--appimage-extract-and-run`）/ `.tar.gz`（解压到任意位置，运行 `./peacockmythos-desktop`）|
+  | 已在用 DeepSeek Harness Desktop | `dsh-peacock-mythos-<version>.tgz`：`dsh plugin --profile desktop add …`（[怎么装](https://github.com/otc5552/Peacock-Mythos-App/blob/main/harness/README.md)） |
 
-  实测从国内直接下 GitHub 也不慢；万一下不动，同样的文件十五分钟内会出现在 [nanomuse.cn/dl/v<version>/](https://nanomuse.cn/dl/v<version>/)。
+  实测从国内直接下 GitHub 也不慢；万一下不动，同样的文件十五分钟内会出现在 [peacockmythos.local/dl/v<version>/](https://github.com/otc5552/Peacock-Mythos-App)。
 
 ### 社区
 
-Peacock Mythos 开源、免费、非营利。手机号或邮箱登录后有一份起始额度，钱是开发者出的；剩多少、怎么加，账号页里有数。用完可以换成自己的 key，或者用你已经在付费的套餐登录（[教程](https://github.com/nano-muse/nanoMuse/blob/main/docs/own-key.md)）。登录后，对话文字会保存在 Peacock Mythos Cloud，让你的几台设备看到同样的对话；「数据控制」里一个开关就能关掉并删除；数据不卖（[隐私政策](https://nanomuse.cn/privacy/)）；账号想删就删。
+Peacock Mythos 开源、免费、非营利。手机号或邮箱登录后有一份起始额度，钱是开发者出的；剩多少、怎么加，账号页里有数。用完可以换成自己的 key，或者用你已经在付费的套餐登录（[教程](https://github.com/otc5552/Peacock-Mythos-App/blob/main/docs/own-key.md)）。登录后，对话文字会保存在 Peacock Mythos Cloud，让你的几台设备看到同样的对话；「数据控制」里一个开关就能关掉并删除；数据不卖（[隐私政策](https://github.com/otc5552/Peacock-Mythos-App)）；账号想删就删。
 
-稳定版也不是最后一句话：Peacock Mythos 在持续进化，接下来做什么写在[路线图](https://github.com/nano-muse/nanoMuse/blob/main/docs/zh/roadmap.md)里。我们自己每天在用，知道哪些地方还糙；哪里坏了、想要什么，直接提 issue。谢谢每一位装过、试过、报过问题的人。[提 issue](https://github.com/nano-muse/nanoMuse/issues/new/choose) · [发 PR](https://github.com/nano-muse/nanoMuse/blob/main/CONTRIBUTING.md) · [Discussions](https://github.com/nano-muse/nanoMuse/discussions) · [Discord](https://discord.gg/bkTySmm28X) · [点个 Star](https://github.com/nano-muse/nanoMuse)；觉得有用，点个 Star，让更多人看到。
+稳定版也不是最后一句话：Peacock Mythos 在持续进化，接下来做什么写在[路线图](https://github.com/otc5552/Peacock-Mythos-App/blob/main/docs/zh/roadmap.md)里。我们自己每天在用，知道哪些地方还糙；哪里坏了、想要什么，直接提 issue。谢谢每一位装过、试过、报过问题的人。[提 issue](https://github.com/otc5552/Peacock-Mythos-App/issues/new/choose) · [发 PR](https://github.com/otc5552/Peacock-Mythos-App/blob/main/CONTRIBUTING.md) · [Discussions](https://github.com/otc5552/Peacock-Mythos-App/discussions) · [Discord](https://discord.gg/bkTySmm28X) · [点个 Star](https://github.com/otc5552/Peacock-Mythos-App)；觉得有用，点个 Star，让更多人看到。
 
-基于 [OpenMinis](https://github.com/OpenMinis/OpenMinis) 1.13（GPL-3.0），自 2026-09-24 起修改；本版本的完整对应源码是 tag `v<version>` 加子模块 `android/deps/proot`（[nano-muse/proot](https://github.com/nano-muse/proot)）。整个仓库以 GPL-3.0-or-later 发布。Peacock Mythos 桌面版原样携带 DeepSeek Harness 及其许可证文件；名字里的 *harness* 是普通词，不是 DeepSeek 的名字。Peacock Mythos 与 Meta 无关，Muse 是 Meta Platforms, Inc. 的商标。桌面端照着 Muse 应用用起来的样子做，是用过之后写下来的；里面没有 Meta 的任何素材、代码或内容。
+基于 [OpenMinis](https://github.com/OpenMinis/OpenMinis) 1.13（GPL-3.0），自 2026-09-24 起修改；本版本的完整对应源码是 tag `v<version>` 加子模块 `android/deps/proot`（[peacock-mythos/proot](https://github.com/otc5552/Peacock-Mythos-App)）。整个仓库以 GPL-3.0-or-later 发布。Peacock Mythos 桌面版原样携带 DeepSeek Harness 及其许可证文件；名字里的 *harness* 是普通词，不是 DeepSeek 的名字。Peacock Mythos 与 Meta 无关，Muse 是 Meta Platforms, Inc. 的商标。桌面端照着 Muse 应用用起来的样子做，是用过之后写下来的；里面没有 Meta 的任何素材、代码或内容。
 
 </details>

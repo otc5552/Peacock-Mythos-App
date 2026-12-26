@@ -36,7 +36,7 @@ Without cloning, the published image (linux/amd64 and linux/arm64, so a Raspberr
 ```bash
 docker run -d --name muse -p 8787:8787 --env-file .env \
   -v peacock-mythos-data:/data -v "$PWD/workspace:/workspace" \
-  ghcr.io/nano-muse/nanomuse:latest
+  ghcr.io/peacock-mythos/peacockmythos:latest
 docker logs muse                          # the URL with the access token
 ```
 
@@ -69,10 +69,10 @@ Description=Peacock Mythos
 After=network-online.target
 
 [Service]
-WorkingDirectory=%h/nanoMuse
-ExecStart=%h/nanoMuse/.venv/bin/nanomuse serve --host 0.0.0.0 --no-qr
+WorkingDirectory=%h/peacockMythos
+ExecStart=%h/peacockMythos/.venv/bin/peacockmythos serve --host 0.0.0.0 --no-qr
 Restart=on-failure
-EnvironmentFile=%h/nanoMuse/.env
+EnvironmentFile=%h/peacockMythos/.env
 
 [Install]
 WantedBy=default.target
@@ -104,7 +104,7 @@ muse.example.com {
 ```bash
 git pull --ff-only && uv pip install -e ".[dev]"      # source install
 docker compose build && docker compose up -d app       # Docker, built here
-docker pull ghcr.io/nano-muse/nanomuse:latest          # Docker, the published image; then start it again
+docker pull ghcr.io/peacock-mythos/peacockmythos:latest          # Docker, the published image; then start it again
 ```
 
 Data formats (SQLite, JSONL, JSON) are kept backward compatible within a minor version.

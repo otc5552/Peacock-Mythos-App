@@ -59,7 +59,7 @@ def hands_tools(settings: Settings, link: ComputerLink | None = None) -> list[Ba
 
 def connector_tools(settings: Settings) -> list[BaseTool]:
     """The connectors ``config.toml`` turns on — the mailbox, the calendar feeds, the
-    address book — built as :class:`peacock_mythos.app.NanoMuseApp` builds them, so a host
+    address book — built as :class:`peacock_mythos.app.PeacockApp` builds them, so a host
     gets ``read_emails`` / ``send_email`` / ``calendar`` / ``contacts`` next to the hands
     (the desktop's Connectors page lists them as connected once they show up here)."""
     from peacock_mythos.calendar.feeds import CalendarFeeds

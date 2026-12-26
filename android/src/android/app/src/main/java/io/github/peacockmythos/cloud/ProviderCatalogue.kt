@@ -120,7 +120,7 @@ object ProviderCatalogue {
     fun byId(context: Context, id: String?): CatalogueProvider? {
         val key = id?.trim()?.lowercase(Locale.ROOT)?.takeIf { it.isNotEmpty() } ?: return null
         return load(context).firstOrNull { it.id == key }
-            ?: NanoMuseCloud.guidance(context)?.let { g -> (g.providers + g.local).firstOrNull { it.id == key } }
+            ?: PeacockCloud.guidance(context)?.let { g -> (g.providers + g.local).firstOrNull { it.id == key } }
     }
 
     /** The file's `providers[]`; a malformed entry is skipped rather than failing the whole list. */

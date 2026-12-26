@@ -83,9 +83,9 @@ class RelayAddressTest {
     @Test fun `the account page shows host and port`() {
         assertEquals("cloud.nanomuse.cn", RelayAddress.display("https://cloud.nanomuse.cn"))
         assertEquals("192.168.1.20:8790", RelayAddress.display("http://192.168.1.20:8790"))
-        assertEquals("box.example.org", RelayAddress.display("https://box.example.org/nanomuse"))
-        assertTrue(RelayAddress.isDefault(NanoMuseCloud.DEFAULT_BASE))
-        assertTrue(RelayAddress.isDefault(NanoMuseCloud.DEFAULT_BASE + "/"))
+        assertEquals("box.example.org", RelayAddress.display("https://box.example.org/peacockmythos"))
+        assertTrue(RelayAddress.isDefault(PeacockCloud.DEFAULT_BASE))
+        assertTrue(RelayAddress.isDefault(PeacockCloud.DEFAULT_BASE + "/"))
         assertFalse(RelayAddress.isDefault("https://relay.example.org"))
     }
 

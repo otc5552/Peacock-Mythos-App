@@ -491,14 +491,14 @@ fun ProviderDetailScreen(
             // Peacock Mythos: the Cloud instance off is the same switch as Settings › Models (refused, with the
             // sentence, while nothing else could answer); a provider of the person's own off while new
             // chats answered through it moves the chat slot to the next source (ModelSlots.chatLeaves)
-            val nmCloud = io.github.peacockmythos.cloud.NanoMuseCloud.instance(exportContext)?.id == instanceId
+            val nmCloud = io.github.peacockmythos.cloud.PeacockCloud.instance(exportContext)?.id == instanceId
             var nmRefused by remember { mutableStateOf(false) }
             SettingsSwitchRow(
                 title = stringResource(R.string.provider_detail_enabled),
                 checked = isEnabled,
                 onCheckedChange = {
                     if (nmCloud) { // Peacock Mythos: see above
-                        val done = io.github.peacockmythos.cloud.NanoMuseCloud.setModelsOn(exportContext, it)
+                        val done = io.github.peacockmythos.cloud.PeacockCloud.setModelsOn(exportContext, it)
                         nmRefused = !done
                         if (done) isEnabled = it
                     } else {
@@ -747,10 +747,10 @@ fun ProviderDetailScreen(
             Text(stringResource(R.string.provider_detail_add_custom_model))
         }
 
-        // Peacock Mythos: the Cloud instance is the account itself (io.github.peacockmythos.cloud.NanoMuseCloud);
+        // Peacock Mythos: the Cloud instance is the account itself (io.github.peacockmythos.cloud.PeacockCloud);
         // deleting it here signed the phone out. It is switched off above instead, and signed out
         // under Settings › Peacock Mythos Cloud.
-        if (io.github.peacockmythos.cloud.NanoMuseCloud.instance(exportContext)?.id == instanceId) {
+        if (io.github.peacockmythos.cloud.PeacockCloud.instance(exportContext)?.id == instanceId) {
             Text(
                 text = stringResource(R.string.nm_cloud_provider_no_delete),
                 style = MaterialTheme.typography.bodySmall,

@@ -4,20 +4,20 @@ import Foundation
 enum CrashEvidenceChecks {
     static func main() {
         for phase in ["active", "inactive", "background", "unknown"] {
-            let label = NanoMuseCrashEvidence.markerType(lastPhase: phase)
+            let label = PeacockCrashEvidence.markerType(lastPhase: phase)
             precondition(label.contains("Unconfirmed termination"))
             precondition(!label.contains("SIGKILL") && !label.contains("Jetsam"))
         }
-        precondition(NanoMuseCrashEvidence.markerType(lastPhase: "invalid\nphase").contains("unknown"))
+        precondition(PeacockCrashEvidence.markerType(lastPhase: "invalid\nphase").contains("unknown"))
 
-        let marker = NanoMuseCrashEvidence(source: .launchMarker)
+        let marker = PeacockCrashEvidence(source: .launchMarker)
         precondition(marker.includesPreviousRunArtifacts)
         precondition(marker.unavailableStack.contains("no signal"))
 
         let begin = Date(timeIntervalSince1970: 1_700_000_000)
         let end = begin.addingTimeInterval(60)
         let delivered = end.addingTimeInterval(86_400)
-        let diagnostic = NanoMuseCrashEvidence(source: .metricKit, periodStart: begin, periodEnd: end)
+        let diagnostic = PeacockCrashEvidence(source: .metricKit, periodStart: begin, periodEnd: end)
         precondition(!diagnostic.includesPreviousRunArtifacts)
         precondition(!diagnostic.unavailableStack.contains("SIGKILL"))
         let header = diagnostic.header(generatedAt: delivered)

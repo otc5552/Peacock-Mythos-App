@@ -14,7 +14,7 @@ private let thinkingLogger = AppLogger(category: "Thinking")
 private let geminiStreamingSession: URLSession = {
     let config = URLSessionConfiguration.default
     config.timeoutIntervalForRequest = 600  // 10 minutes
-    NanoMuseProxy.apply(to: config) // nanoMuse: Settings → Network, the proxy for own providers
+    PeacockProxy.apply(to: config) // peacockMythos: Settings → Network, the proxy for own providers
     let session = URLSession(configuration: config)
     // Evict this session's pooled (possibly stale) connections on network
     // transitions — see LLMSessionRegistry / Android #740.
@@ -634,7 +634,7 @@ final class GeminiProvider: LLMProvider {
             throw LLMError.invalidAPIKey(detail: "Gemini HTTP \(http.statusCode): \(String(body.prefix(200)))")
         }
         if http.statusCode == 429 {
-            if NanoMuseRelayRefusal.isPermanentQuota(body) {
+            if PeacockRelayRefusal.isPermanentQuota(body) {
                 throw LLMError.rateLimited
             }
             throw LLMError.transientError(message: "Gemini API error 429: \(body.prefix(200))")
@@ -656,7 +656,7 @@ final class GeminiProvider: LLMProvider {
 
         if http.statusCode == 429 {
             let bodyStr = data.flatMap { String(data: $0, encoding: .utf8) } ?? ""
-            if NanoMuseRelayRefusal.isPermanentQuota(bodyStr) {
+            if PeacockRelayRefusal.isPermanentQuota(bodyStr) {
                 throw LLMError.rateLimited
             }
             throw LLMError.transientError(message: "Gemini API error 429: \(bodyStr.prefix(200))")

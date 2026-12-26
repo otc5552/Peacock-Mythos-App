@@ -30,22 +30,22 @@
 
 **Playwright 无法安装 Chromium**。 新版 Playwright 不再支持部分较旧的系统发行版。可以使用 Docker 镜像，或者保持 `browser.enabled = false`。多数只需读取网页的任务可以由 `web_fetch` 完成。
 
-**桌面版显示「Peacock Mythos 没能启动」或「Peacock Mythos 的后台停止了」**。 桌面外壳会启动 dsh Host（承载桌面插件的后台进程），并把自身及 Host 的日志写入 `~/.nanomuse/desktop/desktop.log`。可通过 `PEACOCK_MYTHOS_DESKTOP_HOME` 更改目录。弹窗会显示具体错误；「复制详情」会把版本、日志末尾和 Host 最近的输出复制到剪贴板，供你提交问题；「打开日志文件夹」可以打开日志位置。如果 Host 在运行中退出，外壳会自动重启一次，之后再退出时，弹窗会提供「重新启动」。Windows 更新后常见的原因是配置中的插件链接仍指向旧安装目录，报错为 `EEXIST: file already exists, symlink …`。0.1.40 已改为重建链接；如果重建失败，提示会指出需要手动删除的路径。
+**桌面版显示「Peacock Mythos 没能启动」或「Peacock Mythos 的后台停止了」**。 桌面外壳会启动 dsh Host（承载桌面插件的后台进程），并把自身及 Host 的日志写入 `~/.peacockmythos/desktop/desktop.log`。可通过 `PEACOCK_MYTHOS_DESKTOP_HOME` 更改目录。弹窗会显示具体错误；「复制详情」会把版本、日志末尾和 Host 最近的输出复制到剪贴板，供你提交问题；「打开日志文件夹」可以打开日志位置。如果 Host 在运行中退出，外壳会自动重启一次，之后再退出时，弹窗会提供「重新启动」。Windows 更新后常见的原因是配置中的插件链接仍指向旧安装目录，报错为 `EEXIST: file already exists, symlink …`。0.1.40 已改为重建链接；如果重建失败，提示会指出需要手动删除的路径。
 
-第一次启动耗时几分钟，尤其是在 Windows 上，未必表示失败。Host 需要加载约 20 000 个文件，实时安全扫描会逐个检查。0.1.41 及之前，外壳会在 120 秒后放弃等待，尽管 Host 仍在加载。现在只要进程仍在运行就会继续等待；两分钟后显示「还在启动」及 Host 最近的输出，十分钟后询问是否继续等待。Windows x64 版支持在 App 内下载和安装更新，流程见[桌面版更新说明](desktop.md#updating-on-windows)。其他平台及未提供此更新功能的版本，通过应用菜单中的「帮助 → 下载页（检查新版本）」打开发布页。详见 [desktop.md](desktop.md#config-and-data)。0.1.29 及之前的桌面版采用另一套程序，即 Electron 外壳中的 Python 运行时，日志位于 `~/.nanomuse/desktop-app.log`。下面两条问题发生在那一时期。
+第一次启动耗时几分钟，尤其是在 Windows 上，未必表示失败。Host 需要加载约 20 000 个文件，实时安全扫描会逐个检查。0.1.41 及之前，外壳会在 120 秒后放弃等待，尽管 Host 仍在加载。现在只要进程仍在运行就会继续等待；两分钟后显示「还在启动」及 Host 最近的输出，十分钟后询问是否继续等待。Windows x64 版支持在 App 内下载和安装更新，流程见[桌面版更新说明](desktop.md#updating-on-windows)。其他平台及未提供此更新功能的版本，通过应用菜单中的「帮助 → 下载页（检查新版本）」打开发布页。详见 [desktop.md](desktop.md#config-and-data)。0.1.29 及之前的桌面版采用另一套程序，即 Electron 外壳中的 Python 运行时，日志位于 `~/.peacockmythos/desktop-app.log`。下面两条问题发生在那一时期。
 
 **安装后立即提示「The data folder … is not writable」或「cannot write to the data directory」（Windows，0.1.20–0.1.21）**。 当时运行时会相对于启动器的当前目录创建 `workspace` 文件夹。安装器直接打开 App 时，该目录是 `C:\Windows\System32`，因此创建失败，程序随即退出。从 0.1.22 起，默认工作区改为 `<data dir>\workspace`，外壳也会在数据目录中启动运行时。升级即可；如果必须使用旧版，可以设置 `PEACOCK_MYTHOS_WORKSPACE`。
 
 **macOS：从 dmg 拖出 Peacock Mythos.app 时，Finder 提示「can't complete the operation … error code -36」（0.1.20–0.1.21）**。 当时的镜像使用 HFS+ 文件系统。0.1.22 起改为 APFS，并同时提供 App 的 `.zip` 文件。下载 zip，双击解压，再把 `Peacock Mythos.app` 拖入「应用程序」。
 
-**macOS 提示「Peacock Mythos.app is damaged and can't be opened」或「Apple could not verify…」**。 没有 Apple 开发者证书的构建采用 ad-hoc 签名，因此 macOS 会要求确认一次。使用项目 Developer ID 签名并通过公证的版本可以直接打开，签名方式见 [desktop.md](desktop.md#macos-signing)。先尝试打开 App，关闭提示，再到 系统设置 → 隐私与安全性 选择「仍要打开」；也可在终端执行 `xattr -dr com.apple.quarantine /Applications/nanoMuse.app`。Windows 出于同样原因会显示「Windows 已保护你的电脑」，可依次选择「更多信息」→「仍要运行」。
+**macOS 提示「Peacock Mythos.app is damaged and can't be opened」或「Apple could not verify…」**。 没有 Apple 开发者证书的构建采用 ad-hoc 签名，因此 macOS 会要求确认一次。使用项目 Developer ID 签名并通过公证的版本可以直接打开，签名方式见 [desktop.md](desktop.md#macos-signing)。先尝试打开 App，关闭提示，再到 系统设置 → 隐私与安全性 选择「仍要打开」；也可在终端执行 `xattr -dr com.apple.quarantine /Applications/peacockMythos.app`。Windows 出于同样原因会显示「Windows 已保护你的电脑」，可依次选择「更多信息」→「仍要运行」。
 
 **Linux：「手」只能看屏幕，无法操作，点击没有反应，或者输入 `*` 却得到 `8`（0.1.37）。** 「手」是读取屏幕并执行点击、输入等操作的功能。0.1.38 修复了两个 X11 问题。其一，屏幕边缘的光晕本身是一个 X 窗口，每次显示窗口时，X11 都会丢失其允许点击穿透的设置，所以 0.1.37 的点击落在光晕上，`type` 甚至可能把文字输入 App 自己的输入框。其二，libnut 在输入美式键盘布局的符号时丢失了 Shift。请升级，0.1.37 没有替代解决方法。
 
-升级后若仍有问题，检查 `~/.nanomuse/desktop/desktop.log` 中的 `operator: available · display W×H (scale N)`。如果显示 `not available (Wayland session …)`，说明当前登录的是 Wayland 会话。请在登录界面选择「Ubuntu on Xorg」。「手」不支持 Wayland，设置 → 电脑操作 中的「拍一张测试截图」和聊天都会说明这一点。`display` 表示 X 根窗口的像素尺寸；程序报告在 `x,y` 点击后，可以用 `DISPLAY=:0 xdotool getmouselocation` 核对。截图全黑通常表示没有运行窗口管理器，Electron 的截图组件需要它，此时运行时会改用自身的截图方式。若点击只偏离小按钮几像素，例如落在计算器两个按键之间，则是模型给出的坐标不准；指针实际到达的位置与模型坐标、日志和 `getmouselocation` 一致。这类界面可以优先使用较大的目标、键盘快捷键或直接输入。智能体在点不中计算器按键后，也会改为输入 `12*34` 并按回车。
+升级后若仍有问题，检查 `~/.peacockmythos/desktop/desktop.log` 中的 `operator: available · display W×H (scale N)`。如果显示 `not available (Wayland session …)`，说明当前登录的是 Wayland 会话。请在登录界面选择「Ubuntu on Xorg」。「手」不支持 Wayland，设置 → 电脑操作 中的「拍一张测试截图」和聊天都会说明这一点。`display` 表示 X 根窗口的像素尺寸；程序报告在 `x,y` 点击后，可以用 `DISPLAY=:0 xdotool getmouselocation` 核对。截图全黑通常表示没有运行窗口管理器，Electron 的截图组件需要它，此时运行时会改用自身的截图方式。若点击只偏离小按钮几像素，例如落在计算器两个按键之间，则是模型给出的坐标不准；指针实际到达的位置与模型坐标、日志和 `getmouselocation` 一致。这类界面可以优先使用较大的目标、键盘快捷键或直接输入。智能体在点不中计算器按键后，也会改为输入 `12*34` 并按回车。
 
 **Android App 的「设备」页显示「中继拒绝了连接；重新登录一下」**。 中继已不再接受这台手机的 key，可能是账号已在所有设备上退出，或账号已被删除。在账号页退出并重新登录，hub 就会自动重新连接。
 
 **聊天提示「模型服务商的内容审核没有放行这次请求」**。 负责回答的服务商在调用模型之前，就拒绝处理对话中的某些内容。它可能是 Peacock Mythos Cloud 的上游服务商，也可能是你自己的 key 对应的服务商，例如阿里云会返回 `DataInspectionFailed`。这类拒绝不是服务故障，程序不会自动重试；卡片会提供「再试一次」和「新聊天」。改换措辞通常可以继续。如果仍被拒绝，触发审核的内容可能位于较早的消息中，可以新建聊天。在中继的「健康」页中，这类拒绝与上游错误分别计数，因为它不能反映服务商是否正常运行。
 
-**重置全部数据**。 先停止服务器，再删除 `~/.nanomuse` 或你设置的 `data_dir`。保险库的加密密钥也在其中，如需保留秘密信息，请先导出。
+**重置全部数据**。 先停止服务器，再删除 `~/.peacockmythos` 或你设置的 `data_dir`。保险库的加密密钥也在其中，如需保留秘密信息，请先导出。

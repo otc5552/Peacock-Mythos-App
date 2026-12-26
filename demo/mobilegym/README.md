@@ -13,7 +13,7 @@ apps (WeChat, Alipay, 12306, …). No device, no emulator: one browser tab.
   <img src="screenshots/app.png" width="24%" alt="Tapping it opens Peacock Mythos on that chat">
 </p>
 
-`apps/nanoMuse/` is an app module in MobileGym's own format (manifest, entry component,
+`apps/peacockMythos/` is an app module in MobileGym's own format (manifest, entry component,
 navigation declaration, Zustand store; see the platform's app module contract). It is a thin
 shell around the real Peacock Mythos web app:
 
@@ -62,7 +62,7 @@ shell around the real Peacock Mythos web app:
   language (`__OS__.locale`, MobileGym's `useAppStrings` convention: `res/strings.ts` holds
   简体中文 and English; where the Android app has the same string, the wording is its).
 
-- **The hosted showcase.** Built with `VITE_NANOMUSE_DEMO=/api/demo`, the first page's pill
+- **The hosted showcase.** Built with `VITE_PEACOCK_DEMO=/api/demo`, the first page's pill
   is the Android app's door: *Sign in, free*, Peacock Mythos Cloud's sign-in page (a mainland phone
   number or an e-mail, a code or the account's password; the relay's refusals in the phone's
   language), then the meet page, whose *Start* asks the *showcase gateway*
@@ -91,7 +91,7 @@ peacock-mythos serve --port 8787
 
 # 2. MobileGym with the Peacock Mythos app installed
 git clone --depth 1 https://github.com/Purewhiter/mobilegym.git
-demo/mobilegym/install.sh mobilegym          # copies apps/nanoMuse into the checkout
+demo/mobilegym/install.sh mobilegym          # copies apps/peacockMythos into the checkout
 cd mobilegym && npm install && npm run dev   # http://127.0.0.1:3000
 ```
 
@@ -117,7 +117,7 @@ checkout is edited. Run it again after pulling a newer Peacock Mythos.
   posts `{type: "peacock-mythos:draft", text}` to the web app, which takes it from its parent
   window only and puts the text in the composer (sending is still a tap); the web app says
   `{type: "peacock-mythos:ready", name}` when it is up.
-- **A guest of a page.** `host.ts` exposes `window.__NANOMUSE__` on the simulator's window:
+- **A guest of a page.** `host.ts` exposes `window.__PEACOCK__` on the simulator's window:
   `open()`, `draft(text)`, `start()`, `reset()`, `language(code)`, `state()`, `subscribe(fn)`,
   the way MobileGym exposes `__OS__`. `start()` is what the welcome page's *Start* pill does,
   for the page around the phone to press once it has reason to think a person is looking; it
@@ -146,9 +146,9 @@ checkout is edited. Run it again after pulling a newer Peacock Mythos.
 ## Layout
 
 ```
-apps/nanoMuse/
+apps/peacockMythos/
 ├── manifest.ts               id, names, icon, theme (the web app's palette, the Android app's action blue)
-├── NanoMuseApp.tsx           entry: router, theme vars, back handling, deep links
+├── PeacockMythosApp.tsx           entry: router, theme vars, back handling, deep links
 ├── navigation.declaration.ts routes (/ and /setup), transitions, UI states
 ├── navigation.ts             go()/back() over the declaration
 ├── navigation.types.ts       re-exports the platform's shared types
@@ -157,13 +157,13 @@ apps/nanoMuse/
 ├── demo.ts                   the showcase gateway's API (start/end a hosted session), used on the public site
 ├── gui.ts                    the simulator as a device: DOM → 720×1600 PNG + element list, actions → __SIM_INPUT__
 ├── stage.ts                  the capsule and the marks (the Android app's look): step, Stop, Your turn / Done, Allow once / Deny, ring/trail/keys
-├── host.ts                   window.__NANOMUSE__ for the page around the phone; drafts to the web app over postMessage
+├── host.ts                   window.__PEACOCK__ for the page around the phone; drafts to the web app over postMessage
 ├── pages/MusePage.tsx        the web app, full screen (lite on a hosted session)
 ├── pages/SetupPage.tsx       the welcome, sign-in and meet pages (the Android app's): a hosted Muse on the showcase, own key, own server
-├── hooks/useNanoMuseGestures.ts
+├── hooks/usePeacockGestures.ts
 ├── data/                     defaults
 ├── res/strings.ts            简体中文 and English for the shell, the notifications and the capsule
 ├── res/icons.tsx             the shell's icons; the launcher icon is the Peacock Mythos mark
-├── res/mark.tsx              the mark: the one-stroke N of assets/brand/nanomuse-mark.svg, as the Android launcher icon
+├── res/mark.tsx              the mark: the one-stroke N of assets/brand/peacockmythos-mark.svg, as the Android launcher icon
 └── res/dragon-idle.webp      the dragon's face at rest, for the welcome page (web/public/avatars)
 ```

@@ -92,7 +92,7 @@ goal that first claimed the run, and `observation_loss` remains ledger-wide), `-
 machine-readable output. A missing `goal-shadow.db` reports zero counts and does not create the
 file or its directory.
 
-`NanoMuseApp` loads host-confirmed contracts from `GoalStore` (`goals.db` table
+`PeacockMythosApp` loads host-confirmed contracts from `GoalStore` (`goals.db` table
 `goal_contracts`, managed through `peacock-mythos goals contract show | set | clear`) and
 collects read-only workspace artifact evidence via the built-in host collectors
 (`file.sha256.v1` for fixed expected `sha256`/`digest` checks and `file.bytes.v1` for

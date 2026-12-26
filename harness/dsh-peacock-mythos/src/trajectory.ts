@@ -315,7 +315,7 @@ export class ScreenRuns {
 
   /** A hands call began: a `computer_*` one opens the session's run or keeps it fresh. True when a run opened. */
   began(sessionId: string, name: string, now = Date.now()): boolean {
-    if (!name.startsWith('mcp__nanomuse__computer_')) return false
+    if (!name.startsWith('mcp__peacockmythos__computer_')) return false
     const run = this.runs.get(sessionId)
     if (run) {
       run.lastAt = now

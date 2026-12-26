@@ -36,7 +36,7 @@ import com.openminis.app.ui.settings.SettingsScaffold
 import com.openminis.app.ui.settings.SettingsSection
 import com.openminis.app.ui.settings.SettingsSwitchRow
 import io.github.peacockmythos.cloud.Capabilities
-import io.github.peacockmythos.cloud.NanoMuseCloud
+import io.github.peacockmythos.cloud.PeacockCloud
 import io.github.peacockmythos.models.ModelSlots
 import io.github.peacockmythos.models.ModelSlots.Slot
 import io.github.peacockmythos.ui.home.MuseTones
@@ -108,9 +108,9 @@ fun ModelsScreen(
         // Signed in: the one switch for the Cloud as a model source. It is upstream's
         // `isEnabled` on the Cloud provider instance, so the automatic order, the pickers, the
         // hands and the side calls all read the same flag; the sign-in stays (sync, the hub).
-        val cloudId = remember(config) { NanoMuseCloud.instance(context)?.id }
+        val cloudId = remember(config) { PeacockCloud.instance(context)?.id }
         val cloudInstance = config?.instances?.firstOrNull { it.id == cloudId }
-        if (cloudInstance != null && remember(config) { NanoMuseCloud.isSignedIn(context) }) {
+        if (cloudInstance != null && remember(config) { PeacockCloud.isSignedIn(context) }) {
             val cloudOn = cloudInstance.isEnabled
             // Off is refused while the chat model is still the account's and no model of the
             // person's own could take it: the switch stays on and this one sentence says why.
@@ -119,7 +119,7 @@ fun ModelsScreen(
                 SettingsSwitchRow(
                     title = stringResource(R.string.nm_models_cloud_switch),
                     checked = cloudOn,
-                    onCheckedChange = { refused = !NanoMuseCloud.setModelsOn(context, it) },
+                    onCheckedChange = { refused = !PeacockCloud.setModelsOn(context, it) },
                     icon = Icons.Outlined.CloudQueue,
                     iconColor = if (cloudOn) MuseTones.action else MaterialTheme.colorScheme.onSurfaceVariant,
                     showDivider = false,

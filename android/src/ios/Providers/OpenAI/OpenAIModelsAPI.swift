@@ -37,7 +37,7 @@ enum OpenAIModelsAPI {
         return models
     }
 
-    // nanoMuse: Codex OAuth chat models always answer in text; keep .textOutput if external catalog enrichment drops it.
+    // peacockMythos: Codex OAuth chat models always answer in text; keep .textOutput if external catalog enrichment drops it.
     static func ensureCodexChatTextOutput(_ models: [LLMModel]) -> [LLMModel] {
         models.map { model in
             if model.id.lowercased().hasPrefix("gpt-image-") { return model }
@@ -57,7 +57,7 @@ enum OpenAIModelsAPI {
         return enriched
     }
 
-    // nanoMuse: query https://chatgpt.com/backend-api/codex/models when an OAuth token is present (#475)
+    // peacockMythos: query https://chatgpt.com/backend-api/codex/models when an OAuth token is present (#475)
     static func fetchModelsOAuth(accessToken: String?, accountId: String? = nil) async -> [LLMModel] {
         let token = (accessToken ?? "").trimmingCharacters(in: .whitespacesAndNewlines)
         guard !token.isEmpty,
@@ -73,7 +73,7 @@ enum OpenAIModelsAPI {
             request.setValue(accountId, forHTTPHeaderField: "Chatgpt-Account-Id")
         }
         do {
-            let (data, response) = try await NanoMuseProxy.session.data(for: request)
+            let (data, response) = try await PeacockProxy.session.data(for: request)
             if let http = response as? HTTPURLResponse, (200..<300).contains(http.statusCode),
                let json = try JSONSerialization.jsonObject(with: data) as? [String: Any],
                let rows = json["models"] as? [[String: Any]] {
@@ -103,7 +103,7 @@ enum OpenAIModelsAPI {
     }
 
     private static func performFetch(_ request: URLRequest, filterOpenAIOnly: Bool = true) async throws -> [LLMModel] {
-        let (data, response) = try await NanoMuseProxy.session.data(for: request) // nanoMuse: Settings → Network
+        let (data, response) = try await PeacockProxy.session.data(for: request) // peacockMythos: Settings → Network
         let http = response as? HTTPURLResponse
         let statusCode = http?.statusCode ?? -1
 
@@ -230,7 +230,7 @@ private enum OpenAIModelsCache {
 
     private static var cacheDir: URL {
         FileManager.default.urls(for: .cachesDirectory, in: .userDomainMask)[0]
-            .appendingPathComponent("io.github.nanomuse.app.openai-models-cache", isDirectory: true)
+            .appendingPathComponent("io.github.nanomuse.cn.openai-models-cache", isDirectory: true)
     }
 
     private static func cacheKey(for credential: String) -> String {

@@ -1531,7 +1531,7 @@ export const en: Strings = {
     "sign_in.failed": "Sign-in failed",
     "account.created": "New account",
     "budget.refused": "Allowance refused",
-    "client.refused": "Non-nanoMuse client refused",
+    "client.refused": "Non-peacockMythos client refused",
     "upstream.error": "Upstream error",
     "content.rejected": "Content refused",
     "call.ended": "Call ended",

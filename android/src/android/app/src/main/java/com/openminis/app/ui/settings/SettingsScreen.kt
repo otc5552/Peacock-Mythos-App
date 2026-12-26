@@ -200,12 +200,12 @@ fun SettingsScreen(
                 }
                 io.github.peacockmythos.ui.muse.MuseRowDivider(inset = 16.dp)
                 // Peacock Mythos: the relay account — signed in shows what is left of the allowance.
-                val cloudAccount = io.github.peacockmythos.cloud.NanoMuseCloud.account(context)
+                val cloudAccount = io.github.peacockmythos.cloud.PeacockCloud.account(context)
                 io.github.peacockmythos.ui.muse.MuseRow(
                     title = stringResource(R.string.nm_cloud_title),
                     icon = Icons.Outlined.CloudQueue,
                     value = when {
-                        cloudAccount == null || !io.github.peacockmythos.cloud.NanoMuseCloud.isSignedIn(context) -> stringResource(R.string.nm_cloud_row_sign_in)
+                        cloudAccount == null || !io.github.peacockmythos.cloud.PeacockCloud.isSignedIn(context) -> stringResource(R.string.nm_cloud_row_sign_in)
                         // Money relays: what is left of the pool, the account page's headline figure;
                         // a member or an open relay has no pool, so today's spend with who is signed in.
                         cloudAccount.pricesInMoney && cloudAccount.limited -> stringResource(R.string.nm_cloud_row_remaining, "¥" + io.github.peacockmythos.ui.cloud.money(cloudAccount.leftCny))
@@ -336,7 +336,7 @@ fun SettingsScreen(
                     title = stringResource(R.string.settings_privacy_policy),
                     icon = Icons.Outlined.FrontHand,
                     // Peacock Mythos: the policy on the site (docs/privacy.md is its source)
-                    onClick = { openExternalUrl(context, io.github.peacockmythos.cloud.NanoMuseCloud.PRIVACY_URL) },
+                    onClick = { openExternalUrl(context, io.github.peacockmythos.cloud.PeacockCloud.PRIVACY_URL) },
                 )
                 io.github.peacockmythos.ui.muse.MuseRowDivider()
                 io.github.peacockmythos.ui.muse.MuseRow(
@@ -489,7 +489,7 @@ private fun buildBugReportUrl(): String {
     // takes its fields as query parameters; `body` is ignored by forms.
     val version = java.net.URLEncoder.encode("$versionName ($versionCode)", "UTF-8")
     val device = java.net.URLEncoder.encode("Android $osVersion (API $sdkInt), $manufacturer $model", "UTF-8")
-    return "https://github.com/nano-muse/nanoMuse/issues/new" +
+    return "https://github.com/otc5552/Peacock-Mythos-App/issues/new" +
         "?template=app_bug_report.yml" +
         "&title=$title" +
         "&version=$version" +

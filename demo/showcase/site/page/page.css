@@ -1,4 +1,4 @@
-/* The page around the phone. Same tokens as the project site (nano-muse.github.io/style.css).
+/* The page around the phone. Same tokens as the project site (peacock-mythos.github.io/style.css).
    MobileGym's own stylesheet (mobilegym.css, their styles.css as it is) is loaded before this one
    and owns the stage: .hero-demo, .demo-layout, .demo-phone-wrap, .phone-rig, #demo-frame, the
    Gesture Guide, the State Builder dock and drawer, Power off. This file adds the bezel around the
@@ -44,7 +44,7 @@ a:hover { text-decoration: underline; }
 i.en, i.zh { font-style: normal; }
 html[data-lang="en"] .zh, html[data-lang="zh"] .en { display: none; }
 
-/* ---- ?embed=1: the frame on the project site (nanomuse.cn). The site has the header; this
+/* ---- ?embed=1: the frame on the project site (peacockmythos.local). The site has the header; this
    page shows the stage alone, from the top edge (page.js). */
 html[data-embed] { --top-h: 0px; }
 html[data-embed] .top { display: none; }

@@ -297,7 +297,7 @@ test('management refuses another managed registry with a different preference ow
 
 async function request(handler, method, path, body, headers = {}) {
   const req = Readable.from(body === undefined ? [] : [Buffer.from(JSON.stringify(body))])
-  Object.assign(req, { method, url: path, headers: { host: 'localhost', 'x-nanomuse': '1', ...headers } })
+  Object.assign(req, { method, url: path, headers: { host: 'localhost', 'x-peacockmythos': '1', ...headers } })
   const result = {}
   const res = { writeHead(status) { result.status = status; return res }, end(text) { result.body = text ? JSON.parse(text) : undefined; return res } }
   await handler(req, res)
@@ -315,7 +315,7 @@ test('host routes reject cross-origin writes and sanitize persistence failures',
   assert.equal(failed.body.error.code, 'skills_operation_failed')
   assert.doesNotMatch(JSON.stringify(failed.body), /private|secret/)
   assert.equal((await request(handler, 'POST', '/peacock_mythos/skills/toggle', { ...body, disabled: 'false' })).status, 400)
-  assert.equal((await request(handler, 'POST', '/peacock_mythos/skills/toggle', body, { 'x-nanomuse': undefined })).status, 403)
+  assert.equal((await request(handler, 'POST', '/peacock_mythos/skills/toggle', body, { 'x-peacockmythos': undefined })).status, 403)
 })
 
 test('workspace writes require a verified live registry and its actual canonical workspace', async (t) => {

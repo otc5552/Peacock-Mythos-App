@@ -1,5 +1,5 @@
 /**
- * The agent's home on this computer: `~/nanoMuse`, a folder of its own and a dsh workspace.
+ * The agent's home on this computer: `~/peacockMythos`, a folder of its own and a dsh workspace.
  * Every chat the plugin opens — for the person, for the rooms' batches, for another device's
  * task — starts there, never in the bare home folder: a workspace that is the whole profile
  * folder cannot run a `workspace-write` command on Windows at all, since the sandbox's temp root
@@ -14,7 +14,7 @@ export function homeDir(): string {
   return process.env.HOME ?? process.env.USERPROFILE ?? process.cwd()
 }
 
-/** `~/nanoMuse`, created when missing. */
+/** `~/peacockMythos`, created when missing. */
 export async function homeFolder(): Promise<string> {
   const folder = join(homeDir(), 'Peacock Mythos')
   await mkdir(folder, { recursive: true }).catch(() => undefined)
@@ -27,7 +27,7 @@ interface RegistryLike {
 }
 
 /**
- * What to create a chat with so it lives in `~/nanoMuse`: the registered workspace when the
+ * What to create a chat with so it lives in `~/peacockMythos`: the registered workspace when the
  * registry is up (a session the browser cannot place in a workspace shows a disabled composer
  * and no transcript), else the folder as the cwd.
  */

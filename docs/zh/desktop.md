@@ -18,7 +18,7 @@ Peacock Mythos 桌面版将智能体放进一个独立窗口，基于 [DeepSeek 
 
 每次发布都会提供这些安装包，由 `.github/workflows/desktop-app.yml` 构建，并附带 `SHA256SUMS-desktop.txt` 校验清单。Windows 还提供 electron-updater 读取的更新信息：`latest.yml` 记录安装包名称和 SHA-512 校验值，另有安装包的 `.exe.blockmap`。CI（自动构建和检查流程）会在发布前直接用 electron-updater 检查：必须在 `latest.yml` 中找到候选版本，能从测试更新源下载并验证安装包，文件内容与校验值不符时必须拒绝，检查代码为 `harness/desktop/scripts/update-feed-check.mjs`。
 
-更新源位于下载镜像的 [nanomuse.cn/dl/win/](https://nanomuse.cn/dl/win/)。只有 `latest.yml`、安装包、`.blockmap` 全部就绪，而且安装包校验通过，才会切换到新版本；此前继续提供旧版本。源码位于 [`harness/`](../../harness/)，其中 `harness/dsh-peacock-mythos` 是插件包，`harness/desktop` 是 Electron 外壳。自行构建见 [harness/README.md](../../harness/README.md)。
+更新源位于下载镜像的 [peacockmythos.local/dl/win/](https://github.com/otc5552/Peacock-Mythos-App)。只有 `latest.yml`、安装包、`.blockmap` 全部就绪，而且安装包校验通过，才会切换到新版本；此前继续提供旧版本。源码位于 [`harness/`](../../harness/)，其中 `harness/dsh-peacock-mythos` 是插件包，`harness/desktop` 是 Electron 外壳。自行构建见 [harness/README.md](../../harness/README.md)。
 
 0.1.29 及之前，同名安装包使用 `desktop/app` 的 Electron 外壳运行 Python 运行时和网页应用，harness 实现另以 *Peacock Mythos Harness* 名称同时发布。从 0.1.30 起只保留新的桌面版，并沿用应用 id，可以直接覆盖安装旧版。
 
@@ -76,8 +76,8 @@ Windows x64 应用在启动后及每六小时检查一次较新的正式稳定�
 
 ```sh
 env PEACOCK_MYTHOS_CLOUD_URL='https://relay.example' \
-  PEACOCK_MYTHOS_DESKTOP_HOME="$HOME/.nanomuse/desktop-self-hosted" \
-  /path/to/nanoMuse.AppImage
+  PEACOCK_MYTHOS_DESKTOP_HOME="$HOME/.peacockmythos/desktop-self-hosted" \
+  /path/to/peacockMythos.AppImage
 ```
 
 替换中继地址和 AppImage 路径，然后在该中继注册或登录。以后继续使用同一命令和数据目录，直接打开 AppImage 不会继承这些变量。前面关于独立账号和 profile 覆盖设置优先级的说明同样适用。
@@ -102,10 +102,10 @@ Electron 外壳将 dsh Host 作为子进程启动，再把 harness 的网页应�
 - **自选视频形象**。智能体页的铅笔菜单和形象工作室中的「你自己的视频…」可以选择 MP4 或 MOV，最长 15 秒、最大 30 MB，支持 H.264；本机能解码时也支持 HEVC。Windows 和 macOS 有解码器，多数 Linux 构建没有，无法在预览播放的视频会被拒绝。视频先在圆形形象框中预览，再在所有状态下静音循环。它只保存在本机的 `$DSH_HOME/peacock_mythos/avatar/own-clip.mp4`，不会上传 Peacock Mythos Cloud。「默认形象」可移除，显示规则见 [avatar.md](avatar.md)。
 - **本机的手**。内置运行时通过 `peacock-mythos mcp` 的 stdio（标准输入输出）提供 `computer_screen`、`computer_act` 及审批。因此安装后即可询问「我屏幕上是什么？」或要求「打开设置把音量调小」。MCP 是连接外部工具的统一协议。实际鼠标、键盘、截图由应用的 `src/operator.ts` 实现，它基于 `@computer-use/nut-js` 移植 UI-TARS-desktop 操作器。运行时通过本机回环 HTTP 服务访问它，每次启动使用新 token（验证调用身份的令牌），环境变量为 `PEACOCK_MYTHOS_OPERATOR_URL` / `PEACOCK_MYTHOS_OPERATOR_TOKEN`，接口为 `GET /info`、`POST /screenshot`、`POST /execute`。各平台只有一套截图和指针坐标路径，无需 `xdotool`、`pyautogui`，坐标以模型看到的图片像素为准，见 [gui.md](gui.md#hands-on-the-computer-the-picture-is-the-unit)。运行时不是由本应用启动时，仍可使用自己的备用后端。`config.toml` 中启用的邮箱、日历、通讯录连接器也通过同一服务器提供，设置 → 连接器中有各自说明。
   电脑操作检查超时，或检查完成两秒后运行时仍未退出时，应用会请求系统停止该运行时及其子进程。
-- **功能页面与记忆**。这里所说的「房间」是聊天以外的动态、点子、目标、资源库页面，与手机版一致。Host 将数据保存在 `peacock_mythos/rooms.json`，智能体在隐藏会话中生成动态和点子，在各自会话中处理目标，目标自动执行使用 harness 日程插件。资源库作品保存在 `~/nanoMuse/Library`。插件创建的所有聊天，包括用户聊天、后台批处理和其他设备交来的任务，都以 `~/nanoMuse` 为工作区，不直接使用用户主目录。在 Windows 上，若整个用户目录作为工作区，沙箱临时根目录落在其中，会导致 `workspace-write` 命令无法执行，见 [#705](https://github.com/nano-muse/nanoMuse/issues/705)。关于你的记忆也会读入每段聊天，见 [desktop-muse.md](desktop-muse.md#rail-rooms)。
+- **功能页面与记忆**。这里所说的「房间」是聊天以外的动态、点子、目标、资源库页面，与手机版一致。Host 将数据保存在 `peacock_mythos/rooms.json`，智能体在隐藏会话中生成动态和点子，在各自会话中处理目标，目标自动执行使用 harness 日程插件。资源库作品保存在 `~/peacockMythos/Library`。插件创建的所有聊天，包括用户聊天、后台批处理和其他设备交来的任务，都以 `~/peacockMythos` 为工作区，不直接使用用户主目录。在 Windows 上，若整个用户目录作为工作区，沙箱临时根目录落在其中，会导致 `workspace-write` 命令无法执行，见 [#705](https://github.com/otc5552/Peacock-Mythos-App/issues/705)。关于你的记忆也会读入每段聊天，见 [desktop-muse.md](desktop-muse.md#rail-rooms)。
 - **Reach**。本机通过 [hub](hub.md) 出现在账号设备列表。`devices`、`device_screen`、`device_shell`、`device_files`、`device_open`、`device_notify`、`delegate` 可访问手机和其他电脑。手机发来的 `delegate` 在本机创建「来自 <device>」dsh 会话，审批传回手机；请求方启用 `stream` 时，回复会随模型生成逐段返回。如果该会话此前被归档，新任务会像用户重新打开并输入一样恢复会话。`shell`、`files`、`open`、`screen` 等远程控制受开关管理。
 - **编程助手**。设置 → 编程助手先列出本机 Cursor、Codex、Claude Code、DeepSeek Harness 的聊天，再列出账号下其他电脑。记录从磁盘读取，发送消息会启动助手自己的 CLI（命令行程序），实时显示文字及工具调用，点击「停止」结束。跨设备通过本机也声明支持的 `coding.*` hub 动作完成。设备卡片的「编程助手」标签可打开那台电脑的页面，见 [coding-agents.md](coding-agents.md)。
-- **网络**。设置 → Peacock Mythos Cloud → 网络可配置应用对外请求的统一代理，支持 `http://host:port`、`https://`、`socks5://`、`socks5h://`，可包含 `user:pass@`，显示时会隐藏凭据。dsh Host 的自有 key 请求、ChatGPT 登录、列出模型、工具读取网页、连接器、更新检查及手的运行时都使用它，`peacock-mythos mcp` 会继承相同变量。Peacock Mythos Cloud 的中继、hub WebSocket（持续双向通信连接）、同步及本机回环不走代理。外壳将代理与登录启动选项保存在 `desktop.json`，因为地址可能含密码，权限为 0600。启动 Host 时会设置 `HTTP_PROXY`、`HTTPS_PROXY`、SOCKS 所需的 `ALL_PROXY`，以及含 `localhost,127.0.0.1,::1`、`cloud.nanomuse.cn` 和受信任启动参数 `PEACOCK_MYTHOS_CLOUD_URL` 所指定中继的 `NO_PROXY`，再设置 `NODE_USE_ENV_PROXY=1` 让 Node 的 fetch 使用这些变量。因此需要重启生效。该行的「立即重启」只重启 Host，窗口保持打开；如有回复、屏幕操作、远程任务或审批，会像退出时一样先询问。自建中继需在启动外壳时设置 `PEACOCK_MYTHOS_CLOUD_URL`，才能加入 `NO_PROXY`，插件也读取这个变量。手机的服务商表单、网页自有 key 表单及运行时的 `[llm] proxy` 提供对应设置，见 [own-key.md](own-key.md#when-the-provider-cannot-be-reached)。
+- **网络**。设置 → Peacock Mythos Cloud → 网络可配置应用对外请求的统一代理，支持 `http://host:port`、`https://`、`socks5://`、`socks5h://`，可包含 `user:pass@`，显示时会隐藏凭据。dsh Host 的自有 key 请求、ChatGPT 登录、列出模型、工具读取网页、连接器、更新检查及手的运行时都使用它，`peacock-mythos mcp` 会继承相同变量。Peacock Mythos Cloud 的中继、hub WebSocket（持续双向通信连接）、同步及本机回环不走代理。外壳将代理与登录启动选项保存在 `desktop.json`，因为地址可能含密码，权限为 0600。启动 Host 时会设置 `HTTP_PROXY`、`HTTPS_PROXY`、SOCKS 所需的 `ALL_PROXY`，以及含 `localhost,127.0.0.1,::1`、`cloud.peacockmythos.local` 和受信任启动参数 `PEACOCK_MYTHOS_CLOUD_URL` 所指定中继的 `NO_PROXY`，再设置 `NODE_USE_ENV_PROXY=1` 让 Node 的 fetch 使用这些变量。因此需要重启生效。该行的「立即重启」只重启 Host，窗口保持打开；如有回复、屏幕操作、远程任务或审批，会像退出时一样先询问。自建中继需在启动外壳时设置 `PEACOCK_MYTHOS_CLOUD_URL`，才能加入 `NO_PROXY`，插件也读取这个变量。手机的服务商表单、网页自有 key 表单及运行时的 `[llm] proxy` 提供对应设置，见 [own-key.md](own-key.md#when-the-provider-cannot-be-reached)。
 - **长期授权**。设置 → 权限汇总本机保存的全部授权，沿用手机的三组：「不再询问」对应远程控制开关，开启后账号下所有设备都可在本机操作；「卡片上记住的」包含远程控制卡片上总是允许的设备，以及手在某应用、某聊天或某定时任务中的授权；「先执行再告知」目前没有桌面条目。每行写明允许的操作、对象或位置、授权时间，并可「撤回」。对话级授权注明「仅对话「…」」，还会列出它覆盖的该聊天中的定时任务。任务级授权注明「仅定时任务「…」」及所属聊天，任务删除后也会标记。空列表会说明，在审批卡片选「始终」才能保存授权。电脑操作页和资料抽屉保留简短列表，范围说明相同，权限页则展示完整列表。Host 通过 `GET /peacock_mythos/cloud/grants` 返回列表，`POST /grants/revoke {id}` 撤回任一条。
 - **退出前保护任务**。菜单「退出」、Ctrl+Q、托盘「退出」，或没有托盘时关闭最后一个窗口，都会先询问 Host 是否正在生成回复、操作屏幕、执行其他设备任务或等待审批。确认框列出这些工作，默认「继续运行」。只有明确确认才会结束工作，等待停止后再关闭 Host。交接期间的新任务返回 busy，请求设备可稍后重发。菜单栏图标开启时，关窗口只是保留在托盘，不算退出。接口分别为汇总工作状态的 `GET /peacock_mythos/cloud/work`、控制交接的 `POST /work/gate {open}`、确认停止的 `POST /work/stop`。代理行「立即重启」及 macOS 录屏授权后重启应用，也使用相同确认；单独重启辅助程序不影响 Host 任务。确认后若停止工作或重启失败，本次重启会取消，并重新开放工作入口。
 - **模型调用的来源记录**。从中继 0.31 起，每次调用都会记录其所属设备和任务。harness 适配器每次使用同一组服务商请求头，但调用来源会变化，因此 *Peacock Mythos Cloud* 服务商先连接插件自己的本机入口 `http://127.0.0.1:<端口>/v1`。启动时优先申请上次端口，保存在 `doorPort`，以便原配置继续有效。如果端口被占用，或配置来自 1.0.7、仍直接指向中继，Host 完成启动后才将配置改为当前本机入口。不能在插件启动阶段等待写入，否则 Host 会在公布地址前卡住，这是 1.0.8、#701 的修复。入口只转发携带本账号 key 的请求，其余返回 401，与中继相同。转发会附带设备、`X-PeacockMythos-Platform: desktop` 及 `llm/stream` 钩子登记的信息：`X-PeacockMythos-Run` 的 `person`、`schedule`、`goal` 或其他设备任务的 `hub`，对话轮次及步骤序号，操作本机时还包括手的运行和步骤。中继回复原样逐段返回，其轮次 id 保存在会话中。使用自有 key 的轮次也会事后上传相同字段，见 [cloud.md](cloud.md#provenance)。插件还通过 `POST /v1/events` 上传事件代码，不上传文字：每个工具调用的决定、决定来源，包括策略、长期授权、卡片或舞台上的用户、另一台设备、无人及时答复，以及最终是否执行；审批等待时间；手的动作类型、结果、耗时和运行结束方式；轮次被手动停止或出错；以及网页组件通过 `POST /peacock_mythos/cloud/feedback` 提交的赞踩或停止原因，格式为 `{session, vote: up | down | "", reason?, turn_no?}` 或 `{session, stop_reason, turn_no?}`。原因仅接受中继规定的值，其他返回 400。登录时每隔几秒批量上传，退出登录清空队列，见 [cloud.md](cloud.md#client-events)。
@@ -200,7 +200,7 @@ Windows 上的编程助手 `.cmd` 启动脚本需要采用受支持的 npm 格�
 
 页面加载期间关窗口，不再误报启动失败或退出应用。如果窗口仍开着而页面加载失败，仍会报告错误。
 
-应用的 dsh 数据主目录为 `~/.nanomuse/desktop`，可用 `PEACOCK_MYTHOS_DESKTOP_HOME` 改位置。这里包含 `profiles/nanomuse` 下的 profile、插件列表和用户的 `cordis.patch.yml`，设置和登录流程会在其中写入 *Peacock Mythos Cloud* 服务商；还有保存账号 key 的 dsh 凭据库、会话、外壳及 Host 的 `desktop.log`，以及记录上次回环端口的 `port`。下次启动先尝试该端口，再尝试 38421，最后选择任意空闲端口，使窗口 origin 及浏览器按该来源保存的数据尽量保持不变。0.1.28 至 0.1.29 的 Peacock Mythos Harness 主目录 `~/.nanomuse/harness` 会迁入一次。`PEACOCK_MYTHOS_CLOUD_URL` 可更换账号中继，`PEACOCK_MYTHOS_PY` 可更换手的运行时。CLI 自身的 `~/.dsh` 不受影响。
+应用的 dsh 数据主目录为 `~/.peacockmythos/desktop`，可用 `PEACOCK_MYTHOS_DESKTOP_HOME` 改位置。这里包含 `profiles/peacockmythos` 下的 profile、插件列表和用户的 `cordis.patch.yml`，设置和登录流程会在其中写入 *Peacock Mythos Cloud* 服务商；还有保存账号 key 的 dsh 凭据库、会话、外壳及 Host 的 `desktop.log`，以及记录上次回环端口的 `port`。下次启动先尝试该端口，再尝试 38421，最后选择任意空闲端口，使窗口 origin 及浏览器按该来源保存的数据尽量保持不变。0.1.28 至 0.1.29 的 Peacock Mythos Harness 主目录 `~/.peacockmythos/harness` 会迁入一次。`PEACOCK_MYTHOS_CLOUD_URL` 可更换账号中继，`PEACOCK_MYTHOS_PY` 可更换手的运行时。CLI 自身的 `~/.dsh` 不受影响。
 
 主目录下权限为 0600 的 `peacock_mythos/hands.json` 保存设置 → 模型解析出的手的服务商、模型、base URL 和 key，与插件交给运行时的 `PEACOCK_MYTHOS_GUI_*` 环境变量相同。从 0.1.41 起，手的 MCP 客户端由 `dsh-peacock-mythos/hands-tools` 插件挂载，取代固定预设配置。修改「操作屏幕」后，会先等正在执行的调用完成，再释放客户端，用新环境重启 `peacock-mythos mcp`，无需重启应用。未配置时删除该文件。`peacock_mythos/rooms.json` 保存动态、目标及其步骤和进度、尝试过的点子、资源库索引及记忆。
 
@@ -256,7 +256,7 @@ Windows 的只读和工作区可写 PowerShell 命令使用 DSH 受限令牌 ACL
 
 ## macOS 权限 {#macos-permissions}
 
-手需要「录屏」权限截图，需要「辅助功能」权限控制鼠标和键盘。0.1.38 起，这两项属于独立的 **Peacock Mythos Computer Use** 辅助应用，位置为 `Peacock Mythos.app/Contents/Helpers/nanoMuse Computer Use.app`，bundle id 为 `io.github.peacockmythos.desktop.computer-use`。在系统设置 → 隐私与安全性 → 录屏，以及辅助功能中，需要开启的都是它，而非 Peacock Mythos 桌面版本身。
+手需要「录屏」权限截图，需要「辅助功能」权限控制鼠标和键盘。0.1.38 起，这两项属于独立的 **Peacock Mythos Computer Use** 辅助应用，位置为 `Peacock Mythos.app/Contents/Helpers/peacockMythos Computer Use.app`，bundle id 为 `io.github.peacockmythos.desktop.computer-use`。在系统设置 → 隐私与安全性 → 录屏，以及辅助功能中，需要开启的都是它，而非 Peacock Mythos 桌面版本身。
 
 macOS 将权限归给 LaunchServices 启动的「责任进程」及其所有子进程，所以应用启动的 Python 运行时不会在权限面板单独出现。通过 `open` 启动的独立应用包则有自己的权限记录，可以用名称说明用途。Qt 的 *The Curious Case of the Responsible Process* 介绍了这种归属，Codex 的 *Codex Computer Use.app* 也采用相同方式。
 
@@ -284,7 +284,7 @@ macOS 将权限归给 LaunchServices 启动的「责任进程」及其所有子�
 
 只有不带辅助程序的构建仍保留 0.1.38 之前的 `desktopCapturer` 方式，见下文。
 
-**在 Mac 上核对**。`~/.nanomuse/desktop/desktop.log` 可查看各环节：
+**在 Mac 上核对**。`~/.peacockmythos/desktop/desktop.log` 可查看各环节：
 
 - `helper: Peacock Mythos Computer Use <version> (pid …) at http://127.0.0.1:… — screen granted, accessibility true, capture ScreenCaptureKit` 表示辅助程序已启动，并说明截图方式。macOS 14+ 为 ScreenCaptureKit，12、13 为 `CoreGraphics`。
 - `permissions: accessibility=granted screen=granted (Peacock Mythos Computer Use <version>, capture ScreenCaptureKit)` 是启动时读取的权限。如果设置开关已开却为 `screen=denied`，版本号后会附 ScreenCaptureKit 的原因。
@@ -294,7 +294,7 @@ macOS 将权限归给 LaunchServices 启动的「责任进程」及其所有子�
 
 **隔离标记为何影响启动**。下载的磁盘映像带 macOS quarantine 隔离标记，从中复制的辅助程序等文件也带此标记。通过 Gatekeeper 的「仍要打开」只批准了 Peacock Mythos，LaunchServices 独立启动的辅助程序仍可能未获批准。此时它会从 `/private/var/folders/…/AppTranslocation/<random>/d/` 的只读转移副本启动，每次路径不同，也可能弹出无法验证的对话框，始终无法响应。
 
-0.1.38 就曾出现辅助程序在活动监视器可见、辅助功能能授权，但录屏列表没有 *Peacock Mythos Computer Use* 的情况，因为 tccd 记录的是已失效路径。0.1.39 起，应用在首次启动辅助程序前，先对 `Contents/Helpers/nanoMuse Computer Use.app` 执行 `xattr -dr com.apple.quarantine`，日志为 `helper: removed the quarantine flag…`，随后从固定位置启动，权限记录也能保留。这要求应用包可写，放在「应用程序」的用户副本可写。如果直接从磁盘映像或下载目录运行，Peacock Mythos 自身也可能被转移，无法修复辅助程序，因此不会启动它。日志会要求移入「应用程序」再打开，期间使用下述应用自身路径。
+0.1.38 就曾出现辅助程序在活动监视器可见、辅助功能能授权，但录屏列表没有 *Peacock Mythos Computer Use* 的情况，因为 tccd 记录的是已失效路径。0.1.39 起，应用在首次启动辅助程序前，先对 `Contents/Helpers/peacockMythos Computer Use.app` 执行 `xattr -dr com.apple.quarantine`，日志为 `helper: removed the quarantine flag…`，随后从固定位置启动，权限记录也能保留。这要求应用包可写，放在「应用程序」的用户副本可写。如果直接从磁盘映像或下载目录运行，Peacock Mythos 自身也可能被转移，无法修复辅助程序，因此不会启动它。日志会要求移入「应用程序」再打开，期间使用下述应用自身路径。
 
 还需注意：
 
@@ -322,9 +322,9 @@ macOS runner 通过 `harness/desktop/mac/computer-use/build.sh` 构建 *Peacock 
 
 ## Linux 注意事项 {#linux-notes}
 
-- **Debian、Ubuntu 及衍生版优先使用 `.deb`**。它安装 `/opt/nanoMuse/nanomuse-desktop`、图标和桌面入口，系统启动器可以识别。x64 安装命令为 `sudo apt install ./nanoMuse-Desktop-<version>-linux-x64.deb`，ARM64（如树莓派、Ubuntu/Debian ARM64）为 `sudo apt install ./nanoMuse-Desktop-<version>-linux-arm64.deb`。由于 `@computer-use/nut-js` 仅提供 Linux x64 预编译二进制，ARM64 Linux 下的屏幕操作会自动回退到内置 Python 运行时的 X11 `pyautogui`/`xdotool` 与 `mss` 驱动。
-- **AppImage 依赖 FUSE**，它会在启动时挂载自己。缺少 `libfuse2`，或容器、企业系统禁止 `fusermount` 时，日志可能显示 `fusermount: mount failed: Operation not permitted` 或 `Cannot mount AppImage, please check your FUSE setup`。把 AppImage 放在这个版本专用的文件夹中，进入该目录运行一次 `./nanoMuse-Desktop-<version>-linux-x64.AppImage --appimage-extract`。以后从同一目录运行 `./squashfs-root/AppRun`，在退出应用前保留整个目录。使用临时解包模式时，第二次启动可能会移除第一个窗口仍在使用的文件。也可以下载 **`.tar.gz`**，解压后运行其中的 `./nanomuse-desktop`。
-- **点击图标没有反应**。应用只运行一个实例，第二次点击启动器会要求已有实例显示窗口。0.1.36 及以前，关闭窗口后留在托盘的实例可能不响应，0.1.37 起已能重新开窗。若旧实例仍在运行，从托盘「退出」，或运行 `pkill -f /opt/nanoMuse/nanomuse-desktop`，再点击。只有设置 → 通用 → 应用行为的菜单栏开关开启时，关闭窗口才会留在托盘；关闭该开关后，关窗口即退出。两种情况下均可在窗口按 **Ctrl+Q**，或帮助 → 退出；Alt 显示菜单栏。
+- **Debian、Ubuntu 及衍生版优先使用 `.deb`**。它安装 `/opt/peacockMythos/peacockmythos-desktop`、图标和桌面入口，系统启动器可以识别。x64 安装命令为 `sudo apt install ./peacockMythos-Desktop-<version>-linux-x64.deb`，ARM64（如树莓派、Ubuntu/Debian ARM64）为 `sudo apt install ./peacockMythos-Desktop-<version>-linux-arm64.deb`。由于 `@computer-use/nut-js` 仅提供 Linux x64 预编译二进制，ARM64 Linux 下的屏幕操作会自动回退到内置 Python 运行时的 X11 `pyautogui`/`xdotool` 与 `mss` 驱动。
+- **AppImage 依赖 FUSE**，它会在启动时挂载自己。缺少 `libfuse2`，或容器、企业系统禁止 `fusermount` 时，日志可能显示 `fusermount: mount failed: Operation not permitted` 或 `Cannot mount AppImage, please check your FUSE setup`。把 AppImage 放在这个版本专用的文件夹中，进入该目录运行一次 `./peacockMythos-Desktop-<version>-linux-x64.AppImage --appimage-extract`。以后从同一目录运行 `./squashfs-root/AppRun`，在退出应用前保留整个目录。使用临时解包模式时，第二次启动可能会移除第一个窗口仍在使用的文件。也可以下载 **`.tar.gz`**，解压后运行其中的 `./peacockmythos-desktop`。
+- **点击图标没有反应**。应用只运行一个实例，第二次点击启动器会要求已有实例显示窗口。0.1.36 及以前，关闭窗口后留在托盘的实例可能不响应，0.1.37 起已能重新开窗。若旧实例仍在运行，从托盘「退出」，或运行 `pkill -f /opt/peacockMythos/peacockmythos-desktop`，再点击。只有设置 → 通用 → 应用行为的菜单栏开关开启时，关闭窗口才会留在托盘；关闭该开关后，关窗口即退出。两种情况下均可在窗口按 **Ctrl+Q**，或帮助 → 退出；Alt 显示菜单栏。
 - **Ubuntu 20.04 看不到托盘图标**。GNOME 3.36 的 appindicator v33 不接受 Electron 44 包含对象路径的总线注册名，因此退回 GNOME Shell 不显示的 XEmbed 托盘。应用仍在运行，只是图标不可见。Ubuntu 22.04+ 可以显示。20.04 可用 Ctrl+Q，或关闭菜单栏选项，让关窗口就退出。
 - **使用 WebAssembly 处理图片**。harness 用 sharp 读取和缩放模型输入图及截图。sharp 原生包自带 GLib，而 Electron Linux 连接系统 GLib 并将符号暴露到同进程，见 electron/electron#46323，可能每张图都报 `GLib-GObject-CRITICAL`，部分系统首张解码就以 SIGSEGV 崩溃，读图调用无响应，轮次丢失。因此 Linux 包使用 sharp 的 WebAssembly 版本，不带原生版。单张处理时间约翻倍，2560×1440 截图约 50 毫秒，其他行为相同。1.0.1 及以前可手动修复：在 `resources/dsh/node_modules` 运行 `npm install @img/sharp-wasm32@0.35.5`，删除 `@img/sharp-linux-x64`、`@img/sharp-libvips-linux-x64`，sharp 就会使用 WebAssembly。
 - **Wayland 不支持屏幕操作**。手通过 X11 读取屏幕、控制鼠标，因此 Wayland 会话中会说明原因并保持关闭。设置 → 电脑操作的「截一张测试图」及首次询问屏幕内容，都会提示当前是 Wayland，需用 Xorg 登录。运行时不会自行尝试 `xdotool`、`pyautogui`，因为它们即使能在 XWayland 启动，也无法操作可见桌面。登录界面请选择「Ubuntu on Xorg」。会话类型读取 `XDG_SESSION_TYPE`；手动启动的 Wayland 合成器只有 `WAYLAND_DISPLAY` 而没有 `DISPLAY` 时，也会识别为 Wayland。
@@ -333,4 +333,4 @@ macOS runner 通过 `harness/desktop/mac/computer-use/build.sh` 构建 *Peacock 
   手工作时，屏幕四周会显示轻微呼吸的光晕，它不应接收点击。每次指针动作前隐藏，完成后立即恢复，并在点击位置显示标记，因此每次点击约闪烁 150 ms。Chromium 改变窗口边界时会清除 X11 输入区域，应用会每次重新设置。如果点击仍到达光晕，会立即重设并记录 `glow: the pointer reached the glow …`。光晕边界连续变化时，已有操作会等最新一次输入区域修复完成，不会遗留无法结束的旧等待；关闭光晕也会释放等待。打字和按键不移动指针，光晕不隐藏，也不改变焦点。截图需要窗口管理器，没有时 Electron 可能返回黑帧，运行时会改用自身截图。
 
   回车、提交、影响较大的快捷键、点击敏感词等步骤，会等待聊天或胶囊中的审批。「允许一次」仅执行该步；「本对话中始终允许」只在当前聊天允许操作该应用；定时任务运行时改为「此定时任务中始终允许」，只作用于该任务，用户在同一聊天手动发起操作仍会询问；「在 <app> 里始终允许」则对全部聊天生效。均可在设置 → 权限撤回。定时任务可能无人值守，因此审批也会发到账号手机，提供「允许一次」「此定时任务中始终允许」「拒绝」。任一处先回答即生效，其他卡片收起，见 [hub.md](hub.md#a-computer-s-own-cards-on-the-phone)。非 ASCII 文字使用 Electron 剪贴板和 Ctrl+V 输入，无需 `xclip`/`xsel`，完成后恢复原剪贴板。
-- 日志位于 `~/.nanomuse/desktop/desktop.log`，每个操作器动作各占一行，例如 `operator: click at 1249,1096`。启动器侧日志使用 `journalctl --user -n 200` 查看。
+- 日志位于 `~/.peacockmythos/desktop/desktop.log`，每个操作器动作各占一行，例如 `operator: click at 1249,1096`。启动器侧日志使用 `journalctl --user -n 200` 查看。

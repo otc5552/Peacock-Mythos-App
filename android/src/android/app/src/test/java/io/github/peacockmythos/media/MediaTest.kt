@@ -42,7 +42,7 @@ class MediaTest {
         )
         assertEquals(
             emptyList<String>(),
-            RelayMediaPolicy.available("https://CLOUD.NANOMUSE.CN:443/v1", oldMenu, candidates),
+            RelayMediaPolicy.available("https://CLOUD.PEACOCK.CN:443/v1", oldMenu, candidates),
         )
         assertEquals(
             oldMenu,

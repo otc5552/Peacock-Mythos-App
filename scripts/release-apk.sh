@@ -9,7 +9,7 @@
 # 2. makes sure the native artifacts and rclone.aar exist (scripts/android/build-natives.sh),
 # 3. ./gradlew :app:assembleRelease — signed with android/keystore.properties when present,
 # 4. verifies the arm64 sandbox and signature, refusing the debug key unless --allow-debug-key,
-# 5. writes dist/nanoMuse-<version>-arm64.apk and .sha256,
+# 5. writes dist/peacockMythos-<version>-arm64.apk and .sha256,
 # 6. with --publish: tags v<version> (annotated, at --target or HEAD, unless the tag already
 #    exists), pushes the tag, then gh release create v<version> --latest with the APK, the
 #    checksum and the notes (default docs/releases/v<version>.md, with What's Changed / New
@@ -52,7 +52,7 @@ done
 build_tools="$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)"
 # macOS has no sha256sum; shasum writes and checks the same lines
 command -v sha256sum >/dev/null 2>&1 || sha256sum() { shasum -a 256 "$@"; }
-out="$NM_ROOT/dist/nanoMuse-$version-arm64.apk"
+out="$NM_ROOT/dist/peacockMythos-$version-arm64.apk"
 
 # Every part of the release carries the same version: the runtime, the desktop app, the web
 # app, the iPhone app's MARKETING_VERSION (the APK is checked by badging below). Packages are

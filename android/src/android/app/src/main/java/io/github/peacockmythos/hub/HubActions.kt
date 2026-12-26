@@ -214,7 +214,7 @@ object HubActions {
         if (f.exists() && !force) throw Refused("exists", "$path already exists on the phone; force replaces it")
         val bytes = Base64.decode(data, Base64.DEFAULT)
         f.parentFile?.mkdirs()
-        val tmp = File(f.parentFile, f.name + ".nanomuse-part")
+        val tmp = File(f.parentFile, f.name + ".peacockmythos-part")
         tmp.writeBytes(bytes)
         if (!tmp.renameTo(f)) { f.writeBytes(bytes); tmp.delete() }
         return JSONObject().put("path", path).put("bytes", bytes.size)
@@ -263,7 +263,7 @@ object HubActions {
             PendingIntent.getActivity(context, 0, it, PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
         }
         val n = NotificationCompat.Builder(context, CHANNEL)
-            .setSmallIcon(R.drawable.ic_stat_nanomuse)
+            .setSmallIcon(R.drawable.ic_stat_peacockmythos)
             .setContentTitle(title)
             .setContentText(text)
             .setSubText(from)

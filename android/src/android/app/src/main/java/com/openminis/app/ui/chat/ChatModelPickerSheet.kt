@@ -332,7 +332,7 @@ internal fun ModelPickerSheet(
     // Peacock Mythos: the Cloud provider opens expanded — for most people it is the only provider,
     // and a collapsed card hid the fact that there is anything to switch to.
     val nmContext = LocalContext.current
-    val nmCloudId = remember(config) { io.github.peacockmythos.cloud.NanoMuseCloud.instance(nmContext)?.id }
+    val nmCloudId = remember(config) { io.github.peacockmythos.cloud.PeacockCloud.instance(nmContext)?.id }
     var collapsedInstanceIds by remember(allInstanceIds) {
         mutableStateOf(if (nmCloudId != null) allInstanceIds - nmCloudId else allInstanceIds)
     }
@@ -373,10 +373,10 @@ internal fun ModelPickerSheet(
                 // Peacock Mythos: the Cloud's menu first, in the menu's order; the catalog beyond
                 // it (models a member may name) after, so the recommended ones are on top.
                 if (instance.id == nmCloudId) {
-                    val menu = io.github.peacockmythos.cloud.NanoMuseCloud.menuModelIds(nmContext)
+                    val menu = io.github.peacockmythos.cloud.PeacockCloud.menuModelIds(nmContext)
                     val rank = menu.withIndex().associate { (i, id) -> id to i }
                     entries = entries.sortedWith(
-                        compareBy<ModelEntry> { if (io.github.peacockmythos.cloud.NanoMuseCloud.isCatalogModel(nmContext, it.model.id)) 1 else 0 }
+                        compareBy<ModelEntry> { if (io.github.peacockmythos.cloud.PeacockCloud.isCatalogModel(nmContext, it.model.id)) 1 else 0 }
                             .thenBy { rank[it.model.id] ?: Int.MAX_VALUE },
                     )
                 }
@@ -1124,7 +1124,7 @@ internal fun ModelPickerSheet(
                                 } else {
                                     // Peacock Mythos: where the Cloud's menu ends and its catalog begins
                                     val nmFirstCatalog = if (instance.id == nmCloudId) {
-                                        entries.indexOfFirst { io.github.peacockmythos.cloud.NanoMuseCloud.isCatalogModel(nmContext, it.model.id) }
+                                        entries.indexOfFirst { io.github.peacockmythos.cloud.PeacockCloud.isCatalogModel(nmContext, it.model.id) }
                                     } else {
                                         -1
                                     }

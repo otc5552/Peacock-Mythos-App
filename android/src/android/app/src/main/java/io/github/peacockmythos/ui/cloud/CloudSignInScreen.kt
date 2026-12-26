@@ -60,7 +60,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.openminis.app.R
-import io.github.peacockmythos.cloud.NanoMuseCloud
+import io.github.peacockmythos.cloud.PeacockCloud
 import io.github.peacockmythos.cloud.RelayAddress
 import io.github.peacockmythos.cloud.SignInIdentifier
 import io.github.peacockmythos.ui.home.MuseTones
@@ -72,7 +72,7 @@ import kotlinx.coroutines.launch
 const val ROUTE_CLOUD_SIGN_IN = "peacock_mythos/cloud/sign-in"
 const val ROUTE_CLOUD_ACCOUNT = "peacock_mythos/cloud/account"
 
-private const val CLOUD_DOC_URL = "https://github.com/nano-muse/nanoMuse/blob/main/docs/cloud.md"
+private const val CLOUD_DOC_URL = "https://github.com/otc5552/Peacock-Mythos-App/blob/main/docs/cloud.md"
 
 /**
  * Sign in to Peacock Mythos Cloud: a mainland phone number (the code comes by SMS) or an e-mail
@@ -99,9 +99,9 @@ fun CloudSignInScreen(
     var showPassword by remember { mutableStateOf(false) }
     var countdown by remember { mutableIntStateOf(0) }
     var error by remember { mutableStateOf<String?>(null) }
-    // Someone's own relay (0.1.38): the address lives in NanoMuseCloud once "Use this server"
+    // Someone's own relay (0.1.38): the address lives in PeacockCloud once "Use this server"
     // is tapped; the form opens by itself when the phone is already pointed away from the default.
-    var serverOpen by remember { mutableStateOf(!RelayAddress.isDefault(NanoMuseCloud.baseUrl(context))) }
+    var serverOpen by remember { mutableStateOf(!RelayAddress.isDefault(PeacockCloud.baseUrl(context))) }
     val onSurface = MaterialTheme.colorScheme.onSurface
     val muted = MaterialTheme.colorScheme.onSurfaceVariant
     // a number the relay cannot text: said here, before the code is asked for (item 8)
@@ -120,13 +120,13 @@ fun CloudSignInScreen(
         sending = true
         scope.launch {
             try {
-                NanoMuseCloud.requestCode(context, identifier)
+                PeacockCloud.requestCode(context, identifier)
                 codeSent = true
                 countdown = 60
             } catch (e: CancellationException) {
                 throw e // the page was left: the request is cancelled, not failed (#336)
             } catch (e: Exception) {
-                error = NanoMuseCloud.describe(context, e)
+                error = PeacockCloud.describe(context, e)
             }
             sending = false
         }
@@ -138,12 +138,12 @@ fun CloudSignInScreen(
         verifying = true
         scope.launch {
             try {
-                NanoMuseCloud.verify(context, identifier, code, "")
+                PeacockCloud.verify(context, identifier, code, "")
                 onSignedIn()
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {
-                error = NanoMuseCloud.describe(context, e)
+                error = PeacockCloud.describe(context, e)
                 verifying = false
             }
         }
@@ -155,12 +155,12 @@ fun CloudSignInScreen(
         verifying = true
         scope.launch {
             try {
-                NanoMuseCloud.login(context, identifier, password)
+                PeacockCloud.login(context, identifier, password)
                 onSignedIn()
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {
-                error = NanoMuseCloud.describe(context, e)
+                error = PeacockCloud.describe(context, e)
                 verifying = false
             }
         }
@@ -218,7 +218,7 @@ fun CloudSignInScreen(
                 color = muted,
                 textAlign = TextAlign.Center,
             )
-            if (NanoMuseCloud.signInEnded(context)) {
+            if (PeacockCloud.signInEnded(context)) {
                 // the relay refused the phone's key: the account's chats wait here for the same
                 // account to sign in again (contract C12)
                 Spacer(Modifier.height(12.dp))
@@ -425,7 +425,7 @@ fun CloudSignInScreen(
 private fun RelayServerForm(enabled: Boolean, onClose: () -> Unit) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
-    val current = NanoMuseCloud.baseUrl(context)
+    val current = PeacockCloud.baseUrl(context)
     var text by remember { mutableStateOf(if (RelayAddress.isDefault(current)) "" else current) }
     var checking by remember { mutableStateOf(false) }
     var line by remember { mutableStateOf<String?>(null) }
@@ -450,7 +450,7 @@ private fun RelayServerForm(enabled: Boolean, onClose: () -> Unit) {
         line = null
         scope.launch {
             try {
-                val h = NanoMuseCloud.checkRelay(url)
+                val h = PeacockCloud.checkRelay(url)
                 line = context.getString(R.string.nm_cloud_server_ok, RelayAddress.display(url), h.version)
                 bad = false
                 then?.invoke(url)
@@ -494,7 +494,7 @@ private fun RelayServerForm(enabled: Boolean, onClose: () -> Unit) {
             TextButton(
                 onClick = {
                     check { url ->
-                        NanoMuseCloud.setBaseUrl(context, url)
+                        PeacockCloud.setBaseUrl(context, url)
                         inUse = url
                     }
                 },
@@ -513,8 +513,8 @@ private fun RelayServerForm(enabled: Boolean, onClose: () -> Unit) {
         if (!RelayAddress.isDefault(inUse)) {
             TextButton(
                 onClick = {
-                    NanoMuseCloud.setBaseUrl(context, null)
-                    inUse = NanoMuseCloud.DEFAULT_BASE
+                    PeacockCloud.setBaseUrl(context, null)
+                    inUse = PeacockCloud.DEFAULT_BASE
                     text = ""
                     line = null
                     onClose()

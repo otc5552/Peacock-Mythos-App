@@ -23,7 +23,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.openminis.app.R
 import io.github.peacockmythos.cloud.FaceCost
-import io.github.peacockmythos.cloud.NanoMuseCloud
+import io.github.peacockmythos.cloud.PeacockCloud
 import io.github.peacockmythos.ui.home.MuseTones
 
 /**
@@ -35,7 +35,7 @@ import io.github.peacockmythos.ui.home.MuseTones
 @Composable
 fun FaceCostDialog(job: FaceCost.Job, onConfirm: () -> Unit, onDismiss: () -> Unit) {
     val context = LocalContext.current
-    var estimate by remember(job) { mutableStateOf<NanoMuseCloud.Estimate?>(null) }
+    var estimate by remember(job) { mutableStateOf<PeacockCloud.Estimate?>(null) }
     var loaded by remember(job) { mutableStateOf(false) }
     LaunchedEffect(job) {
         estimate = FaceCost.estimate(context, job)

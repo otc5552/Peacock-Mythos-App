@@ -9,12 +9,12 @@ lines](#the-lines)): a new look for the Muse (it draws itself), the apps on the 
 for you ("打开微信，看看张伟最新发来的消息说了什么"; "Open Spotify and play Bad Habits by Ed
 Sheeran"), a send that waits for the visitor's word, two apps read for one answer, memory and
 a reminder; a tap puts the line in the chat on the phone, and anything else can be typed
-there. This is Peacock Mythos's web entry, what [nanomuse.cn/web](https://nanomuse.cn/web/) leads
+there. This is Peacock Mythos's web entry, what [peacockmythos.local/web](https://github.com/otc5552/Peacock-Mythos-App) leads
 to.
 
 The page (`site/page/`) is plain HTML and a little script, with MobileGym in a frame on the
 same origin as `/phone.html`; it talks to the Peacock Mythos app on the phone through
-`window.__NANOMUSE__` on that frame (open, draft, start, reset, state, subscribe; see
+`window.__PEACOCK__` on that frame (open, draft, start, reset, state, subscribe; see
 `demo/mobilegym/README.md`) and the app passes drafts on to the web app over `postMessage`.
 On a hosted session the web app runs lite (`?ui=lite`): the phone layout at any width, drawn
 the way the Android app draws it: the face on its disc with the name tag under it, the round
@@ -35,7 +35,7 @@ checkout's `web/index.html` at build time and takes its `styles.css`, `state-bui
 dock, first in it: Peacock Mythos's launcher icon, a shortcut: a tap brings the app to the front
 (or turns the phone on), and it is lit while Peacock Mythos is the app on the screen; it carries no
 State Builder tab, so their script leaves it alone (`page.js` handles it, reading `front` from
-`window.__NANOMUSE__.state()`). Our panel sits beside the phone, two columns wide: the words
+`window.__PEACOCK__.state()`). Our panel sits beside the phone, two columns wide: the words
 (the status, the headline, the notice with the downloads, *Show Peacock Mythos* / *Start over*, the
 fine print) and the lines to try. The phone is scaled to the window's height and the panel is
 no taller than the stage, so the whole page is in view at once and nothing in it scrolls (only
@@ -47,7 +47,7 @@ its own size, and the page itself scrolls.
 in the frame alike the phone boots as soon as the page is there and Peacock Mythos comes to the
 front, so the first thing a visitor sees is the welcome page. Pressing *Start* is another
 matter: it starts a container on the server and takes a share of the day's model budget, so
-the page does not press it for every load. It presses it (`window.__NANOMUSE__.start()`, what
+the page does not press it for every load. It presses it (`window.__PEACOCK__.start()`, what
 the pill does) once the stage has been in view for six seconds with the tab in front, or at
 the first sign of a hand: a pointer moving over the page, a key, a touch, the wheel. It never
 presses it for a browser that says it is driven by a script (`navigator.webdriver`), nor past
@@ -62,8 +62,8 @@ reported in English on the English page and the capsule's sentences follow. The 
 still slips into Chinese now and then after Chinese screen text; the setting makes it the
 exception rather than the rule.
 
-**The frame on the project site.** [nanomuse.cn](https://nanomuse.cn/) opens on this page in an
-`<iframe>` of `https://demo.nanomuse.dev/?embed=1`. In that mode the page has no header of its
+**The frame on the project site.** [peacockmythos.local](https://github.com/otc5552/Peacock-Mythos-App) opens on this page in an
+`<iframe>` of `https://github.com/otc5552/Peacock-Mythos-App/?embed=1`. In that mode the page has no header of its
 own (the site's bar is above it). The site passes its language and theme on the first load
 (`&lang=zh`, `&theme=dark`) and afterwards over `postMessage` (`{type: "peacock-mythos:lang", lang}`,
 `{type: "peacock-mythos:theme", theme}`; only from the project site's origins), and links out of the
@@ -155,18 +155,18 @@ phone lives in the visitor's tab (~400 MB of *their* memory). The server runs th
 |---|---|
 | **Caddy** | HTTPS, the static site (the page at `/`, MobileGym + the Peacock Mythos app at `/phone.html`), `/api/demo/*` to the gateway, and one hostname per session |
 | **gateway** (`gateway/`) | Starts a Peacock Mythos container per visitor, relays the phone's HTTP and WebSocket to it, proxies the container's model calls to the provider with the demo key, keeps the books |
-| **sessions** | `ghcr.io/nano-muse/nanomuse` containers on an internal Docker network with no way out; the gateway is the only thing they can reach |
+| **sessions** | `ghcr.io/peacock-mythos/peacockmythos` containers on an internal Docker network with no way out; the gateway is the only thing they can reach |
 
 ```
-visitor's browser ──HTTPS──▶ Caddy ── demo.nanomuse.dev ──▶ /srv/site (the page; /phone.html = MobileGym + Peacock Mythos app)
+visitor's browser ──HTTPS──▶ Caddy ── demo.peacockmythos.local ──▶ /srv/site (the page; /phone.html = MobileGym + Peacock Mythos app)
    │  the page                   │                      └▶ /api/demo/* ──▶ gateway
-   │   └ MobileGym phone (frame) └── <id>.s.nanomuse.dev ─────────────────▶ gateway ──▶ nm-<id>:8787
+   │   └ MobileGym phone (frame) └── <id>.s.peacockmythos.local ─────────────────▶ gateway ──▶ nm-<id>:8787
    │      └ Peacock Mythos app (iframe)                                                          │
    └──────────────────────────────────────────────────────────────────────────────┘        │
           models, pictures, clips ◀── gateway ◀── /llm/<id>/{main,gui}[/images/*|/api/v1/*] ◀─┘
 ```
 
-A session is one hostname (`<id>.s.nanomuse.dev`) because the Peacock Mythos web app and the
+A session is one hostname (`<id>.s.peacockmythos.local`) because the Peacock Mythos web app and the
 MobileGym module both take a server *origin*, and because the browser then keeps each session's
 token in its own `localStorage`. The wildcard certificate that needs is why Caddy is built with
 the Cloudflare DNS module. The token itself travels as the socket's first frame and in the
@@ -294,9 +294,9 @@ with the key shows what is left, and `/api/demo/info` carries the totals.
 
 The showcase gives a visitor a Muse for half an hour. With `WEB_ENABLED=1` the same gateway
 gives a *person* one that stays: a kept Muse per account, for anyone who would rather not
-install anything. With it off (the default, and what nanomuse.cn runs since 0.1.26: the
+install anything. With it off (the default, and what peacockmythos.local runs since 0.1.26: the
 phone in the browser, with its sign-in, took the web version's place), `/web/` redirects to
-the showcase site, the phone, so [nanomuse.cn/web/](https://nanomuse.cn/web/), which the
+the showcase site, the phone, so [peacockmythos.local/web/](https://github.com/otc5552/Peacock-Mythos-App), which the
 project site's Caddy block hands to the gateway, stays the web entry either way. On, `/web/`
 is a sign-in page (served by the gateway; the site's Caddy block hands `/web/*` and
 `/api/web/*` over to it): an e-mail or a mobile number, then the six-digit code.
@@ -305,7 +305,7 @@ The gateway asks Peacock Mythos Cloud for the code and checks it (`POST /v1/auth
 count the right person), gets the account's key back, and starts, or wakes, the account's
 container: `nmw-<slug>` with three named volumes (`/data`, `/workspace`, `/home/muse`), on the
 `peacock-mythos-web` network (a way out, and the relay next to it), signed in from the environment
-(`PEACOCK_MYTHOS_CLOUD_KEY`, `PEACOCK_MYTHOS_CLOUD_BASE_URL=http://nanomuse-relay:8787`,
+(`PEACOCK_MYTHOS_CLOUD_KEY`, `PEACOCK_MYTHOS_CLOUD_BASE_URL=http://peacockmythos-relay:8787`,
 `PEACOCK_MYTHOS_HUB_NAME=Web`, `PEACOCK_MYTHOS_ONBOARDED=1`; `peacock_mythos/hub/service.py`,
 `_seed_from_env`). The browser is sent to `https://<slug>.<SESSION_DOMAIN>/#token=…`, the same
 door the phone's QR code opens, and the runtime there makes the Cloud its model on first
@@ -337,16 +337,16 @@ idles at ~150 MB), a domain on Cloudflare, and a 百炼 key (or any OpenAI-compa
 that takes images).
 
 ```bash
-# 1. DNS on Cloudflare:   demo.nanomuse.dev  A  <server>   DNS only (see the note on the proxy)
-#                         *.s.nanomuse.dev   A  <server>   DNS only; sessions are WebSockets to Caddy
+# 1. DNS on Cloudflare:   demo.peacockmythos.local  A  <server>   DNS only (see the note on the proxy)
+#                         *.s.peacockmythos.local   A  <server>   DNS only; sessions are WebSockets to Caddy
 #    Cloudflare → My Profile → API Tokens: Zone → DNS → Edit and Zone → Zone → Read on the zone.
 
 # 2. the code
-git clone https://github.com/nano-muse/nanoMuse.git && cd Peacock Mythos/demo/showcase
+git clone https://github.com/otc5552/Peacock-Mythos-App && cd Peacock Mythos/demo/showcase
 cp .env.example .env && $EDITOR .env          # names, ACME_EMAIL, CLOUDFLARE_API_TOKEN, keys
 
 # 3. what the sessions run
-docker pull ghcr.io/nano-muse/nanomuse:latest  # or: docker build -t peacock-mythos:latest ../.. && set PEACOCK_MYTHOS_IMAGE
+docker pull ghcr.io/peacock-mythos/peacockmythos:latest  # or: docker build -t peacock-mythos:latest ../.. && set PEACOCK_MYTHOS_IMAGE
 
 # 4. (optional, 1.9 GB) MobileGym's companion data: app media and home-screen widgets.
 #    Without it the phone works but media apps render empty and two home widgets show an error.
@@ -360,11 +360,11 @@ docker compose up -d --build
 docker compose logs -f gateway
 ```
 
-Open `https://demo.nanomuse.dev`: the phone turns itself on with Peacock Mythos in front, and a
+Open `https://github.com/otc5552/Peacock-Mythos-App`: the phone turns itself on with Peacock Mythos in front, and a
 Muse starts after the sign-in (or by itself once the page has been in view for a while, see
-above). `curl https://demo.nanomuse.dev/api/demo/info` shows sessions in use and today's spend.
+above). `curl https://github.com/otc5552/Peacock-Mythos-App/api/demo/info` shows sessions in use and today's spend.
 
-Updating: `git pull && docker pull ghcr.io/nano-muse/nanomuse:latest && docker compose pull && docker compose up -d`.
+Updating: `git pull && docker pull ghcr.io/peacock-mythos/peacockmythos:latest && docker compose pull && docker compose up -d`.
 Sessions in flight end when the gateway restarts; visitors get *Your Muse on the showcase server
 has ended* and a button for a new one.
 
@@ -404,12 +404,12 @@ The Caddyfile ends with `import /etc/caddy/sites.d/*.caddy`, and `docker-compose
 git. One file per site, its files under `www/<name>/`, then `docker compose up -d caddy`; a box
 that has no such sites is unchanged.
 
-The project site is served this way at [nanomuse.cn](https://nanomuse.cn): `mirror/` holds the
+The project site is served this way at [peacockmythos.local](https://github.com/otc5552/Peacock-Mythos-App): `mirror/` holds the
 site block and `sync.sh`, which a systemd timer runs every minute to pull
-[nano-muse.github.io](https://github.com/nano-muse/nano-muse.github.io) into `www/nanomuse.cn/`;
+[peacock-mythos.github.io](https://github.com/otc5552/Peacock-Mythos-App) into `www/peacockmythos.local/`;
 a push to that repository is on the mirror within the minute, with no key or webhook anywhere.
 `sudo mirror/install.sh` sets up all of it and is safe to run again after `git pull`. What is not
-in the repository: two A records at the registrar (`nanomuse.cn`, `www.nanomuse.cn` → this box).
+in the repository: two A records at the registrar (`peacockmythos.local`, `www.peacockmythos.local` → this box).
 A server outside mainland China needs no ICP filing for a `.cn` name; one inside does.
 
 The same box mirrors the releases: `mirror/release-sync.py`, run by a second timer every fifteen
@@ -429,10 +429,10 @@ removed. `www/dl/win` is the Windows desktop's update feed (the URL in
 whole set electron-updater reads, `latest.yml`, the installer it names and that installer's
 `.blockmap`, with the installer's SHA-512 the one `latest.yml` promises; while a release's Windows
 build is still running, or its installer did not arrive whole, the feed stays on the previous
-release (`index.json` says which under `win`). The site block serves the directory at [nanomuse.cn/dl/](https://nanomuse.cn/dl/) with a
+release (`index.json` says which under `win`). The site block serves the directory at [peacockmythos.local/dl/](https://github.com/otc5552/Peacock-Mythos-App) with a
 listing, and the site's download switch ("GitHub / 国内镜像") rewrites its links to
-`https://nanomuse.cn/dl/<tag>/<file>`. `MIRROR_RELEASES_KEEP` in
-`/etc/default/nanomuse-site-mirror` changes how many are kept. `install.sh` installs this too and
+`https://github.com/otc5552/Peacock-Mythos-App/dl/<tag>/<file>`. `MIRROR_RELEASES_KEEP` in
+`/etc/default/peacockmythos-site-mirror` changes how many are kept. `install.sh` installs this too and
 starts the first fetch in the background (`journalctl -u peacock-mythos-release-mirror` to watch it).
 
 When replacing installers under an existing version, build all desktop platforms from the
@@ -457,7 +457,7 @@ checks again; it must not install a package that fails its digest check.
 
 And it counts: the site block writes a JSON access log (`logs/caddy/`, rolled, kept seven days),
 and `mirror/traffic.py` (`peacock-mythos-traffic`, every ten minutes) turns what was added since the
-last run into daily counts in `/var/lib/nanomuse-traffic/traffic.db`: page views, visitors (a
+last run into daily counts in `/var/lib/peacockmythos-traffic/traffic.db`: page views, visitors (a
 hash of address and browser under a salt made for the day and dropped two days later; no address
 is ever written), crawlers, downloads per file from `/dl/`, referring sites, the pages; once a run
 it also records the repository's stars and GitHub's own release download counts. The relay
@@ -472,7 +472,7 @@ The gateway runs anywhere Docker does; Caddy is only for TLS and names. Browsers
 ```bash
 docker network create --internal peacock-mythos-sessions
 docker build -t peacock-mythos:local ../..                        # the sessions' image
-site/build.sh                                              # clones MobileGym, builds with VITE_NANOMUSE_DEMO=/api/demo, adds the page
+site/build.sh                                              # clones MobileGym, builds with VITE_PEACOCK_DEMO=/api/demo, adds the page
 cd gateway && pip install -e '.[dev]' && cd ..
 PUBLIC_SCHEME=http SITE_HOST=localhost SESSION_DOMAIN=s.localhost PUBLIC_PORT=:8000 \
 PEACOCK_MYTHOS_IMAGE=peacock-mythos:local SITE_DIR=$PWD/site/dist \

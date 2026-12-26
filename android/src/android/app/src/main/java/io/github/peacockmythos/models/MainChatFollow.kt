@@ -9,7 +9,7 @@ import io.github.peacockmythos.home.MainChat
  * never new, so on 0.1.41 the Models page could not move it off the provider it started on: a
  * person who saved a key of their own saw their side chats answer through it while the main chat
  * kept Peacock Mythos Cloud under the face. Now the main chat's binding moves with the slot, as the
- * iPhone does (`NanoMuseModelSlots.mainChatFollows`); side chats are left as they are.
+ * iPhone does (`PeacockModelSlots.mainChatFollows`); side chats are left as they are.
  *
  * A chat that has no row yet (a draft: the main chat before its first message, a new chat
  * opened and not yet written to) follows too. Its view-model resolved the default when it was

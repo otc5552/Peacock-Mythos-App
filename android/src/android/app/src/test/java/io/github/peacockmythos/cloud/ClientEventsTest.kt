@@ -120,7 +120,7 @@ class ClientEventsTest {
 
     @Test fun `a batch the relay refuses is dropped, not kept`() {
         val before = ClientEvents.dropped.get()
-        ClientEvents.sender = { throw NanoMuseCloud.CloudException("rate_limited", "later") }
+        ClientEvents.sender = { throw PeacockCloud.CloudException("rate_limited", "later") }
         ClientEvents.add("screen.viewed", mapOf("screen" to "chat"))
         ClientEvents.drainNow()
         assertEquals(0, ClientEvents.pending)

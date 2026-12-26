@@ -127,7 +127,7 @@ test('safety levels persist and unattended approvals stop before any interactive
     assert.equal(await remote, 'deny')
     assert.equal((await svc.readState()).safetyLevel, 'unattended')
     assert.equal(JSON.parse(await readFile(statePath, 'utf8')).safetyLevel, 'unattended')
-    for (const toolName of ['shell', 'write_file', 'mcp__calendar__add', 'mcp__nanomuse__computer_act', 'delegate']) {
+    for (const toolName of ['shell', 'write_file', 'mcp__calendar__add', 'mcp__peacockmythos__computer_act', 'delegate']) {
       assert.equal(await svc.approvalForLevel({ ...request, toolName }, ask), 'rejected')
     }
     await assert.rejects(svc.permit({ id: 'other-device' }, 'task', ''), /needs approval/)
@@ -147,7 +147,7 @@ test('an existing unattended choice stays limited until the local user opts in a
   const { svc, statePath, done } = await make({ safetyLevel: 'unattended' })
   svc.sessionStateLoaded = true
   const session = { id: 'session-1' }
-  const name = 'mcp__nanomuse__computer_act'
+  const name = 'mcp__peacockmythos__computer_act'
   const args = { action: 'open_app', app: 'Editor' }
   const exec = { agent: { session }, name, callId: 'step-1', arguments: args, signal: new AbortController().signal }
   const ctx = { get: () => ({ get: () => ({ parameters: { 'x-peacockmythos-unattended-hands': 1 } }) }) }
@@ -206,7 +206,7 @@ test('unattended mode allows screen hand-over in a local chat and blocks it in b
     const sessionId = 'session-handover'
     const exec = {
       agent: { session: { id: sessionId } },
-      name: 'mcp__nanomuse__computer_act',
+      name: 'mcp__peacockmythos__computer_act',
       callId: 'hand-over-1',
       arguments: { action: 'hand_over', reason: 'Sign in to account' },
       signal: new AbortController().signal,

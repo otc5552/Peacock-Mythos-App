@@ -187,7 +187,7 @@ def is_app(platform: str) -> bool:
     return platform != "other"
 
 
-def is_nanomuse_client(platform: str) -> bool:
+def is_peacockmythos_client(platform: str) -> bool:
     """Whether the platform is Peacock Mythos itself, the software the free allowance is for: the
     phone apps, the desktop app, the Python runtime, the web console in a browser. Not the
     unbranded upstream app and not a script, an SDK or a pool worker (the ``apps_only``

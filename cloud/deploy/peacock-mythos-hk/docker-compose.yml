@@ -1,7 +1,7 @@
 # Peacock Mythos Cloud on peacock-mythos-hk — the relay only. TLS and the public ports
 # belong to the showcase's Caddy on the same box (demo/showcase); this
 # container joins its `showcase_edge` network and is reached there as
-# `peacock-mythos-relay:8787` by sites.d/cloud.nanomuse.cn.caddy. Nothing is
+# `peacock-mythos-relay:8787` by sites.d/cloud.peacockmythos.local.caddy. Nothing is
 # published on the host.
 #
 # Layout on the server (deploy.sh keeps it so):
@@ -18,16 +18,16 @@ services:
     env_file: .env
     environment:
       # the operator's page, beyond the relay's own tables: the site's daily counts
-      # (demo/showcase/mirror/traffic.py, /var/lib/nanomuse-traffic on the host) and
+      # (demo/showcase/mirror/traffic.py, /var/lib/peacockmythos-traffic on the host) and
       # Peacock Mythos Web's numbers from the showcase gateway on the edge network
-      TRAFFIC_DB: /srv/nanomuse-cloud/traffic/traffic.db
+      TRAFFIC_DB: /srv/peacockmythos-cloud/traffic/traffic.db
       WEB_INFO_URL: http://gateway:8000/api/web/info
       # the showcase's visitors — where from, with what, every demo — for the admin page;
       # WEB_ADMIN_TOKEN in .env, the same value as the gateway's SHOWCASE_ADMIN_TOKEN
       WEB_ADMIN_URL: http://gateway:8000/api/demo/admin
     volumes:
-      - ./data:/srv/nanomuse-cloud/data
-      - /var/lib/nanomuse-traffic:/srv/nanomuse-cloud/traffic:ro
+      - ./data:/srv/peacockmythos-cloud/data
+      - /var/lib/peacockmythos-traffic:/srv/peacockmythos-cloud/traffic:ro
     networks:
       - edge
       - web

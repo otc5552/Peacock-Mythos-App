@@ -38,7 +38,7 @@ build 39，中继 0.20.0。下一版 0.1.39 由 L 统一发布；**你不改任�
 仓库约定里和你最相关的几条（全文在 AGENTS.md）：
 
 - **两棵树两套规矩。** `android/` 是上游 OpenMinis 子树，要保持可拉取：新代码放新文件
-  （iOS 放 `android/src/ios/NanoMuse/*.swift`），改上游文件时每处带一行 `// Peacock Mythos:` 注释，
+  （iOS 放 `android/src/ios/PeacockMythos/*.swift`），改上游文件时每处带一行 `// Peacock Mythos:` 注释，
   一处一改；不要改 Kotlin 包名、Gradle namespace、沙盒路径、Xcode 工程结构；品牌替换只走
   `scripts/rebrand.py`（改脚本，不改结果）。
 - **每个字符串进每个语言。** 用户可见的字符串先英文、再简体中文、再该文件已有的全部语言：
@@ -53,7 +53,7 @@ build 39，中继 0.20.0。下一版 0.1.39 由 L 统一发布；**你不改任�
   **不要自己合并**，L 看过 CI 后合并。不 force-push。
 - **永远没有秘密。** API key、手机号、邮箱、token、证书、`.p8`、`config/config.toml`、
   `cloud/.env` 不进提交、不进 PR 描述、不贴进聊天；日志贴出来之前把这些打码。
-  不在 `cloud.nanomuse.cn` 上注册测试账号——测试用维护者自己的账号（登录验证码由维护者输入）。
+  不在 `cloud.peacockmythos.local` 上注册测试账号——测试用维护者自己的账号（登录验证码由维护者输入）。
 
 ## 1. 环境
 
@@ -62,8 +62,8 @@ xcode-select --install 2>/dev/null || true          # 命令行工具；完整 X
 brew install node@22 pnpm uv cliclick
 export PATH="/opt/homebrew/opt/node@22/bin:$PATH"    # Intel Mac 是 /usr/local/opt/node@22/bin
 node -v                                              # v22.x（CI 用 Node 22）
-git clone https://github.com/nano-muse/nanoMuse.git && cd Peacock Mythos
-uv venv && uv pip install -e ".[dev,hands]" && export PEACOCK_MYTHOS_PY="$PWD/.venv/bin/nanomuse"
+git clone https://github.com/otc5552/Peacock-Mythos-App && cd Peacock Mythos
+uv venv && uv pip install -e ".[dev,hands]" && export PEACOCK_MYTHOS_PY="$PWD/.venv/bin/peacockmythos"
 ```
 
 桌面 app 从源码构建（任务 A 用）：
@@ -71,27 +71,27 @@ uv venv && uv pip install -e ".[dev,hands]" && export PEACOCK_MYTHOS_PY="$PWD/.v
 ```bash
 cd harness/dsh-peacock-mythos && pnpm install --frozen-lockfile && pnpm build && pnpm typecheck && pnpm test
 cd ../desktop && npm ci && node scripts/prepare-dsh.mjs && npm run typecheck && npm test
-bash mac/computer-use/build.sh                       # → mac/computer-use/build/nanoMuse Computer Use.app（ARCHS=arm64 更快）
+bash mac/computer-use/build.sh                       # → mac/computer-use/build/peacockMythos Computer Use.app（ARCHS=arm64 更快）
 ```
 
 两种跑法：
 
 - **开发态** `PEACOCK_MYTHOS_DESKTOP_HOME=/tmp/nm-mac/home npm start`：进程是 Electron.app，助手 app
   走 `mac/computer-use/build/` 下刚构建的那个（`PEACOCK_MYTHOS_COMPUTER_USE_APP=<路径>` 可指定）。
-  一定设 `PEACOCK_MYTHOS_DESKTOP_HOME`，否则会动维护者已安装 app 的数据目录 `~/.nanomuse/desktop`。
+  一定设 `PEACOCK_MYTHOS_DESKTOP_HOME`，否则会动维护者已安装 app 的数据目录 `~/.peacockmythos/desktop`。
 - **打包态**（所有权限项都用它）：
   ```bash
   npm run dist:dir && ../../scripts/desktop-app/package-mac.sh arm64     # Intel 用 x64
-  open dist/mac-arm64/nanoMuse.app                                        # 或 dist/mac/
+  open dist/mac-arm64/peacockMythos.app                                        # 或 dist/mac/
   ```
   没有证书时是 ad-hoc 签名，Gatekeeper 会说「无法验证」，到系统设置 → 隐私与安全性里点
   *仍要打开*。已发布的 0.1.38 安装包在
-  `https://github.com/nano-muse/nanoMuse/releases/download/v0.1.38/nanoMuse-Desktop-0.1.38-mac-arm64.dmg`
+  `https://github.com/otc5552/Peacock-Mythos-App/releases/download/v0.1.38/peacockMythos-Desktop-0.1.38-mac-arm64.dmg`
   （x64 同名 `-mac-x64.dmg`），**先用它复现维护者看到的现象，再用源码构建修**。
 
-数据目录 `~/.nanomuse/desktop`（`PEACOCK_MYTHOS_DESKTOP_HOME` 可改）：`desktop.log` 是壳和 Host 的日志
+数据目录 `~/.peacockmythos/desktop`（`PEACOCK_MYTHOS_DESKTOP_HOME` 可改）：`desktop.log` 是壳和 Host 的日志
 （菜单里有 *Open log folder*），`profiles/peacock_mythos/cordis.patch.yml` 是账号写入的提供方配置，
-`peacock_mythos/hands.json` 是手用的模型。从头开始：`mv ~/.nanomuse/desktop ~/.nanomuse/desktop.bak`。
+`peacock_mythos/hands.json` 是手用的模型。从头开始：`mv ~/.peacockmythos/desktop ~/.peacockmythos/desktop.bak`。
 
 权限相关的系统命令：`tccutil reset ScreenCapture io.github.peacockmythos.desktop.computer-use`、
 `tccutil reset Accessibility io.github.peacockmythos.desktop.computer-use`（0.1.37 及之前的 bundle id 是
@@ -143,7 +143,7 @@ Computer use 页面本身就报错。把 `desktop.log` 里 `helper:`、`operator
 - dsh 插件侧：`src/hands-check.ts`（Settings → Computer use 页面的数据）、`src/client/HandsCheck.tsx`、
   `permissions.ts`、`Capsule.tsx`（`helper` 标志决定文案）、`locales.ts` 的 `pmOnlyHelper`、
   `pmTryShotBlackHelper`、`pmBlackBodyHelper`、`pmBlackRelaunchHelper` 等 key。
-- 打包：`electron-builder.yml` `mac.extraFiles` 把 `build/nanoMuse Computer Use.app` 放到
+- 打包：`electron-builder.yml` `mac.extraFiles` 把 `build/peacockMythos Computer Use.app` 放到
   `Peacock Mythos.app/Contents/Helpers/`；`scripts/desktop-app/package-mac.sh` 先签助手再签外层
   （没有证书时都是 ad-hoc）；`.github/workflows/desktop-app.yml` 的 macOS job 跑 `build.sh`
   （CI 上 0 warning 通过）。
@@ -155,7 +155,7 @@ Computer use 页面本身就报错。把 `desktop.log` 里 `helper:`、`operator
 1. **Gatekeeper 挡住了嵌套的助手。** 从 dmg 装的 app 带 `com.apple.quarantine`；外层 app 维护者
    手动「仍要打开」过，但 `open -a` 启动的助手是另一个 bundle，ad-hoc 签名 + quarantine 很可能被
    `syspolicyd` 静默拒绝，于是 `mac-helper.ts` 拿不到 `/status`，`operator.ts` 回退到进程内路径——
-   表现就是「和以前一样不行」。验证：`xattr -l ".../Contents/Helpers/nanoMuse Computer Use.app"`、
+   表现就是「和以前一样不行」。验证：`xattr -l ".../Contents/Helpers/peacockMythos Computer Use.app"`、
    `spctl -a -vv` 它、Console 里 `syspolicyd` 的拒绝记录、`desktop.log` 里 `helper:` 的报错。
    可能的修法：首启时对自己 bundle 内的助手 `xattr -d com.apple.quarantine`（bundle 在用户可写的
    `/Applications` 里时可行）；或者不走 `open` 而用 `posix_spawn` + 让 TCC 把责任算给助手的别的办法；
@@ -215,26 +215,26 @@ TestFlight 上 build 8 = 0.1.37，build 9 = 0.1.38（2026-10-05 上传）。先�
 
 ### B.3 嫌疑（按可能性）
 
-0.1.38 在 iOS 上新加/改的东西都在 `android/src/ios/NanoMuse/`（上游文件里的改动都带
+0.1.38 在 iOS 上新加/改的东西都在 `android/src/ios/PeacockMythos/`（上游文件里的改动都带
 `// Peacock Mythos:`）：
 
 1. **首次拉取写入的数据让启动时的加载崩了。** 0.1.38 的同步契约 C9：登录后第一次拉
    `GET /v1/sync/changes?since=0&scope=…&tail=300`，把最新 300 条消息及其会话落到本地
-   （`NanoMuseSync.swift`、`NanoMuseChatGlue.swift`，以及 `Agent/Chat/AIChatViewModel+Persistence.swift`
+   （`PeacockMythosSync.swift`、`PeacockMythosChatGlue.swift`，以及 `Agent/Chat/AIChatViewModel+Persistence.swift`
    ~880 行 `nmRemote` 处）。「走完引导之后每次进都崩」最像持久化数据把启动路径弄崩：解码时
    non-optional 字段缺失、空数组下标、远端会话引用了本地不存在的东西、主线程外改 `@Published`。
-   看崩溃栈里有没有 `NanoMuseSync`、`LocalChats`、`AIChatViewModel`。
-2. **输入框的 fail-safe。** `NanoMuseComposerField.swift`（`TextField(axis: .vertical)`）、
-   `NanoMuseComposerWatch.swift`（`failSafe`、`expect(_:)`），`Views/Chat/AIChatView.swift`
+   看崩溃栈里有没有 `PeacockMythosSync`、`LocalChats`、`AIChatViewModel`。
+2. **输入框的 fail-safe。** `PeacockMythosComposerField.swift`（`TextField(axis: .vertical)`）、
+   `PeacockMythosComposerWatch.swift`（`failSafe`、`expect(_:)`），`Views/Chat/AIChatView.swift`
    ~576–589 行按 `failSafe` 在 `.safeAreaInset(edge: .bottom)` 和 `.overlay` 之间切换——
    视图更新中改状态、`@FocusState` 桥接都可能出问题。
-3. **在线状态/「某设备正在处理」。** `NanoMusePresence.swift`（过期定时器）、`NanoMuseHub.swift`
+3. **在线状态/「某设备正在处理」。** `PeacockMythosPresence.swift`（过期定时器）、`PeacockMythosHub.swift`
    的 `working` 帧、`ChatModels.swift:86` 加的字段（如果模型是 Codable，看解码路径）。
-4. **启动画面。** `NanoMuseLaunch.storyboard` + `NanoMuseLaunch.xcassets`，
-   `INFOPLIST_KEY_UILaunchStoryboardName = NanoMuseLaunch`（由 `scripts/rebrand.py` 的规则写入
+4. **启动画面。** `PeacockMythosLaunch.storyboard` + `PeacockMythosLaunch.xcassets`，
+   `INFOPLIST_KEY_UILaunchStoryboardName = PeacockMythosLaunch`（由 `scripts/rebrand.py` 的规则写入
    pbxproj）。NIB 加载失败会在任何 UI 之前崩（崩溃原因里有 `Could not load NIB`），但第一次启动能
    看到引导页就基本排除它。
-5. **中继地址选择器**（`NanoMuseRelayPicker.swift`、`NanoMuseCloud.swift` 的 `normalizedRelay` /
+5. **中继地址选择器**（`PeacockMythosRelayPicker.swift`、`PeacockMythosCloud.swift` 的 `normalizedRelay` /
    `isPrivateHost` / UserDefaults 读取）。
 6. 上游 OpenMinis 自己的引导 → 主界面切换（0.1.37 已发布，可能性低，除非 0.1.37 也崩）。
 
@@ -242,11 +242,11 @@ TestFlight 上 build 8 = 0.1.37，build 9 = 0.1.38（2026-10-05 上传）。先�
 
 根因写清楚（栈、哪一行、为什么）；修复在 `mac/ios-crash-0139`，新文件放 `PeacockMythos/`，上游文件
 的改动带 `// Peacock Mythos:`；能加回归测试就加到 `MinisTests/`（0.1.38 加了
-`NanoMuseRound5Tests.swift`，照它的样子）；复现脚本在真机或模拟器上走三遍不崩；
+`PeacockMythosRound5Tests.swift`，照它的样子）；复现脚本在真机或模拟器上走三遍不崩；
 `xcodebuild build -project Minis.xcodeproj -scheme Minis -configuration Debug -destination
 'generic/platform=iOS' CODE_SIGNING_ALLOWED=NO` 零 warning（`PeacockMythos/` 下）；`CHANGELOG.md`
 *Unreleased* → `### iOS` 加条目；`.venv/bin/python scripts/rebrand.py` 跑完输出 `clean`。
-CI 的 **iOS · build check** 只能手动触发：`gh workflow run "iOS · build check" --repo nano-muse/nanoMuse --ref mac/ios-crash-0139`。
+CI 的 **iOS · build check** 只能手动触发：`gh workflow run "iOS · build check" --repo peacock-mythos/peacockMythos --ref mac/ios-crash-0139`。
 TestFlight 的上传由 L 在发布时做，你不用管。
 
 ## 4. 任务 C — iOS：换账号后不再加载别人的本地数据（契约 C10）
@@ -257,7 +257,7 @@ Android、桌面、运行时由 L 做，**iOS 由你做**。规则：
 
 1. **每个本地会话记住它属于哪个账号。** 账号用 `GET /v1/me` 返回的 `account.id`（不透明 id，不是
    手机号/邮箱）。会话第一次被推到或从某账号拉下来时，把该 `account.id` 写进同步映射
-   （iOS 在 `NanoMuseSync.swift` 的映射存储里）。登录前创建、从未同步过的会话没有归属。
+   （iOS 在 `PeacockMythosSync.swift` 的映射存储里）。登录前创建、从未同步过的会话没有归属。
 2. **只显示当前账号的会话。** 已登录账号 B 时，会话列表只显示归属为 B 或无归属的会话；账号 A 的
    会话**隐藏但不删除**（切回 A 时再出现）。未登录时本地有什么显示什么（设备是本人的；此时不会
    加载任何新东西）。
@@ -299,9 +299,9 @@ Android、桌面、运行时由 L 做，**iOS 由你做**。规则：
 | 壳里的 macOS 代码 | `harness/desktop/src/{mac-helper,mac-permissions,operator,main}.ts` |
 | Settings → Computer use 页面 | `harness/dsh-peacock-mythos/src/hands-check.ts`、`src/client/{HandsCheck,Sections,Capsule}.tsx`、`src/client/permissions.ts`、`locales.ts`（`pm*`、`cu*` key） |
 | 运行时这一侧 | `peacock_mythos/computer/{hands,operator,coords,link}.py`、`peacock_mythos/bridge/mcp_server.py` |
-| 桌面 app 数据目录 / 日志 | `~/.nanomuse/desktop/desktop.log`（`PEACOCK_MYTHOS_DESKTOP_HOME` 可改） |
+| 桌面 app 数据目录 / 日志 | `~/.peacockmythos/desktop/desktop.log`（`PEACOCK_MYTHOS_DESKTOP_HOME` 可改） |
 | 打包 | `cd harness/desktop && npm run dist:dir && ../../scripts/desktop-app/package-mac.sh arm64` |
 | iOS 工程 | `android/src/ios/Minis.xcodeproj`，scheme `Minis`，我们的代码在 `PeacockMythos/`，测试在 `MinisTests/`，字符串 `Localizable.xcstrings` |
 | 上游改动标记 | `// Peacock Mythos:`；品牌替换 `python scripts/rebrand.py`（必须输出 `clean`） |
 | 文档 | `docs/desktop.md`（macOS 两节）、`docs/gui.md`、`docs/ios.md`、`docs/every-device.md`、`docs/hub.md`、`docs/cloud.md` |
-| 已发布的安装包 | `https://github.com/nano-muse/nanoMuse/releases/tag/v0.1.38` |
+| 已发布的安装包 | `https://github.com/otc5552/Peacock-Mythos-App/releases/tag/v0.1.38` |

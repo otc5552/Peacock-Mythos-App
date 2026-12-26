@@ -24,7 +24,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.openminis.app.R
-import io.github.peacockmythos.cloud.NanoMuseCloud
+import io.github.peacockmythos.cloud.PeacockCloud
 import io.github.peacockmythos.hub.Device
 import io.github.peacockmythos.hub.DeviceConversations
 import io.github.peacockmythos.ui.home.DeviceChatStartDialog
@@ -42,7 +42,7 @@ internal fun DeviceConversationPanel(
     onClose: () -> Unit = {},
 ) {
     val context = LocalContext.current
-    val account = NanoMuseCloud.account(context)?.accountId?.takeIf { it.isNotBlank() } ?: return
+    val account = PeacockCloud.account(context)?.accountId?.takeIf { it.isNotBlank() } ?: return
     val service = remember(context, account) { DeviceConversations.open(context, account) }
     val scope = rememberCoroutineScope()
     var rows by remember(account) { mutableStateOf(emptyList<JSONObject>()) }

@@ -16,7 +16,7 @@
                      │ starts, watches, restarts
         ┌────────────▼──────────────────────────────────────────────┐
         │ proot -0 -r files/rootfs -b files/home:/root … \           │
-        │       /bin/sh /usr/local/bin/nanomuse-serve                │
+        │       /bin/sh /usr/local/bin/peacockmythos-serve                │
         │   └─ peacock-mythos serve --host 127.0.0.1 --port N --token T    │
         │        shell / python / files / browser / MCP / skills     │
         └───────────────────────────────────────────────────────────┘
@@ -35,7 +35,7 @@
 | 路径 | 运行环境内的路径 | 内容 |
 | --- | --- | --- |
 | `rootfs/` | `/` | Alpine、Python 和 `peacock-mythos`，更新 App 时整体替换 |
-| `home/` | `/root` | 数据目录 `~/.nanomuse`、工作区、npm 全局包和 uv 缓存，更新后保留 |
+| `home/` | `/root` | 数据目录 `~/.peacockmythos`、工作区、npm 全局包和 uv 缓存，更新后保留 |
 | `etc/resolv.conf`、`etc/hosts` | `/etc/…` | 每次启动前根据手机网络设置生成 |
 | `proc/` | `/proc/stat` … | 替代 Android 不允许 App 读取的 `/proc` 文件 |
 | `tmp/` | `/tmp` | 临时目录，同时供 PRoot 使用 |
@@ -54,7 +54,7 @@ libproot.so -0 --kill-on-exit --link2symlink
     -b <files>/home:/root  -b <files>/tmp:/tmp
     -b <files>/etc/resolv.conf:/etc/resolv.conf  -b <files>/etc/hosts:/etc/hosts
     [-b <files>/proc/stat:/proc/stat …  for each unreadable /proc file]
-    /bin/sh /usr/local/bin/nanomuse-serve
+    /bin/sh /usr/local/bin/peacockmythos-serve
 ```
 
 - `-0`：向程序模拟 uid 0。`apk add` 等命令要求 root 身份，但这里并没有取得真正的 root 权限。
@@ -118,7 +118,7 @@ libproot.so -0 --kill-on-exit --link2symlink
 
 ```bash
 # the root file system (Docker with QEMU for arm64: docker run --privileged --rm tonistiigi/binfmt --install arm64)
-scripts/rootfs/build.sh                # → dist/rootfs/nanomuse-rootfs-<ver>-aarch64.tar.xz + .json,
+scripts/rootfs/build.sh                # → dist/rootfs/peacockmythos-rootfs-<ver>-aarch64.tar.xz + .json,
                                        #   copied to android/app/src/local/assets/rootfs.{tar.xz,json}
 APK_MIRROR=https://mirrors.aliyun.com PIP_INDEX_URL=https://pypi.tuna.tsinghua.edu.cn/simple \
   scripts/rootfs/build.sh              # the same, with mirrors for the build machine only
@@ -132,7 +132,7 @@ ANDROID_NDK_HOME=~/Android/Sdk/ndk/27.2.12479018 android/native/build-proot.sh
 cd android && ./gradlew assembleLocalDebug assembleConnectDebug   # app/build/outputs/apk/{local,connect}/debug/
 ```
 
-`scripts/rootfs/Dockerfile` 定义了完整构建流程。wheel 阶段从当前检出的代码构建 `peacock-mythos` 安装包；rootfs 阶段将 Alpine 软件包、Python 和 wheel 安装到 `/opt/nanomuse`，按配置加入 Node，再安装 `peacock-mythos-serve`、`peacock-mythos-mirror` 两个辅助脚本，最后删除测试、文档和缓存。`/etc/nanomuse-rootfs` 记录安装内容。如果压缩 tar 的体积超过 `ROOTFS_MAX_MB`，默认 80 MB，构建就会失败。
+`scripts/rootfs/Dockerfile` 定义了完整构建流程。wheel 阶段从当前检出的代码构建 `peacock-mythos` 安装包；rootfs 阶段将 Alpine 软件包、Python 和 wheel 安装到 `/opt/peacockmythos`，按配置加入 Node，再安装 `peacock-mythos-serve`、`peacock-mythos-mirror` 两个辅助脚本，最后删除测试、文档和缓存。`/etc/peacockmythos-rootfs` 记录安装内容。如果压缩 tar 的体积超过 `ROOTFS_MAX_MB`，默认 80 MB，构建就会失败。
 
 PRoot 基于 [Termux 分支](https://github.com/termux/proot)的 `5.1.107.94` 构建。该分支包含 Android 所需修改：`--link2symlink`、ashmem/memfd，以及独立的加载器文件。构建还使用 talloc `2.4.3`。两者都通过 SHA-256 固定来源内容，并用 NDK 的 clang 面向 API 26 编译。PRoot 采用 GPL-2.0 许可，作为 App 启动的独立可执行程序运行，没有链接进 App。许可声明和源码提供说明见 `THIRD_PARTY_NOTICES.md`。
 

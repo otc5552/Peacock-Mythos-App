@@ -1,7 +1,7 @@
 package io.github.peacockmythos.hub
 
 import android.content.Context
-import io.github.peacockmythos.cloud.NanoMuseCloud
+import io.github.peacockmythos.cloud.PeacockCloud
 import io.github.peacockmythos.sync.RemoteDeviceRoute
 import org.json.JSONArray
 import org.json.JSONObject
@@ -140,7 +140,7 @@ internal class DeviceConversations(
             val app = context.applicationContext
             val prefs = app.getSharedPreferences("peacock-mythos_device_conversations", Context.MODE_PRIVATE)
             fun checkAccount() {
-                check(account.isNotBlank() && NanoMuseCloud.account(app)?.accountId == account) { "The account changed" }
+                check(account.isNotBlank() && PeacockCloud.account(app)?.accountId == account) { "The account changed" }
             }
             return DeviceConversations(
                 devices = { Hub.others(app) },

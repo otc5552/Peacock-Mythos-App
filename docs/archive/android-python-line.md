@@ -28,7 +28,7 @@ Everything else is the same web app, served by your `peacock-mythos serve`.
 
 ## Install
 
-Download [`peacock_mythos.apk`](https://github.com/nano-muse/nanoMuse/releases/latest/download/peacock_mythos.apk) (always the current release; the same file is also there as `peacock-mythos-<version>.apk`; the connect-only build is [`peacock-mythos-connect.apk`](https://github.com/nano-muse/nanoMuse/releases/latest/download/nanomuse-connect.apk)) and open it on the phone. Android asks once to allow installs from your browser or file manager. Android 8.0 (API 26) or newer. Every release is signed with the same key, so a newer APK installs over the old one and keeps its connection and data.
+Download [`peacock_mythos.apk`](https://github.com/otc5552/Peacock-Mythos-App/releases/latest/download/peacock_mythos.apk) (always the current release; the same file is also there as `peacock-mythos-<version>.apk`; the connect-only build is [`peacock-mythos-connect.apk`](https://github.com/otc5552/Peacock-Mythos-App/releases/latest/download/peacockmythos-connect.apk)) and open it on the phone. Android asks once to allow installs from your browser or file manager. Android 8.0 (API 26) or newer. Every release is signed with the same key, so a newer APK installs over the old one and keeps its connection and data.
 
 **Run on this phone**: tap it, wait for the unpack (about a minute; ~330 MB of storage), and the app opens on the onboarding: give the agent a name, paste a model API key. That is all; there is no computer involved. The runtime shows a quiet *Running on this phone* notification while it is up, comes back after a reboot, and can be stopped from that notification.
 
@@ -80,14 +80,14 @@ The `local` flavour also needs the root file system and PRoot in place first —
 Without a signing key the release build is signed with the debug key, which installs fine but cannot update a build signed with a different key. To sign properly, create a key once and keep it outside the repository:
 
 ```bash
-keytool -genkeypair -keystore ~/.nanomuse-release/peacock_mythos.jks -alias peacock-mythos \
+keytool -genkeypair -keystore ~/.peacockmythos-release/peacock_mythos.jks -alias peacock-mythos \
         -keyalg RSA -keysize 4096 -validity 10950
 ```
 
 and tell Gradle about it in `android/keystore.properties` (ignored by git):
 
 ```properties
-storeFile=/home/you/.nanomuse-release/peacock_mythos.jks
+storeFile=/home/you/.peacockmythos-release/peacock_mythos.jks
 storePassword=…
 keyAlias=peacock-mythos
 keyPassword=…
@@ -110,7 +110,7 @@ The `versionName` in `android/app/build.gradle.kts` must match the tag, like the
 | `NotifyService.kt` | Remote mode: foreground service with an OkHttp WebSocket to `/ws?token=…` |
 | `Notifier.kt` | Events → notifications, shared by both services |
 | `runtime/RuntimeService.kt`, `runtime/LocalRuntime.kt`, `runtime/TarUnpacker.kt` | Local mode: the runtime on the phone ([local-runtime.md](../local-runtime.md)) |
-| `Bridge.kt` | `window.NanoMuseAndroid` — the web app uses it to show phone settings instead of Web Push, to know the mode, and to read the accessibility service's state and open the settings that turn it on |
+| `Bridge.kt` | `window.PeacockMythosAndroid` — the web app uses it to show phone settings instead of Web Push, to know the mode, and to read the accessibility service's state and open the settings that turn it on |
 | `DeviceLink.kt` | The device on the app's WebSocket: announces `gui` / `capsule` / the app list (again whenever the accessibility service comes or goes) and answers `screen`, `act`, `task` and `browser` requests |
 | `gui/MuseAccessibilityService.kt`, `gui/A11yExecutor.kt`, `gui/NodeTree.kt` | The screen executor: screenshot (downscaled to 720 px wide), gestures, global actions, typing with a clipboard fallback, the element tree with stable ids, an event-based wait for the UI to settle |
 | `gui/GuiOverlay.kt` | Two accessibility overlay windows: the finger marks (rings, lines, typed text, caption) and the capsule with the step and **Stop**, which grows into a notice card when the agent needs you; both hidden while a screenshot is taken |
@@ -121,4 +121,4 @@ The `versionName` in `android/app/build.gradle.kts` must match the tag, like the
 | `BootReceiver.kt` | Starts the notification service or the runtime after a reboot when *Start after a reboot* is on |
 | `Prefs.kt` | Mode, server URL, token, the local port and token, the notifications and boot switches, the agent's name |
 
-The events the service reacts to are the same ones the web app draws cards for: `approval` / `question` with `status: pending` (and their resolution), and `assistant` events with `source: background` and `final: true`. `demo/mobilegym/apps/nanoMuse/bridge.ts` does the same job for the simulator, in TypeScript.
+The events the service reacts to are the same ones the web app draws cards for: `approval` / `question` with `status: pending` (and their resolution), and `assistant` events with `source: background` and `final: true`. `demo/mobilegym/apps/peacockMythos/bridge.ts` does the same job for the simulator, in TypeScript.

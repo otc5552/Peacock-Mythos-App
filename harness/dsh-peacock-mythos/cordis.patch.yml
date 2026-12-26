@@ -26,7 +26,7 @@
     personaSuffix: Your working directory is {{cwd}}.
 
 # Web sessions compose from an agent preset, and a preset's own persona wins
-# over the row above. Ours is declared in presets/nanomuse.patch.yml; new
+# over the row above. Ours is declared in presets/peacockmythos.patch.yml; new
 # sessions start from it (the person can still pick Standard or PTC).
 - id: agent-preset-registry
   config:
@@ -80,7 +80,7 @@
     - id: peacock-mythos-cloud
       name: dsh-peacock-mythos/cloud
       config:
-        baseURL: !!js process.env.PEACOCK_MYTHOS_CLOUD_URL || 'https://cloud.nanomuse.cn'
+        baseURL: !!js process.env.PEACOCK_MYTHOS_CLOUD_URL || 'https://cloud.peacockmythos.local'
         deviceName: ''
         statePath: ''
 
@@ -88,7 +88,7 @@
     # harness's own sessions, Schedule and `present`: one store in
     # $DSH_HOME/peacock_mythos/rooms.json, served under /peacock_mythos/rooms/*. The tools
     # the agent uses to write into them are the preset row
-    # `peacock-mythos-rooms-tools` (presets/nanomuse.patch.yml).
+    # `peacock-mythos-rooms-tools` (presets/peacockmythos.patch.yml).
     - id: peacock-mythos-rooms
       name: dsh-peacock-mythos/rooms
 

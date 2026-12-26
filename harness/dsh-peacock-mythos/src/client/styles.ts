@@ -8,7 +8,7 @@
  * while the Developer switch is off (`html[data-nm-muse]`); and the `nm-*`
  * classes of the chrome we draw ourselves: the icon rail and chats column,
  * the pinned agent header, the profile drawer, the devices page, the settings
- * dialog and the first run. Everything is scoped under `html[data-nanomuse]`,
+ * dialog and the first run. Everything is scoped under `html[data-peacockmythos]`,
  * set by the plugin, so the harness looks like itself again the moment the
  * plugin is gone.
  *
@@ -40,7 +40,7 @@ export function setMuseMode(on: boolean, placeholder?: string, steps = false): v
 }
 
 const CSS = `
-html[data-nanomuse] {
+html[data-peacockmythos] {
   --nm-accent: #c8743a;
   --nm-blue: #2f6fd0;
   --nm-blue-hover: #2a63ba;
@@ -53,7 +53,7 @@ html[data-nanomuse] {
    chat's canvas plain white, your pill the ink (black, white text), the agent's a grey a step
    off the canvas, the send button and the scroll-to-latest disc the same ink with the glyph in
    the opposite colour. The paper stays under the rail, the columns and the pages. */
-html[data-nanomuse] body {
+html[data-peacockmythos] body {
   --nm-base: #f9f9f9;
   --nm-canvas: #ffffff;
   --nm-field: #ffffff;
@@ -83,7 +83,7 @@ html[data-nanomuse] body {
 /* Dark: one near-black, fields and cards a step lighter; the ink inverted: your pill white with
    black text, the agent's the quiet grey a step off the near-black (the step the phone's #1c1c1e
    is off pure black), the send button and the scroll-to-latest disc white with a black glyph. */
-html[data-nanomuse] body[data-ds-dark-theme] {
+html[data-peacockmythos] body[data-ds-dark-theme] {
   --nm-base: #171717;
   --nm-canvas: #171717;
   --nm-field: #2b2b2b;
@@ -110,7 +110,7 @@ html[data-nanomuse] body[data-ds-dark-theme] {
   --dsw-specific-input-major: #2b2b2b;
   --dsw-alias-brand-primary: #f2f2f4;
 }
-html[data-nanomuse] body { font-family: var(--nm-font); }
+html[data-peacockmythos] body { font-family: var(--nm-font); }
 
 /* ---- shared controls --------------------------------------------------- */
 .nm-pill { display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-height: 40px; padding: 0 22px; border: 0; border-radius: 999px; background: var(--nm-blue); color: #fff; font: inherit; font-size: 14px; font-weight: 500; cursor: pointer; transition: background 120ms, opacity 120ms; }
@@ -567,15 +567,15 @@ html[data-nm-platform='darwin']:not([data-nm-fullscreen]) .nm-doc-bar { padding-
 .nm-task-pre { margin: 0; padding: 12px 14px; border-radius: 12px; background: var(--dsw-alias-bg-layer-2); font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 12.5px; line-height: 1.55; white-space: pre-wrap; word-break: break-word; max-height: 320px; overflow: auto; }
 /* The approval card: a dark rounded card with a shield, Allow in blue. */
 /* The approval card, Muse-shaped: shield + headline, Allow (blue) first, then Reject. */
-html[data-nanomuse] [data-approval-key] > div { background: var(--nm-card) !important; border: 1px solid var(--nm-divider) !important; border-radius: 18px !important; box-shadow: 0 10px 30px rgba(0,0,0,0.18) !important; padding: 14px 16px !important; outline: none !important; }
-html[data-nanomuse] [data-approval-key] > div > :first-child { font-size: 12px; color: var(--dsw-alias-label-tertiary); background: transparent !important; padding: 0 !important; border: 0 !important; margin-bottom: 6px; }
-html[data-nanomuse] [data-approval-key] > div > :first-child::before { content: ''; display: inline-block; width: 16px; height: 16px; margin-right: 6px; vertical-align: -3px; background: currentColor; -webkit-mask: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="black" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.5 5 6.2v5.3c0 4.4 3 7.6 7 9 4-1.4 7-4.6 7-9V6.2z"/><path d="m9 12 2 2 4-4"/></svg>') center / contain no-repeat; mask: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="black" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.5 5 6.2v5.3c0 4.4 3 7.6 7 9 4-1.4 7-4.6 7-9V6.2z"/><path d="m9 12 2 2 4-4"/></svg>') center / contain no-repeat; }
-html[data-nanomuse] [data-approval-key] [data-approval-scroll] > :first-child { font-size: 15px; font-weight: 600; line-height: 1.4; color: var(--dsw-alias-label-primary); }
-html[data-nanomuse] [data-approval-key] > div > :last-child { display: flex; flex-direction: row-reverse; justify-content: flex-end; gap: 8px; margin-top: 12px; }
-html[data-nanomuse] [data-approval-key] > div > :last-child button { border-radius: 999px !important; min-height: 36px; padding: 0 20px !important; font-weight: 500; border: 0 !important; box-shadow: none !important; }
-html[data-nanomuse] [data-approval-key] > div > :last-child button:last-child { background: var(--nm-blue) !important; color: #fff !important; }
-html[data-nanomuse] [data-approval-key] > div > :last-child button:last-child:hover { filter: brightness(1.08); }
-html[data-nanomuse] [data-approval-key] > div > :last-child button:not(:last-child) { background: var(--nm-field) !important; color: var(--dsw-alias-label-primary) !important; }
+html[data-peacockmythos] [data-approval-key] > div { background: var(--nm-card) !important; border: 1px solid var(--nm-divider) !important; border-radius: 18px !important; box-shadow: 0 10px 30px rgba(0,0,0,0.18) !important; padding: 14px 16px !important; outline: none !important; }
+html[data-peacockmythos] [data-approval-key] > div > :first-child { font-size: 12px; color: var(--dsw-alias-label-tertiary); background: transparent !important; padding: 0 !important; border: 0 !important; margin-bottom: 6px; }
+html[data-peacockmythos] [data-approval-key] > div > :first-child::before { content: ''; display: inline-block; width: 16px; height: 16px; margin-right: 6px; vertical-align: -3px; background: currentColor; -webkit-mask: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="black" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.5 5 6.2v5.3c0 4.4 3 7.6 7 9 4-1.4 7-4.6 7-9V6.2z"/><path d="m9 12 2 2 4-4"/></svg>') center / contain no-repeat; mask: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="black" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.5 5 6.2v5.3c0 4.4 3 7.6 7 9 4-1.4 7-4.6 7-9V6.2z"/><path d="m9 12 2 2 4-4"/></svg>') center / contain no-repeat; }
+html[data-peacockmythos] [data-approval-key] [data-approval-scroll] > :first-child { font-size: 15px; font-weight: 600; line-height: 1.4; color: var(--dsw-alias-label-primary); }
+html[data-peacockmythos] [data-approval-key] > div > :last-child { display: flex; flex-direction: row-reverse; justify-content: flex-end; gap: 8px; margin-top: 12px; }
+html[data-peacockmythos] [data-approval-key] > div > :last-child button { border-radius: 999px !important; min-height: 36px; padding: 0 20px !important; font-weight: 500; border: 0 !important; box-shadow: none !important; }
+html[data-peacockmythos] [data-approval-key] > div > :last-child button:last-child { background: var(--nm-blue) !important; color: #fff !important; }
+html[data-peacockmythos] [data-approval-key] > div > :last-child button:last-child:hover { filter: brightness(1.08); }
+html[data-peacockmythos] [data-approval-key] > div > :last-child button:not(:last-child) { background: var(--nm-field) !important; color: var(--dsw-alias-label-primary) !important; }
 
 /* ---- the profile drawer ------------------------------------------------ */
 .nm-pf { position: fixed; top: 0; right: 0; bottom: 0; width: 310px; z-index: 60; display: flex; flex-direction: column; background: var(--nm-base); color: var(--dsw-alias-label-primary); border-left: 1px solid var(--nm-divider); outline: none; animation: nm-slide-in 180ms ease-out; }
@@ -1553,7 +1553,7 @@ html[data-nm-muse] [data-conversation-scroll]:has(> .nm-intro-host) [class*="_co
 /** Put the stylesheet in the head once and mark the document as ours. */
 export function ensureStyles(): () => void {
   const root = document.documentElement
-  root.setAttribute('data-nanomuse', '')
+  root.setAttribute('data-peacockmythos', '')
   let style = document.getElementById(STYLE_ID) as HTMLStyleElement | null
   if (!style) {
     style = document.createElement('style')
@@ -1563,7 +1563,7 @@ export function ensureStyles(): () => void {
   style.textContent = CSS
   return () => {
     style?.remove()
-    root.removeAttribute('data-nanomuse')
+    root.removeAttribute('data-peacockmythos')
     root.removeAttribute('data-nm-muse')
     root.style.removeProperty('--nm-accent')
   }

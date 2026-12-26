@@ -54,10 +54,10 @@ class CloudCapacityRefreshTest {
             Mockito.`when`(app.applicationContext).thenReturn(app)
             Mockito.`when`(app.providerRepositoryOrNull).thenReturn(repository)
             Mockito.`when`(app.getSharedPreferences("peacock-mythos", Context.MODE_PRIVATE)).thenReturn(preferences)
-            val sync = NanoMuseCloud::class.java.getDeclaredMethod("syncModels",
+            val sync = PeacockCloud::class.java.getDeclaredMethod("syncModels",
                 Context::class.java, String::class.java, Continuation::class.java).apply { isAccessible = true }
             suspendCoroutineUninterceptedOrReturn<Unit> { continuation ->
-                sync.invoke(NanoMuseCloud, app, "test-key", continuation)
+                sync.invoke(PeacockCloud, app, "test-key", continuation)
             }
             val result = refreshed!!.single()
             assertEquals(98304, result.contextWindow)

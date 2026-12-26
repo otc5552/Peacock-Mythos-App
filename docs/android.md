@@ -48,14 +48,14 @@ download today.
 One APK, one architecture: `Peacock Mythos-<version>-arm64.apk` (arm64-v8a, Android 8.0 / API 26
 or newer, `targetSdk` 35). Every release is signed with the same key, so a newer APK
 installs over the old one and keeps its data. No Play Store listing: *Settings → Version* shows
-the installed build next to the newest release (`nanomuse.cn/dl/index.json` first, this
+the installed build next to the newest release (`peacockmythos.local/dl/index.json` first, this
 repository's GitHub Releases second: *Latest 0.1.x, you have it* / *0.1.x is out, tap to
 update*) and offers the download.
 
 ## Install
 
 1. Download `Peacock Mythos-<version>-arm64.apk` from the
-   [latest release](https://github.com/nano-muse/nanoMuse/releases/latest). Verify with
+   [latest release](https://github.com/otc5552/Peacock-Mythos-App/releases/latest). Verify with
    `sha256sum -c Peacock Mythos-<version>-arm64.apk.sha256` if you like.
 2. Open it. Android asks once to allow installs from your browser or file manager.
 3. **Sign in.** The first screen is the account: a phone number or an e-mail address,
@@ -357,7 +357,7 @@ entry whose name says video (`t2v`, `i2v`, …) or whose output modalities say `
 details, whatever its name — as it is, probe or no probe. The remembered answer is asked again
 as soon as the models to ask about change (an entry you added, a build that knows a newer
 model), not only after the day is up. *Image & video models* keeps a field for typing any model
-id. ([#508](https://github.com/nano-muse/nanoMuse/issues/508))
+id. ([#508](https://github.com/otc5552/Peacock-Mythos-App/issues/508))
 
 In the avatar studio, asking for a new set of candidates replaces the previous set. A picture
 or failure that finishes from the previous request cannot change the new set's tiles or files.
@@ -398,7 +398,7 @@ model_not_offered` → *Open Settings*; `503 service_paused`, `sync_paused`, `hu
 5xx or empty answer → *Try again*. `429 allowance_exhausted` and `daily_cap` keep the allowance
 card; with `paused: true` (relay 0.22) its lead says the allowance is *paused on this relay for
 now, not used up* and that what is left stays as it is. The sentences are
-`NanoMuseCloud.describe`'s, the same ones the sign-in and account pages use, in all 17 locales
+`PeacockMythosCloud.describe`'s, the same ones the sign-in and account pages use, in all 17 locales
 (`nm_cloud_err_*`). Unit tests: `RelayRefusalTest`, `GuidanceTest`.
 
 **Settings → Network** (`net/OwnProviderProxy.kt`, `ui/net/NetworkScreen.kt`,
@@ -553,7 +553,7 @@ cannot update a properly signed build. To sign, create a key once and keep it ou
 repository:
 
 ```bash
-keytool -genkeypair -keystore ~/.nanomuse-release/peacock_mythos.jks -alias peacock-mythos \
+keytool -genkeypair -keystore ~/.peacockmythos-release/peacock_mythos.jks -alias peacock-mythos \
         -keyalg RSA -keysize 4096 -validity 10950
 ```
 
@@ -596,13 +596,13 @@ filesystem, rather than under `/mnt/c`, and keep shell scripts as LF text:
 sudo apt update
 sudo apt install -y git curl unzip zip build-essential pkg-config openjdk-21-jdk-headless
 mkdir -p ~/src
-git clone --config core.autocrlf=false https://github.com/nano-muse/nanoMuse.git ~/src/nanoMuse
-cd ~/src/nanoMuse
+git clone --config core.autocrlf=false https://github.com/otc5552/Peacock-Mythos-App ~/src/peacockMythos
+cd ~/src/peacockMythos
 git submodule update --init android/deps/proot
 ```
 
 Install [Go for Linux](https://go.dev/doc/install) and put its `go` command on
-Ubuntu's `PATH`; the [Android workflow](https://github.com/nano-muse/nanoMuse/blob/main/.github/workflows/android.yml)
+Ubuntu's `PATH`; the [Android workflow](https://github.com/otc5552/Peacock-Mythos-App/blob/main/.github/workflows/android.yml)
 uses Go 1.26. Download the **Linux** Android SDK Command-Line Tools and follow the
 [sdkmanager setup](https://developer.android.com/tools/sdkmanager), using
 `$HOME/Android/Sdk` as the SDK directory. The executable must end up at
@@ -660,7 +660,7 @@ the memory available to WSL and leave room for the other processes.
 (the "debug APK · arm64-v8a" check). A release is made from a tag by
 `scripts/release-apk.sh <version>`: it checks the version against `rebrand.py` and
 Gradle, builds `:app:assembleRelease` with the release key, writes
-`dist/nanoMuse-<version>-arm64.apk` and its `.sha256`, and with `--publish` tags
+`dist/peacockMythos-<version>-arm64.apk` and its `.sha256`, and with `--publish` tags
 `v<version>` and attaches both to the GitHub release with the notes from
 `docs/releases/v<version>.md`. Publishing refuses a working tree with uncommitted changes
 and a commit that is not on `main`. A debug-signed APK never goes on a release, because it
@@ -671,7 +671,7 @@ like the Python package's version does.
 
 | Path (`android/src/android/app/src/main/java/io/github/peacock_mythos/`) | Does |
 | --- | --- |
-| `cloud/NanoMuseCloud.kt` | The account: sign-in with a code or a password, the key in the encrypted store, `/v1/me`, usage, sessions, the localized error sentences; the relay's menu and its two defaults (`for: chat` / `for: gui`) |
+| `cloud/PeacockMythosCloud.kt` | The account: sign-in with a code or a password, the key in the encrypted store, `/v1/me`, usage, sessions, the localized error sentences; the relay's menu and its two defaults (`for: chat` / `for: gui`) |
 | `cloud/Region.kt`, `cloud/ProviderCatalogue.kt`, `cloud/Capabilities.kt`, `cloud/OwnKeyPresets.kt`, `cloud/ProfileSync.kt` | Which region's vendors come first (mainland → Bailian, else OpenRouter and OpenAI); the own-key catalogue read from `assets/peacock_mythos/providers.json` and which vendor a configured provider is; what a provider covers and the one-sentence "unavailable" lines; the pre-filled provider forms (`?preset=<id>[:oauth]`); the relay profile (name, look, connectors) pulled and pushed |
 | `sync/` | Conversation sync (contracts C7–C10): `SyncEngine` (what goes up and comes down; `owner` per mapping, the account's only), `ConversationSync` (when; `hidden`: the chats of another account, left out of `ChatRepository.observeSessions()`), `LocalChats`, the Room store `peacock-mythos_sync.db` (with the `session_owners` table of C12) |
 | `account/` | Contract C12 (0.1.40, [sync.md](sync.md)): `AccountScope` (the rules: whose chat a session is, the account's key, what the lists leave out, what a refused key keeps (`keepOnRefusedKey`: everything, unless the relay says `account_deleted`); unit-tested), `AccountData` (applies them: every chat an owner row, `leave` puts the account's chats, memory, feed, goals, routines, face and preferences aside or deletes them, `enter` brings an account's back). The Library tab follows the same rule: it lists the workspaces of the sessions the chat list shows, so another account's files stay off a shared phone (`library/LibraryIndex.shows`, unit-tested) |
@@ -686,7 +686,7 @@ like the Python package's version does.
 | `net/ModelBlip` | The retry around the sandbox's `model_use` call: a network error, a transient error or a 5xx is tried again after one and two seconds, as the chat and iOS's bridge do; anything else is thrown at once. Also names a gateway's `HTTP 0` (its upstream gave nothing) as transient (#640) |
 | `hands/` | The accessibility service as the hand, the stage and the capsule, the screen reader; `Hands.screenModel` picks the screen's model (chosen → the chat provider's own default when it sees → the model Cloud recommends for `gui` → the own-key fallback → a chat model that sees → the Vision Group) |
 | `ui/coding/` | The coding agents of your computers |
-| `backup/` | What Peacock Mythos adds to the upstream backup (*Settings → Backup and restore*, `minis://settings/backup`): under *Chats*, *Files in the chats* (on by default) can be turned off so the chats travel as messages only, each session's files listed in the package as tombstones and the other categories unchanged, which keeps a 1.5 GB package down to a few MB for a server that refuses large uploads ([#561](https://github.com/nano-muse/nanoMuse/issues/561)); a `413` from a destination names the server's upload limit (`BackupHints`); and `peacock-mythos-backup run` in the sandbox makes one backup with the page's saved choices and every enabled destination, recorded in the page's history (`BackupRun`; `status`, `history`, `choices` read it), so a scheduled task can keep the phone backed up. It refuses when encryption is on, since the passphrase is typed on the page and never reaches the shell, and when no destination is enabled ([#560](https://github.com/nano-muse/nanoMuse/issues/560)) |
+| `backup/` | What Peacock Mythos adds to the upstream backup (*Settings → Backup and restore*, `minis://settings/backup`): under *Chats*, *Files in the chats* (on by default) can be turned off so the chats travel as messages only, each session's files listed in the package as tombstones and the other categories unchanged, which keeps a 1.5 GB package down to a few MB for a server that refuses large uploads ([#561](https://github.com/otc5552/Peacock-Mythos-App/issues/561)); a `413` from a destination names the server's upload limit (`BackupHints`); and `peacock-mythos-backup run` in the sandbox makes one backup with the page's saved choices and every enabled destination, recorded in the page's history (`BackupRun`; `status`, `history`, `choices` read it), so a scheduled task can keep the phone backed up. It refuses when encryption is on, since the passphrase is typed on the page and never reaches the shell, and when no destination is enabled ([#560](https://github.com/otc5552/Peacock-Mythos-App/issues/560)) |
 | `connectors/`, `ui/connectors/` | The connectors catalogue (`ConnectorsCatalogue` reads the asset), MCP authorization discovery + registration (`McpAuthDiscovery`), connecting and token refresh (`Connectors`), what this phone connected as published to the profile and what the other devices did (`SharedConnectors`), the Settings → Connectors page |
 | `ui/cloud/` | Sign-in, the Account screen, the Devices section |
 | `res/values*/nm_strings.xml` | Every Peacock Mythos string in the seventeen languages the app has (English, 简体中文, 繁體中文, German, Spanish, Filipino, French, Indonesian, Japanese, Korean, Malay, Polish, Brazilian Portuguese, Romanian, Russian, Thai, Turkish); every file carries the same keys, apart from the two the English file marks `translatable="false"` (the relay address example and the product name `Peacock Mythos Cloud`), and a missing one falls back to English |

@@ -540,7 +540,7 @@ test("an app under App Translocation does not start its helper, and says why", a
   const app = [dir, "AppTranslocation", "4F1C", "d", "Peacock Mythos.app", "Contents", "Helpers", `${HELPER_NAME}.app`].join("/");
   mkdirSync(app, { recursive: true });
   assert.equal(translocated(app), true);
-  assert.equal(translocated("/Applications/nanoMuse.app/Contents/Helpers/x.app"), false);
+  assert.equal(translocated("/Applications/peacockMythos.app/Contents/Helpers/x.app"), false);
   const fake = fakeHelper();
   const helper = new MacHelper({ appPath: app, dataDir: join(dir, "data"), launch: fake.launch, quarantine: () => ({ result: "none", detail: "" }) });
   assert.equal(helper.present(), true);
@@ -658,8 +658,8 @@ for (const route of ["status", "request"]) {
 }
 
 test("defaultHelperPath: the env override, Contents/Helpers when packaged, the build dir in development", () => {
-  assert.equal(defaultHelperPath("/x/nanoMuse.app/Contents/MacOS/nanomuse-desktop", true, "/proj", { PEACOCK_MYTHOS_COMPUTER_USE_APP: "/elsewhere/Helper.app" }), "/elsewhere/Helper.app");
-  assert.equal(posix(defaultHelperPath("/x/nanoMuse.app/Contents/MacOS/nanomuse-desktop", true, "/proj", {})), "/x/nanoMuse.app/Contents/Helpers/Peacock Mythos Computer Use.app");
+  assert.equal(defaultHelperPath("/x/peacockMythos.app/Contents/MacOS/peacockmythos-desktop", true, "/proj", { PEACOCK_MYTHOS_COMPUTER_USE_APP: "/elsewhere/Helper.app" }), "/elsewhere/Helper.app");
+  assert.equal(posix(defaultHelperPath("/x/peacockMythos.app/Contents/MacOS/peacockmythos-desktop", true, "/proj", {})), "/x/peacockMythos.app/Contents/Helpers/Peacock Mythos Computer Use.app");
   assert.equal(posix(defaultHelperPath("/usr/bin/electron", false, "/proj", {})), "/proj/mac/computer-use/build/Peacock Mythos Computer Use.app");
 });
 

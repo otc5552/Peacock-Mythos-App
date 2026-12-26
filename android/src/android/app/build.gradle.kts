@@ -150,7 +150,7 @@ android {
         // provider catalogues stay on the laptop backend, not in the APK.
         ignoreAssetsPatterns += listOf(
             "proot-aarch64", "alpine-minirootfs.tar.gz", "alpine-minirootfs.tar",
-            "jieba", "jieba/**", "katex", "katex/**", "nanomuse", "nanomuse/**",
+            "jieba", "jieba/**", "katex", "katex/**", "peacockmythos", "peacockmythos/**",
             "default_mount", "default_mount/**", "bashism", "bashism/**",
             "models-dev-api.json", "debug-skill", "debug-skill/**"
         )

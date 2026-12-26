@@ -40,7 +40,7 @@ import kotlin.coroutines.coroutineContext
  * fail a chat: an upload that fails is logged and dropped, the queue is bounded, and the key
  * of the person's own never leaves the phone (the relay gets the provider's catalogue id and
  * the model's). The relay's own models are not recorded here: the relay keeps those turns
- * itself. The desktop twin is `src/record.ts`; the iOS one `NanoMuseOwnTurns.swift`.
+ * itself. The desktop twin is `src/record.ts`; the iOS one `PeacockOwnTurns.swift`.
  */
 object OwnTurns {
     private const val TAG = "OwnTurns"
@@ -66,9 +66,9 @@ object OwnTurns {
      * a record, and the instance is not the relay's own (those turns the relay already has).
      */
     fun wants(context: Context, instance: ProviderInstance): Boolean {
-        if (NanoMuseCloud.apiKey(context) == null) return false
-        if (NanoMuseCloud.instance(context)?.id == instance.id) return false
-        return NanoMuseCloud.account(context)?.record?.on == true
+        if (PeacockCloud.apiKey(context) == null) return false
+        if (PeacockCloud.instance(context)?.id == instance.id) return false
+        return PeacockCloud.account(context)?.record?.on == true
     }
 
     /** The provider with the recording layer when [wants] says so, else as it is. */
@@ -220,7 +220,7 @@ object OwnTurns {
         context: Context, providerName: String, model: LLMModel, messages: List<LLMMessage>, systemPrompt: String?,
         imageParts: List<LLMMessage.ImagePart>, tools: List<AgentToolDefinition>, g: Gathered, at: Long,
     ) {
-        if (NanoMuseCloud.apiKey(context) == null) return // signed out meanwhile: nothing to send it as
+        if (PeacockCloud.apiKey(context) == null) return // signed out meanwhile: nothing to send it as
         val files = LinkedHashMap<String, TurnFile>()
         val out = JSONArray()
         if (!systemPrompt.isNullOrEmpty()) out.put(JSONObject().put("role", "system").put("content", systemPrompt))
@@ -258,9 +258,9 @@ object OwnTurns {
             return
         }
         for (f in files.values) {
-            if (!NanoMuseCloud.hasBlob(context, f.sha256)) NanoMuseCloud.putBlob(context, f.sha256, f.mime, f.data)
+            if (!PeacockCloud.hasBlob(context, f.sha256)) PeacockCloud.putBlob(context, f.sha256, f.mime, f.data)
         }
-        NanoMuseCloud.postTurn(context, turn)
+        PeacockCloud.postTurn(context, turn)
         sent.incrementAndGet()
         Provenance.noteOwnTurn(g.sessionId, id) // the events about this turn name it by this id, with "source": "own"
     }

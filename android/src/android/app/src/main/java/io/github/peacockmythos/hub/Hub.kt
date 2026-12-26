@@ -4,7 +4,7 @@ import android.content.Context
 import android.os.Build
 import com.openminis.app.BuildConfig
 import com.openminis.app.logging.AppLogger
-import io.github.peacockmythos.cloud.NanoMuseCloud
+import io.github.peacockmythos.cloud.PeacockCloud
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -67,7 +67,7 @@ object Hub {
         return raw.trim().ifBlank { "Phone" }.take(60)
     }
 
-    fun webConsoleUrl(context: Context): String = NanoMuseCloud.baseUrl(context).trimEnd('/') + "/app/"
+    fun webConsoleUrl(context: Context): String = PeacockCloud.baseUrl(context).trimEnd('/') + "/app/"
 
     // ── the connection ─────────────────────────────────────────────────────
 
@@ -84,7 +84,7 @@ object Hub {
     /** Joins the hub when the account is signed in and the switch is on; a no-op otherwise. */
     @Synchronized
     fun autoStart(context: Context) {
-        if (!enabled(context) || !NanoMuseCloud.isSignedIn(context)) return
+        if (!enabled(context) || !PeacockCloud.isSignedIn(context)) return
         start(context)
     }
 
@@ -92,8 +92,8 @@ object Hub {
     fun start(context: Context) {
         if (client != null) return
         val app = context.applicationContext
-        val key = NanoMuseCloud.apiKey(app) ?: return
-        val base = NanoMuseCloud.baseUrl(app).trimEnd('/')
+        val key = PeacockCloud.apiKey(app) ?: return
+        val base = PeacockCloud.baseUrl(app).trimEnd('/')
         val url = base.replaceFirst("https://", "wss://").replaceFirst("http://", "ws://") + "/v1/hub"
         appContext = app
         val c = HubClient(

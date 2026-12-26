@@ -3,7 +3,7 @@ import { readFileSync } from "node:fs";
 import test from "node:test";
 import vm from "node:vm";
 
-const assets = ["android/app/src/main/assets/peacock_mythos", "ios/NanoMuse/Resources"];
+const assets = ["android/app/src/main/assets/peacock_mythos", "ios/Peacock/Resources"];
 const copies = assets.map((dir) =>
   readFileSync(new URL("../../" + dir + "/public-watches.js", import.meta.url), "utf8"),
 );
@@ -17,7 +17,7 @@ function phone() {
     now = 1770000000000,
     sequence = 0;
   const run = (op = "view", fields = {}) => {
-    const view = JSON.parse(engine.NanoMuseWatch(JSON.stringify({ op, state, now, ...fields })));
+    const view = JSON.parse(engine.PeacockWatch(JSON.stringify({ op, state, now, ...fields })));
     state = JSON.parse(JSON.stringify(view.state)); // persist across processes
     return view;
   };

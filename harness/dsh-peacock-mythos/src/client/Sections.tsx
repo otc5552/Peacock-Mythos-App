@@ -22,11 +22,11 @@ import { setPrefs, usePrefs } from './prefs.ts'
 import { grantScopeLine } from './ui.tsx'
 import { standingGrants } from '../desk.ts'
 
-const SITE_URL = 'https://nanomuse.cn/'
-const DISCUSS_URL = 'https://github.com/nano-muse/nanoMuse/discussions'
+const SITE_URL = 'https://github.com/otc5552/Peacock-Mythos-App/'
+const DISCUSS_URL = 'https://github.com/otc5552/Peacock-Mythos-App/discussions'
 /** The privacy policy as every client links it (the relay, the web console and the phones agree). */
-const PRIVACY_URL = 'https://nanomuse.cn/privacy/'
-const LICENSE_URL = 'https://github.com/nano-muse/nanoMuse/blob/main/LICENSE'
+const PRIVACY_URL = 'https://github.com/otc5552/Peacock-Mythos-App/privacy/'
+const LICENSE_URL = 'https://github.com/otc5552/Peacock-Mythos-App/blob/main/LICENSE'
 
 function Switch({ checked, onChange, label, disabled }: { checked: boolean; onChange(next: boolean): void; label: string; disabled?: boolean }): ReactNode {
   return h('button', { type: 'button', role: 'switch', className: 'nm-switch', 'aria-checked': checked, 'aria-label': label, disabled, onClick: () => onChange(!checked) })
@@ -120,7 +120,7 @@ export function makeHelpSection(t: Translate, version: string) {
         // going to GitHub from here counts as the star being done: the asks stop (C1)
         h(LinkRow, { icon: h(IconHeart, { size: 18 }), title: t('helpStar'), sub: t('helpStarSub'), onClick: () => openStar(REPO_URL) }),
         h(LinkRow, { icon: h(IconFile, { size: 18 }), title: t('helpDocs'), onClick: () => openLink(DOCS_URL) }),
-        h(LinkRow, { icon: h(IconLink, { size: 18 }), title: t('helpSite'), sub: 'nanomuse.cn', onClick: () => openLink(SITE_URL) }),
+        h(LinkRow, { icon: h(IconLink, { size: 18 }), title: t('helpSite'), sub: 'peacockmythos.local', onClick: () => openLink(SITE_URL) }),
         h(LinkRow, { icon: h(IconLink, { size: 18 }), title: t('helpDiscuss'), onClick: () => openLink(DISCUSS_URL) }),
         h(LinkRow, { icon: h(IconBug, { size: 18 }), title: t('helpIssue'), onClick: () => openLink(ISSUES_URL) })),
       h('div', { className: 'nm-card' },

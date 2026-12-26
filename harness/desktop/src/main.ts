@@ -35,7 +35,7 @@ import { windowsSandboxTempEnvironment } from "./windows-sandbox-temp";
  * child process: the Electron binary in Node mode (`ELECTRON_RUN_AS_NODE`, as the harness's
  * own desktop does), running the `dsh` that ships under `resources/dsh` with the Peacock Mythos
  * bundle (`harness/dsh-peacock-mythos`) installed next to it. The profile the Host boots lives
- * under `~/.nanomuse/desktop` and names the bundle; nothing is installed at first run and
+ * under `~/.peacockmythos/desktop` and names the bundle; nothing is installed at first run and
  * no Node or pnpm is needed on the machine. When the runtime for the hands is bundled
  * (`resources/runtime`, the PyInstaller build the other desktop app carries too), the
  * preset's `peacock-mythos mcp` points at it, so the hands work out of the box.
@@ -47,9 +47,9 @@ import { windowsSandboxTempEnvironment } from "./windows-sandbox-temp";
  * (docs/desktop.md, docs/harness.md).
  */
 
-const RELEASES_PAGE = "https://github.com/nano-muse/nanoMuse/releases/latest";
-const ISSUES_PAGE = "https://github.com/nano-muse/nanoMuse/issues";
-const DOCS_PAGE = "https://nanomuse.cn/docs/desktop";
+const RELEASES_PAGE = "https://github.com/otc5552/Peacock-Mythos-App/releases/latest";
+const ISSUES_PAGE = "https://github.com/otc5552/Peacock-Mythos-App/issues";
+const DOCS_PAGE = "https://github.com/otc5552/Peacock-Mythos-App/docs/desktop";
 const HARNESS_PAGE = "https://github.com/deepseek-ai/deepseek-harness";
 
 const zh = (app.getLocale() || "").toLowerCase().startsWith("zh");
@@ -127,9 +127,9 @@ let hostRetried = false;
 let hostProxy = "";
 
 /**
- * `~/.nanomuse/desktop`, the harness home of this app alone — the CLI's `~/.dsh` is left alone.
+ * `~/.peacockmythos/desktop`, the harness home of this app alone — the CLI's `~/.dsh` is left alone.
  * `PEACOCK_MYTHOS_DESKTOP_HOME` moves it (`PEACOCK_MYTHOS_HARNESS_HOME`, the 0.1.28–0.1.29 name, still
- * counts). A home the app kept as Peacock Mythos Harness under `~/.nanomuse/harness` is taken over
+ * counts). A home the app kept as Peacock Mythos Harness under `~/.peacockmythos/harness` is taken over
  * once, so the account and the chats of those two versions carry on.
  */
 let resolvedHome: string | undefined;
@@ -137,8 +137,8 @@ function harnessHome(): string {
   if (resolvedHome) return resolvedHome;
   const fromEnv = process.env.PEACOCK_MYTHOS_DESKTOP_HOME || process.env.PEACOCK_MYTHOS_HARNESS_HOME;
   if (fromEnv) return (resolvedHome = fromEnv);
-  const home = join(homedir(), ".nanomuse", "desktop");
-  const previous = join(homedir(), ".nanomuse", "harness");
+  const home = join(homedir(), ".peacockmythos", "desktop");
+  const previous = join(homedir(), ".peacockmythos", "harness");
   if (!existsSync(home) && existsSync(join(previous, "profiles"))) {
     try {
       renameSync(previous, home);
@@ -1911,7 +1911,7 @@ function about(): void {
 
 function buildMenu(): void {
   const help: Electron.MenuItemConstructorOptions[] = [
-    { label: T.website, click: () => void shell.openExternal("https://nanomuse.cn/") },
+    { label: T.website, click: () => void shell.openExternal("https://github.com/otc5552/Peacock-Mythos-App/") },
     { label: T.docs, click: () => void shell.openExternal(DOCS_PAGE) },
     { label: T.releases, click: () => void shell.openExternal(RELEASES_PAGE) },
     { label: T.issue, click: () => void shell.openExternal(ISSUES_PAGE) },
@@ -1994,7 +1994,7 @@ if (!app.requestSingleInstanceLock({ version: app.getVersion() })) {
     applicationName: "Peacock Mythos",
     applicationVersion: app.getVersion(),
     copyright: "GPL-3.0-or-later · the Peacock Mythos community · built on DeepSeek Harness (MIT)",
-    website: "https://nanomuse.cn/",
+    website: "https://github.com/otc5552/Peacock-Mythos-App/",
   });
   app.whenReady().then(async () => {
     registerBridge();

@@ -35,7 +35,7 @@ import com.openminis.app.ui.components.openExternalUrl
 import com.openminis.app.ui.settings.SettingsRow
 import com.openminis.app.ui.settings.SettingsScaffold
 import com.openminis.app.ui.settings.SettingsSection
-import io.github.peacockmythos.cloud.NanoMuseCloud
+import io.github.peacockmythos.cloud.PeacockCloud
 import io.github.peacockmythos.hub.Hub
 import io.github.peacockmythos.reach.Computers
 import io.github.peacockmythos.ui.home.MuseTones
@@ -61,8 +61,8 @@ fun ComputersScreen(onBack: () -> Unit, onOpenAccount: () -> Unit = {}) {
     val devices by Hub.devices.collectAsState()
     val me = remember { Hub.deviceId(context) }
     val computers = devices.filter { it.id != me && it.isComputer }
-    val signedIn by NanoMuseCloud.signedIn(context).collectAsState()
-    val hint = remember(signedIn) { NanoMuseCloud.account(context)?.hint.orEmpty() }
+    val signedIn by PeacockCloud.signedIn(context).collectAsState()
+    val hint = remember(signedIn) { PeacockCloud.account(context)?.hint.orEmpty() }
     val checks = remember { mutableStateMapOf<String, String>() }
 
     SettingsScaffold(title = stringResource(R.string.nm_pc_title), onBack = onBack) {

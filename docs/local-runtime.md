@@ -22,7 +22,7 @@ The idea in one sentence: the APK carries a small Alpine Linux root file system 
                      │ starts, watches, restarts
         ┌────────────▼──────────────────────────────────────────────┐
         │ proot -0 -r files/rootfs -b files/home:/root … \           │
-        │       /bin/sh /usr/local/bin/nanomuse-serve                │
+        │       /bin/sh /usr/local/bin/peacockmythos-serve                │
         │   └─ peacock-mythos serve --host 127.0.0.1 --port N --token T    │
         │        shell / python / files / browser / MCP / skills     │
         └───────────────────────────────────────────────────────────┘
@@ -41,7 +41,7 @@ Everything is under the app's private files directory (`/data/data/io.github.pea
 | Path | Inside the box | What |
 | --- | --- | --- |
 | `rootfs/` | `/` | Alpine + python + `peacock-mythos`. Replaced whole when the app updates |
-| `home/` | `/root` | The data dir (`~/.nanomuse`), the workspace, npm's globals, uv's cache. Kept across updates |
+| `home/` | `/root` | The data dir (`~/.peacockmythos`), the workspace, npm's globals, uv's cache. Kept across updates |
 | `etc/resolv.conf`, `etc/hosts` | `/etc/…` | Written from the phone's network settings before each start |
 | `proc/` | `/proc/stat` … | Stand-ins for the `/proc` files Android hides from apps |
 | `tmp/` | `/tmp` | Also PRoot's own scratch space |
@@ -60,7 +60,7 @@ libproot.so -0 --kill-on-exit --link2symlink
     -b <files>/home:/root  -b <files>/tmp:/tmp
     -b <files>/etc/resolv.conf:/etc/resolv.conf  -b <files>/etc/hosts:/etc/hosts
     [-b <files>/proc/stat:/proc/stat …  for each unreadable /proc file]
-    /bin/sh /usr/local/bin/nanomuse-serve
+    /bin/sh /usr/local/bin/peacockmythos-serve
 ```
 
 - `-0`: fake root. `apk add` and friends want uid 0; there is no real root anywhere here.
@@ -124,7 +124,7 @@ Nothing is due → no alarm, and the runtime idles until the WebView or a notifi
 
 ```bash
 # the root file system (Docker with QEMU for arm64: docker run --privileged --rm tonistiigi/binfmt --install arm64)
-scripts/rootfs/build.sh                # → dist/rootfs/nanomuse-rootfs-<ver>-aarch64.tar.xz + .json,
+scripts/rootfs/build.sh                # → dist/rootfs/peacockmythos-rootfs-<ver>-aarch64.tar.xz + .json,
                                        #   copied to android/app/src/local/assets/rootfs.{tar.xz,json}
 APK_MIRROR=https://mirrors.aliyun.com PIP_INDEX_URL=https://pypi.tuna.tsinghua.edu.cn/simple \
   scripts/rootfs/build.sh              # the same, with mirrors for the build machine only
@@ -138,7 +138,7 @@ ANDROID_NDK_HOME=~/Android/Sdk/ndk/27.2.12479018 android/native/build-proot.sh
 cd android && ./gradlew assembleLocalDebug assembleConnectDebug   # app/build/outputs/apk/{local,connect}/debug/
 ```
 
-`scripts/rootfs/Dockerfile` is the whole recipe: a wheel stage builds `peacock-mythos` from the checkout, the rootfs stage installs Alpine packages, Python and the wheel into `/opt/nanomuse`, Node when asked, the two helper scripts (`peacock-mythos-serve`, `peacock-mythos-mirror`), then trims tests, docs and caches. `/etc/nanomuse-rootfs` stamps what went in. The size gate (`ROOTFS_MAX_MB`, 80) fails the build when the compressed tar outgrows the budget.
+`scripts/rootfs/Dockerfile` is the whole recipe: a wheel stage builds `peacock-mythos` from the checkout, the rootfs stage installs Alpine packages, Python and the wheel into `/opt/peacockmythos`, Node when asked, the two helper scripts (`peacock-mythos-serve`, `peacock-mythos-mirror`), then trims tests, docs and caches. `/etc/peacockmythos-rootfs` stamps what went in. The size gate (`ROOTFS_MAX_MB`, 80) fails the build when the compressed tar outgrows the budget.
 
 PRoot is built from the [Termux fork](https://github.com/termux/proot) (`5.1.107.94`, which carries the Android fixes: `--link2symlink`, ashmem/memfd, the loader as a separate file) with talloc `2.4.3`, both pinned by SHA-256, with the NDK's clang for API 26. PRoot is GPL-2.0; it runs as a separate executable that the app starts, and is not linked into the app. Its notice and the source offer are in `THIRD_PARTY_NOTICES.md`.
 

@@ -5,7 +5,7 @@ Every frame is a screenshot of storyboard.html at a fixed time, so the result is
 every machine, does not depend on the renderer keeping up, and can be re-cut by editing HTML.
 
     cd web && npm run site:mascot          # the mascot, icons and screenshots the page uses
-    python site/promo/render.py            # -> site/media/nanomuse-promo.mp4 + poster
+    python site/promo/render.py            # -> site/media/peacockmythos-promo.mp4 + poster
 
 Needs Playwright with Chromium (`pip install playwright && playwright install chromium`) and
 ffmpeg on the PATH. Options: --fps 30 --scale 1.5 (1280×720 × 1.5 = 1080p) --out DIR.

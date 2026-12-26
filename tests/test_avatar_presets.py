@@ -67,7 +67,7 @@ def test_avatar_preset_sources_and_client_previews_match() -> None:
             / f"nm_preset_{preset.replace('-', '_')}.webp"
         ).read_bytes() == idle
         assert (
-            ROOT / "android" / "src" / "ios" / "NanoMuse" / "Resources" / f"preset-{preset}.webp"
+            ROOT / "android" / "src" / "ios" / "Peacock" / "Resources" / f"preset-{preset}.webp"
         ).read_bytes() == idle
         assert f"preset-{preset}.webp in Resources" in ios_project
 

@@ -69,9 +69,9 @@ class ShareViewController: UIViewController {
     // MARK: - Redirect to main app
 
     private func redirectToHostApp() {
-        // nanoMuse: the scheme the system knows the app by (Info.plist); inside, the app reads it as its minis:// form
-        guard let url = URL(string: "nanomuse://share") else {
-            NSLog("[ShareExt] ERROR: Failed to create nanomuse://share URL")
+        // peacockMythos: the scheme the system knows the app by (Info.plist); inside, the app reads it as its minis:// form
+        guard let url = URL(string: "peacockmythos://share") else {
+            NSLog("[ShareExt] ERROR: Failed to create peacockmythos://share URL")
             return
         }
 

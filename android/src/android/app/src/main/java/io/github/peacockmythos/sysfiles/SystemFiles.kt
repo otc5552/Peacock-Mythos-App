@@ -28,8 +28,8 @@ enum class SystemFiles(
     /** Where the file lives; HEARTBEAT has no file of its own. */
     fun file(context: Context): File = when (this) {
         SOUL, USER, MEMORY -> File(File(context.filesDir, "minis-global/memory"), fileName)
-        FEED -> File(File(context.filesDir, "minis-global/nanomuse"), fileName)
-        HEARTBEAT -> File(File(context.filesDir, "minis-global/nanomuse"), fileName)
+        FEED -> File(File(context.filesDir, "minis-global/peacockmythos"), fileName)
+        HEARTBEAT -> File(File(context.filesDir, "minis-global/peacockmythos"), fileName)
     }
 
     fun read(context: Context): String = when (this) {

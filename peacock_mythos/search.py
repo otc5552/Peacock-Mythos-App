@@ -92,7 +92,7 @@ PROVIDERS: dict[str, dict[str, Any]] = {
 }
 TIMEOUT = 20.0
 # On You.com requests only, at the vendor's request, so they can tell Peacock Mythos's traffic apart.
-YOU_USER_AGENT = "youdotcom-integration/nano-muse-nanomuse"
+YOU_USER_AGENT = "youdotcom-integration/peacock-mythos-peacockmythos"
 PARALLEL_MCP_URL = "https://search.parallel.ai/mcp"
 # Keenable's keyless endpoint wants the calling app's name; it goes on every Keenable request.
 KEENABLE_TITLE = "Peacock Mythos"

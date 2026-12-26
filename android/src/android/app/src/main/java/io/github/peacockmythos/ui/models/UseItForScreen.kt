@@ -35,7 +35,7 @@ import com.openminis.app.ui.navigation.safePopBackStack
 import com.openminis.app.ui.settings.SettingsScaffold
 import com.openminis.app.ui.settings.SettingsSection
 import com.openminis.app.ui.settings.SettingsSwitchRow
-import io.github.peacockmythos.cloud.NanoMuseCloud
+import io.github.peacockmythos.cloud.PeacockCloud
 import io.github.peacockmythos.models.ModelSlots
 import io.github.peacockmythos.models.ModelSlots.Slot
 import io.github.peacockmythos.ui.home.MuseTones
@@ -63,7 +63,7 @@ object UseItFor {
         val context = nav.context
         val repo = (context.applicationContext as? MinisApp)?.providerRepositoryOrNull ?: return
         val inst = repo.config.value.instances.firstOrNull { it.id == instanceId } ?: return
-        if (NanoMuseCloud.instance(context)?.id == inst.id) return
+        if (PeacockCloud.instance(context)?.id == inst.id) return
         if (ModelSlots.offeredSlots(context, inst).isEmpty()) return
         nav.navigate(useItForRoute(instanceId))
     }

@@ -5,7 +5,7 @@ import com.openminis.app.logging.AppLogger
 import com.openminis.app.sandbox.NativeOffloadHandler
 import com.openminis.app.sandbox.NativeOffloadRequest
 import com.openminis.app.sandbox.NativeOffloadResult
-import io.github.peacockmythos.identity.NanoMuseIdentity
+import io.github.peacockmythos.identity.PeacockIdentity
 import io.github.peacockmythos.media.MediaOffloadHandler
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.currentCoroutineContext
@@ -116,7 +116,7 @@ class HandsOffloadHandler(private val context: Context) : NativeOffloadHandler {
                     appHint = appHint?.trim()?.takeIf { it.isNotEmpty() },
                     maxSteps = maxSteps?.coerceAtLeast(0) ?: HandsOperator.DEFAULT_MAX_STEPS,
                     sessionId = sessionId,
-                    agentName = NanoMuseIdentity.name(context),
+                    agentName = PeacockIdentity.name(context),
                     language = Locale.getDefault().getDisplayLanguage(Locale.ENGLISH).ifBlank { "the user's language" },
                     approvalContext = approvalContext,
                 ),

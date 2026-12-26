@@ -27,7 +27,7 @@
 // to send one stable id per conversation (OpenCode Go: `x-opencode-session`). The runtime sends
 // it with its own user agent; the desktop writes such an entry as its model adapter's catalog
 // route of the same id, which sends the header itself; the phones send it to OpenCode's host
-// (io.github.peacockmythos.net.OpenCodeSession, NanoMuseOpenCodeSession.swift); the relay's guidance
+// (io.github.peacockmythos.net.OpenCodeSession, PeacockOpenCodeSession.swift); the relay's guidance
 // lists such an entry apart, under `session_providers`, so the apps of before never offer it.
 // The copies are byte-identical to the source; the source is validated here so a typo never
 // reaches a client.
@@ -40,7 +40,7 @@ const source = resolve(root, 'peacock_mythos/llm/providers.json')
 const targets = [
   resolve(root, 'harness/dsh-peacock-mythos/assets/providers.json'),
   resolve(root, 'android/src/android/app/src/main/assets/peacock_mythos/providers.json'),
-  resolve(root, 'android/src/ios/NanoMuse/Resources/providers.json'),
+  resolve(root, 'android/src/ios/Peacock/Resources/providers.json'),
   // the relay builds the "ways on" guidance from the same facts (cloud/peacock_mythos_cloud/providers.py)
   resolve(root, 'cloud/peacock_mythos_cloud/providers.json'),
 ]

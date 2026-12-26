@@ -4,8 +4,8 @@
 <dict>
 	<key>BGTaskSchedulerPermittedIdentifiers</key>
 	<array>
-		<string>io.github.nanomuse.app.liveactivity-refresh</string>
-		<string>io.github.nanomuse.app.scheduler</string> <!-- nanoMuse: the routines' background refresh (NanoMuseScheduler) -->
+		<string>io.github.nanomuse.cn.liveactivity-refresh</string>
+		<string>io.github.nanomuse.cn.scheduler</string> <!-- peacockMythos: the routines' background refresh (PeacockScheduler) -->
 	</array>
 	<key>CFBundleDocumentTypes</key>
 	<array>
@@ -23,14 +23,14 @@
 		</dict>
 		<dict>
 			<key>CFBundleTypeName</key>
-			<string>nanoMuse Backup</string>
+			<string>peacockMythos Backup</string>
 			<key>CFBundleTypeRole</key>
 			<string>Viewer</string>
 			<key>LSHandlerRank</key>
 			<string>Owner</string>
 			<key>LSItemContentTypes</key>
 			<array>
-				<string>io.github.nanomuse.app.minisbak</string>
+				<string>io.github.nanomuse.cn.minisbak</string>
 			</array>
 		</dict>
 	</array>
@@ -154,16 +154,16 @@
 			<string>Claude OAuth Callback</string>
 			<key>CFBundleURLSchemes</key>
 			<array>
-				<string>io.github.nanomuse.app</string>
+				<string>io.github.nanomuse.cn</string>
 			</array>
 		</dict>
 		<dict>
 			<key>CFBundleURLName</key>
-			<string>nanoMuse Share</string>
+			<string>peacockMythos Share</string>
 			<key>CFBundleURLSchemes</key>
 			<array>
-				<!-- nanoMuse: the system knows the app as nanomuse://, so a phone with OpenMinis too never has two apps on one scheme; inside, links stay minis:// (NanoMuseOwnScheme) -->
-				<string>nanomuse</string>
+				<!-- peacockMythos: the system knows the app as peacockmythos://, so a phone with OpenMinis too never has two apps on one scheme; inside, links stay minis:// (PeacockOwnScheme) -->
+				<string>peacockmythos</string>
 			</array>
 		</dict>
 		<dict>
@@ -171,7 +171,7 @@
 			<string>MCP OAuth Callback</string>
 			<key>CFBundleURLSchemes</key>
 			<array>
-				<string>nanomuse-mcp</string>
+				<string>peacockmythos-mcp</string>
 			</array>
 		</dict>
 	</array>
@@ -180,52 +180,52 @@
 	<key>LSSupportsOpeningDocumentsInPlace</key>
 	<true/>
 	<key>NFCReaderUsageDescription</key>
-	<string>nanoMuse uses NFC so the AI agent can read and write NFC tags on your behalf.</string>
+	<string>peacockMythos uses NFC so the AI agent can read and write NFC tags on your behalf.</string>
 	<key>NSAlarmKitUsageDescription</key>
-	<string>nanoMuse uses AlarmKit so the AI agent can set alarms and timers on your behalf.</string>
+	<string>peacockMythos uses AlarmKit so the AI agent can set alarms and timers on your behalf.</string>
 	<key>NSAppTransportSecurity</key>
 	<dict>
 		<key>NSAllowsArbitraryLoads</key>
 		<true/>
 	</dict>
 	<key>NSAppleMusicUsageDescription</key>
-	<string>nanoMuse uses media library access so the AI agent can search your music library and control playback on your behalf.</string>
+	<string>peacockMythos uses media library access so the AI agent can search your music library and control playback on your behalf.</string>
 	<key>NSBluetoothAlwaysUsageDescription</key>
-	<string>nanoMuse uses Bluetooth so the AI agent can scan for, connect to, and communicate with nearby BLE devices on your behalf.</string>
+	<string>peacockMythos uses Bluetooth so the AI agent can scan for, connect to, and communicate with nearby BLE devices on your behalf.</string>
 	<key>NSBluetoothPeripheralUsageDescription</key>
-	<string>nanoMuse uses Bluetooth so the AI agent can scan for, connect to, and communicate with nearby BLE devices on your behalf.</string>
+	<string>peacockMythos uses Bluetooth so the AI agent can scan for, connect to, and communicate with nearby BLE devices on your behalf.</string>
 	<key>NSCalendarsFullAccessUsageDescription</key>
-	<string>nanoMuse uses calendar access so the AI agent can query your schedule, check availability, and create events on your behalf.</string>
+	<string>peacockMythos uses calendar access so the AI agent can query your schedule, check availability, and create events on your behalf.</string>
 	<key>NSCalendarsUsageDescription</key>
-	<string>nanoMuse uses calendar access so the AI agent can query your schedule, check availability, and create events on your behalf.</string>
+	<string>peacockMythos uses calendar access so the AI agent can query your schedule, check availability, and create events on your behalf.</string>
 	<key>NSCameraUsageDescription</key>
-	<string>nanoMuse needs camera access to take photos for AI conversations.</string>
+	<string>peacockMythos needs camera access to take photos for AI conversations.</string>
 	<key>NSFaceIDUsageDescription</key>
-	<string>nanoMuse uses Face ID to protect locked chat sessions so only you can view their contents.</string>
+	<string>peacockMythos uses Face ID to protect locked chat sessions so only you can view their contents.</string>
 	<key>NSHealthShareUsageDescription</key>
-	<string>nanoMuse uses HealthKit access so the AI agent can read your health data such as steps, heart rate, sleep, and workouts on your behalf.</string>
+	<string>peacockMythos uses HealthKit access so the AI agent can read your health data such as steps, heart rate, sleep, and workouts on your behalf.</string>
 	<key>NSHealthUpdateUsageDescription</key>
-	<string>nanoMuse uses HealthKit write access so the AI agent can log health data such as steps, weight, and water intake on your behalf.</string>
+	<string>peacockMythos uses HealthKit write access so the AI agent can log health data such as steps, weight, and water intake on your behalf.</string>
 	<key>NSHomeKitUsageDescription</key>
-	<string>nanoMuse uses HomeKit access so the AI agent can query and control your smart home accessories on your behalf.</string>
+	<string>peacockMythos uses HomeKit access so the AI agent can query and control your smart home accessories on your behalf.</string>
 	<key>NSLocalNetworkUsageDescription</key>
-	<string>nanoMuse uses local network access for the debug server and to let the AI agent communicate with locally-hosted services.</string>
+	<string>peacockMythos uses local network access for the debug server and to let the AI agent communicate with locally-hosted services.</string>
 	<key>NSLocationAlwaysAndWhenInUseUsageDescription</key>
-	<string>nanoMuse uses background location to keep agent tasks running when the app is in the background. Location data is only used to record session connection history.</string>
+	<string>peacockMythos uses background location to keep agent tasks running when the app is in the background. Location data is only used to record session connection history.</string>
 	<key>NSLocationWhenInUseUsageDescription</key>
-	<string>nanoMuse uses your location to record where agent sessions are started for your session history.</string>
+	<string>peacockMythos uses your location to record where agent sessions are started for your session history.</string>
 	<key>NSMicrophoneUsageDescription</key>
-	<string>nanoMuse needs microphone access for voice-to-text input in chat.</string>
+	<string>peacockMythos needs microphone access for voice-to-text input in chat.</string>
 	<key>NSPhotoLibraryAddUsageDescription</key>
-	<string>nanoMuse needs permission to save videos and images to your photo library.</string>
+	<string>peacockMythos needs permission to save videos and images to your photo library.</string>
 	<key>NSPhotoLibraryUsageDescription</key>
-	<string>nanoMuse needs photo library access to attach images to AI conversations.</string>
+	<string>peacockMythos needs photo library access to attach images to AI conversations.</string>
 	<key>NSRemindersFullAccessUsageDescription</key>
-	<string>nanoMuse uses reminders access so the AI agent can query and create reminders on your behalf.</string>
+	<string>peacockMythos uses reminders access so the AI agent can query and create reminders on your behalf.</string>
 	<key>NSRemindersUsageDescription</key>
-	<string>nanoMuse uses reminders access so the AI agent can query and create reminders on your behalf.</string>
+	<string>peacockMythos uses reminders access so the AI agent can query and create reminders on your behalf.</string>
 	<key>NSSpeechRecognitionUsageDescription</key>
-	<string>nanoMuse uses speech recognition to convert your voice into text messages.</string>
+	<string>peacockMythos uses speech recognition to convert your voice into text messages.</string>
 	<key>NSSupportsLiveActivities</key>
 	<true/>
 	<key>NSSupportsLiveActivitiesFrequentUpdates</key>
@@ -246,9 +246,9 @@
 				<string>public.archive</string>
 			</array>
 			<key>UTTypeDescription</key>
-			<string>nanoMuse Backup</string>
+			<string>peacockMythos Backup</string>
 			<key>UTTypeIdentifier</key>
-			<string>io.github.nanomuse.app.minisbak</string>
+			<string>io.github.nanomuse.cn.minisbak</string>
 			<key>UTTypeTagSpecification</key>
 			<dict>
 				<key>public.filename-extension</key>

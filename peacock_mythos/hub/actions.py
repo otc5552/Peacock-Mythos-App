@@ -201,7 +201,7 @@ def file_put(path: str, data: str, force: bool = False) -> dict[str, Any]:
     if p.exists() and not force:
         raise ActionError("exists", f"{p} already exists; force replaces it")
     p.parent.mkdir(parents=True, exist_ok=True)
-    tmp = p.with_name(p.name + ".nanomuse-part")
+    tmp = p.with_name(p.name + ".peacockmythos-part")
     tmp.write_bytes(raw)
     os.replace(tmp, p)
     return {"path": str(p), "bytes": len(raw)}

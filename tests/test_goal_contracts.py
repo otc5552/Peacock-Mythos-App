@@ -14,7 +14,7 @@ from unittest.mock import MagicMock
 import pytest
 from typer.testing import CliRunner
 
-from peacock_mythos.app import NanoMuseApp
+from peacock_mythos.app import PeacockApp
 from peacock_mythos.cli import app as cli_app
 from peacock_mythos.config import Settings
 from peacock_mythos.goals import GoalStore
@@ -462,7 +462,7 @@ async def test_default_app_wiring_verifies_contract_end_to_end(tmp_path: Path) -
             LLMResponse(tool_calls=[_tc("terminate", status="success", summary="Done.")]),
         ]
     )
-    muse = NanoMuseApp(settings, HeadlessUI(), llm=llm, session_id="s1")
+    muse = PeacockApp(settings, HeadlessUI(), llm=llm, session_id="s1")
     try:
         goal_verified = muse.goals.create("Deliver report", steps=["Write deliverable"])
         muse.goals.set_contract(

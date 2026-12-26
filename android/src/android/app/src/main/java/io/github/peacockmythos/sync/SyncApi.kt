@@ -195,7 +195,7 @@ object SyncJson {
 }
 
 /**
- * The routes over HTTP, with the account's Bearer token — the same way [io.github.peacockmythos.cloud.NanoMuseCloud]
+ * The routes over HTTP, with the account's Bearer token — the same way [io.github.peacockmythos.cloud.PeacockCloud]
  * talks to the relay. [baseUrl] without a trailing slash.
  */
 class RelaySyncApi(

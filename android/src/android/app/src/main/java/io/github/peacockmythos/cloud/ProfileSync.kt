@@ -111,7 +111,7 @@ object ProfileSync {
 
     fun pullSoon(context: Context) {
         val ctx = context.applicationContext
-        if (!NanoMuseCloud.isSignedIn(ctx)) return
+        if (!PeacockCloud.isSignedIn(ctx)) return
         worker.execute {
             try {
                 pull(ctx)
@@ -129,12 +129,12 @@ object ProfileSync {
     private fun account(context: Context): String = io.github.peacockmythos.account.AccountData.key(context)
 
     private fun still(context: Context, account: String): Boolean =
-        NanoMuseCloud.isSignedIn(context) && account(context) == account
+        PeacockCloud.isSignedIn(context) && account(context) == account
 
     /** Fetch the relay's profile and wear it when it is newer. */
     private fun pull(context: Context) {
         val account = account(context)
-        val light = NanoMuseCloud.profile(context, withFace = false)
+        val light = PeacockCloud.profile(context, withFace = false)
         if (!still(context, account)) { AppLogger.info(TAG, "pull: the account changed meanwhile, nothing worn"); return }
         val rev = light.optInt("rev", 0)
         val known = prefs(context).getInt(KEY_REV, 0)
@@ -172,7 +172,7 @@ object ProfileSync {
                 avatar == "face" && light.optBoolean("has_face") -> {
                     val remote = light.optString("face_id")
                     if (AvatarStore.current.value == null || remote.isEmpty() || remote != knownHash) {
-                        val full = NanoMuseCloud.profile(context, withFace = true)
+                        val full = PeacockCloud.profile(context, withFace = true)
                         if (!still(context, account)) { AppLogger.info(TAG, "pull: the account changed meanwhile, the face not worn"); return }
                         wearFace(context, full, knownHash)
                     }
@@ -229,7 +229,7 @@ object ProfileSync {
     /** The name or the face changed on this phone (SOUL.md saved, a face adopted or reset). */
     fun changed() {
         val ctx = app ?: return
-        if (applying || !NanoMuseCloud.isSignedIn(ctx)) return
+        if (applying || !PeacockCloud.isSignedIn(ctx)) return
         pending?.cancel(false)
         pending = worker.schedule({
             try {
@@ -301,7 +301,7 @@ object ProfileSync {
                 }
             }
         }
-        val out = NanoMuseCloud.putProfile(context, body)
+        val out = PeacockCloud.putProfile(context, body)
         if (!still(context, account)) { AppLogger.info(TAG, "push: the account changed meanwhile, nothing recorded"); return }
         // the reply is the merged profile: the other devices' connections, fresh
         SharedConnectors.absorb(context, out)
@@ -346,7 +346,7 @@ object ProfileSync {
             if (target.exists() && target.length() > 0) continue
             val sha = clip.optString("sha256").lowercase()
             if (!sha.matches(Regex("[0-9a-f]{64}"))) continue
-            val got = try { NanoMuseCloud.getBlob(context, sha) } catch (e: Exception) { AppLogger.warning(TAG, "clip $key: ${e.message}"); continue } ?: continue
+            val got = try { PeacockCloud.getBlob(context, sha) } catch (e: Exception) { AppLogger.warning(TAG, "clip $key: ${e.message}"); continue } ?: continue
             if (!still(context, account)) return
             val (mime, bytes) = got
             if (!mime.startsWith("video/") && !clip.optString("mime").startsWith("video/")) continue
@@ -370,19 +370,19 @@ object ProfileSync {
      */
     fun shareClip(context: Context, mood: AgentMood, bytes: ByteArray) {
         val ctx = context.applicationContext
-        if (!NanoMuseCloud.isSignedIn(ctx) || AvatarStore.current.value == null) return
-        if (NanoMuseCloud.account(ctx)?.record?.on != true) return
+        if (!PeacockCloud.isSignedIn(ctx) || AvatarStore.current.value == null) return
+        if (PeacockCloud.account(ctx)?.record?.on != true) return
         val key = moods.entries.firstOrNull { it.value == mood }?.key ?: return
         val account = account(ctx)
         val stamp = faceStamp()
         worker.execute {
             try {
                 val sha = sha256(bytes)
-                if (!NanoMuseCloud.hasBlob(ctx, sha)) NanoMuseCloud.putBlob(ctx, sha, "video/mp4", bytes)
+                if (!PeacockCloud.hasBlob(ctx, sha)) PeacockCloud.putBlob(ctx, sha, "video/mp4", bytes)
                 // the face may have moved on while the clip was drawn: then it is not this face's clip any more
                 if (!still(ctx, account) || faceStamp() != stamp) return@execute
                 val clips = accountClips(ctx).put(key, JSONObject().put("sha256", sha).put("mime", "video/mp4").put("bytes", bytes.size))
-                val out = NanoMuseCloud.putProfile(ctx, JSONObject().put("device", io.github.peacockmythos.hub.Hub.deviceId(ctx)).put("clips", clips))
+                val out = PeacockCloud.putProfile(ctx, JSONObject().put("device", io.github.peacockmythos.hub.Hub.deviceId(ctx)).put("clips", clips))
                 if (!still(ctx, account)) return@execute
                 prefs(ctx).edit().putString(KEY_CLIPS, clips.toString()).putInt(KEY_REV, out.optInt("rev", prefs(ctx).getInt(KEY_REV, 0))).apply()
                 AppLogger.info(TAG, "the $key clip shared with the account")

@@ -110,7 +110,7 @@ export const IMAGE_BUDGET = { maxRequestImageBytes: 2 * 1024 * 1024, requestImag
 /** Where the browser half talks to us. */
 export const API_PREFIX = '/peacock_mythos/cloud'
 /** The hosted Cloud origin; self-hosted relays advertise their own media models. */
-export const OFFICIAL_CLOUD_ORIGIN = 'https://cloud.nanomuse.cn'
+export const OFFICIAL_CLOUD_ORIGIN = 'https://cloud.peacockmythos.local'
 
 /** A stale public menu can still contain Wan and Qwen Image after an upgrade. */
 export function relayMediaEnabled(baseURL: string, model?: Pick<RelayModel, 'kind' | 'id'>): boolean {
@@ -142,7 +142,7 @@ export interface Config {
 }
 
 export const Config: z<Config> = z.object({
-  baseURL: z.string().default('https://cloud.nanomuse.cn').description('The Peacock Mythos Cloud relay.'),
+  baseURL: z.string().default('https://cloud.peacockmythos.local').description('The Peacock Mythos Cloud relay.'),
   deviceName: z.string().default('').description('This device in the account\'s device list; empty means the host name.'),
   statePath: z.string().default('').description('Account snapshot file; empty means $DSH_HOME/peacock_mythos/cloud.json.'),
 })
@@ -545,7 +545,7 @@ export function updateForThisVersion(cached: UpdateInfo, current: string = BUNDL
 
 /** Tool names whose calls the capsule follows. */
 export function isHandsTool(name: string): boolean {
-  return name.startsWith('mcp__nanomuse__') || name === 'devices' || name.startsWith('device_') || name === 'delegate'
+  return name.startsWith('mcp__peacockmythos__') || name === 'devices' || name.startsWith('device_') || name === 'delegate'
 }
 
 /** The trusted-device map as stored, dropping anything malformed. */
@@ -1355,31 +1355,31 @@ export default class PeacockMythosCloud extends Service {
         if (!this.noNewApprovals() && exec.parent !== undefined && confirmationOf(exec.arguments) !== undefined) return next()
         const sessionId = exec.agent?.session.id ?? ''
         // The agent hands the screen to the person (C1): a hold until they say Done, then a fresh look.
-        if (exec.name === 'mcp__nanomuse__computer_act' && handOverOf(exec.arguments)) {
+        if (exec.name === 'mcp__peacockmythos__computer_act' && handOverOf(exec.arguments)) {
           return await this.handleScreenHandOver(sessionId, exec, handOverOf(exec.arguments) ?? '') as Awaited<ReturnType<typeof next>>
         }
         // While the person has the screen, the hands wait rather than fail.
         if (this.holdDesk.on(sessionId)) await this.holdDesk.wait(sessionId)
         this.began(exec.callId, exec.name, exec.arguments, sessionId)
-        if (exec.name === 'mcp__nanomuse__computer_act') this.acted(stageAction(exec.arguments), sessionId, exec.callId)
-        else if (exec.name === 'mcp__nanomuse__computer_screen') this.acted({ kind: 'look', label: '', text: '', x: -1, y: -1, x2: -1, y2: -1, dy: 0, at: Date.now() }, sessionId, exec.callId)
+        if (exec.name === 'mcp__peacockmythos__computer_act') this.acted(stageAction(exec.arguments), sessionId, exec.callId)
+        else if (exec.name === 'mcp__peacockmythos__computer_screen') this.acted({ kind: 'look', label: '', text: '', x: -1, y: -1, x2: -1, y2: -1, dy: 0, at: Date.now() }, sessionId, exec.callId)
         const startedAt = Date.now()
         try {
-          let result = await (exec.name === 'mcp__nanomuse__computer_act'
+          let result = await (exec.name === 'mcp__peacockmythos__computer_act'
             ? this.dispatchScreenStep(ctx, exec, next)
             : next())
           let outcome: 'ok' | 'failed' | 'refused' = result.isError ? 'failed' : 'ok'
-          if (exec.name === 'mcp__nanomuse__computer_act' && result.isError) {
+          if (exec.name === 'mcp__peacockmythos__computer_act' && result.isError) {
             const refused = refusalOf(result)
             if (refused) {
               result = await this.confirmStep(ctx, exec, refused, next)
               outcome = result.isError ? 'refused' : 'ok'
             }
           }
-          if (exec.name.startsWith('mcp__nanomuse__computer_') && !result.isError) this.frameFromMcp(result.value, sessionId, exec.callId)
+          if (exec.name.startsWith('mcp__peacockmythos__computer_') && !result.isError) this.frameFromMcp(result.value, sessionId, exec.callId)
           // A black capture (macOS: Screen Recording missing for the app, or granted after it started) puts a relaunch notice up.
-          if (exec.name.startsWith('mcp__nanomuse__computer_') && result.isError && isBlack(errorText(result))) this.sawBlackScreen()
-          if (exec.name.startsWith('mcp__nanomuse__computer_')) this.noteHandsStep(sessionId, exec.name === 'mcp__nanomuse__computer_screen' ? 'look' : stageAction(exec.arguments).kind, outcome, Date.now() - startedAt)
+          if (exec.name.startsWith('mcp__peacockmythos__computer_') && result.isError && isBlack(errorText(result))) this.sawBlackScreen()
+          if (exec.name.startsWith('mcp__peacockmythos__computer_')) this.noteHandsStep(sessionId, exec.name === 'mcp__peacockmythos__computer_screen' ? 'look' : stageAction(exec.arguments).kind, outcome, Date.now() - startedAt)
           return result
         } finally {
           this.ended(exec.callId)
@@ -1741,10 +1741,10 @@ export default class PeacockMythosCloud extends Service {
 
   private approvalTarget(sessionId: string, tool: string, args: unknown): string | undefined {
     if (!sessionId || !args || typeof args !== 'object' || Array.isArray(args)) return undefined
-    const app = tool === 'mcp__nanomuse__computer_act'
+    const app = tool === 'mcp__peacockmythos__computer_act'
       ? this.stage.source === 'computer' && this.stage.sessionId === sessionId ? this.handsApp(tool) : ''
       : ''
-    if (tool === 'mcp__nanomuse__computer_act' && !app) return undefined
+    if (tool === 'mcp__peacockmythos__computer_act' && !app) return undefined
     let encoded: string | undefined
     try {
       encoded = JSON.stringify(args)
@@ -1814,7 +1814,7 @@ export default class PeacockMythosCloud extends Service {
 
   /** The app a hands step of ours would act in: the one in front; '' for any other tool. */
   private handsApp(toolName: string): string {
-    if (!isHandsTool(toolName) || !toolName.startsWith('mcp__nanomuse__')) return ''
+    if (!isHandsTool(toolName) || !toolName.startsWith('mcp__peacockmythos__')) return ''
     // Peacock Mythos's own window in front (the person was looking at the chat): no app to allow
     const app = appOf(this.stage.title)
     return isOwnApp(app) ? '' : app
@@ -1822,7 +1822,7 @@ export default class PeacockMythosCloud extends Service {
 
   /** Whether a standing grant covers a request right now: a hands step while the granted app is in front, in a conversation the grant holds in. */
   private granted(toolName: string, sessionId: string): boolean {
-    if (toolName === 'mcp__nanomuse__computer_act' && this.safetyLevel === 'cautious') return false
+    if (toolName === 'mcp__peacockmythos__computer_act' && this.safetyLevel === 'cautious') return false
     return grantCovers(this.state.grants ?? [], this.handsApp(toolName), sessionId, this.scheduledTurns.get(sessionId) ?? [])
   }
 
@@ -2105,7 +2105,7 @@ export default class PeacockMythosCloud extends Service {
 
   /** A hands call is in flight: the MCP client is not remounted under it. */
   handsBusy(): boolean {
-    for (const call of this.calls.values()) if (call.name.startsWith('mcp__nanomuse__')) return true
+    for (const call of this.calls.values()) if (call.name.startsWith('mcp__peacockmythos__')) return true
     return false
   }
 

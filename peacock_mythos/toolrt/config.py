@@ -103,7 +103,7 @@ class ToolRuntimeConfig(BaseModel):
     gmail_imap_host: str = "imap.gmail.com"
     gmail_smtp_host: str = "smtp.gmail.com"
     khamsat_base_url: str = "https://khamsat.com"
-    khamsat_user_agent: str = "PeacockMythos/1.0 (+https://github.com/nano-muse/nanoMuse)"
+    khamsat_user_agent: str = "PeacockMythos/1.0 (+https://github.com/otc5552/Peacock-Mythos-App)"
 
     # how it comes back after a reboot
     autostart: Autostart = "service"

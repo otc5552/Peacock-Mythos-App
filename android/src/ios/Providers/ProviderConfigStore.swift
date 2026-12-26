@@ -832,7 +832,7 @@ final class ProviderConfigStore: ObservableObject {
             Task { await refreshModels(for: instance) }
         }
         save()
-        NanoMuseProviderSync.shared.changed(instance.id) // nanoMuse: sync own-key API providers across devices
+        PeacockProviderSync.shared.changed(instance.id) // peacockMythos: sync own-key API providers across devices
     }
 
     /// Sync voice-template instances' model entries with the current template.
@@ -934,7 +934,7 @@ final class ProviderConfigStore: ObservableObject {
         }
         config.instances[idx] = updated
         save()
-        NanoMuseProviderSync.shared.changed(updated.id) // nanoMuse: sync own-key API providers across devices
+        PeacockProviderSync.shared.changed(updated.id) // peacockMythos: sync own-key API providers across devices
     }
 
     /// Persist the probed image-generation endpoint for an instance under `.auto` mode.
@@ -968,7 +968,7 @@ final class ProviderConfigStore: ObservableObject {
     }
 
     func removeInstance(_ instanceId: String) {
-        let removedInstance = config.instances.first { $0.id == instanceId } // nanoMuse: capture before removal for sync tombstone
+        let removedInstance = config.instances.first { $0.id == instanceId } // peacockMythos: capture before removal for sync tombstone
         // Collect entry UUIDs to remove from groups before deleting entries
         let removedEntryIds = Set(config.modelEntries.filter { $0.providerInstanceId == instanceId }.map(\.id))
         // Capture groups that go empty as a side effect of this removal so we
@@ -1016,7 +1016,7 @@ final class ProviderConfigStore: ObservableObject {
         ProviderKeychainHelper.deleteOAuthString(instanceId: instanceId, account: "oauth-gcp-project")
         ProviderKeychainHelper.deleteOAuthString(instanceId: instanceId, account: "manual-oauth-token")
         save()
-        NanoMuseProviderSync.shared.removed(instanceId, snapshot: removedInstance) // nanoMuse: tombstone synced API provider
+        PeacockProviderSync.shared.removed(instanceId, snapshot: removedInstance) // peacockMythos: tombstone synced API provider
         // [T-icloud-provider-sync-consistency] Explicit V3 delete tombstones —
         // emitV3MarkDirty no longer diff-infers deletions, so the instance, its
         // cascaded entries, and any groups emptied by the removal must each
@@ -1495,7 +1495,7 @@ final class ProviderConfigStore: ObservableObject {
         config.modelEntries.append(e)
         save()
         if entry.isCustom {
-            NanoMuseProviderSync.shared.changed(entry.providerInstanceId) // nanoMuse: sync custom model list updates
+            PeacockProviderSync.shared.changed(entry.providerInstanceId) // peacockMythos: sync custom model list updates
         }
         return true
     }
@@ -2667,7 +2667,7 @@ final class ProviderConfigStore: ObservableObject {
             if let manualToken = ProviderKeychainHelper.loadOAuthString(instanceId: instance.id, account: "manual-oauth-token") {
                 return try await OpenAIModelsAPI.fetchModels(apiKey: manualToken, baseURL: customBase, appendV1Suffix: appendV1, forceRefresh: forceRefresh, userAgent: ua)
             }
-            // nanoMuse: query live Codex OAuth models when signed in (#475)
+            // peacockMythos: query live Codex OAuth models when signed in (#475)
             let token = try? await CodexOAuthManager.shared.validAccessToken(instanceId: instance.id)
             let accountId = CodexOAuthManager.shared.accountId(instanceId: instance.id)
             return await OpenAIModelsAPI.fetchModelsOAuth(accessToken: token, accountId: accountId)
@@ -3046,7 +3046,7 @@ enum ProviderKeychainHelper {
     }
 
     static func saveAPIKey(_ key: String, instanceId: String, caller: String = #function) {
-        let service = "io.github.nanomuse.app.provider.\(instanceId)"
+        let service = "io.github.nanomuse.cn.provider.\(instanceId)"
         // Delete both legacy (non-sync) and synchronizable entries
         let deleteQuery: [String: Any] = [
             kSecClass as String: kSecClassGenericPassword,
@@ -3068,11 +3068,11 @@ enum ProviderKeychainHelper {
         AppLogger(category: "Keychain").info("write apiKey instanceId=\(instanceId.prefix(8)) keyLen=\(key.count) addStatus=\(addStatus) caller=\(caller)")
         // Refresh credential-derived UI (provider list "configured" dot, etc).
         notifyAuthChanged(instanceId: instanceId)
-        Task { @MainActor in NanoMuseProviderSync.shared.changed(instanceId) } // nanoMuse: sync API key changes across devices
+        Task { @MainActor in PeacockProviderSync.shared.changed(instanceId) } // peacockMythos: sync API key changes across devices
     }
 
     static func loadAPIKey(instanceId: String, caller: String = #function) -> String? {
-        let service = "io.github.nanomuse.app.provider.\(instanceId)"
+        let service = "io.github.nanomuse.cn.provider.\(instanceId)"
         // Try synchronizable first, then fallback to legacy
         let syncQuery: [String: Any] = [
             kSecClass as String: kSecClassGenericPassword,
@@ -3109,7 +3109,7 @@ enum ProviderKeychainHelper {
     }
 
     static func deleteAPIKey(instanceId: String, caller: String = #function) {
-        let service = "io.github.nanomuse.app.provider.\(instanceId)"
+        let service = "io.github.nanomuse.cn.provider.\(instanceId)"
         let query: [String: Any] = [
             kSecClass as String: kSecClassGenericPassword,
             kSecAttrService as String: service,
@@ -3146,7 +3146,7 @@ enum ProviderKeychainHelper {
     /// read/write the exact same Keychain item as the typed
     /// `saveOAuthToken`/`loadOAuthToken` pair.
     static func saveRawOAuthToken(_ data: Data, instanceId: String) {
-        let service = "io.github.nanomuse.app.provider.\(instanceId)"
+        let service = "io.github.nanomuse.cn.provider.\(instanceId)"
         let acct = "oauth-token"
         let deleteQuery: [String: Any] = [
             kSecClass as String: kSecClassGenericPassword,
@@ -3168,7 +3168,7 @@ enum ProviderKeychainHelper {
     }
 
     static func loadRawOAuthToken(instanceId: String) -> Data? {
-        let service = "io.github.nanomuse.app.provider.\(instanceId)"
+        let service = "io.github.nanomuse.cn.provider.\(instanceId)"
         var query: [String: Any] = [
             kSecClass as String: kSecClassGenericPassword,
             kSecAttrService as String: service,
@@ -3187,7 +3187,7 @@ enum ProviderKeychainHelper {
             AppLogger(category: "Keychain").warning("write oauthToken instanceId=\(instanceId.prefix(8)) ENCODE FAILED caller=\(caller)")
             return
         }
-        let service = "io.github.nanomuse.app.provider.\(instanceId)"
+        let service = "io.github.nanomuse.cn.provider.\(instanceId)"
         let acct = "oauth-token"
         let deleteQuery: [String: Any] = [
             kSecClass as String: kSecClassGenericPassword,
@@ -3208,7 +3208,7 @@ enum ProviderKeychainHelper {
     }
 
     static func loadOAuthToken<T: Codable>(instanceId: String, as type: T.Type, caller: String = #function) -> T? {
-        let service = "io.github.nanomuse.app.provider.\(instanceId)"
+        let service = "io.github.nanomuse.cn.provider.\(instanceId)"
         let acct = "oauth-token"
         // Try synchronizable first
         let syncQuery: [String: Any] = [
@@ -3245,7 +3245,7 @@ enum ProviderKeychainHelper {
     }
 
     static func deleteOAuthToken(instanceId: String, caller: String = #function) {
-        let service = "io.github.nanomuse.app.provider.\(instanceId)"
+        let service = "io.github.nanomuse.cn.provider.\(instanceId)"
         let acct = "oauth-token"
         let query: [String: Any] = [
             kSecClass as String: kSecClassGenericPassword,
@@ -3263,7 +3263,7 @@ enum ProviderKeychainHelper {
     // MARK: - OAuth Strings (per-instance, e.g. email, project ID)
 
     static func saveOAuthString(_ value: String, instanceId: String, account: String, caller: String = #function) {
-        let service = "io.github.nanomuse.app.provider.\(instanceId)"
+        let service = "io.github.nanomuse.cn.provider.\(instanceId)"
         let deleteQuery: [String: Any] = [
             kSecClass as String: kSecClassGenericPassword,
             kSecAttrService as String: service,
@@ -3283,7 +3283,7 @@ enum ProviderKeychainHelper {
     }
 
     static func loadOAuthString(instanceId: String, account: String, caller: String = #function) -> String? {
-        let service = "io.github.nanomuse.app.provider.\(instanceId)"
+        let service = "io.github.nanomuse.cn.provider.\(instanceId)"
         // Try synchronizable first
         let syncQuery: [String: Any] = [
             kSecClass as String: kSecClassGenericPassword,
@@ -3319,7 +3319,7 @@ enum ProviderKeychainHelper {
     }
 
     static func deleteOAuthString(instanceId: String, account: String, caller: String = #function) {
-        let service = "io.github.nanomuse.app.provider.\(instanceId)"
+        let service = "io.github.nanomuse.cn.provider.\(instanceId)"
         let query: [String: Any] = [
             kSecClass as String: kSecClassGenericPassword,
             kSecAttrService as String: service,

@@ -128,12 +128,12 @@ struct MinisApp: App {
         //
         // `install` is idempotent, so the later onAppLaunch() call is a no-op.
         CrashSignalHandler.install()
-        // nanoMuse: join the devices hub once the account is signed in (a no-op otherwise).
-        Task { @MainActor in NanoMuseHub.shared.autoStart() }
-        // nanoMuse: routines and goal check-ins — the BGAppRefreshTask must be registered before launch finishes.
-        NanoMuseScheduler.registerBackgroundTask()
-        Task { @MainActor in NanoMuseModelMenu.startFollowingPicks() } // nanoMuse: a pick in a chat's picker moves to the front of the Cloud group
-        Task { @MainActor in NanoMuseProxy.refreshHosts() } // nanoMuse: the provider hosts Settings → Network's proxy routes
+        // peacockMythos: join the devices hub once the account is signed in (a no-op otherwise).
+        Task { @MainActor in PeacockHub.shared.autoStart() }
+        // peacockMythos: routines and goal check-ins — the BGAppRefreshTask must be registered before launch finishes.
+        PeacockScheduler.registerBackgroundTask()
+        Task { @MainActor in PeacockModelMenu.startFollowingPicks() } // peacockMythos: a pick in a chat's picker moves to the front of the Cloud group
+        Task { @MainActor in PeacockProxy.refreshHosts() } // peacockMythos: the provider hosts Settings → Network's proxy routes
         // [T-auto-grouping-default-on] Auto-grouping ships ON. `bool(forKey:)`
         // returns false for an unregistered key, so the default has to be
         // registered here rather than expressed at the (multiple) read sites —
@@ -163,15 +163,15 @@ struct MinisApp: App {
         AttributeQueryRecorder.install()
         // Enable in-app language override for String(localized:) and UIKit strings
         Bundle.enableLanguageOverride()
-        // nanoMuse: repair saved regional aliases before choosing the startup language bundle.
-        NanoMuseAppLanguage.restore(
+        // peacockMythos: repair saved regional aliases before choosing the startup language bundle.
+        PeacockAppLanguage.restore(
             defaults: .standard,
-            localizations: NanoMuseAppLanguage.availableLocalizations(),
+            localizations: PeacockAppLanguage.availableLocalizations(),
             setLanguage: Bundle.setLanguage
         )
         // [T-ios-soul-name-sidebar-stale] Pre-load cachedMetadata synchronously so
         // ContentView's `@State soulName` gets the real SOUL.md name on its very
-        // first render instead of the `.default` stub ("nanoMuse"). Without this the
+        // first render instead of the `.default` stub ("peacockMythos"). Without this the
         // @State initializer (evaluated at ContentView instantiation, before any
         // .onAppear refresh) locks the sidebar title to the default even when the
         // user set a custom name. refreshCache() only reads the tiny SOUL.md file.
@@ -194,7 +194,7 @@ struct MinisApp: App {
     var body: some Scene {
         WindowGroup {
             ZStack {
-                NanoMuseRoot() // nanoMuse: the first run, then the Muse shell on iPhone and iPad; upstream ContentView when the shell is off and from the drawer
+                PeacockRoot() // peacockMythos: the first run, then the Muse shell on iPhone and iPad; upstream ContentView when the shell is off and from the drawer
                     .overlay(alignment: .top) {
                         BackgroundInterruptionBanner()
                     }
@@ -438,7 +438,7 @@ struct MinisApp: App {
         .commands {
             CommandGroup(replacing: .newItem) {
                 Button("New Chat") {
-                    NotificationCenter.default.post(name: .newChatRequested, object: "menu") // nanoMuse: use the destination picker for Command-N too
+                    NotificationCenter.default.post(name: .newChatRequested, object: "menu") // peacockMythos: use the destination picker for Command-N too
                 }
                 .keyboardShortcut("n", modifiers: .command)
             }
@@ -453,7 +453,7 @@ struct MinisApp: App {
     private func handleScenePhaseChange(_ phase: ScenePhase) {
         switch phase {
         case .active:
-            NanoMuseScheduler.shared.appBecameActive() // nanoMuse: run what came due while the phone slept
+            PeacockScheduler.shared.appBecameActive() // peacockMythos: run what came due while the phone slept
             let remaining = UIApplication.shared.backgroundTimeRemaining
             if let entry = backgroundEntryDate {
                 let elapsed = Date().timeIntervalSince(entry)
@@ -612,7 +612,7 @@ struct MinisApp: App {
             }
 
         case .background:
-            NanoMuseScheduler.shared.appWentBackground() // nanoMuse: ask for a background refresh, post the due-time notifications
+            PeacockScheduler.shared.appWentBackground() // peacockMythos: ask for a background refresh, post the due-time notifications
             backgroundEntryDate = Date()
             let remaining = UIApplication.shared.backgroundTimeRemaining
             lifecycleLog.info("[Lifecycle] → Background (remaining: \(Self.formatTimeRemaining(remaining)))")
@@ -668,8 +668,8 @@ struct MinisApp: App {
     // MARK: - FileProvider
 
     private static let fileProviderDomain = NSFileProviderDomain(
-        identifier: NSFileProviderDomainIdentifier("io.github.nanomuse.app.files"),
-        displayName: "nanoMuse"
+        identifier: NSFileProviderDomainIdentifier("io.github.nanomuse.cn.files"),
+        displayName: "peacockMythos"
     )
 
     /// Bumped when we need to force-rebuild the FileProvider domain on next launch
@@ -709,7 +709,7 @@ struct MinisApp: App {
         guard previous != current else { return }
         UserDefaults.standard.set(current, forKey: key)
 
-        guard let container = fm.containerURL(forSecurityApplicationGroupIdentifier: "group.io.github.nanomuse.app") else { return }
+        guard let container = fm.containerURL(forSecurityApplicationGroupIdentifier: "group.io.github.nanomuse.cn") else { return }
         let dir = container.appendingPathComponent("MinisConfig", isDirectory: true)
         try? fm.createDirectory(at: dir, withIntermediateDirectories: true)
         let url = dir.appendingPathComponent("fp-sync-trace.log")
@@ -875,7 +875,7 @@ struct MinisApp: App {
             }
 
             // Remove any stale domains with different identifiers, then add ours.
-            let stale = domains.filter { $0.identifier.rawValue.contains("io.github.nanomuse") }
+            let stale = domains.filter { $0.identifier.rawValue.contains("io.github.peacockmythos") }
             let group = DispatchGroup()
             for d in stale {
                 group.enter()
@@ -1057,7 +1057,7 @@ struct MinisApp: App {
     private static func migrateSharedDirToAppGroup() {
         let fm = FileManager.default
         let library = fm.urls(for: .libraryDirectory, in: .userDomainMask).first!
-        let container = fm.containerURL(forSecurityApplicationGroupIdentifier: "group.io.github.nanomuse.app")!
+        let container = fm.containerURL(forSecurityApplicationGroupIdentifier: "group.io.github.nanomuse.cn")!
 
         let migrations: [(source: URL, dest: URL, label: String)] = [
             // Legacy Library/MinisChat/shared → new shared
@@ -1098,7 +1098,7 @@ struct MinisApp: App {
     /// targets logged during MOUNT setup.
     private static func logFPSyncTracePaths() {
         let fm = FileManager.default
-        let groupID = "group.io.github.nanomuse.app"
+        let groupID = "group.io.github.nanomuse.cn"
         let containerURL = fm.containerURL(forSecurityApplicationGroupIdentifier: groupID)
         let containerPath = containerURL?.path ?? "<nil>"
         let resolvedContainer = containerURL?.resolvingSymlinksInPath().path ?? "<nil>"

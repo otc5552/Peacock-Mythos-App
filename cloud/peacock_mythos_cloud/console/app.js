@@ -394,8 +394,8 @@
       try {
         const menu = await api("GET", "/v1/models", null, token);
         if (key !== token) return;
-        offersWizshot = (menu.data || []).some((m) => m.id === "ernie-wizshot-me" && m.nanomuse?.kind === "video");
-        offersMuseImage = (menu.data || []).some((m) => m.id === "musesteamer-air-image" && m.nanomuse?.kind === "image");
+        offersWizshot = (menu.data || []).some((m) => m.id === "ernie-wizshot-me" && m.peacockmythos?.kind === "video");
+        offersMuseImage = (menu.data || []).some((m) => m.id === "musesteamer-air-image" && m.peacockmythos?.kind === "image");
         drawSide();
         if (imageLink && offersMuseImage) openImage();
         else if (videoLink && offersWizshot) openVideo();
@@ -576,7 +576,7 @@
     // without `guidance` still gets the two 0.17 links.
     const keyLinks = (sp, region) => {
       const g = sp.guidance;
-      const docs = h("a", { href: sp.own_key_docs || "https://nanomuse.cn/own-key", target: "_blank", rel: "noopener" }, g ? T.ownKeyGuide : T.ownKey);
+      const docs = h("a", { href: sp.own_key_docs || "https://github.com/otc5552/Peacock-Mythos-App/own-key", target: "_blank", rel: "noopener" }, g ? T.ownKeyGuide : T.ownKey);
       if (!g || !Array.isArray(g.providers) || !g.providers.length) {
         const openrouter = h("a", { href: sp.openrouter_url || "https://openrouter.ai/keys", target: "_blank", rel: "noopener" }, T.openRouterKey);
         return region === "cn" ? [docs, " · ", openrouter] : [openrouter, " · ", docs];
@@ -624,7 +624,7 @@
           try { await api("POST", "/v1/me/contribute", { on: !ct.on }, key); } catch (e) { alert(errText(e)); } await loadMe(); drawAccount(body);
         } }, ct.on ? (zh ? "关闭" : "Turn off") : (zh ? "开启" : "Turn on"))),
       h("p", { class: "fine", style: "padding:0 16px 12px" }, T.contributeWhy, " ",
-        h("a", { href: ct.privacy_url || "https://nanomuse.cn/privacy/", target: "_blank", rel: "noopener" }, T.privacy)),
+        h("a", { href: ct.privacy_url || "https://github.com/otc5552/Peacock-Mythos-App/privacy/", target: "_blank", rel: "noopener" }, T.privacy)),
       held ? h("button", { class: "row tap danger", onclick: async () => { if (await ask(T.deleteSamples, T.deleteSamplesConfirm, T.deleteSamples, true)) { try { await api("DELETE", "/v1/me/samples", null, key); alert(T.deleted()); } catch (e) { alert(errText(e)); } await loadMe(); drawAccount(body); } } }, h("span", { class: "tile bad", html: ICON.out }), h("div", { class: "txt" }, h("div", { class: "t" }, T.deleteSamples))) : null));
     // 0.19: conversation sync between the account's devices — the switch (off deletes), media sync, the delete
     const sy = me.sync;

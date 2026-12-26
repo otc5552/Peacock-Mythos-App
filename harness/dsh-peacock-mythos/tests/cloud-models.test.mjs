@@ -278,8 +278,8 @@ test('the hands order: the choice, else the chat provider’s defaults.hands whe
     assert.equal(env.PEACOCK_MYTHOS_GUI_BASE_URL, server.url)
     assert.equal(env.PEACOCK_MYTHOS_GUI_API_KEY, 'sk-test')
     assert.equal(JSON.parse(await readFile(join(out.home, 'hands.json'), 'utf8')).model, 'qwen3-vl-plus')
-    const config = clientConfig(env, { PEACOCK_MYTHOS_PY: '/opt/nanomuse', HOME: '/home/someone', DISPLAY: ':0', PEACOCK_MYTHOS_OPERATOR_TOKEN: 'op-token' })
-    assert.equal(config.command, '/opt/nanomuse')
+    const config = clientConfig(env, { PEACOCK_MYTHOS_PY: '/opt/peacockmythos', HOME: '/home/someone', DISPLAY: ':0', PEACOCK_MYTHOS_OPERATOR_TOKEN: 'op-token' })
+    assert.equal(config.command, '/opt/peacockmythos')
     assert.deepEqual(config.args, ['mcp'])
     assert.equal(config.cwd, '/home/someone')
     assert.equal(config.env.DISPLAY, ':0')
@@ -601,7 +601,7 @@ test('OpenRouter shape: POST {base}/images with output_format png; a pose carrie
 
 test('the hands row says why: the mount’s outcome reaches hands/runtime, with the cause behind a colon', async () => {
   const { mountError, apply } = await import('../lib/hands-tools.js')
-  assert.equal(mountError(new Error('mcp-client(peacock-mythos): initial connection or tool synchronization failed', { cause: new Error('spawn /opt/nanomuse ENOENT') })), 'initial connection or tool synchronization failed: spawn /opt/nanomuse ENOENT')
+  assert.equal(mountError(new Error('mcp-client(peacock-mythos): initial connection or tool synchronization failed', { cause: new Error('spawn /opt/peacockmythos ENOENT') })), 'initial connection or tool synchronization failed: spawn /opt/peacockmythos ENOENT')
   assert.equal(mountError(new Error('bad config')), 'bad config')
   assert.equal(mountError('a string'), 'a string')
   assert.equal(mountError(new Error('')), 'the hands did not mount')
@@ -618,7 +618,7 @@ test('the hands row says why: the mount’s outcome reaches hands/runtime, with 
       logger: { info() {}, warn() {}, debug() {}, error() {} },
       plugin() {
         plugins++
-        return { await: () => Promise.reject(new Error('mcp-client(peacock-mythos): initial connection or tool synchronization failed', { cause: new Error('spawn /opt/nanomuse ENOENT') })), dispose: async () => undefined }
+        return { await: () => Promise.reject(new Error('mcp-client(peacock-mythos): initial connection or tool synchronization failed', { cause: new Error('spawn /opt/peacockmythos ENOENT') })), dispose: async () => undefined }
       },
       effect(fn) { effects.push(fn) },
     }
@@ -627,7 +627,7 @@ test('the hands row says why: the mount’s outcome reaches hands/runtime, with 
     assert.equal(plugins, 1)
     const status = out.svc.handsStatus()
     assert.equal(status.ok, false)
-    assert.equal(status.reason, 'initial connection or tool synchronization failed: spawn /opt/nanomuse ENOENT')
+    assert.equal(status.reason, 'initial connection or tool synchronization failed: spawn /opt/peacockmythos ENOENT')
     assert.ok(status.at > 0)
     const runtime = (await out.api('GET', '/hands/runtime')).body
     assert.equal(runtime.ok, false)

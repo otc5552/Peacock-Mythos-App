@@ -52,7 +52,7 @@ def test_wrap_builds_the_box(tmp_path: Path, monkeypatch: pytest.MonkeyPatch):
     monkeypatch.setattr("peacock_mythos.sandbox.platform.system", lambda: "Linux")
     ws = tmp_path / "ws"
     extra = tmp_path / "extra"
-    data = ws / ".nanomuse"  # a data dir inside the workspace must be masked
+    data = ws / ".peacockmythos"  # a data dir inside the workspace must be masked
     box = Sandbox(SandboxSettings(), workspace=ws, extra_roots=[extra], data_dir=data, probe=False)
     assert box.active
     argv = box.wrap(["/bin/sh", "-c", "echo hi"], network=False, cwd=ws)

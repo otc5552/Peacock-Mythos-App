@@ -7,7 +7,7 @@ frames to ffmpeg, so a render is identical every time and a re-cut is an HTML ed
 
 ```bash
 cd web && npm run site:mascot                 # site/assets: mascot, icons, screenshots
-cd .. && python site/promo/render.py          # site/media/nanomuse-promo.mp4 + poster (~4 min)
+cd .. && python site/promo/render.py          # site/media/peacockmythos-promo.mp4 + poster (~4 min)
 ```
 
 Open `storyboard.html` through any static server (`python3 -m http.server` in `site/`) to

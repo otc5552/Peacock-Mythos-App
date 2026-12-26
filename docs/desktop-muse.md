@@ -133,7 +133,7 @@ skipped on a fresh install and never shown twice:
    On Linux and Windows the page is skipped.
 6. **Meet <name>**: the face, *Start*.
 
-Start binds the **main chat** (the agent's own folder, `~/nanoMuse`, registered as a
+Start binds the **main chat** (the agent's own folder, `~/peacockMythos`, registered as a
 workspace so the composer is live) as the **first conversation**, the phone's
 `FirstConversation`: the app speaks first (three scripted lines, no tokens, never in the
 model's history) and asks what to call you. From there the model does the talking and
@@ -393,7 +393,7 @@ page it opened, named for the page you came from; a pick in the sidebar starts f
   and a line says so when another app already holds it; and the keyboard reference); **About** (Peacock Mythos, built on DeepSeek Harness, the licence, and two version
   lines that are always there: *Peacock Mythos Desktop <app> · harness <bundle>: installed*
   and *Latest 0.1.x: you have it* / *0.1.x is out · Update* / *Could not check · tap to
-  try again*; the check reads `nanomuse.cn/dl/index.json` first and GitHub's releases
+  try again*; the check reads `peacockmythos.local/dl/index.json` first and GitHub's releases
   second, once a day); and *Developer*: *Show DeepSeek
   Harness controls* (the modes and the workspace browser in place of the chats column; the
   compact model and reasoning control is already beside the composer). The harness's other
@@ -523,7 +523,7 @@ page it opened, named for the page you came from; a pick in the sidebar starts f
   Peacock Mythos's own files; each opens in the file manager, the page grants nothing), the
   rules (reading anything you name; writing under the chat's permission preset, which is
   *workspace-write* unless the Agents page says otherwise: the chat's folder freely, the
-  main chat's being `~/nanoMuse`, and outside it a change is refused unless the agent asks
+  main chat's being `~/peacockMythos`, and outside it a change is refused unless the agent asks
   you for it and you allow it once; *read-only* asks before every change, *full access*
   asks nothing; the sandbox), and *Full Disk Access* on macOS, which is only about reading
   Desktop, Documents and Downloads. The home folder, Downloads and the app's own files are
@@ -567,7 +567,7 @@ page it opened, named for the page you came from; a pick in the sidebar starts f
   look go, the account signs out; the chats stay).
 - **Help & support**: the docs, the site, discussions, report an issue, the version.
 - **Legal**: the licence, the Meta trademark notice, the acknowledgements (DeepSeek
-  Harness, OpenMinis) and the privacy policy (`nanomuse.cn/privacy/`, the page every
+  Harness, OpenMinis) and the privacy policy (`peacockmythos.local/privacy/`, the page every
   client links).
 - **Advanced**: every page another plugin registers (the harness's plugin manager,
   archived sessions…), grouped at the bottom so they are there and out of the way.
@@ -633,7 +633,7 @@ serves `/peacock_mythos/rooms/*` and streams changes to the browser half:
   menu still creates a goal from your own words; *Check in* runs a check now.
 - **Library**: shelves (All, Documents, Web; Media: Images, Videos, Podcasts; System
   files at the foot), *Select*, *+ Create…* (a brief → a chat that writes the file under
-  `~/nanoMuse/Library`, `构件` in Chinese, with the workspace-write preset), *Recent*
+  `~/peacockMythos/Library`, `构件` in Chinese, with the workspace-write preset), *Recent*
   and a card grid; a viewer and a Markdown editor for text (restoring IDENTITY.md or SOUL.md
   to the stock text asks first), pictures and media inline, *Open* / *Show in folder* for the rest. Everything the agent delivers with `present`
   lands here, and `library_add` lists a file without delivering it. Documents of your own
@@ -699,7 +699,7 @@ nowhere else.
   account in the mainland, the account page lists Bailian first and OpenRouter second;
   elsewhere the other way round, each with *Get a key*.
 - **Updates.** Once a day, and on *Check for updates* in About, the host reads the
-  mirror's index at `nanomuse.cn/dl/index.json` first (reachable from the mainland, no
+  mirror's index at `peacockmythos.local/dl/index.json` first (reachable from the mainland, no
   rate limit) and GitHub's releases API when the index does not answer, then compares
   versions; a newer one shows as a dot, an *Update to 0.1.x* menu item and a *Download*
   button for this platform's asset in About (on Linux the `.deb`, or the AppImage when

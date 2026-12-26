@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Standalone office-documents script for the Peacock Mythos Android sandbox.
 
-Same actions as the Python runtime's `documents` tool (nanomuse/tools/documents.py),
+Same actions as the Python runtime's `documents` tool (peacockmythos/tools/documents.py),
 packaged as a bundled-skill script because the Android app is native Kotlin and
 never ships the Python tool layer. Run inside the Alpine sandbox:
 
@@ -59,7 +59,7 @@ def _resolve(path: str, must_exist: bool = False) -> Path:
 
 
 class Documents:
-    """Action dispatch mirroring nanomuse.tools.documents.Documents._run."""
+    """Action dispatch mirroring peacockmythos.tools.documents.Documents._run."""
 
     def run(self, action: str, path: str, kw: dict[str, Any]) -> str:
         if action == "read":

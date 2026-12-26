@@ -6,15 +6,15 @@
 //   npm run docs:build    # .vitepress/dist, also the dead-link check
 //   DOCS_BASE=/docs/ npm run docs:build   # for nanomuse.cn/docs/
 //
-// DOCS_BASE defaults to /nanoMuse/docs/ — the project pages at nano-muse.github.io keep
+// DOCS_BASE defaults to /peacockMythos/docs/ — the project pages at peacock-mythos.github.io keep
 // site/index.html (the redirect to nanomuse.cn) and site/legacy.html at the root, and the
 // docs sit beside them under /docs/.
 import { posix } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { defineConfig, type DefaultTheme } from 'vitepress'
 
-const REPO = 'https://github.com/nano-muse/nanoMuse'
-const base = process.env.DOCS_BASE ?? '/nanoMuse/docs/'
+const REPO = 'https://github.com/otc5552/Peacock-Mythos-App'
+const base = process.env.DOCS_BASE ?? '/peacockMythos/docs/'
 
 // Directories under docs/ that are not pages of the site: task briefs and traces are
 // working notes, the archive is the Python line's record, the release notes and the
@@ -221,7 +221,7 @@ export default defineConfig({
         // Home and Try it are the project site and the demo, the same two the homepage's bar has.
         nav: [
           { text: 'Home', link: 'https://nanomuse.cn/' },
-          { text: 'Try it', link: 'https://demo.nanomuse.dev/' },
+          { text: 'Try it', link: 'https://demo.nanomuse.cn/' },
           { text: 'Get started', link: '/android' },
           { text: 'Run it yourself', link: '/self-hosting' },
           { text: 'Research', link: '/research' },
@@ -253,7 +253,7 @@ export default defineConfig({
         siteTitle: 'Peacock Mythos 文档',
         nav: [
           { text: '首页', link: 'https://nanomuse.cn/' },
-          { text: '试一试', link: 'https://demo.nanomuse.dev/' },
+          { text: '试一试', link: 'https://demo.nanomuse.cn/' },
           { text: '上手', link: '/zh/android' },
           { text: '自己部署', link: '/zh/self-hosting' },
           { text: '研究', link: '/zh/research' },
@@ -347,7 +347,7 @@ export default defineConfig({
   // What both languages share. GitHub is not in socialLinks: the nav shows it with the
   // star count instead (theme/GitHubStars.vue, the `nav-bar-content-after` slot).
   themeConfig: {
-    logo: '/nanomuse-icon.svg',
+    logo: '/peacockmythos-icon.svg',
     socialLinks: [
       { icon: 'discord', link: 'https://discord.gg/bkTySmm28X' },
     ],

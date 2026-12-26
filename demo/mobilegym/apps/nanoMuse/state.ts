@@ -13,7 +13,7 @@ export interface DemoRecord {
   byok: boolean;
 }
 
-interface NanoMuseState {
+interface PeacockState {
   /** Origin of the Peacock Mythos server, no trailing slash: "http://127.0.0.1:8787". */
   serverUrl: string;
   /** The access token `peacock-mythos serve` prints (also in the QR code). */
@@ -33,7 +33,7 @@ interface NanoMuseState {
   webTheme: 'light' | 'dark';
 }
 
-interface NanoMuseActions {
+interface PeacockActions {
   configure: (serverUrl: string, token: string, demo?: DemoRecord | null) => void;
   disconnect: () => void;
   setNotify: (on: boolean) => void;
@@ -43,7 +43,7 @@ interface NanoMuseActions {
   setVisitor: (ticket: string, visitor: { hint: string; channel: string } | null) => void;
 }
 
-const initialState: NanoMuseState = {
+const initialState: PeacockState = {
   serverUrl: PEACOCK_MYTHOS_CONFIG.serverUrl,
   token: PEACOCK_MYTHOS_CONFIG.token,
   notify: PEACOCK_MYTHOS_CONFIG.notify,
@@ -71,7 +71,7 @@ export function parseServerInput(raw: string): { serverUrl: string; token: strin
   }
 }
 
-export const useNanoMuseStore = createAppStoreWithActions<NanoMuseState, NanoMuseActions>(
+export const usePeacockStore = createAppStoreWithActions<PeacockState, PeacockActions>(
   'peacock-mythos',
   initialState,
   (set) => ({
@@ -116,16 +116,16 @@ export const useNanoMuseStore = createAppStoreWithActions<NanoMuseState, NanoMus
 // or not the app is open — that is what makes notifications arrive while you are in another app.
 bridge.attach({
   get: () => {
-    const { serverUrl, token, notify, gui } = useNanoMuseStore.getState();
+    const { serverUrl, token, notify, gui } = usePeacockStore.getState();
     return { serverUrl, token, notify, gui };
   },
-  setLink: (link) => useNanoMuseStore.getState().setLink(link),
+  setLink: (link) => usePeacockStore.getState().setLink(link),
 });
 // hydration from localStorage is synchronous, so `afterHydration` above may already have run
 // before the bridge had its hooks; this call is a no-op when it did connect
 bridge.sync();
-useNanoMuseStore.subscribe((s, prev) => {
+usePeacockStore.subscribe((s, prev) => {
   if (s.serverUrl !== prev.serverUrl || s.token !== prev.token || s.notify !== prev.notify || s.gui !== prev.gui) bridge.sync();
 });
-// the page around the phone (the showcase site) reaches this app through window.__NANOMUSE__
+// the page around the phone (the showcase site) reaches this app through window.__PEACOCK__
 installHost();

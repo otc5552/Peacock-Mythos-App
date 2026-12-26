@@ -44,7 +44,7 @@ which names the installer and its SHA-512, and the installer's `.exe.blockmap`. 
 anything is attached: it must find the candidate version in `latest.yml`, download the
 installer from a test feed and verify it, and refuse one whose bytes do not match
 (`harness/desktop/scripts/update-feed-check.mjs`). The feed the metadata is built for is the
-download mirror's [nanomuse.cn/dl/win/](https://nanomuse.cn/dl/win/), which moves to a new
+download mirror's [peacockmythos.local/dl/win/](https://github.com/otc5552/Peacock-Mythos-App), which moves to a new
 release only once its `latest.yml`, installer and `.blockmap` are all there and the installer's
 bytes match; until then it serves the previous release. The code is under
 [`harness/`](../harness/): the bundle of plugins in
@@ -153,8 +153,8 @@ Fully quit Peacock Mythos, including its tray process, before launching the AppI
 
 ```sh
 env PEACOCK_MYTHOS_CLOUD_URL='https://relay.example' \
-  PEACOCK_MYTHOS_DESKTOP_HOME="$HOME/.nanomuse/desktop-self-hosted" \
-  /path/to/nanoMuse.AppImage
+  PEACOCK_MYTHOS_DESKTOP_HOME="$HOME/.peacockmythos/desktop-self-hosted" \
+  /path/to/peacockMythos.AppImage
 ```
 
 Replace the relay address and AppImage path, then register or sign in on that relay. Use the same command and data directory on later launches; a normal AppImage launch does not inherit these variables. The separate-account and profile-override rules above also apply.
@@ -219,11 +219,11 @@ speaking as Peacock Mythos through the `peacock-mythos` preset, with:
 - **the rooms**: Feed, Ideas, Goals and Library as the phone has them, kept by the host in
   `peacock_mythos/rooms.json` and written by the agent in hidden chats (feed and ideas) or
   chats of their own (goals, with the harness's schedule plugin for their automations;
-  Library creations under `~/nanoMuse/Library`; every chat the plugin opens, for the person,
-  for a batch of its own or for a task another device sent, starts in the `~/nanoMuse`
+  Library creations under `~/peacockMythos/Library`; every chat the plugin opens, for the person,
+  for a batch of its own or for a task another device sent, starts in the `~/peacockMythos`
   workspace, never in the bare home folder — on Windows a workspace that is the whole profile
   folder cannot run a `workspace-write` command at all, since the sandbox's temp root lies
-  inside it, [#705](https://github.com/nano-muse/nanoMuse/issues/705)), plus memory: what it remembers about
+  inside it, [#705](https://github.com/otc5552/Peacock-Mythos-App/issues/705)), plus memory: what it remembers about
   you, read into every chat ([desktop-muse.md](desktop-muse.md#rail-rooms));
 - **Reach**: this computer on the account's device list over the [hub](hub.md); the
   tools `devices`, `device_screen`, `device_shell`, `device_files`, `device_open`,
@@ -245,7 +245,7 @@ speaking as Peacock Mythos through the `peacock-mythos` preset, with:
   do. The shell keeps it in `desktop.json` (mode 0600, since the address may carry a
   password) next to *open at login* and puts it on the dsh
   Host's environment at start (`HTTP_PROXY`, `HTTPS_PROXY`, `ALL_PROXY` for SOCKS, `NO_PROXY`
-  with `localhost,127.0.0.1,::1`, `cloud.nanomuse.cn` and the relay named by the trusted
+  with `localhost,127.0.0.1,::1`, `cloud.peacockmythos.local` and the relay named by the trusted
   `PEACOCK_MYTHOS_CLOUD_URL` launch setting, and
   `NODE_USE_ENV_PROXY=1`, which is what makes Node's fetch read them), so it takes effect
   after a restart; *Restart now* under the row restarts the Host with the window up, and
@@ -452,14 +452,14 @@ The development desktop smoke test imports Electron through a file URL on Window
 
 Closing the window while its page loads no longer reports a startup failure or quits the app. A page load that fails while the window remains open still reports its error.
 
-`~/.nanomuse/desktop` (`PEACOCK_MYTHOS_DESKTOP_HOME` moves it) is the app's dsh home: the
-profile under `profiles/nanomuse` (the bundle list, the person's own `cordis.patch.yml`
+`~/.peacockmythos/desktop` (`PEACOCK_MYTHOS_DESKTOP_HOME` moves it) is the app's dsh home: the
+profile under `profiles/peacockmythos` (the bundle list, the person's own `cordis.patch.yml`
 where Settings and the sign-in write the `Peacock Mythos Cloud` provider), dsh's credential
 store with the account key, the sessions, `desktop.log` with the shell's and the Host's
 lines, and `port`, the loopback port the Host had last time, tried first on the next
 launch (then 38421, then any free one) so the window's origin, and with it everything
 the browser side keeps in that origin's storage, stays the same from launch to launch. A
-home kept by Peacock Mythos Harness 0.1.28–0.1.29 under `~/.nanomuse/harness`
+home kept by Peacock Mythos Harness 0.1.28–0.1.29 under `~/.peacockmythos/harness`
 is taken over once. `PEACOCK_MYTHOS_CLOUD_URL` points the account at another relay;
 `PEACOCK_MYTHOS_PY` points the preset at another runtime for the hands. The CLI's own `~/.dsh`
 is not touched. `peacock_mythos/hands.json` under the home (mode 0600) is the hands model as
@@ -630,7 +630,7 @@ Edits to an own-key provider in Advanced model settings survive app restarts. Re
 
 The hands need two things from macOS: *Screen Recording* for the screenshots and
 *Accessibility* for the mouse and the keyboard. Since 0.1.38 both belong to a small app of
-their own, **Peacock Mythos Computer Use** (`Peacock Mythos.app/Contents/Helpers/nanoMuse Computer
+their own, **Peacock Mythos Computer Use** (`Peacock Mythos.app/Contents/Helpers/peacockMythos Computer
 Use.app`, bundle id `io.github.peacockmythos.desktop.computer-use`): that is the row you switch
 on in System Settings → Privacy & Security → Screen Recording and → Accessibility. Peacock Mythos
 Desktop itself holds neither.
@@ -710,7 +710,7 @@ reach the model as if it were the screen. What the chat and `computer_screen` sa
 The pre-0.1.38 `desktopCapturer` path remains only for a build without the helper bundle
 (below).
 
-**Checking it on a Mac.** `~/.nanomuse/desktop/desktop.log` has the chain:
+**Checking it on a Mac.** `~/.peacockmythos/desktop/desktop.log` has the chain:
 
 - `helper: Peacock Mythos Computer Use <version> (pid …) at http://127.0.0.1:… — screen granted,
   accessibility true, capture ScreenCaptureKit`: the helper is up and, on macOS 14+, says
@@ -735,7 +735,7 @@ for it as well, with the helper never answering. That is what 0.1.38 did: the he
 Accessibility could be granted, and no *Peacock Mythos Computer Use* row ever appeared in the
 Screen Recording pane, because tccd had recorded a path that no longer existed. Since 0.1.39
 the app removes the flag from the helper before the first launch (`xattr -dr
-com.apple.quarantine` on `Contents/Helpers/nanoMuse Computer Use.app`; the log says
+com.apple.quarantine` on `Contents/Helpers/peacockMythos Computer Use.app`; the log says
 `helper: removed the quarantine flag…`), after which the helper starts in place and its rows
 stay. This needs the bundle to be writable; your own copy in Applications is. Run from the
 disk image or straight from Downloads, Peacock Mythos itself is translocated, the helper cannot be
@@ -826,9 +826,9 @@ warning in the iOS app fails its build: the helper is Peacock Mythos code.
 ## Linux notes
 
 - **The `.deb` is the one to prefer** (Debian, Ubuntu and their derivatives): it installs
-  `/opt/nanoMuse/nanomuse-desktop`, the icon set and the desktop entry, and the launcher
-  finds it. `sudo apt install ./nanoMuse-Desktop-<version>-linux-x64.deb` on x64, or
-  `sudo apt install ./nanoMuse-Desktop-<version>-linux-arm64.deb` on ARM64 Linux (such as
+  `/opt/peacockMythos/peacockmythos-desktop`, the icon set and the desktop entry, and the launcher
+  finds it. `sudo apt install ./peacockMythos-Desktop-<version>-linux-x64.deb` on x64, or
+  `sudo apt install ./peacockMythos-Desktop-<version>-linux-arm64.deb` on ARM64 Linux (such as
   Raspberry Pi OS, Ubuntu ARM64, or Debian ARM64). On Linux arm64, screen operation falls
   back to the bundled Python runtime's X11 `pyautogui`/`xdotool` and `mss` driver because
   `@computer-use/nut-js` ships x64 Linux prebuilds only.
@@ -836,16 +836,16 @@ warning in the iOS app fails its build: the helper is Peacock Mythos code.
   `libfuse2`, or `fusermount` is not permitted (containers, some corporate images; the log
   says `fusermount: mount failed: Operation not permitted` / `Cannot mount AppImage, please
   check your FUSE setup`), place the AppImage in a folder for this version. In that folder,
-  run `./nanoMuse-Desktop-<version>-linux-x64.AppImage --appimage-extract` once. Launch
+  run `./peacockMythos-Desktop-<version>-linux-x64.AppImage --appimage-extract` once. Launch
   `./squashfs-root/AppRun` each time and keep the folder while the app is open. A second
   launch in temporary extraction mode can remove files still in use by the first window.
-  You can also unpack the **`.tar.gz`** and run `./nanomuse-desktop` from its folder.
+  You can also unpack the **`.tar.gz`** and run `./peacockmythos-desktop` from its folder.
 - **The icon does nothing.** The app allows one instance at a time: a click on the launcher
   while a copy is already running tells *that* copy to show its window. Up to 0.1.36 a copy
   whose window had been closed stayed alive for the tray and did not answer; the click
   looked dead. Since 0.1.37 the running copy opens its window again on the click; a copy
   from before that is still in the tray: quit it there (*Quit*), or
-  `pkill -f /opt/nanoMuse/nanomuse-desktop`, and click again. Closing the window keeps the
+  `pkill -f /opt/peacockMythos/peacockmythos-desktop`, and click again. Closing the window keeps the
   app in the tray only while the menu-bar switch (Settings → General → App behavior) is on;
   with it off, closing the window quits. **Ctrl+Q** quits from the window either way (Help →
   Quit; the menu bar shows on Alt).
@@ -904,5 +904,5 @@ warning in the iOS app fails its build: the helper is Peacock Mythos code.
   ([hub.md](hub.md#a-computer-s-own-cards-on-the-phone)). Text outside ASCII is typed through the clipboard
   (`xclip`/`xsel` are not needed; Electron's clipboard is used) and Ctrl+V; the previous
   clipboard content is put back afterwards.
-- The log is `~/.nanomuse/desktop/desktop.log` (each operator action is a line, `operator:
+- The log is `~/.peacockmythos/desktop/desktop.log` (each operator action is a line, `operator:
   click at 1249,1096`); the launcher's side is in `journalctl --user -n 200`.

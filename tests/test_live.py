@@ -9,7 +9,7 @@ import os
 
 import pytest
 
-from peacock_mythos.app import NanoMuseApp
+from peacock_mythos.app import PeacockApp
 from peacock_mythos.config import load_settings
 from peacock_mythos.ui import HeadlessUI
 
@@ -26,7 +26,7 @@ async def test_live_tool_use(tmp_path):
     settings.sentinel.mode = "auto"
     settings.agent.max_steps = 8
     ui = HeadlessUI(verbose=True)
-    async with NanoMuseApp(settings, ui) as muse:
+    async with PeacockApp(settings, ui) as muse:
         answer = await muse.run(
             "Use python_execute to compute the 25th Fibonacci number (F(1)=F(2)=1), "
             "then finish with terminate and put only the number in the summary."

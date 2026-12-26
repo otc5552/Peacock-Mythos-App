@@ -267,11 +267,11 @@ final class CrashReporter: NSObject, MXMetricManagerSubscriber {
         let gap = previous > 0 ? now - previous : .infinity
         if gap < Self.crashLoopWindowSeconds {
             defaults.set(true, forKey: Self.crashLoopTriggeredKey)
-            // nanoMuse: marker-based restore protection is a heuristic, not a confirmed crash.
+            // peacockMythos: marker-based restore protection is a heuristic, not a confirmed crash.
             logger.warning("[CrashLoop] repeated foreground exit markers in \(String(format: "%.1f", gap))s, next launch will skip session restore")
         } else {
             defaults.removeObject(forKey: Self.crashLoopTriggeredKey)
-            // nanoMuse: record the observation without claiming its cause or incident time.
+            // peacockMythos: record the observation without claiming its cause or incident time.
             logger.info("[CrashLoop] foreground exit marker recorded (gap=\(previous > 0 ? String(format: "%.1fs", gap) : "first"))")
         }
         defaults.set(now, forKey: Self.crashLoopLastCrashAtKey)
@@ -627,8 +627,8 @@ final class CrashReporter: NSObject, MXMetricManagerSubscriber {
             return false
         }
 
-        // nanoMuse: phase snapshots cannot establish the signal, termination cause or exact time.
-        let crashType = NanoMuseCrashEvidence.markerType(lastPhase: lastPhase)
+        // peacockMythos: phase snapshots cannot establish the signal, termination cause or exact time.
+        let crashType = PeacockCrashEvidence.markerType(lastPhase: lastPhase)
         if lastPhase == "active" || lastPhase == "inactive" {
             // [T-ios-session-crash-loop] The previous run died while the user
             // was looking at it — the shape of the session-restore loop. Feed
@@ -637,14 +637,14 @@ final class CrashReporter: NSObject, MXMetricManagerSubscriber {
             noteForegroundCrash()
         }
 
-        // nanoMuse: absence of a clean-exit callback is not proof of abnormal termination.
+        // peacockMythos: absence of a clean-exit callback is not proof of abnormal termination.
         logger.warning("Stale launch marker found, previous termination unconfirmed: phase=\(lastPhase)")
 
         let savedShellCommands = (markerInfo?["shellCommands"] as? [[String: Any]]) ?? []
 
         writeReport(
             type: crashType,
-            evidence: NanoMuseCrashEvidence(source: .launchMarker), // nanoMuse: provenance.
+            evidence: PeacockCrashEvidence(source: .launchMarker), // peacockMythos: provenance.
             callStack: nil,
             savedShellCommands: savedShellCommands,
             lastPhase: lastPhase,
@@ -700,8 +700,8 @@ final class CrashReporter: NSObject, MXMetricManagerSubscriber {
                         stack = lines.joined(separator: "\n")
                     }
 
-                    // nanoMuse: the delivered diagnostic is not evidence about this process's commands.
-                    writeReport(type: type, evidence: NanoMuseCrashEvidence(
+                    // peacockMythos: the delivered diagnostic is not evidence about this process's commands.
+                    writeReport(type: type, evidence: PeacockCrashEvidence(
                         source: .metricKit, periodStart: payload.timeStampBegin,
                         periodEnd: payload.timeStampEnd,
                         diagnosticBuild: "\(diag.applicationVersion) (\(diag.metaData.applicationBuildVersion))"
@@ -727,8 +727,8 @@ final class CrashReporter: NSObject, MXMetricManagerSubscriber {
                         }
                         stack = lines.joined(separator: "\n")
                     }
-                    // nanoMuse: distinguish the collection period from the time of delivery.
-                    writeReport(type: type, evidence: NanoMuseCrashEvidence(
+                    // peacockMythos: distinguish the collection period from the time of delivery.
+                    writeReport(type: type, evidence: PeacockCrashEvidence(
                         source: .metricKit, periodStart: payload.timeStampBegin,
                         periodEnd: payload.timeStampEnd,
                         diagnosticBuild: "\(diag.applicationVersion) (\(diag.metaData.applicationBuildVersion))"
@@ -755,7 +755,7 @@ final class CrashReporter: NSObject, MXMetricManagerSubscriber {
             let offset = (frame["offsetIntoBinaryTextSegment"] as? Int) ?? 0
             let address = (frame["address"] as? Int) ?? 0
             let indent = String(repeating: "  ", count: depth)
-            // nanoMuse: retain the image identity needed to select matching symbols.
+            // peacockMythos: retain the image identity needed to select matching symbols.
             let image = (frame["binaryUUID"] as? String).map { " uuid=\($0)" } ?? ""
             lines.append("\(indent)\(binary) 0x\(String(address, radix: 16)) +\(offset)\(image)")
             if let subFrames = frame["subFrames"] as? [[String: Any]] {
@@ -768,7 +768,7 @@ final class CrashReporter: NSObject, MXMetricManagerSubscriber {
 
     private func writeReport(
         type: String,
-        evidence: NanoMuseCrashEvidence, // nanoMuse: every report names its evidence source.
+        evidence: PeacockCrashEvidence, // peacockMythos: every report names its evidence source.
         callStack: String?,
         savedShellCommands: [[String: Any]] = [],
         lastPhase: String? = nil,
@@ -802,14 +802,14 @@ final class CrashReporter: NSObject, MXMetricManagerSubscriber {
         let now = Date()
         let df = DateFormatter()
 
-        // nanoMuse: last phase time is an observation, not an incident timestamp.
+        // peacockMythos: last phase time is an observation, not an incident timestamp.
         // A unique suffix also preserves diagnostics delivered within the same second.
         let filename = evidence.filename(generatedAt: now)
 
         let info = Bundle.main.infoDictionary
         let version = (info?["CFBundleShortVersionString"] as? String) ?? "?"
         let build = (info?["CFBundleVersion"] as? String) ?? "?"
-        // nanoMuse: a delayed diagnostic may describe a different app build.
+        // peacockMythos: a delayed diagnostic may describe a different app build.
         let displayBuild = markerBuild ?? evidence.diagnosticBuild ?? "unknown"
         let osVersion = ProcessInfo.processInfo.operatingSystemVersionString
         var deviceModel = "unknown"
@@ -820,19 +820,19 @@ final class CrashReporter: NSObject, MXMetricManagerSubscriber {
         }
 
         df.dateFormat = "yyyy-MM-dd HH:mm:ss"
-        let dateStr = df.string(from: now) // nanoMuse: report generation time only.
+        let dateStr = df.string(from: now) // peacockMythos: report generation time only.
 
         var report = """
-        === nanoMuse Crash Report ===
+        === peacockMythos Crash Report ===
         Date:    \(dateStr)
         Type:    \(type)
         Build:   \(displayBuild)
         Report writer OS: \(osVersion)
         Report writer device: \(deviceModel)
         """
-        // nanoMuse: make delayed MetricKit reports and marker inference explicit.
+        // peacockMythos: make delayed MetricKit reports and marker inference explicit.
         report += "\n" + evidence.header(generatedAt: now)
-        report += "\nReport writer build: \(version) (\(build))" // nanoMuse: separate provenance.
+        report += "\nReport writer build: \(version) (\(build))" // peacockMythos: separate provenance.
 
         // [T-crash-injected-dylib-tag] Surface tweak/hook injection right in
         // the header. Field case 2026-08-01 (1.11 build 14, iPhone14,3): five
@@ -847,7 +847,7 @@ final class CrashReporter: NSObject, MXMetricManagerSubscriber {
         let foreign = Self.detectInjectedDylibs()
         if !foreign.isEmpty {
             report += "\n⚠️ Injected: \(foreign.joined(separator: ", "))"
-            report += "\n         (third-party tweak/hook libraries loaded in-process — crashes may originate there, not in nanoMuse)"
+            report += "\n         (third-party tweak/hook libraries loaded in-process — crashes may originate there, not in peacockMythos)"
         }
 
         if let phase = lastPhase {
@@ -959,11 +959,11 @@ final class CrashReporter: NSObject, MXMetricManagerSubscriber {
                 report += "                               \(title)\n"
             }
         } else {
-            // nanoMuse: missing historical data does not mean that no views were active.
+            // peacockMythos: missing historical data does not mean that no views were active.
             report += evidence.includesPreviousRunArtifacts ? "(none recorded)\n" : "(not captured for this MetricKit diagnostic)\n"
         }
 
-        // nanoMuse: saved marker commands describe the last observation, not a proven exit time.
+        // peacockMythos: saved marker commands describe the last observation, not a proven exit time.
         report += "\n--- Shell Commands (last recorded observation) ---\n"
 
         if savedShellCommands.isEmpty {
@@ -992,7 +992,7 @@ final class CrashReporter: NSObject, MXMetricManagerSubscriber {
         }
 
         let logLines = logRingSnapshot()
-        // nanoMuse: this ring belongs to the report-writing process, often a later launch.
+        // peacockMythos: this ring belongs to the report-writing process, often a later launch.
         report += "\n--- Current Report-Writing Process Log Tail (not incident-time evidence) ---\n"
         if logLines.isEmpty {
             report += "(none recorded)\n"
@@ -1002,7 +1002,7 @@ final class CrashReporter: NSObject, MXMetricManagerSubscriber {
             }
         }
 
-        // nanoMuse: do not attach this run's signal/hang files to a delayed system diagnostic.
+        // peacockMythos: do not attach this run's signal/hang files to a delayed system diagnostic.
         let hangSnapshot = evidence.includesPreviousRunArtifacts
             ? ((try? String(contentsOf: Self.hangSnapshotURL, encoding: .utf8)) ?? "") : ""
         if !hangSnapshot.isEmpty {
@@ -1010,7 +1010,7 @@ final class CrashReporter: NSObject, MXMetricManagerSubscriber {
             report += hangSnapshot + "\n"
         }
 
-        // nanoMuse: only the launch marker can refer to retained previous-run artifacts.
+        // peacockMythos: only the launch marker can refer to retained previous-run artifacts.
         let crashStack = evidence.includesPreviousRunArtifacts
             ? ((try? String(contentsOf: Self.crashStackURL, encoding: .utf8)) ?? "") : ""
         if !crashStack.isEmpty {
@@ -1022,7 +1022,7 @@ final class CrashReporter: NSObject, MXMetricManagerSubscriber {
         if let stack = callStack {
             report += stack + "\n"
         } else {
-            report += evidence.unavailableStack + "\n" // nanoMuse: no inferred signal.
+            report += evidence.unavailableStack + "\n" // peacockMythos: no inferred signal.
         }
         report += "\n=== End ===\n"
 

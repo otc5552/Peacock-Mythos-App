@@ -84,7 +84,7 @@ export function useOwnClipChooser(t: Translate): OwnClipChooser {
     setBusy(true)
     try {
       const type = file.type || (/\.mov$/i.test(file.name) ? 'video/quicktime' : 'video/mp4')
-      const res = await fetch(`${API}/own-clip/stage`, { method: 'POST', headers: { 'content-type': type, 'x-nanomuse': '1' }, body: file })
+      const res = await fetch(`${API}/own-clip/stage`, { method: 'POST', headers: { 'content-type': type, 'x-peacockmythos': '1' }, body: file })
       const json = (await res.json().catch(() => ({}))) as { pending?: Pending; error?: { code?: string; message?: string }; seconds?: number; bytes?: number }
       if (!alive.current) return
       if (res.ok && json.pending) {

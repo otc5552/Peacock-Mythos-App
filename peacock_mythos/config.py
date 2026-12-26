@@ -36,7 +36,7 @@ from peacock_mythos.private import keep_private
 from peacock_mythos.schema import RiskLevel
 
 DEFAULT_DATA_DIR = Path.home() / ".peacock-mythos"
-_LEGACY_DATA_DIR = Path.home() / ".nanomuse"
+_LEGACY_DATA_DIR = Path.home() / ".peacockmythos"
 
 
 def _adopt_legacy_data_dir() -> None:

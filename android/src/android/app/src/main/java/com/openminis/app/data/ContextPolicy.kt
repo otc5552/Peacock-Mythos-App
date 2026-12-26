@@ -57,7 +57,7 @@ data class ContextPolicy(
          *   - `64K–128K` → offload + compact; headroom 10k for compact.
          *   - `≥128K`  → generous offload + compact; headroom 20k.
          */
-        // nanoMuse: UI callers retain native tiers; outgoing requests use ContextBudget.forModel
+        // peacockMythos: UI callers retain native tiers; outgoing requests use ContextBudget.forModel
         // with the model's output reserve and the cost of the fixed prompt and tool schemas.
         fun forContextWindow(contextWindow: Int): ContextPolicy = tierFor(contextWindow)
         private fun tierFor(contextWindow: Int): ContextPolicy = when {

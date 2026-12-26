@@ -81,7 +81,7 @@ export class ProfileStore {
   /** The face's clips as the account last listed them (relay 0.29), with the face they belong to; the motion takes them in. */
   private clips: { faceId: string; clips: Record<string, ProfileClip> } | undefined
 
-  /** @param dir - `$DSH_HOME/nanomuse`; the profile file and the `faces/` folder live under it. */
+  /** @param dir - `$DSH_HOME/peacockmythos`; the profile file and the `faces/` folder live under it. */
   constructor(
     private readonly dir: string,
     private readonly relay: Relay,

@@ -38,7 +38,7 @@ Peacock Mythos 不会向这些助手安装插件，也不会把它们的模型�
 
 每条会话记录会列出所属助手、id、标题（Codex 优先使用只读 `state_*.sqlite` 中保存的名称，其次读取 `session_index.jsonl`，都没有时才使用第一条实际用户消息）、工作区、时间戳、消息数、最后一轮对话，以及 `resumable`（能否继续原会话）。Cursor 的 IDE（集成开发环境）聊天可以读取，但无法通过 CLI 继续，标记为 `resumable: false`、`source: "ide"`。向这种聊天发消息时，会在同一工作区新建 CLI 会话，并引用旧聊天的标题和最后一轮对话；运行结果标记为 `resumed: false`，应用也会在输入框上方说明。记录中标为可继续、但 CLI 实际找不到的会话，也采用同样的处理方式。注入的 `AGENTS.md` 指令不会作为聊天消息或备用标题显示。
 
-dsh 是 [DeepSeek Harness](https://github.com/deepseek-ai/deepseek-harness)，这里读取的是 `dsh web` 和 DeepSeek 自家桌面应用保存在 `~/.dsh` 中的聊天。Python 运行时和 Peacock Mythos 桌面版都能读取并继续这些聊天。运行时通过其依赖包 `zstandard` 读取文件。Peacock Mythos 桌面版自己的聊天默认保存在 `~/.nanomuse/desktop/sessions`，不包含在这些记录中。`PEACOCK_MYTHOS_DESKTOP_HOME` 可以修改桌面应用的数据目录，与记录读取功能使用的 `PEACOCK_MYTHOS_CODING_HOME` 相互独立，详见[桌面数据](desktop.md#config-and-data)。
+dsh 是 [DeepSeek Harness](https://github.com/deepseek-ai/deepseek-harness)，这里读取的是 `dsh web` 和 DeepSeek 自家桌面应用保存在 `~/.dsh` 中的聊天。Python 运行时和 Peacock Mythos 桌面版都能读取并继续这些聊天。运行时通过其依赖包 `zstandard` 读取文件。Peacock Mythos 桌面版自己的聊天默认保存在 `~/.peacockmythos/desktop/sessions`，不包含在这些记录中。`PEACOCK_MYTHOS_DESKTOP_HOME` 可以修改桌面应用的数据目录，与记录读取功能使用的 `PEACOCK_MYTHOS_CODING_HOME` 相互独立，详见[桌面数据](desktop.md#config-and-data)。
 
 dsh 的会话文件使用 **zstd 压缩**，而且每次写入都会在末尾追加一个新的压缩数据块，称为「帧」。只解压一次就会在第一帧结束处停止，长会话因此只能读到开头几行。Peacock Mythos 会逐帧读取到文件末尾；如果最后一帧正写到一半，只会跳过这一个未完成的帧。
 
@@ -100,7 +100,7 @@ POST /api/coding/stop    {run, device?}
 
 Codex 续聊出现会话写入占用错误时，电脑返回失败运行及 `resume_conflict: {process, continuation}`，不再自动新建会话。`process` 尽可能提供进程名和 PID，无法查询时为空。iOS 提供「取消」和「新建会话」：取消保留问题草稿，新建立即替换当前聊天页面，并在同一工作区启动新运行。第一条消息是电脑返回的完整 `Continuing… Last exchange… Now…` 文本，只展示一次，并沿用完全匹配切换到历史。上下文取最后两条可读消息，每条最多 800 个字符，不是模型生成的摘要或完整历史。仅打开锁文件不会被认定为写入占用。Codex 的 `thread/resume` 错误 `already has an active writer` 也会识别为占用，即使 CLI 只通过 stderr 返回错误。
 
-排查续聊时，电脑插件和 iOS App 都需要更新。PC 开发环境的 `npm run start` 只重新编译 Electron 外壳：先编译插件，退出桌面版，在 `harness/desktop` 执行 `npm run prepare-dsh`，再启动。已安装的桌面版需要重新打包安装。电脑本地日志中的 `coding diagnostic` 和 `coding-resume-v2` 记录每次尝试的结果、失败分类和会话标识，不记录提示词或原始 CLI 错误。iOS 在「设置 → 日志」开启日志后复现，再打开当天的日志。`NanoMuseCoding` 记录返回结果是否包含占用信息、弹框选择，以及完成后的实时提示词是否完全匹配新历史用户消息。日志只记录文本长度，不记录聊天正文。反馈时只提供相关条目，其他日志类别可能包含私人数据。
+排查续聊时，电脑插件和 iOS App 都需要更新。PC 开发环境的 `npm run start` 只重新编译 Electron 外壳：先编译插件，退出桌面版，在 `harness/desktop` 执行 `npm run prepare-dsh`，再启动。已安装的桌面版需要重新打包安装。电脑本地日志中的 `coding diagnostic` 和 `coding-resume-v2` 记录每次尝试的结果、失败分类和会话标识，不记录提示词或原始 CLI 错误。iOS 在「设置 → 日志」开启日志后复现，再打开当天的日志。`PeacockMythosCoding` 记录返回结果是否包含占用信息、弹框选择，以及完成后的实时提示词是否完全匹配新历史用户消息。日志只记录文本长度，不记录聊天正文。反馈时只提供相关条目，其他日志类别可能包含私人数据。
 
 iOS 的历史和实时回复都将同一轮工具调用默认折叠为回复顶部的一项汇总，展开后才显示各次调用。文件变更仍显示在最终回复下方：点击具体文件直接打开该文件的行级 diff，点击整体变更入口则查看输入、输出和文件列表。diff 使用同时支持横向和纵向滚动的区域，长代码行可横向查看，仅在记录包含行号时保留紧凑行号栏。「项目 / 聊天」与上方助手筛选项使用相同的胶囊样式。文件 diff 首次打开时从行左侧开始，加载更多时保留当前滚动位置。增删代码行使用明显的绿色、红色底色，行号采用对应颜色，左侧显示亮色标记条。缺少行号的 patch 也保留底色和标记条。
 
@@ -128,7 +128,7 @@ Python 运行时与桌面插件提供相同的协议。这是编程子协议 2 �
 
 历史分页最多 200 条，输出和 diff 每页最多 32,768 个字符，单个工具输出保留最多 262,144 个字符并标记截断。内容变化使游标失效，返回 `stale_cursor`，格式错误返回 `invalid_cursor`，应从头刷新，不混合不同版本的页。会话发现扫描最近 500 条，到达上限时返回 `bounded`；iOS 每次加载 100 条，可以搜索和继续加载。聊天通过 `tail: true` 先加载最近 100 条，再按时间顺序向上加载旧记录。
 
-新会话传 `scope: chats` 时，在电脑的 `~/Documents/nanoMuse/Chats/` 下创建独立目录；已知 Codex 非项目目录也归为聊天，其余目录归为项目。发送和停止仍通过现有远程控制与 Sentinel 权限检查。工具和 diff 只解析指定会话或其 Peacock Mythos 运行中的引用，不接受任意文件路径。目录验证不绕过发送权限。
+新会话传 `scope: chats` 时，在电脑的 `~/Documents/peacockMythos/Chats/` 下创建独立目录；已知 Codex 非项目目录也归为聊天，其余目录归为项目。发送和停止仍通过现有远程控制与 Sentinel 权限检查。工具和 diff 只解析指定会话或其 Peacock Mythos 运行中的引用，不接受任意文件路径。目录验证不绕过发送权限。
 
 相同 `request_id` 的并发发送只启动一次，不同内容复用同一 ID 返回 `request_conflict`。完成运行在现有 50 条保留范围内跨重启去重。iOS 使用 `wait: false`，电脑端完成权限检查后立即返回运行 ID，再每三秒查询这次运行的快照。运行期间和新会话尚未获得会话 ID 时也会查询，完成、失败和停止状态来自关联运行，不再依赖长时间等待的发送请求。旧电脑通过 `coding.runs` 跟踪。断线后不会自动重发消息，关闭会话后结束轮询，历史更新不会强制滚动。
 

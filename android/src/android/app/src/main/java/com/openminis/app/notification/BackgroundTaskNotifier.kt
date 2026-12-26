@@ -118,8 +118,8 @@ class BackgroundTaskNotifier(
         )
 
         val notification = NotificationCompat.Builder(context, CHANNEL_ID)
-            .setSmallIcon(R.drawable.ic_stat_nanomuse) // Peacock Mythos: flat status-bar mark
-            .setLargeIcon(io.github.peacockmythos.identity.NanoMuseIdentity.face(context)) // Peacock Mythos: the agent is the sender
+            .setSmallIcon(R.drawable.ic_stat_peacockmythos) // Peacock Mythos: flat status-bar mark
+            .setLargeIcon(io.github.peacockmythos.identity.PeacockIdentity.face(context)) // Peacock Mythos: the agent is the sender
             .setContentTitle(title)
             .setContentText(body)
             .setStyle(NotificationCompat.BigTextStyle().bigText(body))

@@ -6,7 +6,7 @@ Search order:
 
 1. `--config PATH` / `PEACOCK_MYTHOS_CONFIG`
 2. `./config/config.toml`
-3. `~/.nanomuse/config.toml`
+3. `~/.peacockmythos/config.toml`
 
 Any string value may contain `${VAR}` or `${VAR:-default}`; it is replaced with the environment variable when the file is loaded, so API keys never need to be written down. `api_key`, `address` and `password` may also be `{{vault:NAME}}`: the value is read from the encrypted vault when the client is built, never shown to the model.
 
@@ -29,7 +29,7 @@ These win over the file. They cover the settings people change most often and wh
 |---|---|
 | `PEACOCK_MYTHOS_LLM_PROVIDER`, `PEACOCK_MYTHOS_LLM_MODEL`, `PEACOCK_MYTHOS_LLM_BASE_URL`, `PEACOCK_MYTHOS_LLM_API_KEY`, `PEACOCK_MYTHOS_LLM_TOOL_MODE`, `PEACOCK_MYTHOS_LLM_VISION`, `PEACOCK_MYTHOS_LLM_IMAGE_MODEL`, `PEACOCK_MYTHOS_LLM_VIDEO_MODEL`, `PEACOCK_MYTHOS_LLM_VIDEO_BASE_URL` | `[llm]` (`video_base_url`: the asynchronous video API on another host than the chat model's; a relaying host such as the showcase gateway names itself here) |
 | `DEEPSEEK_API_KEY`, `OPENAI_API_KEY` | used as `llm.api_key` when it is empty: DeepSeek's for a `*.deepseek.com` `base_url`, OpenAI's for every other host (OpenAI itself, OpenRouter, a gateway, vLLM) |
-| `PEACOCK_MYTHOS_DATA_DIR` | `data_dir` (default `~/.nanomuse`) |
+| `PEACOCK_MYTHOS_DATA_DIR` | `data_dir` (default `~/.peacockmythos`) |
 | `PEACOCK_MYTHOS_WORKSPACE` | `agent.workspace` (default: `./workspace` when the current directory has one, else `<data_dir>/workspace`) |
 | `PEACOCK_MYTHOS_SENTINEL_MODE` | `sentinel.mode` |
 | `PEACOCK_MYTHOS_SEARCH_PROVIDER`, `PEACOCK_MYTHOS_SEARCH_API_KEY`, `PEACOCK_MYTHOS_SEARCH_BASE_URL` | `[connectors.search]` |
@@ -209,7 +209,7 @@ The account-wide sync switch is in the app (*Data controls → Sync*); this is t
 
 ```toml
 [cloud]
-base_url = "https://cloud.nanomuse.cn"   # a relay you run yourself goes here
+base_url = "https://cloud.peacockmythos.local"   # a relay you run yourself goes here
 required = true
 sync = true
 models = true        # the account's models as a source; the console's "Use Peacock Mythos Cloud models"
@@ -356,7 +356,7 @@ base_url = ""                    # searxng: your instance, e.g. "http://127.0.0.
 fallback = true                  # false: a failed search fails instead of going to DuckDuckGo
 ```
 
-You.com without a key goes to `api.you.com` and allows 100 searches a day per address, with no account; past that the search says so and DuckDuckGo answers once. With a key it goes to `ydc-index.io`, the keyed Search API with higher limits; the Sentinel shows whichever host the search really uses. Requests to You.com carry the user agent `youdotcom-integration/nano-muse-nanomuse`, at the vendor's request, so they can tell Peacock Mythos's traffic apart; nothing else is sent, and no other provider gets it.
+You.com without a key goes to `api.you.com` and allows 100 searches a day per address, with no account; past that the search says so and DuckDuckGo answers once. With a key it goes to `ydc-index.io`, the keyed Search API with higher limits; the Sentinel shows whichever host the search really uses. Requests to You.com carry the user agent `youdotcom-integration/peacock-mythos-peacockmythos`, at the vendor's request, so they can tell Peacock Mythos's traffic apart; nothing else is sent, and no other provider gets it.
 
 Parallel is reached through the `web_search` tool of its [Search MCP](https://docs.parallel.ai/integrations/mcp/search-mcp) at `search.parallel.ai`, one call per search with the query as both the objective and the one keyword query. Without a key it is free, in Parallel's Fast mode, at lower rate limits, with no account; a random session id, the same for every search until the runtime restarts, lets Parallel count that free use. A key from [platform.parallel.ai](https://platform.parallel.ai/) is sent as a Bearer token for higher limits. Each result's snippet is its excerpts joined on one line. When Parallel answers with an error (a tool error, a rate limit, a refused key, a reply with no results), the error is what the note or the failed search says.
 
@@ -485,7 +485,7 @@ update_check     = true          # Settings → About says when a newer release 
 start_grace      = 4             # seconds the services may take before the app answers anyway
 ```
 
-`update_check` asks the download mirror's index (`nanomuse.cn/dl/index.json`) and, when that does
+`update_check` asks the download mirror's index (`peacockmythos.local/dl/index.json`) and, when that does
 not answer, `api.github.com`, for the latest release once a day (sooner on *Check now*; a check
 that failed, as when the runtime came up before its network, is tried again after an hour) and shows
 the version under *Settings → About* with a link to the release page; nothing is downloaded and
@@ -500,7 +500,7 @@ but metered or unknown networks wait for a manual download. See [desktop.md](des
 
 | Path | Contents |
 |---|---|
-| `~/.nanomuse/` (`data_dir`) | everything below |
+| `~/.peacockmythos/` (`data_dir`) | everything below |
 | `memory.db`, `goals.db` | SQLite |
 | `vault.enc`, `vault.key` | encrypted secrets and the key (or `PEACOCK_MYTHOS_VAULT_KEY`) |
 | `audit.jsonl` | append-only audit log |

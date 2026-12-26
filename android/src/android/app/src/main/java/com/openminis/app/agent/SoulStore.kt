@@ -374,7 +374,7 @@ lang: "auto"
             // Peacock Mythos 4.5: present the current display name for
             // installs seeded with an older default identity name.
             val storedName = parsed.metadata.name.trim()
-            if (storedName.equals("nanoMuse", ignoreCase = true) ||
+            if (storedName.equals("peacockMythos", ignoreCase = true) ||
                 storedName.equals("Peacock Mythos", ignoreCase = true) ||
                 storedName.equals("Peacock Mythos 4.4", ignoreCase = true)
             ) {
@@ -517,7 +517,7 @@ object SystemPromptBuilder {
             .ifEmpty { "Peacock Mythos 4.5" }
         // Peacock Mythos: installs seeded before the rebrand still carry
         // the old default name in SOUL.md; present the rebranded identity.
-        val name = if (rawName.equals("nanoMuse", ignoreCase = true) ||
+        val name = if (rawName.equals("peacockMythos", ignoreCase = true) ||
             rawName.equals("Peacock Mythos", ignoreCase = true) ||
             rawName.equals("Peacock Mythos 4.4", ignoreCase = true)
         ) {

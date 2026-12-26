@@ -451,31 +451,31 @@ internal sealed class FlatChatItem {
 
     // Peacock Mythos: the first-conversation name chooser; rendered by
     // io.github.peacockmythos.ui.onboarding.NamingCard from the view model's state.
-    data class NanoMuseNaming(val messageId: String) : FlatChatItem() {
+    data class PeacockNaming(val messageId: String) : FlatChatItem() {
         override val key = "nm_naming:$messageId"
         override val contentType = "nm_naming"
     }
 
     // Peacock Mythos: the "change your avatar" options card (live state in AvatarFlow / AvatarStudio)
     // and the share card once the new face is done.
-    data class NanoMuseAvatarOptions(val messageId: String) : FlatChatItem() {
+    data class PeacockAvatarOptions(val messageId: String) : FlatChatItem() {
         override val key = "nm_avatar_options:$messageId"
         override val contentType = "nm_avatar_options"
     }
 
-    data class NanoMuseAvatarShare(val messageId: String, val description: String) : FlatChatItem() {
+    data class PeacockAvatarShare(val messageId: String, val description: String) : FlatChatItem() {
         override val key = "nm_avatar_share:$messageId"
         override val contentType = "nm_avatar_share"
     }
 
     /** Peacock Mythos: the cost of a new face on the Cloud allowance, asked before drawing (the text is the whole sentence). */
-    data class NanoMuseAvatarConfirm(val messageId: String, val text: String) : FlatChatItem() {
+    data class PeacockAvatarConfirm(val messageId: String, val text: String) : FlatChatItem() {
         override val key = "nm_avatar_confirm:$messageId"
         override val contentType = "nm_avatar_confirm"
     }
 
     /** Peacock Mythos: the free allowance is spent — the two ways on (own key, invite). */
-    data class NanoMuseAllowance(val messageId: String) : FlatChatItem() {
+    data class PeacockAllowance(val messageId: String) : FlatChatItem() {
         override val key = "nm_allowance:$messageId"
         override val contentType = "nm_allowance"
     }
@@ -486,7 +486,7 @@ internal sealed class FlatChatItem {
     }
 
     /** Peacock Mythos: the two thumbs under a finished reply (io.github.peacockmythos.ui.feedback.ThumbsRow decides whether to draw them). */
-    data class NanoMuseThumbs(val messageId: String) : FlatChatItem() {
+    data class PeacockThumbs(val messageId: String) : FlatChatItem() {
         override val key = "nm_thumbs:$messageId"
         override val contentType = "nm_thumbs"
     }
@@ -610,13 +610,13 @@ internal fun buildFlatChatItems(
             is FlatChatItem.AssistantToolUse -> item.copy(messageId = "${item.messageId}#$n")
             is FlatChatItem.AssistantInfo -> item.copy(messageId = "${item.messageId}#$n")
             is FlatChatItem.HandsReplay -> item.copy(messageId = "${item.messageId}#$n") // Peacock Mythos
-            is FlatChatItem.NanoMuseNaming -> item.copy(messageId = "${item.messageId}#$n") // Peacock Mythos
-            is FlatChatItem.NanoMuseAvatarOptions -> item.copy(messageId = "${item.messageId}#$n") // Peacock Mythos
-            is FlatChatItem.NanoMuseAvatarShare -> item.copy(messageId = "${item.messageId}#$n") // Peacock Mythos
-            is FlatChatItem.NanoMuseAvatarConfirm -> item.copy(messageId = "${item.messageId}#$n") // Peacock Mythos
-            is FlatChatItem.NanoMuseAllowance -> item.copy(messageId = "${item.messageId}#$n") // Peacock Mythos
+            is FlatChatItem.PeacockNaming -> item.copy(messageId = "${item.messageId}#$n") // Peacock Mythos
+            is FlatChatItem.PeacockAvatarOptions -> item.copy(messageId = "${item.messageId}#$n") // Peacock Mythos
+            is FlatChatItem.PeacockAvatarShare -> item.copy(messageId = "${item.messageId}#$n") // Peacock Mythos
+            is FlatChatItem.PeacockAvatarConfirm -> item.copy(messageId = "${item.messageId}#$n") // Peacock Mythos
+            is FlatChatItem.PeacockAllowance -> item.copy(messageId = "${item.messageId}#$n") // Peacock Mythos
             is FlatChatItem.AssistantTyping -> item.copy(messageId = "${item.messageId}#$n")
-            is FlatChatItem.NanoMuseThumbs -> item.copy(messageId = "${item.messageId}#$n") // Peacock Mythos
+            is FlatChatItem.PeacockThumbs -> item.copy(messageId = "${item.messageId}#$n") // Peacock Mythos
             is FlatChatItem.AssistantError -> item.copy(messageId = "${item.messageId}#$n")
             is FlatChatItem.AssistantLegacyContent -> FlatChatItem.AssistantLegacyContent(
                 messageId = "${item.messageId}#$n",
@@ -731,11 +731,11 @@ internal fun buildFlatChatItems(
                     messageId = message.id,
                     block = block,
                 )))
-                "nm_naming" -> out.add(dedupe(FlatChatItem.NanoMuseNaming(message.id))) // Peacock Mythos
-                "nm_avatar_options" -> out.add(dedupe(FlatChatItem.NanoMuseAvatarOptions(message.id))) // Peacock Mythos
-                "nm_avatar_share" -> out.add(dedupe(FlatChatItem.NanoMuseAvatarShare(message.id, block.content))) // Peacock Mythos
-                "nm_avatar_confirm" -> out.add(dedupe(FlatChatItem.NanoMuseAvatarConfirm(message.id, block.content))) // Peacock Mythos
-                "nm_allowance" -> out.add(dedupe(FlatChatItem.NanoMuseAllowance(message.id))) // Peacock Mythos
+                "nm_naming" -> out.add(dedupe(FlatChatItem.PeacockNaming(message.id))) // Peacock Mythos
+                "nm_avatar_options" -> out.add(dedupe(FlatChatItem.PeacockAvatarOptions(message.id))) // Peacock Mythos
+                "nm_avatar_share" -> out.add(dedupe(FlatChatItem.PeacockAvatarShare(message.id, block.content))) // Peacock Mythos
+                "nm_avatar_confirm" -> out.add(dedupe(FlatChatItem.PeacockAvatarConfirm(message.id, block.content))) // Peacock Mythos
+                "nm_allowance" -> out.add(dedupe(FlatChatItem.PeacockAllowance(message.id))) // Peacock Mythos
                 else -> if (showSteps || block.hasLiveHandsProgress()) out.add(dedupe(FlatChatItem.AssistantToolUse( // Peacock Mythos: a step
                     messageId = message.id,
                     block = block,
@@ -792,7 +792,7 @@ internal fun buildFlatChatItems(
         }
         // Peacock Mythos: a finished reply with words in it takes the two thumbs (drawn under the newest one only)
         if (message.role == "assistant" && !message.isStreaming && message.error == null && hasReplyText) {
-            out.add(dedupe(FlatChatItem.NanoMuseThumbs(message.id)))
+            out.add(dedupe(FlatChatItem.PeacockThumbs(message.id)))
         }
     }
     return out

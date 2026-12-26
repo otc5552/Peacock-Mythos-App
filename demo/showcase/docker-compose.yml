@@ -3,7 +3,7 @@
 # deployment steps.
 #
 #   cp .env.example .env && $EDITOR .env
-#   docker pull ghcr.io/nano-muse/nanomuse:latest        # what the visitors' sessions run
+#   docker pull ghcr.io/peacock-mythos/peacockmythos:latest        # what the visitors' sessions run
 #   docker compose pull && docker compose up -d          # published images (see showcase.yml)
 #   docker compose up -d --build                         # or build both images here
 #
@@ -33,7 +33,7 @@ services:
         # the phone's media: /cdn here (./data/mobilegym-data), or https://cdn.mobilegym.dev without the dataset
         MOBILEGYM_CDN_BASE: ${MOBILEGYM_CDN_BASE:-/cdn}
         GOPROXY: ${GOPROXY:-https://proxy.golang.org,direct}
-    image: ghcr.io/nano-muse/showcase-caddy:${SHOWCASE_TAG:-latest}
+    image: ghcr.io/peacock-mythos/showcase-caddy:${SHOWCASE_TAG:-latest}
     restart: unless-stopped
     logging: *logging
     ports:
@@ -51,7 +51,7 @@ services:
       # other sites on this Caddy: their site blocks, and the files they serve (README, "Other sites")
       - ./sites.d:/etc/caddy/sites.d:ro
       - ${WWW_ROOT:-./www}:/srv/www:ro
-      # access logs of the sites that keep one (mirror/nanomuse.cn.caddy), read by mirror/traffic.py
+      # access logs of the sites that keep one (mirror/peacockmythos.local.caddy), read by mirror/traffic.py
       - ./logs/caddy:/var/log/caddy
       - caddy-data:/data
       - caddy-config:/config
@@ -71,7 +71,7 @@ services:
 
   gateway:
     build: ./gateway
-    image: ghcr.io/nano-muse/showcase-gateway:${SHOWCASE_TAG:-latest}
+    image: ghcr.io/peacock-mythos/showcase-gateway:${SHOWCASE_TAG:-latest}
     restart: unless-stopped
     logging: *logging
     env_file: .env

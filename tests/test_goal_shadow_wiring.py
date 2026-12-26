@@ -13,7 +13,7 @@ import pytest
 from fastapi.testclient import TestClient
 from typer.testing import CliRunner
 
-from peacock_mythos.app import NanoMuseApp
+from peacock_mythos.app import PeacockApp
 from peacock_mythos.cli import app as cli_app
 from peacock_mythos.config import Settings
 from peacock_mythos.goals.evaluation import Contract, Criterion, Evidence, observation
@@ -367,7 +367,7 @@ goal_shadow_eval = true
 
     long_summary = "CLI done: " + ("x" * 240) + " FULL_SUMMARY_END"
     monkeypatch.setattr(
-        "peacock_mythos.app.NanoMuseApp.make_llm",
+        "peacock_mythos.app.PeacockApp.make_llm",
         lambda self: MockLLM(
             [
                 LLMResponse(tool_calls=[_tc("terminate", status="success", summary=long_summary)]),
@@ -407,7 +407,7 @@ async def test_cli_interrupt_and_service_storage_failure_isolation(settings: Set
         async def ask(self, messages: Any, tools: Any = None, **kwargs: Any) -> LLMResponse:
             raise asyncio.CancelledError
 
-    async with NanoMuseApp(settings, HeadlessUI(), llm=InterruptLLM([])) as muse:
+    async with PeacockApp(settings, HeadlessUI(), llm=InterruptLLM([])) as muse:
         goal = muse.goals.create("Cancelled CLI goal", steps=["Step 1"])
         with pytest.raises(asyncio.CancelledError):
             await muse.advance_goal(goal.id, source="cli_run")
@@ -532,8 +532,8 @@ os._exit(0)
 """
     children: list[asyncio.subprocess.Process] = []
     async with (
-        NanoMuseApp(settings, HeadlessUI(), llm=BlockingLLM([])) as owner,
-        NanoMuseApp(settings, HeadlessUI(), llm=MockLLM([LLMResponse(content="New run.")])) as app,
+        PeacockApp(settings, HeadlessUI(), llm=BlockingLLM([])) as owner,
+        PeacockApp(settings, HeadlessUI(), llm=MockLLM([LLMResponse(content="New run.")])) as app,
     ):
         goal = app.goals.create("Process recovery", steps=["Review"])
         active_run = asyncio.create_task(owner.advance_goal(goal.id))
@@ -588,7 +588,7 @@ async def test_app_cancel_during_recall_and_mid_tool_keeps_reusable(
 
     settings.agent.goal_shadow_eval = enabled
 
-    async with NanoMuseApp(settings, HeadlessUI(), llm=MockLLM([])) as muse:
+    async with PeacockApp(settings, HeadlessUI(), llm=MockLLM([])) as muse:
         goal = muse.goals.create("Cancel phases", steps=["S1"])
 
         async def cancel_recall(_query: str) -> str:
@@ -753,7 +753,7 @@ async def test_async_goal_evidence_collection_offloads_off_event_loop(settings: 
         seen_threads.append(threading.get_ident())
         return []
 
-    async with NanoMuseApp(
+    async with PeacockApp(
         settings,
         HeadlessUI(),
         llm=MockLLM([LLMResponse(content="Done.")]),

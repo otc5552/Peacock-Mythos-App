@@ -15,7 +15,7 @@ import java.util.Locale
  * Every endpoint on OpenCode's host gets it, Zen included: OpenCode's own clients send it to
  * both, and Zen ignores it. `ProviderCatalogueTest` checks that every catalogue entry with a
  * `session_header` is on a host this matches, so the two cannot drift apart. The iOS twin is
- * NanoMuseOpenCodeSession.swift.
+ * PeacockOpenCodeSession.swift.
  */
 object OpenCodeSession {
     const val HEADER = "x-opencode-session"

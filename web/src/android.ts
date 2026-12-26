@@ -1,6 +1,6 @@
 /**
  * The Android app (android/) shows this web app in a WebView and exposes the phone-side bits
- * as `window.NanoMuseAndroid`. Web Push does not work there — the app keeps its own connection
+ * as `window.PeacockAndroid`. Web Push does not work there — the app keeps its own connection
  * to the server and posts notifications itself — so the settings offer that instead.
  */
 export interface AndroidBridge {
@@ -59,8 +59,8 @@ export function keepRunningStatus(): KeepRunningStatus | null {
 }
 
 export function androidApp(): AndroidBridge | null {
-  const w = window as unknown as { NanoMuseAndroid?: AndroidBridge };
-  return w.NanoMuseAndroid ?? null;
+  const w = window as unknown as { PeacockAndroid?: AndroidBridge };
+  return w.PeacockAndroid ?? null;
 }
 
 /** True when the app can hand the agent's own browser to the user in place (no screenshots in between). */

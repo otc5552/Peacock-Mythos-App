@@ -634,7 +634,7 @@
   }
 
   global.nmWatchNormalize = normalize;
-  global.NanoMusePublicRead = function (text) {
+  global.PeacockPublicRead = function (text) {
     try {
       return JSON.stringify(run(JSON.parse(text)));
     } catch (ignored) {

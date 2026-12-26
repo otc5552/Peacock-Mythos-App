@@ -130,7 +130,7 @@ export const avatarChat = {
       await call('studio/wear', { description: state.desc, style: 'muse', face: stills })
       if (round !== mine) return
       set({ phase: 'done' })
-      void fetch('peacock_mythos/rooms/avatar/adopted', { method: 'POST', headers: { 'content-type': 'application/json', 'x-nanomuse': '1' }, body: JSON.stringify({ desc: state.desc, chosen: index + 1, files: Object.keys(stills).map((m) => `${m}.webp`), sessionId: state.sessionId }) }).catch(() => undefined)
+      void fetch('peacock_mythos/rooms/avatar/adopted', { method: 'POST', headers: { 'content-type': 'application/json', 'x-peacockmythos': '1' }, body: JSON.stringify({ desc: state.desc, chosen: index + 1, files: Object.keys(stills).map((m) => `${m}.webp`), sessionId: state.sessionId }) }).catch(() => undefined)
     } catch (err: unknown) {
       if (round === mine) set({ phase: 'pick', picked: null, error: err })
     }

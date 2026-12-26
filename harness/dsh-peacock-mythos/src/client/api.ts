@@ -47,7 +47,7 @@ const API = 'peacock_mythos/cloud'
 export async function call<T>(path: string, body?: unknown): Promise<T> {
   const res = await fetch(`${API}/${path}`, {
     method: body === undefined ? 'GET' : 'POST',
-    headers: { 'content-type': 'application/json', 'x-nanomuse': '1' },
+    headers: { 'content-type': 'application/json', 'x-peacockmythos': '1' },
     ...(body === undefined ? {} : { body: JSON.stringify(body) }),
   })
   if (res.status === 204) return undefined as T

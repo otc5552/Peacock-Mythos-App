@@ -60,18 +60,18 @@ const theirs = readFileSync(join(web, "index.html"), "utf8");
 // State Builder tabs, with a divider between. It carries no data-studio-tab, so their script
 // leaves it alone; page.js brings the app to the front on a tap and lights it while it is there.
 const peacock-mythosTab = `
-          <button type="button" class="state-dock-tab nm-dock-app" data-nanomuse-open aria-pressed="false" aria-label="Peacock Mythos" title="Peacock Mythos">
+          <button type="button" class="state-dock-tab nm-dock-app" data-peacockmythos-open aria-pressed="false" aria-label="Peacock Mythos" title="Peacock Mythos">
             <span class="state-dock-tab-icon state-dock-tab-icon-img"><img src="/page/mark.svg" alt="" /></span>
           </button>
           <span class="state-dock-divider" aria-hidden="true"></span>`;
-function withNanoMuseFirst(dock) {
+function withPeacockFirst(dock) {
   const open = dock.indexOf(">") + 1; // the end of the <aside …> tag
   return dock.slice(0, open) + peacock-mythosTab + dock.slice(open);
 }
 
 const pieces = {
   "gesture-guide": fragment(theirs, '<aside class="gesture-guide ui"', "aside"),
-  "state-dock": withNanoMuseFirst(fragment(theirs, '<aside class="state-dock ui"', "aside")) + '\n<span class="state-dock-hint" aria-hidden="true">Patch state</span>',
+  "state-dock": withPeacockFirst(fragment(theirs, '<aside class="state-dock ui"', "aside")) + '\n<span class="state-dock-hint" aria-hidden="true">Patch state</span>',
   "state-drawer": fragment(theirs, '<aside id="state-drawer"', "aside"),
 };
 // their icons move under /page/icons/ (the page is served from /, their page from its own dir)

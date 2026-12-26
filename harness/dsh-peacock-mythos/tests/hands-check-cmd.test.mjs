@@ -26,7 +26,7 @@ process.stdin.on('data', (chunk) => {
     if (typeof msg.id !== 'number') continue
     let result
     if (msg.method === 'initialize') {
-      result = { protocolVersion: '2024-11-05', capabilities: {}, serverInfo: { name: 'fake-nanomuse', version: '9.9.9' } }
+      result = { protocolVersion: '2024-11-05', capabilities: {}, serverInfo: { name: 'fake-peacockmythos', version: '9.9.9' } }
     } else if (msg.method === 'tools/call' && msg.params && msg.params.name === 'computer_screen') {
       result = { content: [{ type: 'text', text: 'Desktop · 800x600' }], isError: false }
     } else {

@@ -55,15 +55,15 @@ struct CollectionViewMessageListV3: UIViewControllerRepresentable {
     var maxContentWidth: CGFloat
     var floatingBarHeight: CGFloat
     var inputBarHeight: CGFloat
-    /// nanoMuse: a header of the chat's own lying over the list's top edge (the Muse shell's,
+    /// peacockMythos: a header of the chat's own lying over the list's top edge (the Muse shell's,
     /// `nmTopOverlay`), which the list extends under; added to `contentInset.top` so the first
     /// row starts below it. 0 without such a header.
     var topOverlay: CGFloat = 0
 
     func makeUIViewController(context: Context) -> MessageListViewController {
         let vc = MessageListViewController()
-        // nanoMuse: seed the UIKit snapshot from the persisted preference before restoration.
-        context.coordinator.attach(to: vc, vm: vm, showSteps: NanoMuseSteps.storedValue())
+        // peacockMythos: seed the UIKit snapshot from the persisted preference before restoration.
+        context.coordinator.attach(to: vc, vm: vm, showSteps: PeacockSteps.storedValue())
         // Drops are handled exclusively by the SwiftUI `.onDrop` on the chat
         // root view. Previously a UIDropInteraction here intercepted drops on
         // top of the collection view, which (a) suppressed SwiftUI's
@@ -168,7 +168,7 @@ struct CollectionViewMessageListV3: UIViewControllerRepresentable {
         // room. iOS 26 returns 0 here (liquid-glass + .automatic adjustment
         // already position content), so this is a no-op there.
         let cvTop = vc.collectionView!
-        // nanoMuse: plus the header the list extends under (`topOverlay`), which UIKit's safe area
+        // peacockMythos: plus the header the list extends under (`topOverlay`), which UIKit's safe area
         // knows nothing about: SwiftUI's `safeAreaInset` is not in `cv.safeAreaInsets`. Should a
         // host ever fold it in (the view's safe area would then exceed its window's), it is not
         // added twice.
@@ -219,7 +219,7 @@ struct CollectionViewMessageListV3: UIViewControllerRepresentable {
 
 // MARK: - V3 Bridged Cell Views (no GeometryReader)
 
-/// Header: "✦ nanoMuse" label at the top of each assistant turn.
+/// Header: "✦ peacockMythos" label at the top of each assistant turn.
 /// Name comes from SOUL.md (user-editable in Soul Settings).
 ///
 /// [T-ios-assistant-header-open-soul] Tapping the row opens Soul Settings.
@@ -258,7 +258,7 @@ private struct BridgedAssistantHeaderV3: View {
                     endPoint: .bottomTrailing
                 )
             )
-            Text(soulMeta.name.isEmpty ? "nanoMuse" : soulMeta.name)
+            Text(soulMeta.name.isEmpty ? "peacockMythos" : soulMeta.name)
                 .font(.body.weight(.semibold))
                 .foregroundStyle(ChatColors.primaryText)
         }
@@ -293,8 +293,8 @@ private struct BridgedAssistantHeaderV3: View {
         }
         .padding(.top, 4)
         .padding(.bottom, 0)
-        // nanoMuse: the 16 pt sit inside the width cap, as in ChatMessageRow, so on an iPad the
-        // row's edges meet the composer's (NanoMuseColumn: 760 wide, 16 in); the height
+        // peacockMythos: the 16 pt sit inside the width cap, as in ChatMessageRow, so on an iPad the
+        // row's edges meet the composer's (PeacockColumn: 760 wide, 16 in); the height
         // estimators already take width - 32 as the text width. No change without a cap.
         .padding(.horizontal, 16)
         .frame(maxWidth: .infinity, alignment: .leading)
@@ -349,7 +349,7 @@ private struct BridgedAssistantBlockV3: View {
             highlightedBlockId: .constant(nil),
             detailBlock: $bridge.detailBlock
         )
-        .padding(.horizontal, 16) // nanoMuse: inside the width cap, so the block's edges meet the composer's on an iPad (see BridgedAssistantHeaderV3)
+        .padding(.horizontal, 16) // peacockMythos: inside the width cap, so the block's edges meet the composer's on an iPad (see BridgedAssistantHeaderV3)
         .frame(maxWidth: maxWidth > 0 ? maxWidth : nil, alignment: .leading)
         .frame(maxWidth: .infinity)
         .opacity(message.isCompactedHistory ? 0.5 : 1.0)
@@ -361,7 +361,7 @@ private struct BridgedAssistantBlockV3: View {
                 .contextMenu {
                     Button {
                         let text = message.blocks
-                            .filter { if case .text = $0.kind { return NanoMuseSteps.hasVisibleText($0.content) }; return false } // nanoMuse: skip whitespace-only tool separators
+                            .filter { if case .text = $0.kind { return PeacockSteps.hasVisibleText($0.content) }; return false } // peacockMythos: skip whitespace-only tool separators
                             .map(\.content).joined(separator: "\n\n")
                         UIPasteboard.general.string = text
                     } label: {
@@ -369,7 +369,7 @@ private struct BridgedAssistantBlockV3: View {
                     }
                     Button {
                         let text = message.blocks
-                            .filter { if case .text = $0.kind { return NanoMuseSteps.hasVisibleText($0.content) }; return false } // nanoMuse: skip whitespace-only tool separators
+                            .filter { if case .text = $0.kind { return PeacockSteps.hasVisibleText($0.content) }; return false } // peacockMythos: skip whitespace-only tool separators
                             .map(\.content).joined(separator: "\n\n")
                         UIPasteboard.general.string = text
                     } label: {
@@ -504,7 +504,7 @@ private struct BridgedAssistantFooterV3: View {
                 }
             }
         }
-        .padding(.horizontal, hasFooterContent ? 16 : 0) // nanoMuse: inside the width cap, so the footer's edges meet the composer's on an iPad (see BridgedAssistantHeaderV3)
+        .padding(.horizontal, hasFooterContent ? 16 : 0) // peacockMythos: inside the width cap, so the footer's edges meet the composer's on an iPad (see BridgedAssistantHeaderV3)
         .frame(maxWidth: .infinity, alignment: .leading)
         .frame(maxWidth: maxWidth > 0 ? maxWidth : nil, alignment: .leading)
         .frame(maxWidth: .infinity)
@@ -519,7 +519,7 @@ private struct BridgedAssistantFooterV3: View {
                 .contextMenu {
                     Button {
                         let text = message.blocks
-                            .filter { if case .text = $0.kind { return NanoMuseSteps.hasVisibleText($0.content) }; return false } // nanoMuse: skip whitespace-only tool separators
+                            .filter { if case .text = $0.kind { return PeacockSteps.hasVisibleText($0.content) }; return false } // peacockMythos: skip whitespace-only tool separators
                             .map(\.content).joined(separator: "\n\n")
                         UIPasteboard.general.string = text
                     } label: {
@@ -527,7 +527,7 @@ private struct BridgedAssistantFooterV3: View {
                     }
                     Button {
                         let text = message.blocks
-                            .filter { if case .text = $0.kind { return NanoMuseSteps.hasVisibleText($0.content) }; return false } // nanoMuse: skip whitespace-only tool separators
+                            .filter { if case .text = $0.kind { return PeacockSteps.hasVisibleText($0.content) }; return false } // peacockMythos: skip whitespace-only tool separators
                             .map(\.content).joined(separator: "\n\n")
                         UIPasteboard.general.string = text
                     } label: {
@@ -580,13 +580,13 @@ private struct BridgedAssistantFooterV3: View {
 
     @ViewBuilder
     private func inlineError(_ error: String) -> some View {
-        // nanoMuse: tap banner or Details to view and copy the full error instead of 2-line truncation
-        NanoMuseInlineErrorBanner( // nanoMuse:
-            error: error, // nanoMuse:
-            autoRetryAttempt: bridge.autoRetryAttempt, // nanoMuse:
-            autoRetryCountdown: bridge.autoRetryCountdown, // nanoMuse:
-            onRetry: bridge.onRetry // nanoMuse:
-        ) // nanoMuse:
+        // peacockMythos: tap banner or Details to view and copy the full error instead of 2-line truncation
+        PeacockInlineErrorBanner( // peacockMythos:
+            error: error, // peacockMythos:
+            autoRetryAttempt: bridge.autoRetryAttempt, // peacockMythos:
+            autoRetryCountdown: bridge.autoRetryCountdown, // peacockMythos:
+            onRetry: bridge.onRetry // peacockMythos:
+        ) // peacockMythos:
     }
 
     private var resumeBanner: some View {
@@ -954,14 +954,14 @@ extension CollectionViewMessageListV3 {
         private var dataSource: UICollectionViewDiffableDataSource<Section, MessageListItem>!
         private var subscriptions = Set<AnyCancellable>()
         private var contentSizeObservation: NSKeyValueObservation?
-        private var showSteps = NanoMuseSteps.defaultValue // nanoMuse: snapshot-level visibility.
+        private var showSteps = PeacockSteps.defaultValue // peacockMythos: snapshot-level visibility.
 
         // MARK: - Setup
 
         func attach(to vc: MessageListViewController, vm: AIChatViewModel, showSteps: Bool) {
             self.viewController = vc
             self.vm = vm
-            self.showSteps = showSteps // nanoMuse: apply the persisted value before the first snapshot.
+            self.showSteps = showSteps // peacockMythos: apply the persisted value before the first snapshot.
             vc.loadViewIfNeeded()
             guard let collectionView = vc.collectionView else { return }
             collectionView.delegate = self
@@ -1623,7 +1623,7 @@ extension CollectionViewMessageListV3 {
 
         // MARK: - Bindings
 
-        // nanoMuse: `@AppStorage` belongs to the outer representable; UIKit's hosted cells do
+        // peacockMythos: `@AppStorage` belongs to the outer representable; UIKit's hosted cells do
         // not reliably rebuild from that change. Rebuild the item set when its value changes.
         func setStepVisibility(_ value: Bool) {
             guard showSteps != value else { return }
@@ -1665,7 +1665,7 @@ extension CollectionViewMessageListV3 {
         }
 
         private func bindViewModel(_ vm: AIChatViewModel) {
-            // nanoMuse: UIKit-hosted cells do not inherit the settings view's @AppStorage
+            // peacockMythos: UIKit-hosted cells do not inherit the settings view's @AppStorage
             // observation. Watch the shared defaults and rebuild the item set at the source.
             NotificationCenter.default.publisher(
                 for: UserDefaults.didChangeNotification,
@@ -1673,7 +1673,7 @@ extension CollectionViewMessageListV3 {
             )
             .receive(on: DispatchQueue.main)
             .sink { [weak self] _ in
-                self?.setStepVisibility(NanoMuseSteps.storedValue())
+                self?.setStepVisibility(PeacockSteps.storedValue())
             }
             .store(in: &subscriptions)
 
@@ -1908,7 +1908,7 @@ extension CollectionViewMessageListV3 {
             .sink { [weak self] _ in
                 guard let self else { return }
                 self.updateLastCellBridge()
-                // nanoMuse: running steps stay visible; remove them from the snapshot when the
+                // peacockMythos: running steps stay visible; remove them from the snapshot when the
                 // turn finishes instead of relying on a restored hosting cell to become empty.
                 if !self.showSteps, let messages = self.vm?.messages {
                     self.applySnapshot(messages: messages, caller: "bind5-stepVisibility")
@@ -2596,11 +2596,11 @@ extension CollectionViewMessageListV3 {
                     }
                 case .assistant:
                     newItems.append(.assistantHeader(message.id))
-                    // nanoMuse: restored UICollectionView cells used to be created for every
+                    // peacockMythos: restored UICollectionView cells used to be created for every
                     // persisted tool block, bypassing the saved "Show steps" choice after a
                     // reset/relaunch. Filter the snapshot itself; active turns still show all.
                     let active = message.id == messages.last?.id && vm.isProcessing
-                    for block in NanoMuseSteps.visibleBlocks(
+                    for block in PeacockSteps.visibleBlocks(
                         message.blocks,
                         active: active,
                         showSteps: showSteps
@@ -2796,7 +2796,7 @@ extension CollectionViewMessageListV3 {
 
                     switch item {
                     case .assistantHeader:
-                        // Header is always a fixed "sparkles nanoMuse" label row (measured: 28pt)
+                        // Header is always a fixed "sparkles peacockMythos" label row (measured: 28pt)
                         layout.setEstimatedHeight(28, at: i)
 
                     case .assistantFooter:
@@ -2844,7 +2844,7 @@ extension CollectionViewMessageListV3 {
                             // Use TextKit layout for accurate height pre-calculation.
                             // Results are cached by NSAttributedString identity to avoid
                             // redundant TextKit layout on repeated snapshots.
-                            if !NanoMuseSteps.hasVisibleText(block.content) { // nanoMuse: whitespace-only text blocks render EmptyView and occupy 0pt
+                            if !PeacockSteps.hasVisibleText(block.content) { // peacockMythos: whitespace-only text blocks render EmptyView and occupy 0pt
                                 layout.setEstimatedHeight(0, at: i)
                             } else if let attrStr = block.cachedAttributedString {
                                 let textWidth = max(cvWidth - 32, 100)
@@ -3226,7 +3226,7 @@ extension CollectionViewMessageListV3 {
                 // which does not change when a block is appended, so the diff is
                 // empty for it and UIKit never re-configures the cell (same
                 // mechanism as gap 1 in cd50865c). The footer therefore keeps the
-                // TALLER height it measured while "nanoMuse is thinking…" was
+                // TALLER height it measured while "peacockMythos is thinking…" was
                 // showing, and once the first tool block lands the indicator
                 // disappears but the reserved space does not — the blank strip
                 // above the tool row that the user reported. It healed only on
@@ -3705,7 +3705,7 @@ extension CollectionViewMessageListV3 {
                       let block = msg.blocks.first(where: { $0.id == blockId }) else { return 44 }
                 switch block.kind {
                 case .text:
-                    if !NanoMuseSteps.hasVisibleText(block.content) { // nanoMuse: whitespace-only text blocks render EmptyView
+                    if !PeacockSteps.hasVisibleText(block.content) { // peacockMythos: whitespace-only text blocks render EmptyView
                         return 0
                     }
                     if let attrStr = block.cachedAttributedString {

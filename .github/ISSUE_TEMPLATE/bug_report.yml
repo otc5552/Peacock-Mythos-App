@@ -51,7 +51,7 @@ body:
         - Daemon (peacock-mythos daemon / goals run) / 后台进程
         - Docker
         - Library / API
-        - The showcase (demo.nanomuse.dev) / 展示站
+        - The showcase (demo.peacockmythos.local) / 展示站
     validations:
       required: true
   - type: input

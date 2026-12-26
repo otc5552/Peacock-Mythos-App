@@ -327,7 +327,7 @@ function desk(extra = {}) {
   const ready = []
   const changes = []
   const d = new ChatGptDesk({
-    command: async () => extra.noRuntime ? undefined : '/opt/nanomuse',
+    command: async () => extra.noRuntime ? undefined : '/opt/peacockmythos',
     spawn: (command, args) => {
       const child = fakeChild()
       spawned.push({ command, args, child })

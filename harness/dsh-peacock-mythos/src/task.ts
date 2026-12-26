@@ -69,7 +69,7 @@ export interface TaskRunnerOptions {
   /** This computer's name on the account, for the result and the approval cards over there. */
   deviceName(): string
   /**
-   * What to create a device's chat with: the home workspace (`~/nanoMuse`, `home.ts`), never the
+   * What to create a device's chat with: the home workspace (`~/peacockMythos`, `home.ts`), never the
    * bare home folder, where a `workspace-write` command cannot run on Windows (#705). Absent
    * means dsh's default folder.
    */

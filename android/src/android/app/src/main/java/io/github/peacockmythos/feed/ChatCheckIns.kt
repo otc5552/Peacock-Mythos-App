@@ -283,7 +283,7 @@ internal object ChatCheckIns {
         manager.createNotificationChannel(NotificationChannel(CHANNEL, ctx.getString(R.string.nm_chat_checkin_setting), NotificationManager.IMPORTANCE_DEFAULT))
         if (!NotificationManagerCompat.from(ctx).areNotificationsEnabled() || manager.getNotificationChannel(CHANNEL).importance == NotificationManager.IMPORTANCE_NONE) return
         val open = OwnScheme.intent(ctx, Uri.Builder().scheme("minis").authority("session").appendPath(session).build(), 0)
-        val notice = NotificationCompat.Builder(ctx, CHANNEL).setSmallIcon(R.drawable.ic_stat_nanomuse)
+        val notice = NotificationCompat.Builder(ctx, CHANNEL).setSmallIcon(R.drawable.ic_stat_peacockmythos)
             .setContentTitle(ctx.getString(R.string.app_name)).setContentText(ctx.getString(R.string.nm_reply_unread))
             .setContentIntent(PendingIntent.getActivity(ctx, CODE, open, PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT))
             .setVisibility(NotificationCompat.VISIBILITY_SECRET).setOnlyAlertOnce(true).setAutoCancel(true).build()

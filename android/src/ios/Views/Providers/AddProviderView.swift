@@ -26,7 +26,7 @@ struct AIDataSharingConsentView: View {
                         VStack(alignment: .leading, spacing: 12) {
                             Text("We Do Not Collect Your Data")
                                 .font(.headline)
-                            Text("nanoMuse does not operate any server and does not collect, store, or process any of your personal data. All data stays on your device.")
+                            Text("peacockMythos does not operate any server and does not collect, store, or process any of your personal data. All data stays on your device.")
                                 .font(.subheadline)
                                 .foregroundStyle(.secondary)
                             Text("However, when you add a third-party AI provider and use it for conversations, the following data may be sent directly from your device to that provider's servers:")
@@ -72,12 +72,12 @@ struct AIDataSharingConsentView: View {
                                 dataItem("API keys and tokens are stored only in the iOS Keychain on your device and are never sent to us")
                                 dataItem("Data is sent only to the specific provider you choose for each conversation")
                                 dataItem("You can remove any provider and its credentials at any time from Settings")
-                                dataItem("No data is shared with nanoMuse or any other party beyond the provider you select")
+                                dataItem("No data is shared with peacockMythos or any other party beyond the provider you select")
                             }
                         }
                     }
 
-                    Link("Read our full Privacy Policy", destination: URL(string: "https://github.com/nano-muse/nanoMuse/blob/main/docs/privacy.md")!)
+                    Link("Read our full Privacy Policy", destination: URL(string: "https://github.com/otc5552/Peacock-Mythos-App/blob/main/docs/privacy.md")!)
                         .font(.footnote)
 
                     Spacer(minLength: 80)
@@ -1121,8 +1121,8 @@ struct AddProviderView: View {
         case .openAIResponses:
             return [.apiKey]
         case .gemini:
-            // nanoMuse: offer Gemini OAuth only when Google Cloud Desktop OAuth credentials are configured.
-            return NanoMuseGeminiSignIn.isAvailable ? [.apiKey, .oauth] : [.apiKey]
+            // peacockMythos: offer Gemini OAuth only when Google Cloud Desktop OAuth credentials are configured.
+            return PeacockGeminiSignIn.isAvailable ? [.apiKey, .oauth] : [.apiKey]
         default:
             return [.apiKey, .oauth]
         }

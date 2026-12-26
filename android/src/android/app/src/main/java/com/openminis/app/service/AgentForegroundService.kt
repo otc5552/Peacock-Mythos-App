@@ -697,7 +697,7 @@ class AgentForegroundService : Service() {
             )
             val notif = NotificationCompat.Builder(this, OVERLAY_NUDGE_CHANNEL_ID)
                 .setSmallIcon(android.R.drawable.ic_dialog_info)
-                .setLargeIcon(io.github.peacockmythos.identity.NanoMuseIdentity.face(this)) // Peacock Mythos: the agent is the sender
+                .setLargeIcon(io.github.peacockmythos.identity.PeacockIdentity.face(this)) // Peacock Mythos: the agent is the sender
                 .setContentTitle(getString(R.string.bg_overlay_nudge_title))
                 .setContentText(getString(R.string.bg_overlay_nudge_body))
                 .setStyle(
@@ -785,7 +785,7 @@ class AgentForegroundService : Service() {
             isCompleted -> getString(R.string.bg_service_notification_title_completed)
             toolName != null -> toolDisplayLabel(toolName)
             // Peacock Mythos: "<name> is working", the way Muse phrases it.
-            else -> getString(R.string.nm_notif_working, io.github.peacockmythos.identity.NanoMuseIdentity.name(this))
+            else -> getString(R.string.nm_notif_working, io.github.peacockmythos.identity.PeacockIdentity.name(this))
         }
         val collapsedText = if (isCompleted) {
             getString(R.string.bg_service_notification_text_completed, sessionLabel, timeString)
@@ -841,7 +841,7 @@ class AgentForegroundService : Service() {
 
         val builder = NotificationCompat.Builder(this, CHANNEL_ID)
             .setSmallIcon(smallIconRes(toolName, isCompleted))
-            .setLargeIcon(io.github.peacockmythos.identity.NanoMuseIdentity.face(this)) // Peacock Mythos: the agent is the sender
+            .setLargeIcon(io.github.peacockmythos.identity.PeacockIdentity.face(this)) // Peacock Mythos: the agent is the sender
             .setContentTitle(titleText)
             .setContentText(collapsedText)
             .setStyle(NotificationCompat.BigTextStyle().bigText(collapsedText))
@@ -923,7 +923,7 @@ class AgentForegroundService : Service() {
 
         val builder = Notification.Builder(this, CHANNEL_ID)
             .setSmallIcon(smallIcon)
-            .setLargeIcon(io.github.peacockmythos.identity.NanoMuseIdentity.face(this)) // Peacock Mythos: the agent is the sender
+            .setLargeIcon(io.github.peacockmythos.identity.PeacockIdentity.face(this)) // Peacock Mythos: the agent is the sender
             .setContentTitle(titleText)
             .setContentText(collapsedText)
             .setStyle(progressStyle)

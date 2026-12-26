@@ -78,7 +78,7 @@ object AllowanceSignal {
 
     /** The same, from the cached account (the account page shows it whenever the pool is spent). */
     fun fromAccount(context: Context): Exhausted? {
-        val a = NanoMuseCloud.account(context) ?: return null
+        val a = PeacockCloud.account(context) ?: return null
         if (!a.exhausted) return null
         return Exhausted(
             leftCny = a.leftCny.coerceAtLeast(0.0),
@@ -87,7 +87,7 @@ object AllowanceSignal {
             inviteBonusCny = a.inviteBonusCny,
             inviteeBonusCny = a.inviteeBonusCny,
             ownKeyDocs = a.ownKeyDocs,
-            guidance = NanoMuseCloud.guidance(context),
+            guidance = PeacockCloud.guidance(context),
         )
     }
 }

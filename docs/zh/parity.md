@@ -8,7 +8,7 @@ Peacock Mythos 在手机（Android、iOS）、电脑和浏览器中提供同一�
 
 图例：**✓** 已实现；**◐** 部分实现，缺少内容见备注；**—** 当前客户端不提供；**n/a** 不适用于该平台，不计划实现。
 
-## 账号（Peacock Mythos Cloud） {#account-nanomuse-cloud}
+## 账号（Peacock Mythos Cloud） {#account-peacockmythos-cloud}
 
 | 功能 | Android | iOS | 桌面 | 网页 |
 |---|---|---|---|---|
@@ -33,13 +33,13 @@ Peacock Mythos 在手机（Android、iOS）、电脑和浏览器中提供同一�
 | 保存 key 后显示「用它来做什么」，为服务商支持的各项能力提供默认开启的开关。「就这样」将所选用途切换到目录默认模型，「暂不」保持原设置；仅保存 key 不切换模型 | ✓ 0.1.41 | ✓ 0.1.41（没有屏幕开关） | ✓ 0.1.41 | — 自有 key 表单设的是对话服务商；图片和视频在各自的行里设 *(40)* |
 | 关闭「使用 Peacock Mythos Cloud 模型」后，Cloud 从各用途的选择器和自动顺序中移除。除用户明确选择「这次改用 Peacock Mythos Cloud」外，不消耗账号额度。账号仍保持登录，用于同步和 hub，Cloud 服务商行不能删除 | ✓ 「设置 → 模型」 | ✓ 「设置 → 模型」 | ✓ 「设置 → 模型」 | ✓ 「连接」里的 Peacock Mythos Cloud 卡片（`POST /api/cloud/models`）；对话模型还是账号的时候会被拒绝，因为运行时只有一个对话模型 |
 | 使用自有 key 时，无须登录也能对话、操作屏幕和生成图片或视频。首屏提供「改用自己的 API key」，登录用于 Cloud 模型、同步和设备功能 | ✓ | ✓ | ✓ 始终允许免登录使用 | ✓ 有模型就绪或按过那个按钮后登录页让开 |
-| 自有模型的对话或屏幕操作失败后，已登录用户可选「这次改用 Peacock Mythos Cloud」，仅该轮使用账号模型，保留原设置。媒体失败则要求修复或更换自有服务商，不提供 Cloud 重试 | ✓ 0.1.41 `CloudRetry` | ✓ 0.1.41 `NanoMuseCloudOnce` | ✓ 0.1.41 | ✓ 1.0.1 失败的那一轮下面（发送时带 `via: "cloud"`）；各行保持原样 |
+| 自有模型的对话或屏幕操作失败后，已登录用户可选「这次改用 Peacock Mythos Cloud」，仅该轮使用账号模型，保留原设置。媒体失败则要求修复或更换自有服务商，不提供 Cloud 重试 | ✓ 0.1.41 `CloudRetry` | ✓ 0.1.41 `PeacockMythosCloudOnce` | ✓ 0.1.41 | ✓ 1.0.1 失败的那一轮下面（发送时带 `via: "cloud"`）；各行保持原样 |
 | 「继续用的办法」按地区排序：中国大陆优先百炼，其他地区优先 OpenRouter | ✓ 0.1.34 | ✓ 0.1.34 | ✓ 0.1.34 | ✓ 0.1.34 |
-| 共用自有 key 服务商目录 `providers.json`，包含 31 家服务商的对话、屏幕、图片和视频能力、申请 key 页面及地区信息，并生成各客户端副本 | ✓ 0.1.39 | ✓ 0.1.40 `NanoMuseCatalogue` *(32)* | ✓ 0.1.39 | ✓ 0.1.39 |
-| 按目录生成「继续用的办法」，依次提供地区首选、「更多服务商」、可登录的付费套餐，并支持直接填写 key | ✓ 0.1.39 | ✓ 0.1.40 置顶卡片、设置 → Peacock Mythos Cloud 和自己的 key 面板，同一个列表（`NanoMuseWaysList`）*(32)* | ✓ 0.1.39 设置 → Peacock Mythos Cloud，自己的 key 的首次运行步骤 | ✓ 0.1.39 |
-| 优先从中继的 `spend.guidance` 读取地区服务商、套餐、注意事项和文档；中继未提供时使用内置目录 | ✓ 0.1.40 先用 `guidance`，没有时用目录 *(34)* | ✓ 0.1.40 相同（`NanoMuseWays`）*(32)* | ✓ 0.1.40 聊天卡片和设置 → Peacock Mythos Cloud，同一个组件 | ✓ 0.1.39 |
-| 额度耗尽（`429 allowance_exhausted`）时，在失败轮次下方显示说明卡片、三种继续使用方式、「打开设置」和「再试一次」，不直接展示中继原始响应 | ✓ 0.1.39 `AllowanceWaysCard` | ✓ 0.1.40 像 Star 卡片一样钉在页眉下（`NanoMuseAllowanceCard`）*(33)* | ✓ 0.1.40 *（之前：显示 JSON，重试五次后当成限流）* | ✓ 0.1.39 带办法的提示 |
-| 其他中继拒绝显示简明说明及对应按钮：413 内容过大指向「新对话」，401 指向「登录」；403、429 忙碌及等待时间、每日上限、404 模型不存在、5xx 或无响应按情况处理，并提供「再试一次」。不直接展示状态码或 JSON | ✓ 0.1.40 `RelayRefusal` + `RelayRefusalCard`，17 种语言 *(35)* | ✓ 0.1.40 `NanoMuseRelayRefusal` + `NanoMuseRelayRefusalCard`，9 种语言；被拒的聊天轮次经过 `describe` *(35)* | ✓ 0.1.40 | ✓ 0.1.40 `failures.py`（新增 413、`not_invited`、`too_many_in_flight`、`provider_busy`） |
+| 共用自有 key 服务商目录 `providers.json`，包含 31 家服务商的对话、屏幕、图片和视频能力、申请 key 页面及地区信息，并生成各客户端副本 | ✓ 0.1.39 | ✓ 0.1.40 `PeacockMythosCatalogue` *(32)* | ✓ 0.1.39 | ✓ 0.1.39 |
+| 按目录生成「继续用的办法」，依次提供地区首选、「更多服务商」、可登录的付费套餐，并支持直接填写 key | ✓ 0.1.39 | ✓ 0.1.40 置顶卡片、设置 → Peacock Mythos Cloud 和自己的 key 面板，同一个列表（`PeacockMythosWaysList`）*(32)* | ✓ 0.1.39 设置 → Peacock Mythos Cloud，自己的 key 的首次运行步骤 | ✓ 0.1.39 |
+| 优先从中继的 `spend.guidance` 读取地区服务商、套餐、注意事项和文档；中继未提供时使用内置目录 | ✓ 0.1.40 先用 `guidance`，没有时用目录 *(34)* | ✓ 0.1.40 相同（`PeacockMythosWays`）*(32)* | ✓ 0.1.40 聊天卡片和设置 → Peacock Mythos Cloud，同一个组件 | ✓ 0.1.39 |
+| 额度耗尽（`429 allowance_exhausted`）时，在失败轮次下方显示说明卡片、三种继续使用方式、「打开设置」和「再试一次」，不直接展示中继原始响应 | ✓ 0.1.39 `AllowanceWaysCard` | ✓ 0.1.40 像 Star 卡片一样钉在页眉下（`PeacockMythosAllowanceCard`）*(33)* | ✓ 0.1.40 *（之前：显示 JSON，重试五次后当成限流）* | ✓ 0.1.39 带办法的提示 |
+| 其他中继拒绝显示简明说明及对应按钮：413 内容过大指向「新对话」，401 指向「登录」；403、429 忙碌及等待时间、每日上限、404 模型不存在、5xx 或无响应按情况处理，并提供「再试一次」。不直接展示状态码或 JSON | ✓ 0.1.40 `RelayRefusal` + `RelayRefusalCard`，17 种语言 *(35)* | ✓ 0.1.40 `PeacockMythosRelayRefusal` + `PeacockMythosRelayRefusalCard`，9 种语言；被拒的聊天轮次经过 `describe` *(35)* | ✓ 0.1.40 | ✓ 0.1.40 `failures.py`（新增 413、`not_invited`、`too_many_in_flight`、`provider_busy`） |
 | 中继 0.22 的运营开关使用清楚的提示，见 [cloud.md](cloud.md#controls)：额度暂停与耗尽分别说明，处理 `service_paused`、`sync_paused`、`hub_paused` 和登录时的 `signup_closed` | ✓ 0.1.40 *(35)* | ✓ 0.1.40 *(35)* | ✓ 0.1.40 | ✓ 0.1.40 |
 | 支持 ChatGPT 套餐登录，仅用于对话和屏幕读取，并提示 OpenAI 的相关条款 | ✓ 0.1.39 上游的登录方式（还有 Claude、Kimi、OpenRouter） | ✓ 0.1.40 从「继续用的办法」走上游的 Codex OAuth（还有 Claude、Kimi、OpenRouter）*(32)* | ✓ 0.1.39 通过内置的运行时 | ✓ 0.1.39 运行时的 `peacock-mythos chatgpt login` |
 | 已配置服务商均不支持某项能力时，说明缺少图片、视频或屏幕能力，并指出可用服务商，不直接展示底层错误 | ✓ 0.1.39 | ✓ 0.1.41 模型页上空的一行写明缺什么，并提供「添加服务商」 *(32)* | ✓ 0.1.39 | ✓ 0.1.39 |
@@ -84,7 +84,7 @@ Peacock Mythos 在手机（Android、iOS）、电脑和浏览器中提供同一�
 | hub 入站调用：回应其他设备的 shell、文件、打开、屏幕、通知和任务请求 | ✓ `HubActions` | ◐ 信息 · 打开 · 通知 · 任务；shell、文件和屏幕回答*不支持* *(10)* | ✓ `actions.ts` | ✓ 运行时；浏览器标签页不算一台设备 |
 | 操作本机屏幕 | ✓；1.0.10 起，Android 14 或更高版本上的兼容 App 可通过无线调试引导在后台独立屏幕运行 | n/a *(10)* | ✓ Linux X11（Wayland *(21)*）；macOS 上一次一个窗口、鼠标仍归人、按 App 授权、光晕和胶囊不进截图 *(19)*；Windows 待试 *(31)* | n/a |
 | 通过反馈入口打开已预填信息的 GitHub issue | ✓ 设置 → 账号 | ✓ 关于 → 「报告问题」 | ✓ 角落菜单；在外壳里截图存到「下载」，issue 带着内容打开 | ✓ 设置 → 反馈 |
-| 同时显示已安装版本和最新版本，先查询 `nanomuse.cn/dl/index.json`，再查询 GitHub，缓存一天 | ✓ 0.1.35 设置 → 版本 | ✓ 0.1.35 设置 → 版本 | ✓ 0.1.35 关于，设置里一行 | ✓ 0.1.35 设置 |
+| 同时显示已安装版本和最新版本，先查询 `peacockmythos.local/dl/index.json`，再查询 GitHub，缓存一天 | ✓ 0.1.35 设置 → 版本 | ✓ 0.1.35 设置 → 版本 | ✓ 0.1.35 关于，设置里一行 | ✓ 0.1.35 设置 |
 | 截图全黑时显示原因及解决方法，例如录屏权限或 Wayland 问题，不把黑图当作有效截图 | n/a | n/a | ✓ 0.1.33 | n/a |
 | 实时读取 macOS 权限状态，提供「打开系统设置」，并在录屏授权需重启时提示 | n/a | n/a | ✓ 0.1.33；0.1.35：只需打开一项，「试一下」行，录屏打开时弹重启对话框；0.1.38 起那一项是辅助应用「Peacock Mythos Computer Use」 *(26)* | n/a |
 | 在设备内提供迷你 Linux 沙箱，即受限制的命令运行环境 | ✓ | ✓ 上游（iSH） | n/a（运行时有自己的沙箱） | n/a |
@@ -120,17 +120,17 @@ Peacock Mythos 在手机（Android、iOS）、电脑和浏览器中提供同一�
 
 以下记录从 0.1.32 起的平台差异和待决事项。部分由系统限制决定，部分需要维护者选择实现方案。编号对应上表备注；已解决的条目仍保留，注明处理结果和版本。
 
-1. **iOS 数据控制**。已于 0.1.33 完成，实现在 `NanoMuseDataControls.swift`。
+1. **iOS 数据控制**。已于 0.1.33 完成，实现在 `PeacockMythosDataControls.swift`。
 2. **iOS 步骤显示**。顶部状态行和形象自 0.1.33 起已提供。关闭步骤显示时，进行中消息仍显示步骤，已完成消息隐藏步骤。待决定：既然状态行已说明当前工作，是否也隐藏进行中的步骤。
 3. **iOS 请求 Star**。0.1.33 已将卡片固定在顶部下方。消息列表采用 `UICollectionView`，因此不能直接把卡片放到末条消息下。由于流式响应没有取消信号，取消轮次也计为完成。0.1.35 起按中继统一策略执行，见第 28 条：首次对话不请求，首次时机为第 3 个任务。
-4. **iOS 首次引导**。0.1.34 已完成 `NanoMuseFirstRun.swift`，采用 Android 的 `needed / stage` 逻辑。未登录 Cloud 的用户都会看到引导，因此此前只用自有 key 的用户升级后也会看到一次，可通过「全部设置」跳过。
+4. **iOS 首次引导**。0.1.34 已完成 `PeacockMythosFirstRun.swift`，采用 Android 的 `needed / stage` 逻辑。未登录 Cloud 的用户都会看到引导，因此此前只用自有 key 的用户升级后也会看到一次，可通过「全部设置」跳过。
 5. **Android OAuth 连接器的真机验证**。服务发现、动态客户端注册、PKCE 校验和 `Authorization` 请求头中的令牌处理均能编译，流程与桌面一致。但在 0.1.32 前没有完成连接器真机登录，构建机也没有模拟器。0.1.33 增加的 client-id 路径（GitHub、Slack 等）和浏览器交接也需要验证。密钥型和免登录连接器沿用普通 MCP 配置。令牌与 API key 一并保存在 `servers.json`，供沙箱内客户端读取；刷新发生在 App 启动或打开页面时，不在后台持续刷新。
-6. **iOS 连接器**。0.1.33 已在 `NanoMuseConnectors.swift` 移植 Android 流程。与第 5 条相同，目前记录的验证仅为编译通过，仍需真机登录。
+6. **iOS 连接器**。0.1.33 已在 `PeacockMythosConnectors.swift` 移植 Android 流程。与第 5 条相同，目前记录的验证仅为编译通过，仍需真机登录。
 7. **网页连接器**。网页版已有手动添加 MCP 服务器的功能。若要提供授权登录，运行时必须自行执行 OAuth 流程并保存令牌；桌面由 harness 宿主完成。待决定：在运行时实现流程，利用已有 `peacock-mythos mcp` 桥接能力，还是通过账号下的桌面设备连接。
 8. **桌面技能与编程助手页面**。harness 已有技能功能，不再重复提供技能页。「设置 → 编程助手」已完成，先显示本机 CLI 和聊天，再列账号的其他电脑。桌面自身通过 `src/coding.ts` 声明并处理 `coding.*` hub 动作，因此只安装桌面 App 的电脑也可被手机识别为编程设备。
-9. **iOS 编程助手**。0.1.34 已通过 `NanoMuseCoding.swift` 和 hub 的 `coding.*` 动作完成。
+9. **iOS 编程助手**。0.1.34 已通过 `PeacockMythosCoding.swift` 和 hub 的 `coding.*` 动作完成。
 10. **iOS 屏幕操作**。系统不允许一个 App 直接操控另一个，可用入口是 App Intents 和快捷指令，因此不计划实现通用「手」。0.1.36 已在设置中加入「Hands：iPhone 上不可用」，说明原因及账号下电脑可以提供的能力。iPhone App 保持打开时，可接收其他设备的 `task` 调用，例如 `@iPhone …`。
-11. **iOS 主界面**。iPhone 的 Muse 外壳于 0.1.33 完成，0.1.34 起动态和目标由 `NanoMuseScheduler.swift` 实际调度，支持回前台补执行、`BGAppRefreshTask` 和到点的本地通知。iPad 也使用该外壳，外壳与顶部开关位于 Peacock Mythos 设置。工作室用自有百炼 key 生成，或使用运营者明确启用旧媒体代理的自建中继。限制是 iOS 后台刷新仅发提醒，不执行例程，界面会说明到点提醒用户打开。需要可靠执行时，应通过 hub 交给账号下的电脑。iPad 沿用放大的 iPhone 布局，0.1.35 已决定不单独做分栏。
+11. **iOS 主界面**。iPhone 的 Muse 外壳于 0.1.33 完成，0.1.34 起动态和目标由 `PeacockMythosScheduler.swift` 实际调度，支持回前台补执行、`BGAppRefreshTask` 和到点的本地通知。iPad 也使用该外壳，外壳与顶部开关位于 Peacock Mythos 设置。工作室用自有百炼 key 生成，或使用运营者明确启用旧媒体代理的自建中继。限制是 iOS 后台刷新仅发提醒，不执行例程，界面会说明到点提醒用户打开。需要可靠执行时，应通过 hub 交给账号下的电脑。iPad 沿用放大的 iPhone 布局，0.1.35 已决定不单独做分栏。
 12. **Android emoji 形象**。已能接收网页或桌面选择的 emoji 和颜色，重启、切换账号后仍保留。在手机上直接选择 emoji 是另一项待办。
 13. **主题色色块**。0.1.33 已从桌面移除，统一规则为强调色随形象变化。
 14. **Android 记忆页面**。手机将记忆放在设置中，其他客户端提供独立功能页。这是既定设计差异。
@@ -151,10 +151,10 @@ Peacock Mythos 在手机（Android、iOS）、电脑和浏览器中提供同一�
 29. **跨设备同一条对话**。0.1.36 已按 `docs/cloud.md` 的约定 C7 在中继 0.19 的 `/v1/sync/*` 保存聊天文字，登录后默认开启，各端「数据控制」可关闭或删除。每账号有一条主要聊天，设备自行执行的例程、目标、动态和受托任务不参与同步。0.1.37 的 C8 将各设备主要聊天按时间合并，远端轮次显示为「来自 Pixel 8」只读气泡，也交给模型读取。启用旁聊同步时，远端旁聊会成为本机聊天；用户消息发送即上传，回复在轮次结束上传，登录后回填历史。桌面将远端轮次追加到 dsh 日志，类型为 `user/message`，来源 `peacock-mythos-sync`，再由浏览器界面渲染。尚存限制：插件不支持删除，归档不会生成同步删除标记；远端删除的消息只隐藏，不从日志移除；关闭同步要等其他设备下次推拉时收到 `409` 才生效；iOS 的追加式存储会把迟到消息放在本地消息后。`@<device name>` 可请求另一设备执行，电脑需在线，手机需打开 App。iOS 直接发送 hub 提及，没有 `delegate` 工具，同时可自行响应 `task`。
 30. **iOS 输入框、气泡和顶部**。0.1.36 已采用手机式单行圆角输入框、用户扁平灰色气泡和悬浮半透明顶部。当时仍待验证 iOS 16–18 消息从顶部下滚过的布局：UIKit 列表需要正确传递内边距，须在真机检查，避免遮挡首条消息。
 31. **Mac 和 Windows 操作器**。从 UI-TARS-desktop 移植的操作器已在 Linux X11 验证。原生插件、Mac point 与 Windows 物理像素坐标、滚动单位、`ctrl` 对应 ⌘ 和光晕内容保护，仍列在 `docs/tasks/mac-check-0.1.36.md` 的 F 部分。Wayland 另见第 21 条。
-32. **iOS 服务商建议卡片**。0.1.39 已提供账号隔离对话（C10，`NanoMuseSync`）和内置 `providers.json`，当时额度卡仍用 0.1.34 预设且不支持套餐登录。0.1.40 已参考 Android 的 `AllowanceWaysCard` 改进：`NanoMuseCatalogue` 读取内置目录或中继 guidance，`NanoMuseWaysList` 供置顶卡、账号页和自有 key 面板共用，`NanoMuseVendorSheet` 处理密钥、套餐登录和本地服务地址。ChatGPT 使用上游 Codex OAuth，也支持 Claude、OpenRouter 和 Kimi 设备码。0.1.41 模型页为图片和视频选择器的空状态补充能力说明及「添加服务商」。
-33. **iOS 额度卡与提醒**。早期 `allowance_exhausted` 只显示上游错误，建议留在账号页，`spend.warn` 只使进度条变色。原方案是参考第 3 条，在顶部固定卡片，读取 `spend.guidance`，并在额度使用到 80 % 时于输入框上方提醒，每种额度池总额一次，额度总额变化后可再次提醒。0.1.40 已由 `NanoMuseAllowance` 统一管理，外壳固定 `NanoMuseAllowanceCard` 并提供「再试一次」，`NanoMuseChatCardsHost` 展示提醒，没有在 `AIChatView.body` 新增链接。
-34. **Android 使用中继建议**。原先 `AllowanceWaysCard` 只读取内置 `providers.json`，忽略 `/v1/me` 的 `spend.guidance`。原方案是在 `AllowanceWaysCard.kt` 和 `NanoMuseCloud.kt` 中优先使用 guidance，缺少时回退目录，与网页、桌面一致。0.1.40 已完成：`Guidance.kt` 解析，`Ways.resolve` 优先选用，卡片和「设置 → Peacock Mythos Cloud」共用结果。
-35. **手机拒绝提示与运营开关**。早期 `describe` 能识别额度、每日上限、限流、错误 key、停用账号和上游故障，但缺少 `too_large`（413）、`not_invited`、`too_many_in_flight`、`provider_busy`，以及中继 0.22 的 `service_paused`、`sync_paused`、`hub_paused`、`signup_closed` 和 `paused: true` 的 `allowance_exhausted`。结果是用户看见原始英文，或将暂停误当耗尽。网页和桌面 0.1.40 的参考实现在 `peacock_mythos/server/failures.py` 和 `harness/dsh-peacock-mythos/src/refusals.ts`，提供中英文句子。手机也已于 0.1.40 补齐九种代码：`RelayRefusal` / `NanoMuseRelayRefusal` 分类，`describe` 转换，各语言均有文案。iOS 拒绝轮次也走同一路径，卡片分别提供「新对话」「登录」「打开设置」「再试一次」，暂停额度与耗尽使用不同说明。
+32. **iOS 服务商建议卡片**。0.1.39 已提供账号隔离对话（C10，`PeacockMythosSync`）和内置 `providers.json`，当时额度卡仍用 0.1.34 预设且不支持套餐登录。0.1.40 已参考 Android 的 `AllowanceWaysCard` 改进：`PeacockMythosCatalogue` 读取内置目录或中继 guidance，`PeacockMythosWaysList` 供置顶卡、账号页和自有 key 面板共用，`PeacockMythosVendorSheet` 处理密钥、套餐登录和本地服务地址。ChatGPT 使用上游 Codex OAuth，也支持 Claude、OpenRouter 和 Kimi 设备码。0.1.41 模型页为图片和视频选择器的空状态补充能力说明及「添加服务商」。
+33. **iOS 额度卡与提醒**。早期 `allowance_exhausted` 只显示上游错误，建议留在账号页，`spend.warn` 只使进度条变色。原方案是参考第 3 条，在顶部固定卡片，读取 `spend.guidance`，并在额度使用到 80 % 时于输入框上方提醒，每种额度池总额一次，额度总额变化后可再次提醒。0.1.40 已由 `PeacockMythosAllowance` 统一管理，外壳固定 `PeacockMythosAllowanceCard` 并提供「再试一次」，`PeacockMythosChatCardsHost` 展示提醒，没有在 `AIChatView.body` 新增链接。
+34. **Android 使用中继建议**。原先 `AllowanceWaysCard` 只读取内置 `providers.json`，忽略 `/v1/me` 的 `spend.guidance`。原方案是在 `AllowanceWaysCard.kt` 和 `PeacockMythosCloud.kt` 中优先使用 guidance，缺少时回退目录，与网页、桌面一致。0.1.40 已完成：`Guidance.kt` 解析，`Ways.resolve` 优先选用，卡片和「设置 → Peacock Mythos Cloud」共用结果。
+35. **手机拒绝提示与运营开关**。早期 `describe` 能识别额度、每日上限、限流、错误 key、停用账号和上游故障，但缺少 `too_large`（413）、`not_invited`、`too_many_in_flight`、`provider_busy`，以及中继 0.22 的 `service_paused`、`sync_paused`、`hub_paused`、`signup_closed` 和 `paused: true` 的 `allowance_exhausted`。结果是用户看见原始英文，或将暂停误当耗尽。网页和桌面 0.1.40 的参考实现在 `peacock_mythos/server/failures.py` 和 `harness/dsh-peacock-mythos/src/refusals.ts`，提供中英文句子。手机也已于 0.1.40 补齐九种代码：`RelayRefusal` / `PeacockMythosRelayRefusal` 分类，`describe` 转换，各语言均有文案。iOS 拒绝轮次也走同一路径，卡片分别提供「新对话」「登录」「打开设置」「再试一次」，暂停额度与耗尽使用不同说明。
 36. **桌面和网页语音**。听写依赖 Web Speech API，它是 Chrome 内的 Google 服务，Electron 不自带，因此桌面打开听写说明页，网页仅在支持它的浏览器中可用。两端目前均不朗读回复。提议经运行时 `/api/speech` 统一处理语音输入输出，使用自有 key 或中继的模型，例如百炼 `paraformer` / `cosyvoice`、OpenAI `whisper` / `tts`；手机继续用系统语音引擎。
 37. **网页数据导出**。桌面通过 `/data/export` 把智能体数据 zip 写入「下载」，网页早期只有形象分享和数据控制。该缺口现已解决：`peacock_mythos/server/data_export.py` 在内存中打包 `profile.json`、各功能页、通讯录、授权、`threads/`、`sessions/` 及说明各部分的 README。`GET /api/data/export` 直接返回文件，带 `Cache-Control: private, no-store`，异机浏览器也可下载，运行时磁盘不落文件。压缩包不包含 `vault.enc`、`vault.key`、`server_token`、`push-vapid.json`、设置、`logs/`、`workspace/`，单文件超过 64 MB 时跳过，与桌面一致。入口为「设置 → 数据控制 → 下载你的智能体数据」。
 38. **界面语言**。手机跟随系统，Android 为 17 种、iOS 为 9 种；网页可在 App 中选择自动、en、zh-CN；桌面通过 harness 语言设置支持英文、中文。提议按用户需求扩展桌面 `locales.ts`，先考虑 de（德语）和 ja（日语）；手机应用内语言覆盖由上游决定。
@@ -166,11 +166,11 @@ Peacock Mythos 在手机（Android、iOS）、电脑和浏览器中提供同一�
 
 - 连接器目录以 `harness/dsh-peacock-mythos/src/connectors-catalogue.ts` 为唯一来源。运行 `node scripts/connectors-json.mjs` 生成 Android 和 iPhone 的副本。harness 工作流以 `--check` 检查，任何副本过期都会失败。
 - 自有 key 服务商目录以 `peacock_mythos/llm/providers.json` 为唯一来源。`node scripts/providers-json.mjs` 生成桌面、中继和手机副本，`--check` 检查是否过期。新增服务商、修改端点或能力时，只编辑源目录。
-- 四端使用同一份通信数据格式。对应实现为运行时的 `peacock_mythos/cloud.py`、桌面的 `harness/dsh-peacock-mythos/src/relay.ts`、Android 的 `io.github.peacockmythos.cloud.NanoMuseCloud`、iOS 的 `PeacockMythos/NanoMuseCloud.swift` 和 `NanoMuseAccount.swift`。中继增加字段时，四处都需同步支持。
-- `docs/cloud.md` 中的中继拒绝代码需在四处转换为用户提示：运行时和网页的 `peacock_mythos/server/failures.py`，桌面的 `harness/dsh-peacock-mythos/src/refusals.ts`，以及 Android、iOS 的 `NanoMuseCloud.describe`。桌面由宿主转换错误，客户端展示卡片。新增代码要同时更新四处及各客户端已有语言，可参考桌面 `tests/refusals.test.mjs` 和 `tests/refusal-card.test.mjs` 的测试方式。
-- 各端按中继 `/v1/nudges` 的同一策略请求 Star，见 `docs/cloud.md` 约定 C1，内置默认值也相同。「任务」仅指用户发起并获得回复的一轮，不计首次对话、例程、动态和目标检查。每个时机请求一次，请求间隔为 `cooldown_days`，每台设备最多 `max_asks` 次。点击「去 GitHub 点亮 Star」或「已经点过了」均保存 `nm.star.*` / `peacock_mythos.star.*` 标记，无论冷却时间和剩余次数如何，本机都不再请求。设置与关于页的 Star 入口也设置相同标记。此标记不随账号同步，其他设备需各告知一次。实现在 `peacock_mythos/nudges.py`、`harness/dsh-peacock-mythos/src/nudges.ts`、`web/src/nudges.ts`、`io.github.peacockmythos.community.Nudges`、`PeacockMythos/NanoMuseNudges.swift`。
-- 各端版本检查统一先读取 `https://nanomuse.cn/dl/index.json`，再查询 GitHub `releases/latest`，缓存一天。检查行始终同时显示已安装版本。
-- 对话同步遵守 `docs/cloud.md` 约定 C7，四端与中继使用相同数据格式。代码分别为 `cloud/peacock_mythos_cloud/sync.py`、运行时和网页的 `peacock_mythos/sync/`、桌面的 `harness/dsh-peacock-mythos/src/sync.ts`、Android 的 `io.github.peacockmythos.sync`、iOS 的 `PeacockMythos/NanoMuseSync.swift`。每批数据先应用对话信息，再应用消息；仅在拉取时推进游标，即记录已读取的位置。只上传用户消息和最终答复，不上传工具步骤、工具结果或系统提示。例程、目标、动态和受托执行留在本机。
+- 四端使用同一份通信数据格式。对应实现为运行时的 `peacock_mythos/cloud.py`、桌面的 `harness/dsh-peacock-mythos/src/relay.ts`、Android 的 `io.github.peacockmythos.cloud.PeacockMythosCloud`、iOS 的 `PeacockMythos/PeacockMythosCloud.swift` 和 `PeacockMythosAccount.swift`。中继增加字段时，四处都需同步支持。
+- `docs/cloud.md` 中的中继拒绝代码需在四处转换为用户提示：运行时和网页的 `peacock_mythos/server/failures.py`，桌面的 `harness/dsh-peacock-mythos/src/refusals.ts`，以及 Android、iOS 的 `PeacockMythosCloud.describe`。桌面由宿主转换错误，客户端展示卡片。新增代码要同时更新四处及各客户端已有语言，可参考桌面 `tests/refusals.test.mjs` 和 `tests/refusal-card.test.mjs` 的测试方式。
+- 各端按中继 `/v1/nudges` 的同一策略请求 Star，见 `docs/cloud.md` 约定 C1，内置默认值也相同。「任务」仅指用户发起并获得回复的一轮，不计首次对话、例程、动态和目标检查。每个时机请求一次，请求间隔为 `cooldown_days`，每台设备最多 `max_asks` 次。点击「去 GitHub 点亮 Star」或「已经点过了」均保存 `nm.star.*` / `peacock_mythos.star.*` 标记，无论冷却时间和剩余次数如何，本机都不再请求。设置与关于页的 Star 入口也设置相同标记。此标记不随账号同步，其他设备需各告知一次。实现在 `peacock_mythos/nudges.py`、`harness/dsh-peacock-mythos/src/nudges.ts`、`web/src/nudges.ts`、`io.github.peacockmythos.community.Nudges`、`PeacockMythos/PeacockMythosNudges.swift`。
+- 各端版本检查统一先读取 `https://github.com/otc5552/Peacock-Mythos-App/dl/index.json`，再查询 GitHub `releases/latest`，缓存一天。检查行始终同时显示已安装版本。
+- 对话同步遵守 `docs/cloud.md` 约定 C7，四端与中继使用相同数据格式。代码分别为 `cloud/peacock_mythos_cloud/sync.py`、运行时和网页的 `peacock_mythos/sync/`、桌面的 `harness/dsh-peacock-mythos/src/sync.ts`、Android 的 `io.github.peacockmythos.sync`、iOS 的 `PeacockMythos/PeacockMythosSync.swift`。每批数据先应用对话信息，再应用消息；仅在拉取时推进游标，即记录已读取的位置。只上传用户消息和最终答复，不上传工具步骤、工具结果或系统提示。例程、目标、动态和受托执行留在本机。
 - `ideas.en.json` / `ideas.zh.json` 在 Android 资源、iOS Resources、`harness/dsh-peacock-mythos/assets` 和 `web/src/ideas` 中各存一份相同副本。任一副本不一致时，harness 和网页测试都会失败。
 
 | 功能 | Android | iOS |

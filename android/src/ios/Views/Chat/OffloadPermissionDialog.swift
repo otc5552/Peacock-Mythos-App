@@ -20,7 +20,7 @@ struct OffloadPermissionDialogModifier: ViewModifier {
 
 private struct OffloadPermissionDialogContent: View {
     let request: PermissionRequest
-    @State private var declineReason = "" // nanoMuse: optional note when declining
+    @State private var declineReason = "" // peacockMythos: optional note when declining
 
     var body: some View {
         VStack(spacing: 0) {
@@ -85,8 +85,8 @@ private struct OffloadPermissionDialogContent: View {
                         .padding(.horizontal, 20)
                         .padding(.bottom, 12)
                     }
-                    // nanoMuse: keep the optional note in the scrollable part of the sheet.
-                    if let previous = NanoMuseDeclineNotes.reason(request.declineScope) {
+                    // peacockMythos: keep the optional note in the scrollable part of the sheet.
+                    if let previous = PeacockDeclineNotes.reason(request.declineScope) {
                         Text(String(format: AppLocalized("Previous reason: %@"), previous)).font(.footnote)
                     }
                     TextField(AppLocalized("Reason for declining (optional)"), text: $declineReason)
@@ -110,7 +110,7 @@ private struct OffloadPermissionDialogContent: View {
                 .tint(.blue)
 
                 Button {
-                    OffloadPermissionManager.shared.respond(to: request.id, allowed: false, reason: declineReason) // nanoMuse
+                    OffloadPermissionManager.shared.respond(to: request.id, allowed: false, reason: declineReason) // peacockMythos
                 } label: {
                     Text("Deny in Session")
                         .font(.headline)

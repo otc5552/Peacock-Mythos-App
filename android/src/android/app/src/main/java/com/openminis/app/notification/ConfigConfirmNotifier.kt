@@ -84,8 +84,8 @@ class ConfigConfirmNotifier(
         )
 
         val notification = NotificationCompat.Builder(context, CHANNEL_ID)
-            .setSmallIcon(R.drawable.ic_stat_nanomuse) // Peacock Mythos: flat status-bar mark
-            .setLargeIcon(io.github.peacockmythos.identity.NanoMuseIdentity.face(context)) // Peacock Mythos: the agent is the sender
+            .setSmallIcon(R.drawable.ic_stat_peacockmythos) // Peacock Mythos: flat status-bar mark
+            .setLargeIcon(io.github.peacockmythos.identity.PeacockIdentity.face(context)) // Peacock Mythos: the agent is the sender
             .setContentTitle(context.getString(R.string.notif_config_confirm_title))
             .setContentText(body)
             .setStyle(NotificationCompat.BigTextStyle().bigText(body))
