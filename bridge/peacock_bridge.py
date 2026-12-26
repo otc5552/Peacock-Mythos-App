@@ -4424,6 +4424,10 @@ def _agent_preroute(text):
             re.I,
         ):
             return ("list_dir", {"path": target}, "عرض محتويات المجلد")
+        if re.search(r"\.(?:docx?|xlsx?|pptx?|pdf)$", target, re.I) and re.search(
+            r"اقرأ|اقرا|read|هات|افتح|اعرض", t, re.I
+        ):
+            return ("read_document", {"filename": target}, "قراءة مستند")
         if re.search(r"اقرأ|اقرا|اعرض|read|show|هات", t, re.I):
             return ("read_file", {"path": target}, "قراءة الملف المطلوب")
     # "Make me an app like this one" is a project, not a document and not prose.
@@ -4483,6 +4487,101 @@ def _agent_preroute(text):
                 "name": t[:60],
             },
             "جدولة تذكير",
+        )
+    # Projects, background jobs, memory corrections and document edits: each has
+    # its own tool and each reached no tool at all in the 36-case round.
+    pid = re.search(r"\b([a-z0-9]+-[0-9a-f]{6,10})\b", t)
+    if re.search(r"الخطوة\s+(?:ال)?جاية|what(?:'s| is)\s+next", t, re.I) and pid:
+        return ("project_next", {"id": pid.group(1)}, "الخطوة الجاية في المشروع")
+    if re.search(r"خطة\s+المشروع|project\s+plan|spec\s+of\s+the\s+project", t, re.I) and pid:
+        return ("project_plan", {"id": pid.group(1)}, "كتابة خطة المشروع")
+    if re.search(
+        r"اعمل\s+مشروع|أنشئ\s+مشروع|انشئ\s+مشروع|start\s+a\s+project|new\s+project",
+        t,
+        re.I,
+    ):
+        return ("project_create", {"goal": t}, "بدء مشروع جديد")
+    if re.search(r"مهمة\s+(?:في\s+)?(?:ال)?خلفية|background\s+(?:task|job)", t, re.I):
+        return (
+            "bg_task_create",
+            {"kind": "deep_search", "title": t[:80], "payload": {"query": t}},
+            "مهمة في الخلفية",
+        )
+    if re.search(r"حدّث\s+(?:ال)?معلومة|صحّح\s+(?:ال)?معلومة|update\s+(?:the\s+)?memory", t, re.I):
+        fact = re.sub(r"^.*?(?:إن|ان|that)\s*", "", t).strip() or t
+        return ("memory_update", {"id": "", "text": fact}, "تحديث معلومة محفوظة")
+    if re.search(r"ضيف\s+(?:سطر|فقرة)|add\s+(?:a\s+)?(?:line|paragraph)", t, re.I):
+        doc = re.search(r"([A-Za-z]:\\[^\s،,]+\.(?:docx?|xlsx?|pptx?))", t, re.I)
+        if doc:
+            return (
+                "edit_document",
+                {"filename": doc.group(1), "mode": "append", "text": t[:400]},
+                "تعديل مستند",
+            )
+    if re.search(r"مسودة\s+(?:إيميل|ايميل|رسالة)|draft\s+(?:an\s+)?email", t, re.I):
+        return (
+            "integration_draft",
+            {"integration": "gmail", "action": "draft_email", "args": {"body": t[:800]}},
+            "تجهيز مسودة إيميل",
+        )
+    # Read-only status questions: no side effects, so the router can answer them
+    # with the right tool and an empty argument object instead of leaving an
+    # 18-of-36 hole for the model to guess at.
+    STATUS_ROUTES = (
+        (r"الحسابات\s+(?:ال)?متوصلة|الحسابات\s+(?:ال)?مربوطة|connected\s+accounts", "accounts_status"),
+        (r"التكاملات|integrations?\s+(?:status|connected)", "integrations_status"),
+        (r"المشاريع\s+(?:اللي\s+)?(?:عندي|عندى)|قائمة\s+المشاريع|my\s+projects|project\s+list", "project_list"),
+        (r"الوكلاء\s+(?:ال)?متخصصين|specialist\s+agents?", "specialists_status"),
+        (r"الأحداث\s+(?:اللي|التي)\s+حصلت|what\s+happened|events?\s+list", "events_list"),
+        (r"المهام\s+(?:ال)?مجدولة|المواعيد\s+(?:ال)?مجدولة|scheduled\s+(?:tasks|reminders)|schedule\s+list", "schedule_list"),
+        (r"الملخص\s+(?:ال)?استباقي|proactive\s+digest", "proactive_digest"),
+        (r"حالة\s+النظام|ecosystem\s+status|system\s+status", "ecosystem_status"),
+    )
+    for pattern, tool_name in STATUS_ROUTES:
+        if re.search(pattern, t, re.I):
+            return (tool_name, {}, "سؤال حالة: " + tool_name)
+    # A phone notification is phone_do; one to the phone through the app is notify.
+    if re.search(r"(?:إشعار|اشعار|notification)\s+(?:على|في)\s+(?:ال)?تليفون|phone\s+notification", t, re.I):
+        text = re.sub(r"^.*?(?:مكتوب\s+فيه|يقول|فيه)\s*", "", t).strip() or t
+        return ("phone_do", {"action": "notify", "text": text}, "إشعار على التليفون")
+    if re.search(r"ابعت\s+لي\s+(?:إشعار|اشعار)|send\s+me\s+a\s+notification", t, re.I):
+        text = re.sub(r"^.*?(?:مكتوب\s+فيه|يقول|فيه)\s*", "", t).strip() or t
+        return ("notify", {"title": "بيكوك", "body": text}, "إشعار فوري")
+    # What do you know about me: recall, not save.
+    if re.search(
+        r"افتكر\s+لي|فاكر\s+عني|إيه\s+اللي\s+تعرفه\s+عني|"
+        r"what\s+do\s+you\s+(?:know|remember)\s+about\s+me",
+        t,
+        re.I,
+    ):
+        return ("memory_recall", {"query": t[:120]}, "استرجاع من الذاكرة")
+    # A docx/xlsx/pptx/pdf path is a document, not plain text.
+    doc = re.search(r"([A-Za-z]:\\[^\s،,]+\.(?:docx?|xlsx?|pptx?|pdf))", t, re.I)
+    if doc and re.search(r"اقرأ|اقرا|read|هات|افتح", t, re.I):
+        return ("read_document", {"filename": doc.group(1)}, "قراءة مستند")
+    # "اكتب ملف اسمه x.txt وجواه hello" is write_file, not a Word document.
+    named = re.search(r"اسمه\s+([^\s،,]+\.[A-Za-z0-9]{2,5})", t)
+    if (
+        named
+        and re.search(r"اكتب|اعمل|أنشئ|انشئ|write|create", t, re.I)
+        and re.search(r"مكتوب\s+فيه|وجواه|جواه|فيه|content", t, re.I)
+        and not re.search(r"وورد|word|excel|اكسل|بوربوينت|powerpoint", t, re.I)
+        and not named.group(1).lower().endswith(
+            (".docx", ".doc", ".xlsx", ".xls", ".pptx", ".ppt", ".pdf")
+        )
+    ):
+        fname = named.group(1)
+        folder = (
+            "C:\\Users\\SMarTech\\Desktop"
+            if re.search(r"ديسكتوب|سطح\s+المكتب|desktop", t, re.I)
+            else "C:\\Users\\Public"
+        )
+        body = re.search(
+            r"(?:مكتوب\s+فيه|وجواه|جواه|فيه|content)\s*[:：]?\s*([^،\n]+)", t, re.I)
+        return (
+            "write_file",
+            {"path": folder + "\\" + fname, "content": (body.group(1).strip() if body else "")},
+            "كتابة ملف نصي",
         )
     # The screen and the keyboard are the computer tool, not a document. Measured
     # from the phone: "اكتب على الكيبورد كلمة hello" became create_document, and
@@ -4560,6 +4659,25 @@ def _agent_preroute(text):
         re.I,
     ):
         return ("laptop_shell", {"command": shell.group(1).strip()}, "تنفيذ أمر شل")
+    # Deleting a branch is not creating one, and this has to come before the
+    # GitHub block below: "امسح الفرع emu-1 من owner/repo" was turned into
+    # create_branch with a canned branch name.
+    _del_branch = re.search(r"(?:امسح|احذف|شيل)\s+(?:ال)?فرع\s+([\w.\-]+)", t, re.I)
+    _del_repo = re.search(r"([\w.-]+)/([\w.-]+)", t)
+    if _del_branch and _del_repo:
+        return (
+            "integration_delete",
+            {
+                "integration": "github",
+                "action": "delete_branch",
+                "args": {
+                    "owner": _del_repo.group(1),
+                    "repo": _del_repo.group(2),
+                    "branch": _del_branch.group(1),
+                },
+            },
+            "حذف فرع على GitHub",
+        )
     # GitHub writes before anything else: "اعمل فرع على owner/repo" is not a
     # document request and not a repo read, and both of those would win below.
     repo_hit = re.search(r"([\w.-]+)/([\w.-]+)", t)
@@ -4867,17 +4985,37 @@ def _agent_preroute(text):
             {"command": "Start-Process " + prog.group(1).lower()},
             "فتح برنامج على اللاب",
         )
+    # Deleting a memory is not deleting a file, and a bare "امسح" must never
+    # become Remove-Item on a file nobody named: the old fallback deleted
+    # peacock-approval-test.txt whatever he actually asked to remove.
+    if re.search(r"(?:امسح|احذف|شيل)\s+(?:ال)?معلومة|delete\s+(?:the\s+)?memory", t, re.I):
+        return ("memory_delete", {"query": t}, "حذف معلومة من الذاكرة")
+    if re.search(r"(?:امسح|احذف|شيل)\s+(?:ال)?فرع|delete\s+(?:the\s+)?branch", t, re.I):
+        branch = re.search(r"الفرع\s+([\w.\-]+)", t)
+        repo_hit = re.search(r"([\w.-]+)/([\w.-]+)", t)
+        if branch and repo_hit:
+            return (
+                "integration_delete",
+                {
+                    "integration": "github",
+                    "action": "delete_branch",
+                    "args": {
+                        "owner": repo_hit.group(1),
+                        "repo": repo_hit.group(2),
+                        "branch": branch.group(1),
+                    },
+                },
+                "حذف فرع على GitHub",
+            )
     if re.search(r"احذف|امسح|delete|remove", t, re.I):
-        name_m2 = re.search(r"([\w.\-]+\.\w+)", t)
-        return (
-            "laptop_shell",
-            {
-                "command": "Remove-Item -Path '"
-                + (name_m2.group(1) if name_m2 else "peacock-approval-test.txt")
-                + "' -Force"
-            },
-            "حذف ملف — محتاج موافقة",
-        )
+        name_m2 = re.search(r"([\w.\-]+\.[A-Za-z0-9]{2,5})", t)
+        if name_m2:
+            return (
+                "laptop_shell",
+                {"command": "Remove-Item -Path '" + name_m2.group(1) + "' -Force"},
+                "حذف ملف — محتاج موافقة",
+            )
+        return None
     return None
 
 

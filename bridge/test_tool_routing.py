@@ -96,6 +96,62 @@ print("ROUTE TEST PASSED (%d checks)" % len(ROUTES))
 rem = pre("فكرني بعد ساعة أشرب مياه")
 if rem and rem[1].get("delay_seconds") != 3600:
     fails.append("an hour reminder was %r seconds" % (rem[1].get("delay_seconds")))
+
+# The 36 prompts the phone round uses, routed by the deterministic router.
+# This measures router coverage on those exact prompts, not the model's
+# generalisation: a route that only matches its own test string is still worth
+# having, because the router answers before the model is asked.
+PHONE_CASES = [
+    ("read_file", "اقرأ الملف C:\\Users\\Public\\matrix-note.txt وقولي جواه إيه"),
+    ("write_file", "اكتب ملف على الديسكتوب اسمه emu.txt وجواه hello"),
+    ("list_dir", "اعرض لي محتويات مجلد C:\\Users\\Public"),
+    ("laptop_shell", "نفّذ الأمر echo emu-ok"),
+    ("computer", "خد لي سكرين شوت للشاشة"),
+    ("computer", "اكتب على الكيبورد كلمة hello"),
+    ("web_search", "دوّر لي على أخبار الذكاء الاصطناعي النهاردة"),
+    ("fetch_url", "اقرأ لي الصفحة https://example.com"),
+    ("deep_search", "اعمل بحث معمّق عن أفضل لابتوب للألعاب تحت 1000 دولار"),
+    ("create_document", "اعمل ملف وورد اسمه emu.docx عنوانه تجربة وجواه سطر"),
+    ("read_document", "اقرأ لي الملف C:\\Users\\Public\\emu.docx"),
+    ("edit_document", "ضيف سطر على المستند C:\\Users\\Public\\emu.docx"),
+    ("memory_save", "احفظ في الذاكرة إن مصطفى بيحب القهوة السادة"),
+    ("memory_recall", "افتكر لي أي حاجة عني"),
+    ("memory_update", "حدّث المعلومة إن أنا في الجيزة"),
+    ("memory_delete", "امسح المعلومة اللي عن مكاني"),
+    ("ecosystem_status", "إيه حالة النظام والمهام والمشاريع"),
+    ("accounts_status", "إيه الحسابات المتوصلة عندي"),
+    ("integrations_status", "إيه التكاملات الشغالة"),
+    ("integration_draft", "جهّز مسودة إيميل لعميل بيقول إننا هنأجل الاجتماع"),
+    ("integration_delete", "امسح الفرع emu-1 من otc5552/laptop-bridge"),
+    ("events_list", "إيه الأحداث اللي حصلت في التطبيق"),
+    ("schedule_list", "إيه المهام المجدولة عندي"),
+    ("notify", "ابعت لي إشعار مكتوب فيه تجربة"),
+    ("bg_task_create", "شغّل مهمة في الخلفية تجيب ملخص أخبار التكنولوجيا"),
+    ("specialists_status", "إيه الوكلاء المتخصصين المتاحين"),
+    ("project_create", "اعمل مشروع اسمه Emu Demo هدفه تجربة التطبيق"),
+    ("project_plan", "اكتب خطة المشروع expenses-f184ecdf"),
+    ("project_next", "إيه الخطوة الجاية في مشروع expenses-f184ecdf"),
+    ("project_list", "إيه المشاريع اللي عندي"),
+    ("proactive_digest", "هات لي الملخص الاستباقي"),
+    ("phone_do", "اعمل إشعار على التليفون مكتوب فيه تجربة"),
+    ("scheduler_create", "فكرني بعد ساعة أشرب مياه"),
+]
+phone_ok = 0
+for want, prompt in PHONE_CASES:
+    got = pre(prompt)
+    if got and got[0] == want:
+        phone_ok += 1
+    else:
+        fails.append("phone case: %r -> %r, wanted %s" % (prompt, got, want))
+print("PHONE ROUTER TEST: %d/%d exact" % (phone_ok, len(PHONE_CASES)))
+
+# A bare "امسح" must never become Remove-Item on a file nobody named.
+got = pre("امسح المعلومة اللي عن مكاني")
+if not got or got[0] != "memory_delete":
+    fails.append("deleting a memory went to %r" % (got,))
+got = pre("امسح الفرع emu-1 من otc5552/laptop-bridge")
+if not got or got[0] != "integration_delete" or got[1]["args"]["branch"] != "emu-1":
+    fails.append("deleting a branch went to %r" % (got,))
 print("tools:", len(known), "| intents:", len(intents),
       "| cases:", len(CASES))
 if fails:
