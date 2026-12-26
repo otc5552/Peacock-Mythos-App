@@ -272,14 +272,8 @@ def run_case(activity, name, prompt, shots, wait_max):
     # OLD request instead of this one. Clear the app's data first, then write
     # the token, the server and the prompt back, so the launch reads exactly
     # what this case asked for.
-    adb("shell", "am", "force-stop", PKG)
-    adb("shell", "pm", "clear", PKG)
-    time.sleep(1)
-    # pm clear removes the app's data dir; launch once so Android recreates it,
-    # then write the prefs into it. Writing straight after the clear lands in a
-    # directory the app replaces, and the launch then sends nothing at all.
-    adb("shell", "am", "start", "-n", activity)
-    time.sleep(6)
+    # No pm clear: it wipes the token and server too, and the app then sends
+    # nothing at all. Write the prefs in place and launch.
     adb("shell", "am", "force-stop", PKG)
     time.sleep(1)
     write_prefs(TOKEN, SERVER, prompt)
@@ -373,11 +367,6 @@ def main(argv=None):
         # One free-form request, photographed every --every seconds: the proof
         # that a single sentence from the phone turns into work on the laptop.
         mark = time.strftime("%Y-%m-%d %H:%M:%S")
-        adb("shell", "am", "force-stop", PKG)
-        adb("shell", "pm", "clear", PKG)
-        time.sleep(1)
-        adb("shell", "am", "start", "-n", activity)
-        time.sleep(6)
         adb("shell", "am", "force-stop", PKG)
         time.sleep(1)
         write_prefs(TOKEN, SERVER, args.prompt)
