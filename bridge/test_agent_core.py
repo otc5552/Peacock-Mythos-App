@@ -551,3 +551,37 @@ def test_reminder_claim_needs_a_scheduler_step():
 
 test_reminder_claim_needs_a_scheduler_step()
 print("REMINDER CLAIM TEST PASSED (2 checks)")
+
+
+def test_chat_async():
+    """POST /agent/chat?async=1 must answer at once; the phone polls.
+
+    A 111-second chat over a quick tunnel is what the app saw as a 502, so the
+    endpoint has to hand back a job id and let the app ask for the result.
+    """
+    b.call_gemma = lambda messages, max_tokens, label: {
+        "content": json.dumps({"type": "final", "text": "تمام يا صاحبي"}),
+        "finish_reason": "stop",
+        "usage": {},
+        "latency_s": 0.0,
+    }
+    started = time.time()
+    rec = b.chat_job_start({"message": "hello there"})
+    check(time.time() - started < 1.0, "the async start returns at once")
+    check(rec["status"] == "running" and rec["job"].startswith("chat-"),
+          "the async start hands back a job id")
+    got = None
+    deadline = time.time() + 30
+    while time.time() < deadline:
+        got = b.chat_job_get(rec["job"])
+        if got and got["status"] == "done":
+            break
+        time.sleep(0.05)
+    check(got and got["status"] == "done", "the job reaches done")
+    check(got.get("code") == 200, "the job carries its status code")
+    check((got.get("result") or {}).get("reply"), "the reply is inside result")
+    check(b.chat_job_get("chat-does-not-exist") is None, "an unknown job is None")
+
+
+test_chat_async()
+print("CHAT ASYNC TEST PASSED (6 checks)")

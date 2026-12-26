@@ -6713,6 +6713,62 @@ def _agent_loop(messages, steps, approval_mode="sensitive"):
     }
 
 
+_CHAT_JOBS = {}
+_CHAT_JOBS_LOCK = threading.Lock()
+CHAT_JOB_MAX = 40
+
+
+def chat_job_start(payload):
+    """Run one agent_chat in the background and hand back an id at once.
+
+    The phone cannot wait 111 seconds on a quick tunnel: Cloudflare gives up
+    long before the model answers and the app sees a 502 that looks like a
+    network fault. POST /agent/chat?async=1 answers in milliseconds, and the
+    app polls GET /agent/chat?id=... until status is done.
+    """
+    jid = "chat-" + uuid.uuid4().hex[:12]
+    rec = {"job": jid, "status": "running", "started": time.time()}
+    with _CHAT_JOBS_LOCK:
+        _CHAT_JOBS[jid] = rec
+        while len(_CHAT_JOBS) > CHAT_JOB_MAX:
+            oldest = min(_CHAT_JOBS, key=lambda k: _CHAT_JOBS[k].get("started", 0))
+            _CHAT_JOBS.pop(oldest, None)
+
+    def _work():
+        try:
+            code, out = agent_chat(payload)
+        except Exception as e:
+            import traceback as _tb
+
+            audit(
+                "AGENT-CHAT-JOB-ERROR "
+                + str(e)[:200]
+                + " | "
+                + _tb.format_exc()[-900:].replace("\n", " ~ ")
+            )
+            code, out = 502, {"status": "error", "reply": f"خطأ في وكيل اللاب: {e}", "steps": []}
+        body = out if isinstance(out, dict) else {"reply": str(out)}
+        with _CHAT_JOBS_LOCK:
+            rec.update(
+                {
+                    "status": "done",
+                    "code": code,
+                    "ms": int((time.time() - rec["started"]) * 1000),
+                    "result": body,
+                }
+            )
+        audit(f"CHAT-JOB {jid} done code={code} in {rec.get('ms')}ms")
+
+    threading.Thread(target=_work, daemon=True, name=jid).start()
+    return rec
+
+
+def chat_job_get(jid):
+    with _CHAT_JOBS_LOCK:
+        rec = _CHAT_JOBS.get(jid)
+        return dict(rec) if rec else None
+
+
 def agent_chat(payload):
     if agents_stopped():
         return _stopped_reply([])
@@ -11163,6 +11219,17 @@ class H(BaseHTTPRequestHandler):
             self._send(code, out)
         elif _route == "/run":
             self._run_get()
+        elif _route == "/agent/chat":
+            _q = urllib.parse.parse_qs(urllib.parse.urlparse(self.path).query)
+            _jid = (_q.get("id") or [""])[0].strip()
+            if not _jid:
+                self._send(400, {"error": "id required (start with POST /agent/chat?async=1)"})
+                return
+            _rec = chat_job_get(_jid)
+            if _rec is None:
+                self._send(404, {"error": "unknown job", "job": _jid})
+                return
+            self._send(200, _rec)
         elif _route == "/integrations/google/callback":
             # Local callback only: the code must land on the laptop
             # itself, never via a Tailscale peer.
@@ -11873,8 +11940,16 @@ class H(BaseHTTPRequestHandler):
         except (json.JSONDecodeError, UnicodeDecodeError, ValueError):
             self._send(400, {"error": "JSON object body required"})
             return
+        _route = self.path.split("?")[0].rstrip("/")
+        _qs = urllib.parse.parse_qs(urllib.parse.urlparse(self.path).query)
+        _async = (_qs.get("async") or [""])[0].strip().lower() in ("1", "true", "yes", "on")
         try:
-            if self.path.rstrip("/") == "/agent/chat":
+            if _route == "/agent/chat" and _async:
+                rec = chat_job_start(payload)
+                audit(f"CHAT async from {self.client_address[0]}: job={rec['job']}")
+                self._send(202, {"status": "running", "job": rec["job"], "poll": "/agent/chat?id=" + rec["job"]})
+                return
+            if _route == "/agent/chat":
                 code, out = agent_chat(payload)
             else:
                 code, out = agent_approve(payload)
