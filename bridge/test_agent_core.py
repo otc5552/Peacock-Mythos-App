@@ -391,6 +391,25 @@ try:
     check(code == 200 and out["stopped"] is False
           and set(out["permission_levels"]) == {"A", "B", "C", "D"},
           "GET /agent/status")
+    # The async chat route must survive its own query string: comparing the
+    # whole path sent POST /agent/chat?async=1 to 404 on the real laptop.
+    code, out = http("POST", "/agent/chat?async=1", {"message": "ping async"})
+    check(code == 202 and str(out.get("job", "")).startswith("chat-"),
+          "POST /agent/chat?async=1 answers with a job id")
+    jid = out.get("job", "")
+    deadline = time.time() + 30
+    seen = {}
+    while jid and time.time() < deadline:
+        c2, seen = http("GET", "/agent/chat?id=" + jid)
+        if seen.get("status") == "done":
+            break
+        time.sleep(0.1)
+    check(seen.get("status") == "done" and c2 == 200,
+          "GET /agent/chat?id= reaches done")
+    check((seen.get("result") or {}).get("reply") is not None,
+          "the polled job carries the reply")
+    c3, _ = http("GET", "/agent/chat")
+    check(c3 == 400, "GET /agent/chat without id is a 400")
     code, out = http("POST", "/agent/permissions/check",
                      {"tool": "memory_delete", "args": {"id": "x"},
                       "approved": True})

@@ -11611,7 +11611,9 @@ class H(BaseHTTPRequestHandler):
             self._proxy("POST", raw)
         elif self.path.rstrip("/") == "/agent/command":
             self._command(raw)
-        elif self.path.rstrip("/") in ("/agent/chat", "/agent/approve"):
+        elif self.path.split("?")[0].rstrip("/") in ("/agent/chat", "/agent/approve"):
+            # Split the query first: ?async=1 is a query flag, not part of the
+            # route, and comparing the whole path sent it to 404.
             self._agent(raw)
         elif self.path.rstrip("/") == "/agent/settings":
             try:
