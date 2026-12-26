@@ -3928,6 +3928,7 @@ def deterministic_chat_reply(text):
             if isinstance(item, dict):
                 texts.append(str(item.get("text") or "").strip())
         texts = [x for x in texts if x]
+        audit(f"AGENT-TOOL memory_recall: '{{}}' (deterministic, {len(texts)} facts)")
         if texts:
             return {
                 "reply": "فاكر عنك: " + " | ".join(texts),
@@ -3953,6 +3954,7 @@ def deterministic_chat_reply(text):
         }
     entry, explicit = capture_chat_memory(t)
     if explicit:
+        audit(f"AGENT-TOOL memory_save: {{'text': {str(t)[:80]!r}}} (deterministic)")
         if entry:
             return {
                 "reply": f"حفظتها في ذاكرتي: {entry['text']}",
