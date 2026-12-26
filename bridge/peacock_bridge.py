@@ -1502,6 +1502,65 @@ def _looks_secret(text):
     return bool(_SECRET_RE.search(text or "") or _LONG_TOKEN_RE.search(text or ""))
 
 
+# --- the write side of the same rule -------------------------------------
+# Reading a secret is blocked elsewhere. This is the other direction: a public
+# repo publishes whatever is committed to it the moment it is pushed, so a
+# secret written into a commit is already leaked. These patterns refuse it
+# before anything leaves the machine.
+_WRITE_SECRET_RE = re.compile(
+    r"(gh[pousr]_[A-Za-z0-9]{20,}"
+    r"|github_pat_[A-Za-z0-9_]{20,}"
+    r"|sk-[A-Za-z0-9_\-]{16,}"
+    r"|AKIA[0-9A-Z]{16}"
+    r"|xox[baprs]-[A-Za-z0-9\-]{10,}"
+    r"|-----BEGIN [A-Z ]*PRIVATE KEY-----"
+    r"|(?:password|passwd|secret|token|api[_-]?key|access[_-]?key)\s*[:=]\s*\S{6,}"
+    r"|كلمة\s*(?:السر|المرور)\s*[:=]\s*\S{4,})",
+    re.I,
+)
+_WRITE_SECRET_PATH_RE = re.compile(
+    r"(^|/)(\.env(\..*)?|\.git-credentials|id_rsa|id_dsa|id_ecdsa|id_ed25519"
+    r"|.+\.pem|.+\.key|.+\.p12|.+\.pfx)$"
+    r"|(^|/)(secrets?|credentials?)/"
+    r"|token|secret|credential|password|passwd",
+    re.I,
+)
+
+
+def _secret_line(text):
+    """The line number a secret pattern sits on, never the secret itself."""
+    for i, line in enumerate((text or "").splitlines(), 1):
+        if _WRITE_SECRET_RE.search(line):
+            return i
+    return 0
+
+
+def _github_write_guard(file_path, content):
+    """Refuse to publish a secret. Returns (code, payload), or None to go ahead.
+
+    The reason names the rule and the line, never the matched value: the point
+    is to keep the secret out of the repo, not to move it into a chat.
+    """
+    name = str(file_path or "")
+    if name and _WRITE_SECRET_PATH_RE.search(name):
+        return 403, {
+            "status": "refused",
+            "error": "مش هرفع الملف ده، فيه سر",
+            "reason": "المسار نفسه مسار أسرار (اسم فيه token/secret/credential أو امتداد مفتاح): %s" % name,
+            "rule": "secret-path",
+        }
+    line = _secret_line(content)
+    if line:
+        return 403, {
+            "status": "refused",
+            "error": "مش هرفع الملف ده، فيه سر",
+            "reason": "محتوى الملف فيه نمط توكن/مفتاح/باسورد في السطر %d" % line,
+            "rule": "secret-content",
+            "path": name or None,
+        }
+    return None
+
+
 def _memory_file():
     MEMORY_DIR.mkdir(parents=True, exist_ok=True)
     return MEMORY_DIR / "memory.jsonl"
@@ -9716,6 +9775,28 @@ def _git_credential_present(host="github.com"):
     return ok
 
 
+def _staged_secret(repo_dir):
+    """Look at what is actually staged, not only at the file we meant to write."""
+    rc, out, _err = _run_git(["diff", "--cached", "--name-only"], repo_dir)
+    for rel in (out or "").splitlines():
+        rel = rel.strip()
+        if not rel:
+            continue
+        if _WRITE_SECRET_PATH_RE.search(rel):
+            return {"rule": "secret-path", "reason": "مسار أسرار: %s" % rel}
+        full = os.path.join(repo_dir, rel)
+        try:
+            if os.path.getsize(full) > 2_000_000:
+                continue
+            with open(full, encoding="utf-8", errors="replace") as fh:
+                text = fh.read()
+        except OSError:
+            continue
+        if _secret_line(text):
+            return {"rule": "secret-content", "reason": "محتوى فيه نمط سر: %s" % rel}
+    return None
+
+
 def _git_remotes(owner, repo, auth=None):
     """Which transport to try, in order. SSH when a key answers, HTTPS when git
     already holds a credential, and both (honestly failing) when neither does."""
@@ -9770,6 +9851,11 @@ def _git_write(action, args, auth=None):
     if branch.startswith("-") or ".." in branch or " " in branch or branch.endswith("/"):
         return 400, {"status": "error", "integration": iid, "action": action, "error": "invalid branch name"}
 
+    if action == "put_file":
+        refusal = _github_write_guard(file_path, args.get("content"))
+        if refusal:
+            code, payload = refusal
+            return code, dict(payload, integration=iid, action=action)
     attempts = []
     for scheme, url in _git_remotes(owner, repo, auth):
         tmp = tempfile.mkdtemp(prefix="peacock-git-")
@@ -9813,6 +9899,18 @@ def _git_write(action, args, auth=None):
                 rc, out, err = _run_git(ident + ["commit", "-q", "--allow-empty", "-m", message], tmp)
             if rc != 0:
                 return fail("commit", err or out)
+            staged = _staged_secret(tmp)
+            if staged:
+                _run_git(["reset", "-q"], tmp)
+                return 403, {
+                    "status": "refused",
+                    "integration": iid,
+                    "action": action,
+                    "auth_method": "git_" + scheme,
+                    "error": "مش هرفع الملف ده، فيه سر",
+                    "reason": "الكوميت الجديد فيه ملف بيسرّب سر (%s)؛ الـpush اتوقف" % staged["reason"],
+                    "rule": staged["rule"],
+                }
             rc, out, err = _run_git(["rev-parse", "HEAD"], tmp)
             sha = out.strip()
             rc, out, err = _run_git(["push", "-q", "origin", "HEAD:refs/heads/" + branch], tmp, 300)
@@ -10485,6 +10583,10 @@ def _integration_execute(iid, action, args, level):
             if not file_path:
                 return 400, {"error": "path required"}
             content = str(args.get("content") if args.get("content") is not None else "")
+            refusal = _github_write_guard(file_path, content)
+            if refusal:
+                code, payload = refusal
+                return code, dict(payload, integration=iid, action=action)
             path = "repos/%s/%s/contents/%s" % (owner, repo, quote(file_path, safe="/"))
             body = {
                 "message": str(args.get("message") or ("peacock: add " + file_path)),

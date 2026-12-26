@@ -231,7 +231,7 @@ def check_a_branch_goes_over_git_when_there_is_no_token():
             while i + 1 < len(c) and c[i] == "-c":
                 i += 2
             verbs.append(c[i])
-        assert verbs == ["clone", "checkout", "commit", "rev-parse", "push"], calls
+        assert verbs == ["clone", "checkout", "commit", "diff", "rev-parse", "push"], calls
         assert calls[-1][-1] == "HEAD:refs/heads/ssh-1", calls[-1]
         assert calls[0][-2].startswith("git@github.com:otc5552/demo.git"), calls[0]
     return with_git("git_ssh", fake, run)
@@ -337,6 +337,102 @@ def check_https_is_tried_first_when_that_is_what_works():
     return with_git("git_https", fake, run)
 
 
+# --- the write side of the secret rule -------------------------------------
+
+
+def check_a_token_in_the_content_is_refused():
+    """A public repo leaks on push, so the secret must never reach a commit."""
+    calls = []
+
+    def fake(argv, cwd, timeout=180):
+        calls.append(list(argv))
+        return git_ok(argv, cwd, timeout)
+
+    def run():
+        for content in (
+            "token: ghp_" + "a" * 24,
+            "api_key = sk-" + "b" * 24,
+            "password = hunter2hunter2",
+            "-----BEGIN RSA PRIVATE KEY-----",
+            "كلمة السر: 12345678",
+        ):
+            code, out = pb._integration_execute(
+                "github", "put_file",
+                {"owner": "otc5552", "repo": "demo", "path": "notes/ok.txt",
+                 "content": content}, "C")
+            assert code == 403, (content, out)
+            assert out["status"] == "refused", out
+            assert "فيه سر" in out["error"], out
+            assert content not in json.dumps(out, ensure_ascii=False), "the secret must not be echoed back"
+        assert calls == [], "nothing may be cloned for a refused file"
+        assert CALLS == []
+    return with_git("git_https", fake, run)
+
+
+def check_a_secret_path_is_refused():
+    def fake(argv, cwd, timeout=180):
+        return git_ok(argv, cwd, timeout)
+
+    def run():
+        for path in (".env", "config/.env.local", "deploy/key.pem", "certs/server.key",
+                     "secrets/db.txt", "id_rsa", "my-token.txt", "credentials.json"):
+            code, out = pb._integration_execute(
+                "github", "put_file",
+                {"owner": "otc5552", "repo": "demo", "path": path, "content": "hello"}, "C")
+            assert code == 403, (path, out)
+            assert out["rule"] == "secret-path", (path, out)
+    return with_git("git_https", fake, run)
+
+
+def check_a_normal_file_still_goes_through():
+    def fake(argv, cwd, timeout=180):
+        return git_ok(argv, cwd, timeout)
+
+    def run():
+        code, out = pb._integration_execute(
+            "github", "put_file",
+            {"owner": "otc5552", "repo": "demo", "path": "notes/readme.txt",
+             "content": "hello from peacock, no secrets here"}, "C")
+        assert code < 400, out
+    return with_git("git_https", fake, run)
+
+
+def check_the_staged_scan_stops_a_push():
+    """Belt and braces: even if the file we wrote looks clean, a staged file
+    that carries a secret stops the whole push."""
+    order = []
+
+    def fake(argv, cwd, timeout=180):
+        verb = argv[0]
+        if verb == "diff":
+            order.append("diff")
+            return 0, "notes/leak.txt", ""
+        if verb == "push":
+            order.append("push")
+        if verb == "rev-parse":
+            return 0, "b" * 40, ""
+        return 0, "", ""
+
+    real_staged = pb._staged_secret
+
+    def fake_staged(repo_dir):
+        return {"rule": "secret-content", "reason": "محتوى فيه نمط سر: notes/leak.txt"}
+
+    pb._staged_secret = fake_staged
+    try:
+        def run():
+            code, out = pb._integration_execute(
+                "github", "put_file",
+                {"owner": "otc5552", "repo": "demo", "path": "notes/clean.txt",
+                 "content": "nothing secret"}, "C")
+            assert code == 403, out
+            assert out["rule"] == "secret-content", out
+            assert "push" not in order, "a secret in the commit must stop the push: %s" % order
+        return with_git("git_https", fake, run)
+    finally:
+        pb._staged_secret = real_staged
+
+
 CHECKS = [check_create_branch, check_put_file, check_create_pull,
           check_missing_branch_is_refused, check_not_connected_says_so,
           check_the_agent_routes_a_branch_request_to_the_write,
@@ -350,7 +446,11 @@ CHECKS = [check_create_branch, check_put_file, check_create_pull,
           check_a_failing_key_is_reported_not_hidden,
           check_a_path_outside_the_repo_is_refused,
           check_issues_still_need_an_api_login,
-          check_https_is_tried_first_when_that_is_what_works]
+          check_https_is_tried_first_when_that_is_what_works,
+          check_a_token_in_the_content_is_refused,
+          check_a_secret_path_is_refused,
+          check_a_normal_file_still_goes_through,
+          check_the_staged_scan_stops_a_push]
 
 
 def main():
