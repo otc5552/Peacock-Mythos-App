@@ -63,6 +63,26 @@ check(not out.startswith("error: refused"), "a write still runs: " + out[:60])
 check(b.hard_deny("integration_send", {"integration": "gmail"}, "agent-approve") is None,
       "the app's own approval path is not blocked")
 
+
+# Working on his own repos is not speaking as him. Measured from the phone:
+# "اعمل فرع اسمه emu-1 على otc5552/laptop-bridge" chose integration_send and was
+# refused as if it were a message.
+check(b.hard_deny("integration_send",
+                  {"integration": "github", "action": "create_branch", "args": {}}) is None,
+      "creating a branch is not sending as him")
+check(b.hard_deny("integration_send",
+                  {"integration": "github", "action": "create_pull_request", "args": {}}) is None,
+      "opening a pull request is not sending as him")
+check(b.hard_deny("integration_send",
+                  {"integration": "github", "action": "put_file", "args": {}}) is None,
+      "writing a file to his repo is not sending as him")
+check(b.hard_deny("integration_send",
+                  {"integration": "gmail", "action": "send_email", "args": {}}) is not None,
+      "sending an email still stops for approval")
+check(b.hard_deny("integration_send",
+                  {"integration": "github", "action": "comment", "args": {}}) is not None,
+      "commenting as him still stops for approval")
+
 print("ALL HARD-DENY TESTS PASSED (%d checks)" % CHECKS)
 
 # NOT COVERED YET: the integration entry point (integration_action). The check

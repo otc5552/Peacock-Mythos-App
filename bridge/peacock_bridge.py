@@ -6048,7 +6048,21 @@ def hard_deny(tool, args, source=""):
     if tool in ("pay", "payment", "checkout", "purchase", "book", "booking"):
         return "money: payments and bookings need a human approval in the app"
     if tool == "integration_send":
-        return "send: sending as him needs a human approval in the app"
+        # Only words that leave as him stop here. Creating a branch, writing a
+        # file or opening a pull request is ordinary work on his own repos:
+        # "اعمل فرع اسمه emu-1 على otc5552/laptop-bridge" was refused as if it
+        # were a message he had not approved.
+        act = str(a.get("action") or "").lower()
+        if act in (
+            "send",
+            "send_email",
+            "send_message",
+            "comment",
+            "post",
+            "reply",
+            "create_issue",
+        ) or act.startswith("send"):
+            return "send: sending as him needs a human approval in the app"
     if tool == "integration_delete":
         return "delete: deletes need a human approval in the app"
     if _MONEY_RE.search(blob):
@@ -9962,8 +9976,10 @@ def _hard_deny_integration(iid, action, source="", args=None):
             if _inside_work(str(a.get("path") or ""))
             else "delete: deleting outside the work folder never runs unattended"
         )
-    if act in ("send_email", "send_message", "send", "create_issue", "comment", "post", "reply"):
+    if act in ("send_email", "send_message", "send", "comment", "post", "reply"):
         return "send: sending as him needs a human approval in the app"
+    if act == "create_issue":
+        return "send: opening an issue speaks as him, so it needs a human approval"
     if act.startswith("delete") or act in ("remove", "trash", "unlink"):
         return "delete: deletes need a human approval in the app"
     if act in ("pay", "payment", "checkout", "purchase", "book", "booking"):
