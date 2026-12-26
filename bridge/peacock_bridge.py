@@ -4415,6 +4415,15 @@ def _agent_preroute(text):
             )
             value = body.group(1).strip() if body else ""
             return ("write_file", {"path": target, "content": value}, "كتابة ملف في المسار المطلوب")
+        # A folder is not a file. "اعرض لي محتويات مجلد C:\Users\Public" hit
+        # the read branch below and read_file was called on a directory, which
+        # was one of the three measured smoke misses.
+        if re.search(
+            r"محتويات|محتوى\s+مجلد|مجلد|فولدر|folder|contents|list\s+(?:the\s+)?(?:dir|folder)|\bls\b|\bdir\b",
+            t,
+            re.I,
+        ):
+            return ("list_dir", {"path": target}, "عرض محتويات المجلد")
         if re.search(r"اقرأ|اقرا|اعرض|read|show|هات", t, re.I):
             return ("read_file", {"path": target}, "قراءة الملف المطلوب")
     # "Make me an app like this one" is a project, not a document and not prose.

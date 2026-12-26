@@ -71,6 +71,22 @@ for request, tool in CASES:
     if tool not in intents.get(intent, []):
         fails.append(f"{tool!r} not offered for {request!r} (intent {intent})")
 
+
+# A folder is not a file: "اعرض لي محتويات مجلد C:\\Users\\Public" routed to
+# read_file on the directory, one of three smoke misses measured from the phone.
+pre = ns["_agent_preroute"]
+cases = [
+    ("اعرض لي محتويات مجلد C:\\Users\\Public", "list_dir"),
+    ("اقرأ الملف C:\\Users\\Public\\matrix-note.txt", "read_file"),
+    ("list the folder C:\\Users\\Public", "list_dir"),
+]
+for prompt, want in cases:
+    got = pre(prompt)
+    if not got or got[0] != want:
+        fails.append("folder vs file: %r -> %r, wanted %s" % (prompt, got, want))
+else:
+    print("FOLDER VS FILE TEST PASSED (%d checks)" % len(cases))
+
 print("tools:", len(known), "| intents:", len(intents),
       "| cases:", len(CASES))
 if fails:
