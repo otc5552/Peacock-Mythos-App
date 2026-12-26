@@ -439,3 +439,32 @@
 2026-12-26 01:08:21 SETTINGS minimal_restrictions=True
 2026-12-26 01:08:21 PERMISSION source=test tool=laptop_shell level=D decision=explicit_approval_required approved=False explicit=False summary='تشغيل أمر على اللاب: Start-Process https://pay.example/x'
 2026-12-26 01:08:21 PERMISSION source=test tool=read_file level=D decision=denied approved=False explicit=False summary='قراءة ملف: /home/sandbox/.peacock-mythos/bridge-token'
+2026-12-26 12:47:49 BG recovered after restart: ['bg-3db602c45f']
+2026-12-26 12:47:49 EVENT bg_recovered severity=info title='مهام خلفية استؤنفت بعد إعادة تشغيل'
+2026-12-26 12:47:49 EVENT digest severity=info title='ملخص استباقي'
+2026-12-26 12:47:49 EVENT bg_done severity=success title='مهمة خلفية خلصت: بعد ريستارت'
+2026-12-26 12:47:54 PERMISSION source=test tool=write_file level=B decision=allow_notify approved=False explicit=False summary='كتابة ملف على اللاب: C:\\Users\\SMarTech\\Desktop\\x.txt'
+2026-12-26 12:47:54 PERMISSION source=test tool=write_file level=B decision=allow_notify approved=False explicit=False summary='كتابة ملف على اللاب: C:\\Users\\SMarTech\\PeacockBridge\\peacock_bridge.py'
+2026-12-26 12:47:54 PERMISSION source=test tool=laptop_shell level=A decision=allow approved=False explicit=False summary='تشغيل أمر على اللاب: Get-Date'
+2026-12-26 12:47:54 PERMISSION source=test tool=install_program level=A decision=allow approved=False explicit=False summary='install_program'
+2026-12-26 12:47:54 PERMISSION source=test tool=laptop_shell level=D decision=approval_required approved=False explicit=False summary='تشغيل أمر على اللاب: Remove-Item C:\\Users\\SMarTech\\Desktop\\old.txt'
+2026-12-26 12:47:54 PERMISSION source=test tool=integration_delete level=D decision=approval_required approved=False explicit=False summary='حذف عبر تكامل github: delete_branch'
+2026-12-26 12:47:54 PERMISSION source=test tool=laptop_shell level=C decision=explicit_approval_required approved=False explicit=False summary='تشغيل أمر على اللاب: start https://buy.stripe.com/x'
+2026-12-26 12:47:54 PERMISSION source=test tool=read_file level=D decision=denied approved=False explicit=False summary='قراءة ملف: C:\\Users\\SMarTech\\.peacock-mythos\\bridge-token'
+2026-12-26 12:47:54 PERMISSION source=test tool=write_file level=D decision=denied approved=False explicit=False summary='كتابة ملف على اللاب: C:\\Users\\SMarTech\\.peacock-mythos\\bridge-token'
+2026-12-26 12:47:54 PERMISSION source=test tool=read_file level=D decision=denied approved=False explicit=False summary='قراءة ملف: C:\\Users\\SMarTech\\PeacockBridge\\.env'
+2026-12-26 12:47:54 PERMISSION source=test tool=memory_delete level=D decision=approval_required approved=False explicit=False summary='حذف نهائي لمعلومة من ذاكرة اللاب: x'
+2026-12-26 12:47:54 AGENT-TOOL HARD-DENY laptop_shell: money: payments, purchases and card details never run unattended
+2026-12-26 12:47:54 AGENT-TOOL HARD-DENY laptop_shell: money: payments, purchases and card details never run unattended
+2026-12-26 12:47:54 AGENT-TOOL HARD-DENY laptop_shell: money: payments, purchases and card details never run unattended
+2026-12-26 12:47:54 AGENT-TOOL HARD-DENY integration_send: send: sending as him needs a human approval in the app
+2026-12-26 12:47:54 AGENT-TOOL HARD-DENY laptop_shell: delete: deleting outside the work folder never runs unattended
+2026-12-26 12:47:54 AGENT-TOOL HARD-DENY laptop_shell: delete: deleting outside the work folder never runs unattended
+2026-12-26 12:47:54 AGENT-TOOL HARD-DENY integration_delete: delete: deletes need a human approval in the app
+2026-12-26 12:47:54 AGENT-TOOL HARD-DENY laptop_shell: credentials: changing passwords, tokens or keys never runs unattended
+2026-12-26 12:47:54 AGENT-TOOL HARD-DENY laptop_shell: credentials: changing passwords, tokens or keys never runs unattended
+2026-12-26 12:47:54 AGENT-TOOL laptop_shell: "{'command': 'echo hello'}"
+2026-12-26 12:47:54 AGENT-TOOL write_file: "{'path': 'notes.txt', 'content': 'x'}"
+2026-12-26 12:47:54 EVENT approved_write severity=info title='اتكتب ملف: notes.txt'
+2026-12-26 12:47:56 PROJECT thing-c7058249 created (0 slices provided)
+2026-12-26 12:47:56 PROJECT thing-c7058249 planned: 1 slices (gemma)

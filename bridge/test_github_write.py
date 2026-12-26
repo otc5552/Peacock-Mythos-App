@@ -456,6 +456,41 @@ def check_my_repos_falls_back_to_the_public_list():
         pb._api_json, pb._github_auth_method = real_api, real_auth
 
 
+def check_a_write_to_main_becomes_a_branch():
+    """main is never written directly, over either transport."""
+    calls = []
+
+    def fake_git(argv, cwd, timeout=180):
+        calls.append(list(argv))
+        return git_ok(argv, cwd, timeout)
+
+    def run_git_side():
+        code, out = pb._integration_execute(
+            "github", "put_file",
+            {"owner": "otc5552", "repo": "demo", "path": "notes/a.txt",
+             "content": "hello", "branch": "main"}, "C")
+        assert code < 400, out
+        pushed = [c for c in calls if c[0] == "push"]
+        assert pushed and "refs/heads/main" not in pushed[0][-1], pushed
+        assert pushed[0][-1].startswith("HEAD:refs/heads/peacock/"), pushed
+        assert out["data"]["protected_branch_avoided"] is True, out
+    with_git("git_https", fake_git, run_git_side)
+
+    def run_api_side():
+        code, out = pb._integration_execute(
+            "github", "put_file",
+            {"owner": "otc5552", "repo": "demo", "path": "notes/a.txt",
+             "content": "hello", "branch": "main"}, "C")
+        assert code < 400, out
+        puts = [c for c in CALLS if c["method"] == "PUT"]
+        assert puts and puts[0]["payload"]["branch"].startswith("peacock/"), puts
+        refs = [c for c in CALLS if c["url"].endswith("/git/refs")]
+        assert refs, "a working branch must be created first: %s" % CALLS
+        assert refs[0]["payload"]["ref"].startswith("refs/heads/peacock/"), refs
+        assert refs[0]["payload"]["sha"], refs
+    with_git("env_token", fake_git, run_api_side)
+
+
 CHECKS = [check_create_branch, check_put_file, check_create_pull,
           check_missing_branch_is_refused, check_not_connected_says_so,
           check_the_agent_routes_a_branch_request_to_the_write,
@@ -474,7 +509,8 @@ CHECKS = [check_create_branch, check_put_file, check_create_pull,
           check_a_secret_path_is_refused,
           check_a_normal_file_still_goes_through,
           check_the_staged_scan_stops_a_push,
-          check_my_repos_falls_back_to_the_public_list]
+          check_my_repos_falls_back_to_the_public_list,
+          check_a_write_to_main_becomes_a_branch]
 
 
 def main():

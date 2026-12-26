@@ -9797,6 +9797,26 @@ def _staged_secret(repo_dir):
     return None
 
 
+def _default_branch_sha(owner, repo):
+    """Head sha of the repo's default branch, for creating a working branch."""
+    (code, info), _auth = _github_call("GET", "repos/%s/%s" % (owner, repo))
+    base = "main"
+    if code < 400 and isinstance(info, dict):
+        base = str(info.get("default_branch") or "main")
+    (code, ref), _auth = _github_call(
+        "GET", "repos/%s/%s/git/ref/heads/%s" % (owner, repo, quote(base, safe=""))
+    )
+    if code >= 400:
+        return ""
+    return str(((ref or {}).get("object") or {}).get("sha") or "")
+
+
+def _protected_branch(name):
+    """main/master are never written to directly: a request for one becomes a
+    working branch plus a pull request."""
+    return str(name or "").strip().lower() in ("", "main", "master", "trunk")
+
+
 def _git_remotes(owner, repo, auth=None):
     """Which transport to try, in order. SSH when a key answers, HTTPS when git
     already holds a credential, and both (honestly failing) when neither does."""
@@ -9845,9 +9865,9 @@ def _git_write(action, args, auth=None):
                 "error": "path must be a relative file path inside the repo",
             }
         file_path = "/".join(parts)
-        branch = branch or ("peacock/" + stamp)
+        branch = ("peacock/" + stamp) if _protected_branch(branch) else branch
     else:
-        branch = branch or ("peacock-" + stamp)
+        branch = ("peacock-" + stamp) if _protected_branch(branch) else branch
     if branch.startswith("-") or ".." in branch or " " in branch or branch.endswith("/"):
         return 400, {"status": "error", "integration": iid, "action": action, "error": "invalid branch name"}
 
@@ -9929,8 +9949,9 @@ def _git_write(action, args, auth=None):
                     "ref": "refs/heads/" + branch,
                     "sha": sha,
                     "path": file_path or None,
-                    "pushed": True,
+                        "pushed": True,
                     "transport": scheme,
+                    "protected_branch_avoided": _protected_branch(args.get("branch")),
                     "html_url": "https://github.com/%s/%s/tree/%s" % (owner, repo, branch),
                 },
             }
@@ -10604,6 +10625,21 @@ def _integration_execute(iid, action, args, level):
                 "content": _b64encode(content.encode("utf-8")).decode("ascii"),
             }
             branch = str(args.get("branch") or "").strip()
+            if _protected_branch(branch):
+                branch = "peacock/" + time.strftime("%Y%m%d-%H%M%S")
+                (created, created_out), _cauth = _github_call(
+                    "POST",
+                    "repos/%s/%s/git/refs" % (owner, repo),
+                    {"ref": "refs/heads/" + branch, "sha": _default_branch_sha(owner, repo)},
+                )
+                if created >= 400:
+                    return created, {
+                        "status": "error",
+                        "integration": iid,
+                        "action": action,
+                        "error": "could not create the working branch instead of main",
+                        "upstream": created_out,
+                    }
             if branch:
                 body["branch"] = branch
             verb = "PUT"
