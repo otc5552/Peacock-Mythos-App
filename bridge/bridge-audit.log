@@ -468,3 +468,11 @@
 2026-12-26 12:47:54 EVENT approved_write severity=info title='اتكتب ملف: notes.txt'
 2026-12-26 12:47:56 PROJECT thing-c7058249 created (0 slices provided)
 2026-12-26 12:47:56 PROJECT thing-c7058249 planned: 1 slices (gemma)
+2026-12-26 13:15:20 BG recovered after restart: ['bg-478b36dac7']
+2026-12-26 13:15:20 EVENT bg_recovered severity=info title='مهام خلفية استؤنفت بعد إعادة تشغيل'
+2026-12-26 13:15:20 EVENT digest severity=info title='ملخص استباقي'
+2026-12-26 13:15:20 EVENT bg_done severity=success title='مهمة خلفية خلصت: بعد ريستارت'
+2026-12-26 13:15:31 BG recovered after restart: ['bg-e31c52b05b']
+2026-12-26 13:15:31 EVENT bg_recovered severity=info title='مهام خلفية استؤنفت بعد إعادة تشغيل'
+2026-12-26 13:15:31 EVENT digest severity=info title='ملخص استباقي'
+2026-12-26 13:15:31 EVENT bg_done severity=success title='مهمة خلفية خلصت: بعد ريستارت'

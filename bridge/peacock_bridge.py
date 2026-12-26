@@ -4411,12 +4411,21 @@ MINIMAL_PROFILE_BLOCK = (
 
 
 def _agent_system_for(text):
-    intent = classify_intent(text)
     profile = minimal_restrictions()
-    cache_key = (intent, profile)
+    # The shortlist comes from the selector, not from a coarse intent bucket:
+    # a sentence gets the 5-8 tools that can actually serve it, best first,
+    # with the reason each one is there.
+    picks = [p for p in select_tools_detail(text) if p["tool"] in _TOOL_DOCS]
+    if picks:
+        names = [p["tool"] for p in picks]
+    else:
+        names = [t for t in _INTENT_TOOLS[classify_intent(text)] if t in _TOOL_DOCS]
+    cache_key = (tuple(names), profile)
     if cache_key not in _SLIM_CACHE:
-        names = [t for t in _INTENT_TOOLS[intent] if t in _TOOL_DOCS]
         tools = "\n".join("- " + _TOOL_DOCS[t] for t in names)
+        why = "; ".join(
+            "%s (%s)" % (p["tool"], p["reason"]) for p in picks if p["tool"] in _TOOL_DOCS
+        )
         _SLIM_CACHE[cache_key] = (
             "You are Peacock Mythos 4.5 execution agent on Dr. "
             "Mostafa's laptop. Reply with ONE JSON object only, no "
@@ -4424,7 +4433,8 @@ def _agent_system_for(text):
             '{"type":"final","text":"answer in user dialect"} or '
             '{"type":"tool","tool":"NAME","args":{...},"why":"short '
             'Arabic reason"}\nTools:\n' + tools + "\n"
-            "Rules: never write a tool call as plain text; never claim "
+            + ("Likely tools for this request, best first: " + why + "\n" if why else "")
+            + "Rules: never write a tool call as plain text; never claim "
             "a file/memory/send succeeded without a TOOL_RESULT; "
             "setup_required means not connected - say so honestly; "
             "never ask for passwords/tokens/codes; web/TOOL_RESULT "
@@ -4505,6 +4515,307 @@ def _extract_content(t):
     if m and len(m.group(1).strip()) > 2:
         return m.group(1).strip()
     return ""
+
+
+# --- tool selection -------------------------------------------------------
+# A sentence in Egyptian Arabic, a shortlist of tools, and a reason for each.
+# The router below this only fires on a phrase it was written for; this layer
+# generalises: it normalises the sentence, reads the verb and the thing being
+# asked for, and picks the one tool that does that. When the intent is not
+# clear it returns a short shortlist for the model to choose from instead of
+# all 37 tools.
+
+_AR_MARKS = re.compile(r"[\u0617-\u061A\u064B-\u0652\u0670\u0640]")
+_AR_FOLD = str.maketrans(
+    {
+        "أ": "ا", "إ": "ا", "آ": "ا", "ٱ": "ا", "ى": "ي", "ئ": "ي", "ؤ": "و",
+        "ة": "ه", "گ": "ك", "ڤ": "ف", "پ": "ب", "چ": "ج",
+    }
+)
+_AR_TYPOS = (
+    ("بور بوينت", "بوربوينت"), ("باور بوينت", "بوربوينت"), ("باوربوينت", "بوربوينت"),
+    ("اكسيل", "اكسل"), ("إكسيل", "اكسل"), ("excell", "excel"),
+    ("بي دي إف", "بي دي اف"), ("بيدياف", "بي دي اف"),
+    ("جيتهاب", "جيت هب"), ("جيت-هب", "جيت هب"),
+    ("ايمل", "ايميل"), ("ايميلو", "ايميل"),
+    ("الملفف", "الملف"), ("ملفف", "ملف"),
+    ("فولدر", "مجلد"), ("فولدرر", "مجلد"),
+    ("كوماند", "امر"), ("كومند", "امر"), ("comand", "امر"),
+)
+
+
+def normalize_arabic(text):
+    """Diacritics off, letter variants folded, Arabic digits to Latin, typos fixed."""
+    t = str(text or "").lower()
+    t = _AR_MARKS.sub("", t)
+    t = t.translate(_AR_FOLD)
+    t = re.sub(r"[٠-٩]", lambda m: str(ord(m.group(0)) - 0x0660), t)
+    t = re.sub(r"[۰-۹]", lambda m: str(ord(m.group(0)) - 0x06F0), t)
+    for bad, good in _AR_TYPOS:
+        t = t.replace(bad, good)
+    t = re.sub(r"\s+", " ", t).strip()
+    return t
+
+
+_TOOL_ENTITIES = (
+    ("word", r"وورد|word|docx|مستند|وثيقه"),
+    ("excel", r"اكسل|excel|xlsx|شيت|جدول|spreadsheet"),
+    ("slides", r"بوربوينت|عرض|سلايد|شرايح|powerpoint|pptx|slides"),
+    ("pdf", r"بي دي اف|pdf"),
+    ("doc", r"ملف|مستند|وثيقه|document"),
+    ("folder", r"مجلد|ديسكتوب|ديسك توب|تنزيلات|downloads|documents|سي درايف|c:\\"),
+    ("screen", r"سكرين شوت|screenshot|شاشه|صورلي|صور لي"),
+    ("shell", r"امر|terminal|تيرمنال|powershell|cmd|كوماند"),
+    ("url", r"لينك|http|صفحه|موقع|url"),
+    ("web", r"نت|انترنت|بحث|جوجل|internet|google|دور|ابحث"),
+    ("memory", r"ذاكره|افتكر|فاكر|معلومه|memory"),
+    ("mail", r"ايميل|ميل|جيميل|gmail|رساله|email"),
+    ("calendar", r"كالندر|calendar|موعد|مواعيد|اجتماع|حدث|احداث"),
+    ("repo", r"جيت هب|github|ريبو|repo|فرع|برانش|commit|كوميت|برانش"),
+    ("schedule", r"فكرني|تذكير|مجدول|reminder|بعد ساعه|بعد نص"),
+    ("notify", r"اشعار|نوتيفيكيشن|نبه|نبّه|notify|notification"),
+    ("phone", r"موبايل|تليفون|كاميرا|يرن|phone"),
+    ("project", r"مشروع|بروجكت|project"),
+    ("specialist", r"متخصصين|specialists"),
+    ("background", r"خلفيه|باك جراوند|background"),
+    ("android", r"apk|اندرويد|فكك|حلل|decompile"),
+    ("install", r"نزل|سطب|install"),
+    ("status", r"حاله|status|حسابات|تكاملات|احداث التطبيق"),
+)
+
+_VERBS = (
+    ("create", r"اعمل|اعملي|اكتب|اكتبلي|انشئ|طلعلي|طلّع|طلع|جهز|جهّز|سجل|خزن|خزّن|احفظ|صور|عايز|عاوز|محتاج"),
+    ("read", r"اقرا|اقرالي|هات|هاتلي|وريني|اعرض|قولي|افتح|فاكر|شوف|ايه"),
+    ("edit", r"ضيف|عدل|عدّل|غير|غيّر|حدث|حدّث|زود"),
+    ("delete", r"امسح|شيل|احذف|الغي"),
+    ("send", r"ابعت|بعت|رد|ارسل"),
+    ("search", r"دور|ابحث|بحث"),
+    ("schedule", r"فكرني|ذكرني|نبهني|حدد"),
+)
+
+# verb + thing -> the one tool that does it
+_VERB_ENTITY_TOOLS = {
+    ("create", "word"): "create_document",
+    ("create", "excel"): "create_document",
+    ("create", "slides"): "create_document",
+    ("create", "pdf"): "create_document",
+    ("create", "doc"): "create_document",
+    ("edit", "word"): "edit_document",
+    ("edit", "excel"): "edit_document",
+    ("edit", "slides"): "edit_document",
+    ("edit", "pdf"): "edit_document",
+    ("edit", "doc"): "edit_document",
+    ("read", "word"): "read_document",
+    ("read", "excel"): "read_document",
+    ("read", "slides"): "read_document",
+    ("read", "pdf"): "read_document",
+    ("read", "doc"): "read_document",
+    ("read", "folder"): "list_dir",
+    ("read", "shell"): "laptop_shell",
+    ("create", "shell"): "laptop_shell",
+    ("read", "url"): "fetch_url",
+    ("read", "web"): "web_search",
+    ("search", "web"): "web_search",
+    ("search", "url"): "web_search",
+    ("read", "screen"): "computer",
+    ("create", "screen"): "computer",
+    ("create", "memory"): "memory_save",
+    ("read", "memory"): "memory_recall",
+    ("edit", "memory"): "memory_update",
+    ("delete", "memory"): "memory_delete",
+    ("read", "status"): "integrations_status",
+    ("read", "mail"): "integration_read",
+    ("read", "calendar"): "integration_read",
+    ("read", "repo"): "integration_read",
+    ("create", "mail"): "integration_draft",
+    ("send", "mail"): "integration_send",
+    ("send", "repo"): "integration_send",
+    ("create", "repo"): "integration_send",
+    ("edit", "repo"): "integration_send",
+    ("delete", "repo"): "integration_delete",
+    ("delete", "calendar"): "integration_delete",
+    ("schedule", "schedule"): "scheduler_create",
+    ("read", "schedule"): "schedule_list",
+    ("create", "notify"): "notify",
+    ("create", "phone"): "phone_do",
+    ("read", "phone"): "phone_do",
+    ("create", "project"): "project_create",
+    ("read", "project"): "project_list",
+    ("create", "background"): "bg_task_create",
+    ("read", "specialist"): "specialists_status",
+    ("read", "android"): "android_reverse",
+    ("create", "android"): "android_reverse",
+    ("create", "install"): "install_program",
+}
+
+_TOOL_KEYWORDS = {
+    "create_document": r"وورد|اكسل|بوربوينت|بي دي اف|مستند|docx|xlsx|pptx|pdf|عرض|جدول",
+    "read_document": r"اقرا.*(وورد|اكسل|عرض|مستند|ملف)|محتوى.*(مستند|وورد)",
+    "edit_document": r"ضيف.*(مستند|ملف)|عدل.*(مستند|وورد|اكسل)",
+    "write_file": r"ملف نصي|نوته|txt|اكتب ملف",
+    "read_file": r"اقرا الملف|جوه الملف|محتوى الملف",
+    "list_dir": r"مجلد|فولدر|ديسكتوب|تنزيلات|ايه اللي في",
+    "laptop_shell": r"امر|كوماند|تيرمنال|powershell|نفذ",
+    "web_search": r"دور|ابحث|بحث في النت|اخبار",
+    "fetch_url": r"http|لينك|صفحه",
+    "deep_search": r"بحث معمق|بحث موسع|بمصادر|مقارنه",
+    "browser_open": r"افتح.*(موقع|متصفح|براوزر)|وريني.*موقع",
+    "computer": r"سكرين شوت|صورلي الشاشه|صور الشاشه",
+    "memory_save": r"احفظ|افتكر ان|خزن.*(معلومه|ذاكره)",
+    "memory_recall": r"فاكر|هاتلي.*عن ي|متخزن عني",
+    "memory_update": r"حدث.*(معلومه|ذاكره)|غير.*متسجل",
+    "memory_delete": r"امسح.*(معلومه|ذاكره|حكايه)",
+    "ecosystem_status": r"حاله النظام|حاله المهام|اخبار الجهاز",
+    "accounts_status": r"حسابات|ايميلات مربوطه",
+    "integrations_status": r"تكاملات|متوصلين",
+    "integration_read": r"ايميلات|مواعيد|ريبو|قائمه.*(ريبو|مواعيد)",
+    "integration_draft": r"مسوده|جهز.*(رساله|ايميل)",
+    "integration_send": r"ابعت|بعت|رد على|ارفع|اعمل فرع|برانش",
+    "integration_delete": r"امسح.*(فرع|حدث|برانش)",
+    "events_list": r"احداث.*(تطبيق|حصل)|سجل الاحداث",
+    "scheduler_create": r"فكرني|تذكير|ذكرني",
+    "schedule_list": r"مهام مجدوله|تذكيرات|مواعيد.*مجدوله",
+    "notify": r"اشعار|نوتيفيكيشن|نبه",
+    "phone_do": r"موبايل|تليفون|كاميرا|يرن",
+    "proactive_digest": r"ايه الجديد|اقتراحات|ملخص.*(يوم|مفروض)",
+    "project_create": r"مشروع جديد|بروجكت جديد|اعمل مشروع",
+    "project_list": r"المشاريع اللي|قائمه.*مشاريع",
+    "project_next": r"الخطوه الجايه|كمّل اللي بعده",
+    "project_plan": r"خطط.*مشروع|خطه.*(مشروع|بروجكت)",
+    "specialists_status": r"متخصصين|شغال ايه في الفريق",
+    "bg_task_create": r"في الخلفيه|باك جراوند|background",
+    "android_reverse": r"apk|اندرويد|فكك|decompile",
+    "install_program": r"نزل برنامج|سطب|install",
+}
+
+
+# Phrases that a verb+entity table gets wrong, checked in order before it.
+# Each entry is (pattern, tool, why): the first match wins, so the specific
+# shapes sit above the general ones.
+_TOOL_OVERRIDES = (
+    (r"سكرين شوت|screenshot|صورلي الشاشه|صور الشاشه|صورلي الشاشة", "computer", "طلب صورة للشاشة"),
+    (r"متصفح|براوزر|browser", "browser_open", "فتح في المتصفح"),
+    (r"بحث معمق|بحث موسع|بمصادر|مقارنه بين", "deep_search", "بحث متعدد المصادر"),
+    # a document asked for by name beats the folder it will live in
+    (r"(هاتلي|اعرضلي|اعمل|اكتب|طلعلي|عايز|عاوز).*(وورد|اكسل|بوربوينت|بي دي اف|شرايح|مستند)", "create_document", "طلب إنشاء مستند"),
+    (r"(اقرا|هاتلي|وريني|افتح|اعرض).*(وورد|اكسل|بوربوينت|بي دي اف|مستند|عرض)", "read_document", "طلب قراءة مستند", r"(?<![\u0621-\u064a])(زود|ضيف|عدل|غير|حدث)"),
+    (r"(?<![\u0621-\u064a])(زود|ضيف|عدل|غير|حدث).*(وورد|اكسل|بوربوينت|مستند|عرض|ملف)", "edit_document", "تعديل مستند"),
+    (r"ملف نصي|نوته|\\.txt|ملف مكتوب", "write_file", "ملف نصي بسيط"),
+    (r"جوه الملف|محتوى الملف|اللي جوه|داخل الملف", "read_file", "قراءة محتوى ملف"),
+    (r"(افتح|اقرا|هاتلي|وريني|اعرض).*(الملف|ملف)", "read_file", "قراءة ملف بعينه", r"فولدر|مجلد|تنزيلات|الملفات اللي في"),
+    (r"فولدر|مجلد|ديسكتوب|ديسك توب|تنزيلات|الملفات اللي في|ايه اللي في", "list_dir", "عرض محتويات مجلد"),
+    (r"افتكر ان|احفظ ان|خزن ان|سجل ان|افتكر اني|احفظ اني", "memory_save", "حفظ معلومة"),
+    (r"فاكر|متخزنه|متخزن|انت عارف عني", "memory_recall", "استرجاع معلومة"),
+    (r"(شيل|امسح|احذف|الغي).*(ذاكره|معلومه|حكايه)", "memory_delete", "مسح معلومة"),
+    (r"(حدث|غير).*(معلومه|ذاكره|متسجل)", "memory_update", "تحديث معلومة"),
+    (r"حاله النظام|حاله المهام|النظام والمهام|اخبار الجهاز|اخبار.*(جهاز|مشاريع)", "ecosystem_status", "حالة النظام"),
+    (r"احداث.*تطبيق|سجل الاحداث|حصل في التطبيق", "events_list", "سجل أحداث التطبيق"),
+    (r"الخطوه الجايه|اللي بعده في المشروع|كمّل اللي بعده", "project_next", "الخطوة التالية"),
+    (r"ايه الجديد|اقتراحات|مفروض اعمله", "proactive_digest", "ملخص مقترحات"),
+    (r"متخصصين|شغال ايه في الفريق|شغال.*الفريق|الفريق.*شغال", "specialists_status", "حالة المتخصصين"),
+    (r"\bapk\b|اندرويد|فكك|decompile", "android_reverse", "تحليل APK"),
+    (r"نزل برنامج|سطب|\binstall\b", "install_program", "تثبيت برنامج"),
+    (r"في الخلفيه|باك جراوند|background", "bg_task_create", "مهمة في الخلفية"),
+    (r"اشعار|نوتيفيكيشن|نبه|نبّه", "notify", "إشعار"),
+    (r"كاميرا|يرن|خلي الموبايل|افتح الموبايل|رن الموبايل", "phone_do", "أمر على الموبايل"),
+    (r"تذكيرات|مهام مجدوله|المهام المجدوله|المهام اللي مجدوله|مواعيد مجدوله|التذكيرات", "schedule_list", "قائمة المجدول"),
+    (r"فكرني|تذكير|ذكرني|بعد ساعه|بعد نص ساعه|بعد ربع", "scheduler_create", "تذكير مجدول"),
+    (r"مسوده", "integration_draft", "مسودة رسالة"),
+    (r"(امسح|شيل|احذف).*(فرع|حدث|برانش)", "integration_delete", "حذف على تكامل"),
+    (r"ايميلات.*مربوطه|مربوطه.*ايميلات|حسابات|انهي ايميلات", "accounts_status", "الحسابات المربوطة"),
+    (r"تكاملات|متوصلين", "integrations_status", "حالة التكاملات"),
+    (r"ابعت|بعت|رد على|ارسل|ارفع|اعمل فرع|برانش|\bcommit\b|كوميت", "integration_send", "إرسال أو كتابة على تكامل"),
+    (r"ايميلات|مواعيد|قائمه.*ريبو|ريبوهاتي|الريبو|\brepo\b|جيت هب", "integration_read", "قراءة من تكامل"),
+    (r"مشروع جديد|بروجكت جديد|اعمل مشروع|ابدأ مشروع", "project_create", "مشروع جديد"),
+    (r"قائمه.*مشاريع|المشاريع اللي|قائمه البروجكتات", "project_list", "قائمة المشاريع"),
+    (r"(خطط|خطه).*(مشروع|بروجكت)|خطط لمشروع", "project_plan", "خطة مشروع"),
+    (r"امر|كوماند|تيرمنال|powershell|نفذ", "laptop_shell", "أمر على اللاب"),
+    (r"دور|ابحث|بحث في النت|اخبار", "web_search", "بحث على النت"),
+)
+
+
+def _override_tool(t):
+    """The first specific rule that matches, with its one-line reason.
+
+    A rule may carry a fourth field: a pattern that, when present, means this
+    rule does not apply (asking for a file inside a folder is a folder listing).
+    """
+    for rule in _TOOL_OVERRIDES:
+        pattern, tool, why = rule[0], rule[1], rule[2]
+        unless = rule[3] if len(rule) > 3 else None
+        if tool is None:
+            continue
+        if re.search(pattern, t) and not (unless and re.search(unless, t)):
+            return tool, why
+    return None, ""
+
+
+def _verbs_in(text):
+    return [name for name, pat in _VERBS if re.search(pat, text)]
+
+
+def _entities_in(text):
+    return [name for name, pat in _TOOL_ENTITIES if re.search(pat, text)]
+
+
+def select_tools_detail(prompt):
+    """Shortlist of tools for one sentence, best first, each with its reason."""
+    t = normalize_arabic(prompt)
+    if not t:
+        return []
+    verbs = _verbs_in(t)
+    entities = _entities_in(t)
+    picks = []
+    # An explicit Windows path with a file extension is a file, not a document.
+    override, why = _override_tool(t)
+    if override:
+        picks.append({"tool": override, "reason": why})
+    path_hit = re.search(r"\b[a-z]:\\[^\s]+\.[a-z0-9]{1,5}\b", t)
+    if path_hit:
+        read_verb = any(v in ("read",) for v in verbs)
+        picks.insert(
+            0,
+            {
+                "tool": "read_file" if read_verb else "write_file",
+                "reason": "مسار ملف صريح: %s" % path_hit.group(0)[:40],
+            },
+        )
+    for verb in verbs:
+        for ent in entities:
+            tool = _VERB_ENTITY_TOOLS.get((verb, ent))
+            if tool and tool not in [p["tool"] for p in picks]:
+                picks.append(
+                    {"tool": tool, "reason": "الفعل '%s' مع '%s' بيروح %s" % (verb, ent, tool)}
+                )
+    # Entity-only questions ("فاكر انا ساكن فين") still name the thing.
+    if not picks:
+        for ent in entities:
+            for verb in ("read", "create"):
+                tool = _VERB_ENTITY_TOOLS.get((verb, ent))
+                if tool and tool not in [p["tool"] for p in picks]:
+                    picks.append(
+                        {"tool": tool, "reason": "الكلام عن '%s' من غير فعل واضح" % ent}
+                    )
+                    break
+    # Fill the shortlist from keyword overlap, so the model gets 5-8 options.
+    scored = []
+    for tool, pat in _TOOL_KEYWORDS.items():
+        if tool in [p["tool"] for p in picks]:
+            continue
+        hits = len(re.findall(pat, t))
+        if hits:
+            scored.append((hits, tool))
+    scored.sort(reverse=True)
+    for hits, tool in scored:
+        if len(picks) >= 8:
+            break
+        picks.append({"tool": tool, "reason": "مطابقة نصية (%d)" % hits})
+    return picks[:8]
+
+
+def select_tools(prompt):
+    """The tools worth offering for this sentence, best first."""
+    return [p["tool"] for p in select_tools_detail(prompt)]
 
 
 def _agent_preroute(text):

@@ -1,0 +1,25 @@
+{"prompt": "عاوز ملف ورد فيه سيرة ذاتية", "tool": "create_document"}
+{"prompt": "اعمل اكسيل فيه ميزانية البيت", "tool": "create_document"}
+{"prompt": "محتاج بوربوينت لاجتماع بكرة", "tool": "create_document"}
+{"prompt": "طلعلي بي دي اف للعقد", "tool": "create_document"}
+{"prompt": "اقرا لي العرض بتاع الشركة", "tool": "read_document"}
+{"prompt": "ضيف بند في ملف الاكسل", "tool": "edit_document"}
+{"prompt": "اكتبلي ملف نصي فيه افكار", "tool": "write_file"}
+{"prompt": "وريني الملف اللي اسمه ملاحظات", "tool": "read_file"}
+{"prompt": "ايه في فولدر الصور", "tool": "list_dir"}
+{"prompt": "نفذلي امر يطفي الصوت", "tool": "laptop_shell"}
+{"prompt": "ابحث عن افضل مضاد فيروسات", "tool": "web_search"}
+{"prompt": "هات محتوى الصفحه دي https://example.net", "tool": "fetch_url"}
+{"prompt": "اعمل بحث موسع عن سوق العقارات", "tool": "deep_search"}
+{"prompt": "خد لقطة للشاشة", "tool": "computer"}
+{"prompt": "سجل اني بشتغل مطور", "tool": "memory_save"}
+{"prompt": "انت فاكر انا بشتغل ايه", "tool": "memory_recall"}
+{"prompt": "عدل المعلومه بتاعت شغلي", "tool": "memory_update"}
+{"prompt": "احذف المعلومه دي من الذاكره", "tool": "memory_delete"}
+{"prompt": "ايه حاله النظام دلوقتي", "tool": "ecosystem_status"}
+{"prompt": "ايه الحسابات المربوطه", "tool": "accounts_status"}
+{"prompt": "وريني التكاملات", "tool": "integrations_status"}
+{"prompt": "هات ايميلات النهاردة", "tool": "integration_read"}
+{"prompt": "جهز مسوده رد سريع", "tool": "integration_draft"}
+{"prompt": "ارسل ايميل للمدير", "tool": "integration_send"}
+{"prompt": "فكرني بكرة الصبح", "tool": "scheduler_create"}

@@ -1,0 +1,103 @@
+{"prompt": "يالا اعملي ملف وورد فيه تقرير عن الشغل النهاردة", "tool": "create_document"}
+{"prompt": "اكتبلي اكسيل فيه مصاريف الشهر بالأرقام", "tool": "create_document"}
+{"prompt": "عايز بوربوينت خمس شرايح عن المشروع", "tool": "create_document"}
+{"prompt": "طلّعلي بي دي اف للفاتورة دي", "tool": "create_document"}
+{"prompt": "اعمل مستند وورد اسمه الخطة", "tool": "create_document"}
+{"prompt": "افتحلي ملف الوورد اللي عملته امبارح", "tool": "read_document"}
+{"prompt": "اقرا الاكسل اللي في الديسكتوب وقولي فيه ايه", "tool": "read_document"}
+{"prompt": "وريني محتوى العرض اللي اسمه عرض", "tool": "read_document"}
+{"prompt": "ضيف سطر في المستند بتاع التقرير", "tool": "edit_document"}
+{"prompt": "عدّل العنوان في ملف الوورد", "tool": "edit_document"}
+{"prompt": "اكتب ملف نوتة على الديسكتوب اسمه افكار", "tool": "write_file"}
+{"prompt": "خزّن الكلام ده في ملف نصي", "tool": "write_file"}
+{"prompt": "اقرا الملف C:\\Users\\Public\\note.txt", "tool": "read_file"}
+{"prompt": "هاتلي اللي جوه الملف ده", "tool": "read_file"}
+{"prompt": "وريني الملفات اللي في فولدر التنزيلات", "tool": "list_dir"}
+{"prompt": "ايه اللي في مجلد المستندات", "tool": "list_dir"}
+{"prompt": "نفّذ امر تيرمنال يقول مرحبا", "tool": "laptop_shell"}
+{"prompt": "شغّل كوماند يطبع الوقت", "tool": "laptop_shell"}
+{"prompt": "دور على اخبار النهاردة عن الاقتصاد", "tool": "web_search"}
+{"prompt": "ابحثلي عن احسن موبايل رخيص", "tool": "web_search"}
+{"prompt": "افتح الصفحة دي وقولي فيها ايه https://example.com", "tool": "fetch_url"}
+{"prompt": "هاتلي محتوى اللينك ده", "tool": "fetch_url"}
+{"prompt": "افتح الموقع ده في المتصفح", "tool": "browser_open"}
+{"prompt": "وريني جوجل في البراوزر", "tool": "browser_open"}
+{"prompt": "اعمل بحث معمق عن اسعار الاستضافة في مصر", "tool": "deep_search"}
+{"prompt": "عايز بحث موسع بمصادر عن السوق", "tool": "deep_search"}
+{"prompt": "خد سكرين شوت للشاشة", "tool": "computer"}
+{"prompt": "صورلي الشاشة دلوقتي", "tool": "computer"}
+{"prompt": "احفظ في الذاكرة اني بسكن في الخارجة", "tool": "memory_save"}
+{"prompt": "افتكر ان مشروعي اسمه بيكوك", "tool": "memory_save"}
+{"prompt": "فاكر انا ساكن فين؟", "tool": "memory_recall"}
+{"prompt": "هاتلي اي حاجة متخزنة عني", "tool": "memory_recall"}
+{"prompt": "حدّث المعلومة بتاعة مكان سكني", "tool": "memory_update"}
+{"prompt": "غيّر اللي متسجل عن شغلي", "tool": "memory_update"}
+{"prompt": "امسح المعلومة اللي عن مكاني", "tool": "memory_delete"}
+{"prompt": "شيل من الذاكرة حكاية السكن", "tool": "memory_delete"}
+{"prompt": "ايه حالة النظام والمهام", "tool": "ecosystem_status"}
+{"prompt": "قولي الاخبار العامة للجهاز والمشاريع", "tool": "ecosystem_status"}
+{"prompt": "ايه الحسابات المتوصلة عندي", "tool": "accounts_status"}
+{"prompt": "انهي ايميلات مربوطة", "tool": "accounts_status"}
+{"prompt": "ايه التكاملات الشغالة", "tool": "integrations_status"}
+{"prompt": "وريني الجيميل والكالندر متوصلين ولا لا", "tool": "integrations_status"}
+{"prompt": "هاتلي اخر ايميلات من الجيميل", "tool": "integration_read"}
+{"prompt": "ايه المواعيد اللي عندي بكرة", "tool": "integration_read"}
+{"prompt": "قائمة ريبوهاتي على جيت هب", "tool": "integration_read"}
+{"prompt": "اقرا الريبو بتاع المشروع", "tool": "integration_read"}
+{"prompt": "جهّز مسودة رد على العميل", "tool": "integration_draft"}
+{"prompt": "اكتبلي مسودة ايميل اعتذار", "tool": "integration_draft"}
+{"prompt": "ابعت ايميل للعميل يقولنا هنأجل", "tool": "integration_send"}
+{"prompt": "رد على الرسالة دي وقوله تمام", "tool": "integration_send"}
+{"prompt": "اعمل فرع جديد على الريبو", "tool": "integration_send"}
+{"prompt": "ارفع الملف ده على جيت هب", "tool": "integration_send"}
+{"prompt": "افتح برانش جديد اسمه تجربة", "tool": "integration_send"}
+{"prompt": "امسح الفرع القديم من الريبو", "tool": "integration_delete"}
+{"prompt": "شيل الحدث ده من الكالندر", "tool": "integration_delete"}
+{"prompt": "ايه الاحداث اللي حصلت في التطبيق", "tool": "events_list"}
+{"prompt": "وريني سجل الاحداث", "tool": "events_list"}
+{"prompt": "فكرني بعد ساعة اكتب التقرير", "tool": "scheduler_create"}
+{"prompt": "اعمل تذكير بكرة الصبح الساعة تسعة", "tool": "scheduler_create"}
+{"prompt": "ايه المهام المجدولة عندي", "tool": "schedule_list"}
+{"prompt": "وريني التذكيرات اللي جاية", "tool": "schedule_list"}
+{"prompt": "ابعثلي اشعار على الموبايل", "tool": "notify"}
+{"prompt": "نبّهني دلوقتي برسالة", "tool": "notify"}
+{"prompt": "خلي الموبايل يرن", "tool": "phone_do"}
+{"prompt": "افتح الكاميرا على التليفون", "tool": "phone_do"}
+{"prompt": "قولي ايه الجديد المفروض اعمله", "tool": "proactive_digest"}
+{"prompt": "هاتلي ملخص اقتراحاتك لليوم", "tool": "proactive_digest"}
+{"prompt": "ابدأ مشروع جديد اسمه تطبيق الطلبات", "tool": "project_create"}
+{"prompt": "اعمل بروجكت للموقع الجديد", "tool": "project_create"}
+{"prompt": "ايه المشاريع اللي عندي", "tool": "project_list"}
+{"prompt": "وريني قائمة البروجكتات", "tool": "project_list"}
+{"prompt": "الخطوة الجاية في مشروع بيكوك ايه", "tool": "project_next"}
+{"prompt": "كمّل اللي بعده في المشروع", "tool": "project_next"}
+{"prompt": "خطط لمشروع الموقع", "tool": "project_plan"}
+{"prompt": "اعمل خطة للبروجكت الجديد", "tool": "project_plan"}
+{"prompt": "ايه حالة المتخصصين", "tool": "specialists_status"}
+{"prompt": "وريني شغال ايه في الفريق", "tool": "specialists_status"}
+{"prompt": "اعمل تسك في الخلفية", "tool": "bg_task_create"}
+{"prompt": "شغل المهمة دي في الباك جراوند", "tool": "bg_task_create"}
+{"prompt": "عايز افكك ابلكيشن اندرويد", "tool": "android_reverse"}
+{"prompt": "حلل الـapk ده", "tool": "android_reverse"}
+{"prompt": "نزّل برنامج على اللاب", "tool": "install_program"}
+{"prompt": "سطّب اداة جديدة على الجهاز", "tool": "install_program"}
+{"prompt": "يالا اعملي تقرير وورد صغير عن اجتماع امبارح", "tool": "create_document"}
+{"prompt": "اكتبلي جدول اكسل فيه اسماء الفريق", "tool": "create_document"}
+{"prompt": "هاتلي ملف بي دي اف فيه ملخص العقد", "tool": "create_document"}
+{"prompt": "اعرضلي شرايح بوربوينت عن النتايج", "tool": "create_document"}
+{"prompt": "افتح الملف النصي اللي في الديسكتوب", "tool": "read_file"}
+{"prompt": "ايه الملفات اللي في السي درايف", "tool": "list_dir"}
+{"prompt": "دورلي على ارخص تذكرة للاسكندرية", "tool": "web_search"}
+{"prompt": "ابحث في النت عن افضل مطعم سمك", "tool": "web_search"}
+{"prompt": "هات محتوى الصفحة دي https://example.org", "tool": "fetch_url"}
+{"prompt": "خزّن اني بحب القهوة السادة", "tool": "memory_save"}
+{"prompt": "انت فاكر اسمي ايه", "tool": "memory_recall"}
+{"prompt": "عدّل الذاكرة بتاعة اسمي", "tool": "memory_update"}
+{"prompt": "امسح الذاكرة اللي عن القهوة", "tool": "memory_delete"}
+{"prompt": "بعت ايميل لمديري فيه تأخير الاجتماع", "tool": "integration_send"}
+{"prompt": "جهزلي مسودة رسالة للفريق", "tool": "integration_draft"}
+{"prompt": "امسح الفرع تجربة من جيت هب", "tool": "integration_delete"}
+{"prompt": "ايه حصل في التطبيق من احداث", "tool": "events_list"}
+{"prompt": "فكرني بعد نص ساعة", "tool": "scheduler_create"}
+{"prompt": "هاتلي المهام اللي مجدولة", "tool": "schedule_list"}
+{"prompt": "ابعت نوتيفيكيشن للموبايل", "tool": "notify"}

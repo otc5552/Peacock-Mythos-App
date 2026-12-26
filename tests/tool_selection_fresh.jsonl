@@ -1,0 +1,40 @@
+{"prompt": "محتاج عرض تقديمي عن خطة الربع الجاي", "tool": "create_document"}
+{"prompt": "اكتبلي شيت اكسيل بحسابات المصاريف", "tool": "create_document"}
+{"prompt": "اطلعلي مستند وورد بالعقد الجديد", "tool": "create_document"}
+{"prompt": "اعمل pdf صغير فيه ملخص الاجتماع", "tool": "create_document"}
+{"prompt": "اقريلي المستند اللي في المستندات", "tool": "read_document"}
+{"prompt": "ايه مكتوب في الشيت بتاع الشهر", "tool": "read_document"}
+{"prompt": "زود فقرة في ملف الوورد", "tool": "edit_document"}
+{"prompt": "اكتب نوتة صغيرة في ملف على الديسكتوب", "tool": "write_file"}
+{"prompt": "هاتلي محتوى الملف ده", "tool": "read_file"}
+{"prompt": "ايه الموجود في مجلد التنزيلات", "tool": "list_dir"}
+{"prompt": "شغل امر بسيط في الباورشل", "tool": "laptop_shell"}
+{"prompt": "ابحثلي عن تذاكر رخيصة للاسكندرية", "tool": "web_search"}
+{"prompt": "افتح اللينك ده وقولي فيه ايه", "tool": "fetch_url"}
+{"prompt": "عايز بحث بمصادر عن المنافسين", "tool": "deep_search"}
+{"prompt": "صور الشاشة دلوقتي", "tool": "computer"}
+{"prompt": "احفظ اني بفضل القهوة التركي", "tool": "memory_save"}
+{"prompt": "فاكر اسم المشروع بتاعي", "tool": "memory_recall"}
+{"prompt": "غير المعلومة اللي عن شغلي", "tool": "memory_update"}
+{"prompt": "امسح حكاية السكن من الذاكرة", "tool": "memory_delete"}
+{"prompt": "ايه اخبار النظام والمشاريع", "tool": "ecosystem_status"}
+{"prompt": "انهي حسابات مربوطة دلوقتي", "tool": "accounts_status"}
+{"prompt": "الجيميل والكالندر متوصلين", "tool": "integrations_status"}
+{"prompt": "هاتلي مواعيد بكرة من الكالندر", "tool": "integration_read"}
+{"prompt": "جهزلي مسودة ايميل للعميل", "tool": "integration_draft"}
+{"prompt": "ابعت للعميل ان الاجتماع اتأجل", "tool": "integration_send"}
+{"prompt": "امسح الفرع القديم من جيت هب", "tool": "integration_delete"}
+{"prompt": "ايه الاحداث اللي حصلت النهاردة في التطبيق", "tool": "events_list"}
+{"prompt": "ذكرني بعد ربع ساعة", "tool": "scheduler_create"}
+{"prompt": "وريني التذكيرات اللي عندي", "tool": "schedule_list"}
+{"prompt": "بعتلي اشعار على الموبايل", "tool": "notify"}
+{"prompt": "افتح الكاميرا على التليفون", "tool": "phone_do"}
+{"prompt": "ايه اللي مفروض اعمله النهاردة", "tool": "proactive_digest"}
+{"prompt": "ابدأ بروجكت جديد اسمه متجر", "tool": "project_create"}
+{"prompt": "وريني المشاريع اللي عندي", "tool": "project_list"}
+{"prompt": "الخطوة الجاية في المشروع", "tool": "project_next"}
+{"prompt": "خطط لمشروع التطبيق", "tool": "project_plan"}
+{"prompt": "ايه شغال في الفريق دلوقتي", "tool": "specialists_status"}
+{"prompt": "شغل المهمة دي في الباك جراوند", "tool": "bg_task_create"}
+{"prompt": "حلل الـapk ده", "tool": "android_reverse"}
+{"prompt": "سطب برنامج جديد على اللاب", "tool": "install_program"}
