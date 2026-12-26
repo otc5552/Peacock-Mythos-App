@@ -1,6 +1,6 @@
 # Peacock Recovery & Configuration Record
 
-Last updated: 2026-12-23 (Africa/Cairo). This file records every
+Last updated: 2026-12-26 (Africa/Cairo). This file records every
 non-secret setting and decision so the setup never has to be rebuilt
 from scratch. **No tokens, passwords, codes, or client secrets are
 stored here or anywhere in GitHub.** Secrets live only on the owner's
@@ -283,3 +283,30 @@ file with it, or the two will drift again. The older variant survives only as
   v1.0.200 on the HessaTest emulator (versionCode 1204) and opened connected;
   the update dialog for a newer release can block taps until dismissed.
   No secrets in this document.
+
+## 2026-12-26 autostart audit (whole stack)
+
+- Audited every component for unattended return after shutdown/restart:
+  Gemma runtime (:8888, `PeacockRuntime` logon task + ensure-stack),
+  Peacock Bridge (:8080, `PeacockMythosStack` logon/every-minute and
+  `PeacockMythosStackSystem` SYSTEM boot/every-minute), laptop-bridge
+  (`PeacockLaptopBridge` logon, Highest, restart 999, watchdog heartbeat
+  check), RustXNG (:29483, `PeacockRustXNG` logon + watchdog), emulators
+  HessaTest/hessa (watchdog desired-list), sshd and Tailscale (Automatic
+  services with restart-on-failure), and `PeacockForeverWatchdog`
+  (logon + every minute, Highest, IgnoreNew).
+- Gap found and fixed: the new owner bot task service
+  (`PeacockBotService`, `C:\Users\smartech\PeacockBotService\service.py`,
+  logon + every-5-minutes, restart 999, IgnoreNew) was not covered by the
+  forever watchdog and its task lacked StartWhenAvailable. The watchdog now
+  starts it when its process is missing (backup
+  `peacock-forever-watchdog.ps1.bak-pre-botservice-20261226` kept), and the
+  task now has StartWhenAvailable on. Verified by killing the service: the
+  watchdog revived exactly one instance within a minute.
+- Remaining owner step: Windows automatic sign-in is still off
+  (AutoAdminLogon=0). Pre-logon, only the SYSTEM ensure-stack task and the
+  Automatic services run; user-session components (model runtime on GPU,
+  laptop-bridge, bot service, RustXNG, emulators, watchdog) start after the
+  owner signs in. Enabling Autologon requires the owner to type his Windows
+  password himself in Sysinternals Autologon; no password is stored in
+  GitHub or chat. No secrets in this document.
