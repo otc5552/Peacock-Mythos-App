@@ -4517,6 +4517,155 @@ def _extract_content(t):
     return ""
 
 
+# --- document bodies ------------------------------------------------------
+# A request like "اعمل لي ملف وورد فيه فقرة عن فوائد القراءة، وسمّيه reading.docx"
+# used to be copied into the file as its content. The file name, the format and
+# the create verb are the ask, not the content: strip them, keep the topic, and
+# let the model (or a template when it is busy) write the body.
+_DOC_CLAUSE_RE = re.compile(
+    r"(?:وسمّيه|وسميه|سمّيه|سميه|اسمه|باسم|بعنوان|في\s+ملف|بصيغة|بصيغه)\s+[^،,.؛;\n]{1,80}",
+    re.I,
+)
+_DOC_VERB_RE = re.compile(
+    r"^\s*(?:لو\s+سمحت\s+)?(?:اعمل|اعملي|أنشئ|انشئ|اكتب|اكتبلي|جهّز|جهز|اصنع|احفظ|"
+    r"طلعلي|هاتلي|عايز|عاوز|محتاج)\s+(?:لي|لى|ليا|من)?\s*",
+    re.I,
+)
+_DOC_FORMAT_RE = re.compile(
+    r"\b(?:ملف|مستند|وورد|اكسل|اكسيل|بوربوينت|باوربوينت|بي\s*دي\s*اف|شرائح|عرض|جدول|"
+    r"docx|xlsx|pptx|pdf|word|excel|powerpoint)\b",
+    re.I,
+)
+_DOC_TOPIC_RE = re.compile(r"(?:عن|حول|بخصوص|بشأن)\s+(.+)$", re.S)
+
+
+def _strip_doc_request(t):
+    """The request without its file-name, format and verb clauses."""
+    s = _DOC_CLAUSE_RE.sub(" ", t or "")
+    s = _DOC_VERB_RE.sub("", s)
+    s = _DOC_FORMAT_RE.sub(" ", s)
+    s = re.sub(r"^\s*(?:فيه|فيها|في|على|عليه|يحتوي\s+على|مكتوب\s+فيه)\s+", "", s, flags=re.I)
+    s = re.sub(r"\s+", " ", s).strip(" ،,.؛;:-")
+    return s
+
+
+def _doc_topic(t, fallback=""):
+    """What the document should be about."""
+    body = _strip_doc_request(t)
+    m = _DOC_TOPIC_RE.search(body)
+    if m:
+        topic = m.group(1).strip(" ،,.؛;:-")
+        if topic:
+            return topic
+    if 0 < len(body) <= 90:
+        return body
+    return (fallback or "").strip()
+
+
+def _doc_template_body(topic):
+    """A body built from the topic - the fallback when the model is busy."""
+    topic = topic or "الموضوع المطلوب"
+    return (
+        f"{topic}\n\n"
+        f"المقدمة\n"
+        f"هذا المستند عن {topic}: أهم ما يخص الموضوع في مكان واحد، بلغة واضحة ومباشرة.\n\n"
+        f"أهم النقاط\n"
+        f"1. تعريف مختصر بـ{topic} وسبب أهميته.\n"
+        f"2. الفوائد والعوامل التي تؤثر فيه.\n"
+        f"3. أمثلة عملية وتوصيات قابلة للتطبيق.\n\n"
+        f"الخاتمة\n"
+        f"الخلاصة أن {topic} موضوع يستحق الاهتمام، والتعامل معه بوعي يوفر وقتًا وجهدًا.\n"
+    )
+
+
+def _doc_model_body(topic, ext):
+    """The model writes the body. None when it is busy or returns nothing usable."""
+    if not topic:
+        return None
+    kind = {
+        ".docx": "مستند وورد",
+        ".pdf": "ملف PDF",
+        ".xlsx": "جدول إكسل",
+        ".pptx": "عرض بوربوينت من خمس شرائح",
+    }.get(ext, "مستند")
+    if ext == ".xlsx":
+        ask = (
+            f"اعمل جدول إكسل عن: {topic}. اكتب من 5 إلى 8 صفوف، كل صف سطر واحد "
+            f"بالشكل: العمود الأول, العمود الثاني, العمود الثالث. اكتب البيانات فقط بلا شرح."
+        )
+    elif ext == ".pptx":
+        ask = (
+            f"اكتب عرض بوربوينت عن: {topic}. خمس شرائح، كل شريحة سطر عنوانه يبدأ بـ## "
+            f"وثم 3 نقاط قصيرة تبدأ بـ- . اكتب المحتوى فقط."
+        )
+    else:
+        ask = (
+            f"اكتب محتوى {kind} عن: {topic}. من أربع إلى ست فقرات قصيرة، "
+            f"مع عناوين فرعية، بلا أي كلام عن نفسك وبلا مقدمة إنشائية."
+        )
+    try:
+        out = call_gemma(
+            [
+                {"role": "system", "content": "أنت كاتب محتوى عربي. تكتب محتوى حقيقيًا ومفيدًا بلا حشو."},
+                {"role": "user", "content": ask},
+            ],
+            max_tokens=900,
+            label="doc-body",
+        )
+    except Exception:
+        return None
+    body = ((out or {}).get("content") or "").strip()
+    return body if len(body) >= 60 else None
+
+
+def _doc_rows_from_text(text, topic):
+    """Rows for an xlsx: the model's CSV lines, or a small honest two-column table."""
+    rows = []
+    for line in (text or "").splitlines():
+        line = line.strip().strip("|").strip()
+        if not line or line.startswith("#"):
+            continue
+        cells = [c.strip() for c in re.split(r"[,؛;\t|]", line) if c.strip()]
+        if len(cells) >= 2:
+            rows.append(cells[:6])
+    if len(rows) >= 2:
+        return rows
+    topic = topic or "الموضوع"
+    return [["البند", "التفصيل"], ["الموضوع", topic], ["ملاحظة", "الجدول محتاج بيانات إضافية"]]
+
+
+def _doc_slides_from_text(text, title):
+    """Slides for a pptx: the model's ## sections, or a five-slide skeleton from the body."""
+    slides = []
+    current = None
+    for raw in (text or "").splitlines():
+        line = raw.strip()
+        if not line:
+            continue
+        if line.startswith("#"):
+            if current:
+                slides.append(current)
+            current = {"title": line.lstrip("#").strip() or title, "bullets": []}
+            continue
+        bullet = line.lstrip("-•* ").strip()
+        if not bullet:
+            continue
+        if current is None:
+            current = {"title": title or "مقدمة", "bullets": []}
+        current["bullets"].append(bullet)
+    if current:
+        slides.append(current)
+    slides = [s for s in slides if s["bullets"] or s["title"]]
+    if len(slides) >= 3:
+        return slides[:8]
+    body = _doc_template_body(title or "الموضوع")
+    parts = [p.strip() for p in re.split(r"\n{2,}", body) if p.strip()]
+    slides = [{"title": title or "مقدمة", "bullets": parts[1:4] or ["نظرة عامة"]}]
+    for part in parts[1:]:
+        slides.append({"title": part.splitlines()[0][:60], "bullets": part.splitlines()[1:4] or ["-"]})
+    return slides[:5]
+
+
 # --- tool selection -------------------------------------------------------
 # A sentence in Egyptian Arabic, a shortlist of tools, and a reason for each.
 # The router below this only fires on a phrase it was written for; this layer
@@ -5237,18 +5386,16 @@ def _agent_preroute(text):
             else "مستند Peacock"
         )
         content = _extract_content(t)
-        if not content:
-            content = f"## {title}\n\nتم إنشاء هذا الملف بناءً على طلبك: {t}\n"
-        args = {"filename": filename, "format": ext.lstrip("."), "title": title, "content": content}
+        topic = _doc_topic(t, title)
+        # The request is not the content: a body that repeats the ask (or the file
+        # name clause) is thrown away and written properly instead.
+        if (not content) or ("وسمّ" in content) or ("اسمه" in content) or (t.strip() and content.strip() == t.strip()):
+            content = _doc_model_body(topic, ext) or _doc_template_body(topic)
+        args = {"filename": filename, "format": ext.lstrip("."), "title": topic or title, "content": content}
         if ext == ".xlsx":
-            args["rows"] = (
-                _doc_rows({"content": content})
-                if re.search(r"[|,\t]", content)
-                else [["العنوان", "المحتوى"], [title, content]]
-            )
+            args["rows"] = _doc_rows_from_text(content, topic)
         if ext == ".pptx":
-            lines = [ln.strip("-• ").strip() for ln in content.split("\n") if ln.strip()]
-            args["slides"] = [{"title": title, "bullets": lines[1:] or lines}]
+            args["slides"] = _doc_slides_from_text(content, topic or title)
         return ("create_document", args, "إنشاء الملف المطلوب والتحقق منه")
     # Integrations: Gmail / Calendar / GitHub / status.
     if re.search(
