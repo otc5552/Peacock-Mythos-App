@@ -229,8 +229,12 @@ tasks.named("preBuild") { dependsOn(copyBashismRules) }
 // output so Gradle re-runs this when the skill changes but skips it otherwise.
 val stageDebugSkillAssets by tasks.registering(Exec::class) {
     val script = rootProject.file("../../scripts/gen_debug_skill_android.sh")
+    // The same work without bash. A Windows machine without Git has only the
+    // WSL stub under that name, which exits 127 and fails the build; the
+    // Python port needs nothing but the interpreter.
+    val pyScript = rootProject.file("../../android/scripts/gen_debug_skill_android.py")
     val skillDir = rootProject.file("../../.claude/skills/debug-server")
-    onlyIf { script.exists() }
+    onlyIf { script.exists() || pyScript.isFile }
     // Declare the inputs only when they exist. `.optional()` covers an unset
     // property, not a path that is absent: Gradle validates inputs before it
     // consults onlyIf, so a missing skill dir fails the build outright. The
@@ -238,8 +242,23 @@ val stageDebugSkillAssets by tasks.registering(Exec::class) {
     // build.
     if (skillDir.isDirectory) inputs.dir(skillDir)
     if (script.isFile) inputs.file(script)
+    if (pyScript.isFile) inputs.file(pyScript)
     outputs.dir(layout.projectDirectory.dir("src/debug/assets/debug-skill"))
-    commandLine("bash", script.absolutePath)
+    if (pyScript.isFile) {
+        val python = listOf("python", "python3", "py").firstOrNull { name ->
+            try {
+                ProcessBuilder(name, "--version")
+                    .redirectErrorStream(true)
+                    .start()
+                    .waitFor() == 0
+            } catch (e: Exception) {
+                false
+            }
+        } ?: "python"
+        commandLine(python, pyScript.absolutePath)
+    } else {
+        commandLine("bash", script.absolutePath)
+    }
 }
 tasks.matching { it.name.startsWith("merge") && it.name.endsWith("Assets") && it.name.contains("Debug") }
     .configureEach { dependsOn(stageDebugSkillAssets) }
