@@ -433,6 +433,29 @@ def check_the_staged_scan_stops_a_push():
         pb._staged_secret = real_staged
 
 
+def check_my_repos_falls_back_to_the_public_list():
+    """No login: list the real public repos instead of guessing a name."""
+    seen = {}
+
+    def fake(url, method="GET", payload=None, headers=None, timeout=25):
+        seen["url"] = url.replace("https://api.github.com/", "")
+        return 200, [{"name": "demo", "full_name": "otc5552/demo",
+                      "html_url": "https://github.com/otc5552/demo"}]
+
+    real_api, real_auth = pb._api_json, pb._github_auth_method
+    pb._api_json = fake
+    pb._github_auth_method = lambda: "none"
+    try:
+        code, out = pb._integration_execute("github", "my_repos", {}, "A")
+        assert code == 200, out
+        assert out["public_fallback"] is True, out
+        assert out["action"] == "my_repos", out
+        assert seen["url"].startswith("users/otc5552/repos"), seen
+        assert out["data"] and out["data"][0]["full_name"] == "otc5552/demo", out
+    finally:
+        pb._api_json, pb._github_auth_method = real_api, real_auth
+
+
 CHECKS = [check_create_branch, check_put_file, check_create_pull,
           check_missing_branch_is_refused, check_not_connected_says_so,
           check_the_agent_routes_a_branch_request_to_the_write,
@@ -450,7 +473,8 @@ CHECKS = [check_create_branch, check_put_file, check_create_pull,
           check_a_token_in_the_content_is_refused,
           check_a_secret_path_is_refused,
           check_a_normal_file_still_goes_through,
-          check_the_staged_scan_stops_a_push]
+          check_the_staged_scan_stops_a_push,
+          check_my_repos_falls_back_to_the_public_list]
 
 
 def main():

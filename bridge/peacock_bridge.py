@@ -5403,7 +5403,7 @@ Tools:
 - browser_open {"url":"https://..."} : open a page in the laptop browser and read its text. For account sites (GitHub/Gmail/Facebook/WhatsApp) open the site; if login is needed tell the user to log in himself, never ask for password/code.
 - accounts_status {} : which account sites are reachable from the laptop browser profile.
 - integrations_status {} : official integrations registry (Gmail/Calendar/Drive/GitHub/GitLab/search/tasks/files/messaging/APIs) with real status; setup_required means NOT connected - say so, never claim it works, never ask for secrets in chat.
-- integration_read {"integration":"gmail|calendar|github","action":"list_messages|list_events|account|my_repos|repo","args":{...}} : read via an integration (level A); Gmail returns subject/from/date/snippet, Calendar upcoming only. integration_draft {"integration":"gmail","action":"draft_email","args":{...}} : local draft only (B). integration_send {"integration":"gmail","action":"send_email","args":{...}} : send/edit (C, approval card first).
+- integration_read {"integration":"gmail|calendar|github","action":"list_messages|list_events|account|my_repos|repo","args":{...}} : read via an integration (level A); Gmail returns subject/from/date/snippet, Calendar upcoming only. GitHub: NEVER guess a repo name; if the user did not name owner/repo exactly, use my_repos first and summarize the real list. integration_draft {"integration":"gmail","action":"draft_email","args":{...}} : local draft only (B). integration_send {"integration":"gmail","action":"send_email","args":{...}} : send/edit (C, approval card first).
 - events_list {} : proactive events/notifications waiting for the user.
 - bg_task_create {"kind":"deep_search|tool|eco|digest","title":"...","payload":{...},"project_id":"..."} : queue a background specialist task that survives restarts.
 - scheduler_create {"delay_seconds":3600,"tool":"notify","args":{"title":"...","body":"..."}} : remind me after a delay; the unit is SECONDS (an hour = 3600), so "فكّرني بعد ساعة" -> delay_seconds 3600.
@@ -9985,7 +9985,13 @@ def _github_read(action, args):
     owner = quote(str(args.get("owner") or "otc5552"), safe="")
     repo = quote(str(args.get("repo") or ""), safe="")
     # Account/private reads need a real login; never fake them.
-    if action in ("account", "my_repos") and method not in ("gh_cli", "env_token"):
+    # my_repos without a working login falls back to the public list (owner
+    # default) with an honest note, never a guessed repo.
+    public_fallback = False
+    if action == "my_repos" and method not in ("gh_cli", "env_token"):
+        action = "user_repos"
+        public_fallback = True
+    if action == "account" and method not in ("gh_cli", "env_token"):
         return _setup_required("github", action)
     if action == "account":
         path = "user"
@@ -10096,7 +10102,7 @@ def _github_read(action, args):
                 "language",
             )
         }
-    return 200, {
+    payload = {
         "status": "done",
         "integration": "github",
         "action": action,
@@ -10104,6 +10110,11 @@ def _github_read(action, args):
         "auth_method": method,
         "data": data,
     }
+    if public_fallback:
+        payload["action"] = "my_repos"
+        payload["public_fallback"] = True
+        payload["note_ar"] = "مفيش تسجيل دخول، دي قائمة الريبوهات العامة بس"
+    return 200, payload
 
 
 def _gitlab_read(action, args):
