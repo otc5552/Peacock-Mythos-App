@@ -4451,6 +4451,20 @@ def _agent_preroute(text):
             t,
             re.I,
         )
+        if not span:
+            # "فكرني بعد ساعة" has no number; the unit alone sets the delay,
+            # and the old default made an hour into two minutes.
+            unit_only = re.search(
+                r"(?:بعد|in)\s+(ثانية|دقيقة|ساعة|ساعات|دقايق|دقائق|"
+                r"seconds?|minutes?|hours?)",
+                t,
+                re.I,
+            )
+            if unit_only:
+                u = unit_only.group(1).lower()
+                delay = 3600 if u.startswith(("ساعة", "ساعات", "hour")) else (
+                    60 if u.startswith(("دقيقة", "دقايق", "دقائق", "minute")) else 1
+                )
         if span:
             count = int(span.group(1))
             unit = span.group(2).lower()
@@ -4470,6 +4484,68 @@ def _agent_preroute(text):
             },
             "جدولة تذكير",
         )
+    # The screen and the keyboard are the computer tool, not a document. Measured
+    # from the phone: "اكتب على الكيبورد كلمة hello" became create_document, and
+    # "خد لي سكرين شوت" reached no tool at all.
+    if re.search(r"سكرين\s*شوت|screenshot|صورة\s+(?:من\s+)?(?:ال)?شاشة|الشاشة\s+دي", t, re.I):
+        return ("computer", {"action": "screenshot"}, "سكرين شوت للشاشة")
+    if re.search(
+        r"(?:اكتب|أكتب|اضغط|دوس|type)\s+(?:على|علي|علي)?\s*(?:ال)?كيبورد|"
+        r"type\s+(?:on\s+)?the\s+keyboard",
+        t,
+        re.I,
+    ):
+        quoted = re.search(chr(34) + chr(171) + '(.+?)' + chr(187) + chr(34), t)
+        word = quoted.group(1) if quoted else ""
+        if not word:
+            after = re.search(
+                r"(?:كلمة|نص|text|word)\s*[:：]?\s*([^\n]+)$", t, re.I)
+            word = after.group(1).strip(" .،,") if after else ""
+        return ("computer", {"action": "type", "text": word}, "كتابة على الكيبورد")
+    # Saving a fact about him is memory_save; it used to reach no tool at all.
+    if re.search(
+        r"احفظ\s+(?:في\s+)?(?:ال)?ذاكرة|خزّن\s+(?:في\s+)?(?:ال)?ذاكرة|"
+        r"افتكر\s+(?:إن|ان)|remember\s+(?:that|this)",
+        t,
+        re.I,
+    ):
+        fact = re.sub(
+            r"^(?:احفظ|خزّن|افتكر|remember)\s+(?:في\s+)?(?:ال)?ذاكرة\s*"
+            r"(?:إن|ان|that)?\s*[:：]?\s*",
+            "",
+            t,
+            flags=re.I,
+        ).strip()
+        return (
+            "memory_save",
+            {"text": fact or t, "category": "profile"},
+            "حفظ معلومة في الذاكرة",
+        )
+    # Deep research is its own tool; a quick search would answer it badly.
+    if re.search(r"بحث\s+معمّق|بحث\s+معمق|deep\s+search|research\s+", t, re.I):
+        q = re.sub(
+            r"^(?:اعمل|اعملي)?\s*(?:بحث\s+معمّق|بحث\s+معمق|deep\s+search)\s*"
+            r"(?:عن|على|about|for)?\s*",
+            "",
+            t,
+            flags=re.I,
+        ).strip()
+        return ("deep_search", {"query": q or t}, "بحث معمّق")
+    # A plain search request belongs to web_search, not to the model's prose.
+    if re.search(
+        r"(?:دوّر|دور|ابحث|ابحثلي|هات\s+لي\s+أخبار|search\s+for|look\s+up)\s+"
+        r"(?:لي|لى)?\s*(?:على|عن|for)?\s*(.+)",
+        t,
+        re.I,
+    ) and not re.search(r"بحث\s+معمّق|deep\s+search|أفضل\s+|best\s+", t, re.I):
+        q = re.sub(
+            r"^(?:دوّر|دور|ابحث|ابحثلي|search|look\s+up)\s*(?:لي|لى)?\s*"
+            r"(?:على|عن|for)?\s*",
+            "",
+            t,
+            flags=re.I,
+        ).strip()
+        return ("web_search", {"query": q or t}, "بحث سريع على الويب")
     # An explicit shell command, so "نفّذ الأمر echo X" is not left to the model.
     shell = re.search(
         r"(?:نفّذ|نفذ|شغّل|شغل|run|execute)\s+"

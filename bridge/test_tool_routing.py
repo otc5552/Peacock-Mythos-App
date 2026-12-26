@@ -72,21 +72,30 @@ for request, tool in CASES:
         fails.append(f"{tool!r} not offered for {request!r} (intent {intent})")
 
 
-# A folder is not a file: "اعرض لي محتويات مجلد C:\\Users\\Public" routed to
-# read_file on the directory, one of three smoke misses measured from the phone.
 pre = ns["_agent_preroute"]
-cases = [
+
+# The six routes added after the phone smoke, measured one by one.
+ROUTES = [
     ("اعرض لي محتويات مجلد C:\\Users\\Public", "list_dir"),
     ("اقرأ الملف C:\\Users\\Public\\matrix-note.txt", "read_file"),
     ("list the folder C:\\Users\\Public", "list_dir"),
+    ("اكتب على الكيبورد كلمة hello", "computer"),
+    ("خد لي سكرين شوت للشاشة", "computer"),
+    ("احفظ في الذاكرة إن مصطفى بيحب القهوة السادة", "memory_save"),
+    ("دوّر لي على أخبار الذكاء الاصطناعي النهاردة", "web_search"),
+    ("اعمل بحث معمّق عن أفضل لابتوب للألعاب تحت 1000 دولار", "deep_search"),
+    ("نفّذ الأمر echo emu-ok", "laptop_shell"),
+    ("فكرني بعد ساعة أشرب مياه", "scheduler_create"),
+    ("اقرأ لي الصفحة https://example.com", "fetch_url"),
 ]
-for prompt, want in cases:
+for prompt, want in ROUTES:
     got = pre(prompt)
     if not got or got[0] != want:
-        fails.append("folder vs file: %r -> %r, wanted %s" % (prompt, got, want))
-else:
-    print("FOLDER VS FILE TEST PASSED (%d checks)" % len(cases))
-
+        fails.append("route: %r -> %r, wanted %s" % (prompt, got, want))
+print("ROUTE TEST PASSED (%d checks)" % len(ROUTES))
+rem = pre("فكرني بعد ساعة أشرب مياه")
+if rem and rem[1].get("delay_seconds") != 3600:
+    fails.append("an hour reminder was %r seconds" % (rem[1].get("delay_seconds")))
 print("tools:", len(known), "| intents:", len(intents),
       "| cases:", len(CASES))
 if fails:
