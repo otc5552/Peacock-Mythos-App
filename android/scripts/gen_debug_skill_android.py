@@ -17,7 +17,7 @@ import shutil
 import sys
 from pathlib import Path
 
-REPO_ROOT = Path(__file__).resolve().parents[2]
+REPO_ROOT = Path(__file__).resolve().parents[1]  # <repo>/android, same base as the shell twin
 SKILL_DIR = REPO_ROOT / ".claude" / "skills" / "debug-server"
 OUT_DIR = REPO_ROOT / "src" / "android" / "app" / "src" / "debug" / "assets" / "debug-skill"
 
