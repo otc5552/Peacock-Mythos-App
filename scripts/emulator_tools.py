@@ -268,9 +268,15 @@ def run_case(activity, name, prompt, shots, wait_max):
     """One request through the app: the prompt goes in through the app's own
     preferences, the app reads it at launch, types it and sends it."""
     mark = time.strftime("%Y-%m-%d %H:%M:%S")
-    write_prefs(TOKEN, SERVER, prompt)
+    # A leftover pending_prompt from an earlier run makes the app answer the
+    # OLD request instead of this one. Clear the app's data first, then write
+    # the token, the server and the prompt back, so the launch reads exactly
+    # what this case asked for.
     adb("shell", "am", "force-stop", PKG)
-    time.sleep(2)
+    adb("shell", "pm", "clear", PKG)
+    time.sleep(1)
+    write_prefs(TOKEN, SERVER, prompt)
+    time.sleep(1)
     started = time.time()
     adb("shell", "am", "start", "-n", activity)
     time.sleep(wait_max)
@@ -360,9 +366,11 @@ def main(argv=None):
         # One free-form request, photographed every --every seconds: the proof
         # that a single sentence from the phone turns into work on the laptop.
         mark = time.strftime("%Y-%m-%d %H:%M:%S")
-        write_prefs(TOKEN, SERVER, args.prompt)
         adb("shell", "am", "force-stop", PKG)
-        time.sleep(2)
+        adb("shell", "pm", "clear", PKG)
+        time.sleep(1)
+        write_prefs(TOKEN, SERVER, args.prompt)
+        time.sleep(1)
         adb("shell", "am", "start", "-n", activity)
         every = args.every or 30
         steps = max(1, args.wait // every)
