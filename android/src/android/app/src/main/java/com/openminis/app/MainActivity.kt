@@ -98,8 +98,20 @@ class MainActivity : Activity() {
         val pendingIntent = intent?.getStringExtra("prompt") ?: ""
         val pending = pendingPref.ifBlank { pendingIntent }
         if (pending.isNotBlank()) {
-            prefs.edit().putString(KEY_PENDING_PROMPT, "").apply()
-            input.postDelayed({ input.setText(pending); send() }, 1200)
+            input.postDelayed({
+                // Log what the harness cannot see from outside: whether the
+                // send actually started, and if it did not, why. A silent
+                // no-op here cost a whole measurement round (26 Dec 02:36:
+                // 29 cases, zero requests reached the backend).
+                android.util.Log.i("PeacockChat", "pending prompt, busy=" + busy)
+                input.setText(pending)
+                if (busy) {
+                    android.util.Log.i("PeacockChat", "busy, prompt kept for later")
+                } else {
+                    prefs.edit().putString(KEY_PENDING_PROMPT, "").apply()
+                    send()
+                }
+            }, 1200)
         }
     }
 
@@ -1843,13 +1855,15 @@ class MainActivity : Activity() {
                 history.takeLast(16).forEach { (role, text) ->
                     messages.put(JSONObject().put("role", role).put("content", text))
                 }
+                android.util.Log.i("PeacockChat", "POST " + server + "/agent/chat")
                 val body = httpPost("$server/agent/chat",
                     JSONObject().put("messages", messages)
                         .put("approval_mode",
                             prefs.getString(KEY_APPROVAL, "sensitive"))
                         .toString(), 1_800_000)
                 reply = renderAgentResult(JSONObject(body), bubble)
-            } catch (_: Exception) {
+            } catch (e: Exception) {
+                android.util.Log.i("PeacockChat", "send failed: " + e)
                 reply = "مش متصل دلوقتي. جرّب تاني بعد شوية."
                 runOnUiThread { bubble.text = reply }
             }
