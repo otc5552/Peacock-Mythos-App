@@ -1855,13 +1855,36 @@ class MainActivity : Activity() {
                 history.takeLast(16).forEach { (role, text) ->
                     messages.put(JSONObject().put("role", role).put("content", text))
                 }
-                android.util.Log.i("PeacockChat", "POST " + server + "/agent/chat")
-                val body = httpPost("$server/agent/chat",
+                // Async chat: a real reply can take 100+ seconds, and a
+                // quick tunnel gives up long before that, which showed up as
+                // "HTTP 502". Start the job, then poll until it is done.
+                android.util.Log.i("PeacockChat", "POST " + server + "/agent/chat?async=1")
+                val startBody = httpPost("$server/agent/chat?async=1",
                     JSONObject().put("messages", messages)
                         .put("approval_mode",
                             prefs.getString(KEY_APPROVAL, "sensitive"))
-                        .toString(), 1_800_000)
-                reply = renderAgentResult(JSONObject(body), bubble)
+                        .toString(), 30_000)
+                val startJson = JSONObject(startBody)
+                val job = startJson.optString("job")
+                var resultJson: JSONObject? = null
+                if (job.isEmpty()) {
+                    // Old backend, or a deterministic answer: use it as is.
+                    resultJson = startJson
+                } else {
+                    val deadline = System.currentTimeMillis() + 20 * 60 * 1000
+                    while (System.currentTimeMillis() < deadline) {
+                        Thread.sleep(2_500)
+                        val st = JSONObject(
+                            httpGet("$server/agent/chat?id=" + job, 25_000))
+                        if (st.optString("status") == "done") {
+                            resultJson = st.optJSONObject("result")
+                                ?: JSONObject().put("reply", "")
+                            break
+                        }
+                    }
+                }
+                if (resultJson == null) throw RuntimeException("chat job timed out")
+                reply = renderAgentResult(resultJson, bubble)
             } catch (e: Exception) {
                 android.util.Log.i("PeacockChat", "send failed: " + e)
                 reply = "مش متصل دلوقتي. جرّب تاني بعد شوية."
