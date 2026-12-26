@@ -158,6 +158,21 @@ def _truncate(text, limit):
     return text[: max(0, limit - 1)].rstrip() + "…"
 
 
+def _evidence_excerpt(text, limit=2400):
+    """Head+tail excerpt so the end of a file/result is never hidden.
+
+    The old 1000-char head-only cut made the model believe files were
+    truncated (COMPLEX_TESTS 2026-12-26). Keep both ends with an explicit
+    omission marker stating how much was skipped."""
+    text = "" if text is None else str(text)
+    if len(text) <= limit:
+        return text
+    marker = f"\n[... {len(text) - limit} chars omitted from middle ...]\n"
+    room = max(0, limit - len(marker))
+    head = room * 3 // 5
+    return text[:head] + marker + text[-(room - head):]
+
+
 def _now():
     return time.time()
 
@@ -1301,7 +1316,7 @@ class CognitiveRuntime:
                     score = doc.get("score")
             else:
                 text, item_id, title = str(doc), None, ""
-            text = _truncate(redact_text(text), 800)
+            text = _truncate(redact_text(text), 1200)
             if not text.strip():
                 continue
             if total + len(text) > char_cap:
@@ -1323,13 +1338,13 @@ class CognitiveRuntime:
         task["phase"] = "context"
         goal = task["goal"]
         try:
-            rag_cap = int(self._env.get("PEACOCK_COG_RAG_CHARS") or 2400)
+            rag_cap = int(self._env.get("PEACOCK_COG_RAG_CHARS") or 2000)
         except ValueError:
-            rag_cap = 2400
+            rag_cap = 2000
         try:
-            mem_cap = int(self._env.get("PEACOCK_COG_MEMORY_CHARS") or 1200)
+            mem_cap = int(self._env.get("PEACOCK_COG_MEMORY_CHARS") or 1600)
         except ValueError:
-            mem_cap = 1200
+            mem_cap = 1600
         rag_items, rag_errors = self._context_items(
             "rag_search", goal, 5, max(0, rag_cap))
         mem_items, mem_errors = self._context_items(
@@ -1773,12 +1788,17 @@ class CognitiveRuntime:
     # -- model step execution --------------------------------------------------------
     def _model_step_messages(self, task, step):
         prior = []
+        prior_chars = 0
         for other in task.get("plan") or []:
             if other["id"] == step["id"]:
                 continue
             if other.get("status") == "completed" and other.get("result"):
-                prior.append(f"- [{other['id']}] {other['title']}: "
-                             f"{_truncate(other['result'], 1000)}")
+                excerpt = _evidence_excerpt(other["result"], 2400)
+                if prior and prior_chars + len(excerpt) > 6000:
+                    excerpt = _evidence_excerpt(
+                        other["result"], max(400, 6000 - prior_chars))
+                prior_chars += len(excerpt)
+                prior.append(f"- [{other['id']}] {other['title']}: {excerpt}")
             elif other.get("status") in _STEP_DEAD and other.get("error"):
                 prior.append(f"- [{other['id']}] {other['title']} FAILED: "
                              f"{_truncate(other['error'], 300)}")

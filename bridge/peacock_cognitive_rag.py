@@ -4,7 +4,7 @@
 
 Stdlib only. No network, no extra embedding model, no file deletion.
 Designed for the existing bridge constraints: real model context window
-16384 tokens, bridge context budget 22000 chars. Every retrieved item
+16384 tokens, bridge context budget 18000 chars. Every retrieved item
 carries its source id so injected context stays auditable.
 
 Components:
@@ -520,7 +520,7 @@ def _neutralize_untrusted(text: str) -> str:
 
 
 class ContextAssembler:
-    """Assemble a context pack under a hard char budget (default 22000,
+    """Assemble a context pack under a hard char budget (default 18000,
     the bridge budget; the 16384-token window is respected by never
     exceeding the char cap the bridge already enforces).
 
@@ -532,7 +532,7 @@ class ContextAssembler:
     The returned text NEVER exceeds budget_chars.
     """
 
-    FRACTIONS = {"task": 0.20, "memory": 0.15, "rag": 0.35,
+    FRACTIONS = {"task": 0.20, "memory": 0.20, "rag": 0.30,
                  "tools": 0.10, "outputs": 0.20}
     ORDER = ["task", "memory", "rag", "tools", "outputs"]
     EXPAND_ORDER = ["rag", "outputs", "memory", "task", "tools"]
@@ -633,7 +633,7 @@ class ContextAssembler:
         return rendered, source_ids, full_length
 
     def assemble(self, goal, rag_hits=None, memory_hits=None,
-                 task_summary="", tool_names=None, budget_chars=22000,
+                 task_summary="", tool_names=None, budget_chars=18000,
                  tool_outputs=None):
         """Return {text, sections:[{name,chars,source_ids}], total_chars}.
         total_chars == len(text) <= budget_chars, always."""

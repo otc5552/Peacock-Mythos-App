@@ -47,6 +47,7 @@ _COG_ENABLED = os.environ.get("PEACOCK_COGNITIVE", "1").strip().lower() not in (
 _cog_core = None
 _cog_rag = None
 _cog_sec = None
+_cog_mem = None
 _cog_import_errors = {}
 if _COG_ENABLED:
     _cog_dir = str(Path(__file__).resolve().parent)
@@ -56,6 +57,7 @@ if _COG_ENABLED:
         ("peacock_cognitive", "_cog_core"),
         ("peacock_cognitive_rag", "_cog_rag"),
         ("peacock_cognitive_security", "_cog_sec"),
+        ("peacock_cognitive_memory", "_cog_mem"),
     ):
         try:
             globals()[_cog_attr] = __import__(_cog_name)
@@ -149,6 +151,7 @@ def _tokens(text):
 def _rag_files():
     files = [
         Path(__file__).with_name("rag_tools.jsonl"),
+        Path(__file__).with_name("rag_cognitive.jsonl"),
         Path(__file__).with_name("rag") / "rag_tools.jsonl",
     ]
     for d in RAG_DIRS:
@@ -266,7 +269,7 @@ def rag_context(query):
     parts, total = [], 0
     for score, c in hits:
         block = f"[{c.get('id')}] {c.get('title')}: {c.get('text')}"
-        if total + len(block) > 2400:
+        if total + len(block) > 2000:
             break
         parts.append(block)
         total += len(block)
@@ -345,7 +348,7 @@ def normalize_chat(raw):
             return m
 
         msgs = [_truncate(m, 8000) if isinstance(m, dict) else m for m in messages]
-        budget = 22000  # chars, Arabic ~2 chars/token, fits 16k window
+        budget = 18000  # chars (slightly smaller per owner 2026-12-26), Arabic ~2 chars/token, fits 16k window
         total = sum(_chars(m) for m in msgs)
         if total > budget:
             kept, used = [], 0
@@ -1847,13 +1850,13 @@ def memory_search(query, k=5, category=None):
 
 def memory_context(query):
     """Relevant memories only, small budget; empty for unrelated asks."""
-    hits = [(s, m) for s, m in memory_search(query, 4) if s >= 2.0]
+    hits = [(s, m) for s, m in _cognitive_memory_search(query, 4) if s >= 0.5]
     if not hits:
         return "", []
     parts, total = [], 0
     for _s, m in hits:
-        block = f"- ({m.get('category') or m.get('kind')}, {m.get('ts', '')[:10]}) {m['text']}"
-        if total + len(block) > 1200:
+        block = f"- ({m.get('category') or m.get('kind')}) {m['text']}"
+        if total + len(block) > 1600:
             break
         parts.append(block)
         total += len(block)
@@ -12254,6 +12257,8 @@ def _cognitive_health():
         "available": _cognitive_available(),
         "version": getattr(_cog_core, "VERSION", None) if _cog_core else None,
         "active_tasks": active,
+        "long_memory_entries": (len(_long_term_memory())
+                                if _long_term_memory() is not None else 0),
     }
 
 
@@ -12397,6 +12402,72 @@ def _cognitive_call_gemma(messages, max_tokens, label):
     return call_gemma(messages, max_tokens, label)
 
 
+
+_long_memory = None
+_long_memory_lock = threading.Lock()
+
+
+def _long_term_memory():
+    """Persistent very-long memory (facts/decisions/projects/errors/task
+    results), retrieved selectively by relevance — never injected whole."""
+    global _long_memory
+    if _cog_mem is None:
+        return None
+    if _long_memory is None:
+        with _long_memory_lock:
+            if _long_memory is None:
+                try:
+                    _long_memory = _cog_mem.LongTermMemory(
+                        _cog_state_dir() / "long_memory.jsonl")
+                except Exception:
+                    return None
+    return _long_memory
+
+
+def _cognitive_memory_search(query, k=5):
+    """Cortex memory + long-term memory merged, deduped by text."""
+    merged, seen = [], set()
+    try:
+        for score, m in memory_search(query, k):
+            text = str(m.get("text") or "")
+            if text and text not in seen:
+                seen.add(text)
+                merged.append((float(score), m))
+    except Exception:
+        pass
+    mem = _long_term_memory()
+    if mem is not None:
+        try:
+            for score, e in mem.search(query, k):
+                text = str(e.get("text") or "")
+                if text and text not in seen:
+                    seen.add(text)
+                    merged.append((float(score), {
+                        "id": e.get("id"), "category": e.get("scope"),
+                        "kind": e.get("kind"), "text": text,
+                        "ts": e.get("ts"), "source": "long_memory",
+                    }))
+        except Exception:
+            pass
+    merged.sort(key=lambda x: -x[0])
+    return merged[: max(1, int(k or 5))]
+
+
+def _cognitive_record_task(task):
+    """Accumulate terminal cognitive tasks into long-term memory."""
+    if not isinstance(task, dict) or task.get("status") not in _COG_TERMINAL:
+        return
+    mem = _long_term_memory()
+    if mem is None:
+        return
+    try:
+        mem.record_task(task)
+        if len(mem) > 2000:
+            mem.compact(max_entries=2000, keep_recent=800)
+    except Exception:
+        pass
+
+
 def _cognitive_runtime():
     global _cog_runtime, _cog_runtime_error
     if not _COG_ENABLED or _cog_core is None:
@@ -12413,7 +12484,7 @@ def _cognitive_runtime():
                 callbacks={
                     "call_gemma": _cognitive_call_gemma,
                     "rag_search": _cognitive_rag_search,
-                    "memory_search": memory_search,
+                    "memory_search": _cognitive_memory_search,
                     "permission_check": _cognitive_permission_check,
                     "run_tool": _cognitive_run_tool,
                     "audit": audit,
@@ -12475,10 +12546,10 @@ def _cognitive_enrichment(payload, goal):
                                       "reason": "peacock_cognitive_rag missing"}
         else:
             try:
-                budget_chars = int(payload.get("context_budget_chars") or 6000)
+                budget_chars = int(payload.get("context_budget_chars") or 5000)
             except (TypeError, ValueError):
-                budget_chars = 6000
-            budget_chars = max(500, min(12000, budget_chars))
+                budget_chars = 5000
+            budget_chars = max(500, min(10000, budget_chars))
             rag_hits = _cognitive_hybrid_hits(goal, 5)
             if not rag_hits:
                 rag_hits = [{"id": c.get("id"), "source": "rag",
@@ -12488,7 +12559,7 @@ def _cognitive_enrichment(payload, goal):
             memory_hits = [{"id": m.get("id"), "source": "memory",
                             "title": m.get("category") or "",
                             "text": m.get("text") or ""}
-                           for _s, m in memory_search(goal, 5)]
+                           for _s, m in _cognitive_memory_search(goal, 5)]
             tool_names = payload.get("available_tools") or [
                 s.get("tool") for s in (payload.get("plan")
                                         or payload.get("steps") or [])
@@ -12598,7 +12669,7 @@ def _cognitive_enrichment(payload, goal):
         public["untrusted"] = tagged
         inject.append("## UNTRUSTED CONTENT\n" + tagged.get("text", ""))
 
-    inject_text = _cognitive_sanitize("\n\n".join(inject))[:12000]
+    inject_text = _cognitive_sanitize("\n\n".join(inject))[:10000]
     return _cognitive_sanitize(public), inject_text
 
 
@@ -12813,6 +12884,7 @@ def _cognitive_handle_post(handler, route, raw):
                 str(payload.get("id") or payload.get("task_id") or ""), inject)
             task = runtime.run(payload)
             _cognitive_drop_enrichment_if_terminal(task)
+            _cognitive_record_task(task)
             _cognitive_audit("run", f"status={task.get('status')} "
                              f"budget={task.get('budget')}",
                              task_id=task.get("id"),
@@ -12852,6 +12924,7 @@ def _cognitive_handle_post(handler, route, raw):
                 handler._send(404, {"error": "cognitive task not found"})
                 return True
             _cognitive_drop_enrichment_if_terminal(task)
+            _cognitive_record_task(task)
             _cognitive_audit(route.rsplit("/", 1)[-1],
                              f"status={task.get('status')}",
                              task_id=task_id, decision=task.get("status"))
