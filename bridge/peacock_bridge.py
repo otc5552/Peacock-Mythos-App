@@ -3748,8 +3748,19 @@ def capture_chat_memory(text, source="chat"):
         )
         return (out.get("memory") if code in (200, 201) else None), True
     # Explicit save commands.
+    # A recall request is not a save: "افتكر لي أي حاجة عني" used to store the
+    # literal words "لي أي حاجة عني" and answer "حفظتها".
+    if re.search(
+        r"افتكر\s+لي|فاكر\s+عني|تفتكر\s+عني|بتفتكر\s+عني|"
+        r"إيه\s+اللي\s+(?:تعرفه|فاكره|تعرف)\s+عني|ايه\s+اللي\s+(?:تعرفه|فاكره)\s+عني|"
+        r"what\s+do\s+you\s+(?:know|remember)\s+about\s+me",
+        t,
+        re.I,
+    ):
+        return None, False
     m = re.search(
-        r"(?:احفظ|افتكر|خزّن|خزن|سجّل|سجل)\s+(?:في\s+ذاكرتك\s+)?"
+        r"(?:احفظ|افتكر|خزّن|خزن|سجّل|سجل)\s+"
+        r"(?:في\s+ذاكرت(?:ك|ي)|في\s+الذاكرة|في\s+مخك|عندك)?\s*"
         r"(?:إن|ان|أن)?\s*[:：]?\s*(.+)$",
         t,
     )
@@ -3898,6 +3909,47 @@ def deterministic_chat_reply(text):
             "(باسورد/توكن/مفتاح). احفظها في مدير كلمات "
             "سر، وأنا أفتكر أي معلومة عادية تانية.",
             "steps": [],
+        }
+    # "افتكر لي أي حاجة عني" is a recall, not a save. Answer it from what is
+    # already stored instead of writing the question into memory.
+    if re.search(
+        r"افتكر\s+لي|فاكر\s+عني|تفتكر\s+عني|بتفتكر\s+عني|"
+        r"إيه\s+اللي\s+(?:تعرفه|فاكره|تعرف)\s+عني|ايه\s+اللي\s+(?:تعرفه|فاكره)\s+عني|"
+        r"what\s+do\s+you\s+(?:know|remember)\s+about\s+me",
+        t,
+        re.I,
+    ):
+        try:
+            found = memory_list(limit=20) or memory_all() or []
+        except Exception:
+            found = []
+        texts = []
+        for item in found[:5]:
+            if isinstance(item, dict):
+                texts.append(str(item.get("text") or "").strip())
+        texts = [x for x in texts if x]
+        if texts:
+            return {
+                "reply": "فاكر عنك: " + " | ".join(texts),
+                "steps": [
+                    {
+                        "tool": "memory_recall",
+                        "summary": "استرجاع ما أعرفه عنك",
+                        "status": "done",
+                        "output": " | ".join(texts)[:300],
+                    }
+                ],
+            }
+        return {
+            "reply": "لسه معنديش حاجة محفوظة عنك. قولّي «احفظ في الذاكرة إن ...» وأنا هفتكرها.",
+            "steps": [
+                {
+                    "tool": "memory_recall",
+                    "summary": "استرجاع ما أعرفه عنك",
+                    "status": "done",
+                    "output": "empty",
+                }
+            ],
         }
     entry, explicit = capture_chat_memory(t)
     if explicit:

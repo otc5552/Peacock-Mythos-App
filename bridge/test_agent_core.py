@@ -604,3 +604,30 @@ def test_chat_async():
 
 test_chat_async()
 print("CHAT ASYNC TEST PASSED (6 checks)")
+
+
+def test_memory_recall_is_not_a_save():
+    """'افتكر لي أي حاجة عني' must recall, never store the question.
+
+    Measured from the phone: the recall case answered 'حفظتها في ذاكرتي: لي أي
+    حاجة عني' and wrote that into memory, so nothing was ever recalled.
+    """
+    mdir = TMP / "memory-recall"
+    os.environ["PEACOCK_MEMORY_DIR"] = str(mdir)
+    b.MEMORY_DIR = mdir
+    first = b.deterministic_chat_reply("افتكر لي أي حاجة عني")
+    check(first is not None, "a recall question gets a deterministic answer")
+    check("معنديش" in first["reply"] or "لسه" in first["reply"],
+          "an empty memory says so instead of claiming a save")
+    check(first["steps"] and first["steps"][0]["tool"] == "memory_recall",
+          "the recall step uses memory_recall")
+    saved = b.deterministic_chat_reply("احفظ في الذاكرة إن مصطفى بيحب القهوة السادة")
+    check(saved and saved["steps"][0]["tool"] == "memory_save", "a save uses memory_save")
+    check(saved["steps"][0]["output"] == "مصطفى بيحب القهوة السادة",
+          "the saved text drops the lead-in: %r" % saved["steps"][0]["output"])
+    again = b.deterministic_chat_reply("افتكر لي أي حاجة عني")
+    check("القهوة" in again["reply"], "the recall finds what was just saved")
+
+
+test_memory_recall_is_not_a_save()
+print("MEMORY RECALL TEST PASSED (6 checks)")
