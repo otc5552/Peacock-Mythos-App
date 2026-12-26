@@ -232,7 +232,7 @@ val stageDebugSkillAssets by tasks.registering(Exec::class) {
     // The same work without bash. A Windows machine without Git has only the
     // WSL stub under that name, which exits 127 and fails the build; the
     // Python port needs nothing but the interpreter.
-    val pyScript = rootProject.file("../../android/scripts/gen_debug_skill_android.py")
+    val pyScript = rootProject.file("../../scripts/gen_debug_skill_android.py")
     val skillDir = rootProject.file("../../.claude/skills/debug-server")
     onlyIf { script.exists() || pyScript.isFile }
     // Declare the inputs only when they exist. `.optional()` covers an unset
