@@ -36,6 +36,14 @@ def check(cond, label):
     CHECKS += 1
     assert cond, label
 
+# ---------- 0) no module-level regex may clobber another's type ----------
+# A bytes pattern assigned to the name the memory guard uses made every chat
+# raise TypeError and answer HTTP 502, which looked like a dead tunnel.
+check(hasattr(b._SECRET_RE, "pattern") and isinstance(b._SECRET_RE.pattern, str),
+      "_SECRET_RE must stay a text pattern")
+check(b._looks_secret("اكتب ملحوظة") is False, "_looks_secret accepts Arabic text")
+check(b._looks_secret("my password is hunter2") is True, "_looks_secret still spots secrets")
+
 # ---------- 1) Permission & Consent Engine: classification A-D ----------
 check(b.permission_classify("read_file", {"path": "/tmp/x.txt"}) == "A",
       "read is A")

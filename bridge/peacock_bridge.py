@@ -5909,7 +5909,7 @@ def _run_ps(script, timeout):
 # rewrite.
 REPORT_DIR = HOME / ".peacock-mythos" / "reports"
 _URL_RE = re.compile(rb"https?://[A-Za-z0-9._~:/?#\[\]@!$&'()*+,;=%-]{6,120}")
-_SECRET_RE = re.compile(
+_SECRET_BIN_RE = re.compile(
     rb"(?i)(api[_-]?key|secret|token|password|passwd|bearer)[\"']?\s*[:=]\s*"
     rb"[\"']?([A-Za-z0-9_\-\.]{12,80})"
 )
@@ -6006,7 +6006,7 @@ def _apk_info(path):
         out["url_count"] = len(urls)
         out["urls_sample"] = urls[:25]
         secrets = []
-        for m in _SECRET_RE.finditer(blob):
+        for m in _SECRET_BIN_RE.finditer(blob):
             value = m.group(2).decode("utf-8", "replace")
             if len(set(value)) > 6 and not value.isdigit():
                 secrets.append(f"{m.group(1).decode('utf-8', 'replace')}={value[:40]}")
@@ -11879,6 +11879,11 @@ class H(BaseHTTPRequestHandler):
             else:
                 code, out = agent_approve(payload)
         except Exception as e:
+            # A bug in here used to look like a network failure from the phone:
+            # the handler answered 502 and the app logged "HTTP 502". Keep the
+            # traceback in the audit log so the cause is one grep away.
+            import traceback as _tb
+            audit("AGENT-CHAT-ERROR " + str(e)[:200] + " | " + _tb.format_exc()[-900:].replace("\n", " ~ "))
             code, out = 502, {"status": "error", "reply": f"خطأ في وكيل اللاب: {e}", "steps": []}
         self._send(code, out)
 
