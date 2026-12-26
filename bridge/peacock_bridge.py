@@ -5477,6 +5477,9 @@ def _shell_level(command):
 
 GITHUB_OWNER_LOGIN = "otc5552"
 GITHUB_WRITE_ACTIONS = ("create_branch", "put_file", "create_pull")
+# A repo this account already has, used only to ask git whether an SSH key is
+# accepted. It is never written to; a probe that fails just means "unknown".
+GITHUB_PROBE_REPO = os.environ.get("PEACOCK_GIT_PROBE_REPO") or "Peacock-Mythos-App"
 
 
 def github_owner_ok(owner):
@@ -9259,10 +9262,11 @@ INTEGRATIONS = {
     "github": {
         "name": "GitHub",
         "name_ar": "جيت هب",
-        "auth": "oauth_or_token_env",
+        "auth": "gh_cli_or_token_env_or_git_ssh",
         "scopes": ["repo:read (public read needs none)", "issues:write only with approval"],
         "setup_url": "https://github.com/settings/tokens",
         "env_vars": ["GITHUB_TOKEN", "GH_TOKEN"],
+        "code_write_auth": "git over ssh/https with a stored credential (no token), or gh_cli or env_token",
         "capabilities": {
             "read": [
                 "repo",
@@ -9420,6 +9424,13 @@ def integration_status(iid):
             )
         elif _env_present("GITHUB_TOKEN", "GH_TOKEN"):
             status, detail = ("ready", "مربوط بتوكن بيئة اللاب؛ قراءة خاصة وكتابة بموافقة")
+        elif _git_ssh_authed() or _git_credential_present():
+            status, detail = (
+                "ready",
+                "مربوط بـgit على اللاب (%s): الكتابة على الكود (فرع/ملف) شغالة فعلًا، "
+                "والقراءة العامة من API. الـissue/الـPR محتاجين توكن"
+                % ("SSH" if _git_ssh_authed() else "HTTPS credential"),
+            )
         else:
             status, detail = (
                 "ready_readonly",
@@ -9494,11 +9505,18 @@ def integration_status(iid):
                     if (_gh_cli_authed() or _env_present("GITHUB_TOKEN", "GH_TOKEN"))
                     else "setup_required"
                 ),
+                "code_write_status": (
+                    "ready" if (_git_ssh_authed() or _git_credential_present()) else "setup_required"
+                ),
                 "auth_method": (
                     "gh_cli"
                     if _gh_cli_authed()
                     else "env_token"
                     if _env_present("GITHUB_TOKEN", "GH_TOKEN")
+                    else "git_ssh"
+                    if _git_ssh_authed()
+                    else "git_https"
+                    if _git_credential_present()
                     else "none"
                 ),
             }
@@ -9625,11 +9643,222 @@ def _gh_api(method, path, payload=None):
     return 200, data
 
 
+_git_ssh_cache = {"ts": 0.0, "ok": False}
+
+
+def _run_git(argv, cwd, timeout=180):
+    """One git command that can never sit waiting for a password."""
+    env = dict(os.environ)
+    env["GIT_TERMINAL_PROMPT"] = "0"
+    env["GIT_SSH_COMMAND"] = env.get("GIT_SSH_COMMAND") or (
+        "ssh -o BatchMode=yes -o StrictHostKeyChecking=accept-new"
+    )
+    try:
+        p = subprocess.run(
+            ["git"] + list(argv), cwd=cwd, capture_output=True, text=True, timeout=timeout, env=env
+        )
+    except Exception as e:
+        return 1, "", "git %s: %s" % (argv[0] if argv else "?", e)
+    return p.returncode, (p.stdout or "").strip(), (p.stderr or "").strip()
+
+
+def _git_ssh_authed(ttl=600):
+    """True when a key on this machine is accepted by GitHub over SSH.
+
+    This is a capability probe, not a credential read: ssh is asked who it is
+    and the answer is only yes or no. No key material is ever opened here.
+    """
+    now = time.time()
+    if now - _git_ssh_cache["ts"] < ttl:
+        return _git_ssh_cache["ok"]
+    ok = False
+    if shutil.which("git") and shutil.which("ssh"):
+        rc, out, err = _run_git(
+            ["ls-remote", "--heads", "git@github.com:%s/%s.git" % (GITHUB_OWNER_LOGIN, GITHUB_PROBE_REPO)],
+            HOME,
+            25,
+        )
+        text = (out + err).lower()
+        ok = rc == 0 or "successfully authenticated" in text
+    _git_ssh_cache.update({"ts": now, "ok": ok})
+    return ok
+
+
+_git_cred_cache = {"ts": 0.0, "ok": False}
+
+
+def _git_credential_present(host="github.com"):
+    """True when git already holds a stored credential for the host.
+
+    git is asked to fill the credential and only "a password exists" is kept:
+    the value itself is never printed, logged, or returned.
+    """
+    now = time.time()
+    if now - _git_cred_cache["ts"] < 600:
+        return _git_cred_cache["ok"]
+    ok = False
+    try:
+        p = subprocess.run(
+            ["git", "credential", "fill"],
+            input="protocol=https\nhost=%s\n\n" % host,
+            capture_output=True,
+            text=True,
+            timeout=15,
+            env=dict(os.environ, GIT_TERMINAL_PROMPT="0"),
+        )
+        ok = p.returncode == 0 and any(
+            line.startswith("password=") and line.strip() != "password="
+            for line in (p.stdout or "").splitlines()
+        )
+    except Exception:
+        ok = False
+    _git_cred_cache.update({"ts": now, "ok": ok})
+    return ok
+
+
+def _git_remotes(owner, repo, auth=None):
+    """Which transport to try, in order. SSH when a key answers, HTTPS when git
+    already holds a credential, and both (honestly failing) when neither does."""
+    ssh_url = "git@github.com:%s/%s.git" % (owner, repo)
+    https_url = "https://github.com/%s/%s.git" % (owner, repo)
+    if auth == "git_ssh":
+        return [("ssh", ssh_url), ("https", https_url)]
+    if auth == "git_https":
+        return [("https", https_url), ("ssh", ssh_url)]
+    return [("https", https_url), ("ssh", ssh_url)]
+
+
+def _git_write(action, args, auth=None):
+    """create_branch / put_file over git itself: clone, commit, push.
+
+    No API token is involved. The sha comes from the commit the push actually
+    moved, so the caller can check the write landed instead of trusting a code.
+    """
+    import tempfile
+
+    iid = "github"
+    owner = str(args.get("owner") or GITHUB_OWNER_LOGIN)
+    repo = str(args.get("repo") or "").strip()
+    if not repo:
+        return 400, {"status": "error", "integration": iid, "action": action, "error": "repo required"}
+    stamp = time.strftime("%Y%m%d-%H%M%S")
+    branch = str(args.get("branch") or "").strip()
+    parts = []
+    file_path = ""
+    if action == "put_file":
+        raw_path = str(args.get("path") or "").strip()
+        if raw_path.startswith(("/", "\\")) or re.match(r"^[A-Za-z]:", raw_path):
+            return 400, {
+                "status": "error",
+                "integration": iid,
+                "action": action,
+                "error": "path must be a relative file path inside the repo",
+            }
+        file_path = raw_path
+        parts = [p for p in file_path.split("/") if p]
+        if not parts or any(p in (".", "..") for p in parts) or ":" in parts[0]:
+            return 400, {
+                "status": "error",
+                "integration": iid,
+                "action": action,
+                "error": "path must be a relative file path inside the repo",
+            }
+        file_path = "/".join(parts)
+        branch = branch or ("peacock/" + stamp)
+    else:
+        branch = branch or ("peacock-" + stamp)
+    if branch.startswith("-") or ".." in branch or " " in branch or branch.endswith("/"):
+        return 400, {"status": "error", "integration": iid, "action": action, "error": "invalid branch name"}
+
+    attempts = []
+    for scheme, url in _git_remotes(owner, repo, auth):
+        tmp = tempfile.mkdtemp(prefix="peacock-git-")
+        try:
+            def fail(step, detail, code=502):
+                return code, {
+                    "status": "error",
+                    "integration": iid,
+                    "action": action,
+                    "auth_method": "git_" + scheme,
+                    "failed_step": step,
+                    "error": "git %s over %s failed" % (step, scheme),
+                    "detail": (detail or "")[:400],
+                    "attempts": attempts,
+                    "hint_ar": "الرفض غالبًا إن مفيش مفتاح SSH ولا credential مخزّن لـ git على اللاب",
+                }
+
+            rc, out, err = _run_git(["clone", "--depth", "1", "--quiet", url, "."], tmp, 240)
+            if rc != 0:
+                attempts.append({"transport": scheme, "step": "clone", "detail": (err or out)[:200]})
+                continue
+            rc, out, err = _run_git(["checkout", "-q", "-b", branch], tmp)
+            if rc != 0:
+                return fail("checkout", err or out)
+            ident = ["-c", "user.name=Peacock", "-c", "user.email=peacock@localhost"]
+            if action == "put_file":
+                content = str(args.get("content") if args.get("content") is not None else "")
+                target = os.path.join(tmp, *parts)
+                parent = os.path.dirname(target)
+                if parent:
+                    os.makedirs(parent, exist_ok=True)
+                with open(target, "w", encoding="utf-8", newline="") as fh:
+                    fh.write(content)
+                rc, out, err = _run_git(["add", "--", file_path], tmp)
+                if rc != 0:
+                    return fail("add", err or out)
+                message = str(args.get("message") or ("peacock: add " + file_path))
+                rc, out, err = _run_git(ident + ["commit", "-q", "-m", message], tmp)
+            else:
+                message = str(args.get("message") or ("peacock: create branch " + branch))
+                rc, out, err = _run_git(ident + ["commit", "-q", "--allow-empty", "-m", message], tmp)
+            if rc != 0:
+                return fail("commit", err or out)
+            rc, out, err = _run_git(["rev-parse", "HEAD"], tmp)
+            sha = out.strip()
+            rc, out, err = _run_git(["push", "-q", "origin", "HEAD:refs/heads/" + branch], tmp, 300)
+            if rc != 0:
+                attempts.append({"transport": scheme, "step": "push", "detail": (err or out)[:200]})
+                if len(attempts) < 2:
+                    continue
+                return fail("push", err or out)
+            return 200, {
+                "status": "done",
+                "integration": iid,
+                "action": action,
+                "auth_method": "git_" + scheme,
+                "data": {
+                    "branch": branch,
+                    "ref": "refs/heads/" + branch,
+                    "sha": sha,
+                    "path": file_path or None,
+                    "pushed": True,
+                    "transport": scheme,
+                    "html_url": "https://github.com/%s/%s/tree/%s" % (owner, repo, branch),
+                },
+            }
+        finally:
+            shutil.rmtree(tmp, ignore_errors=True)
+    return 502, {
+        "status": "error",
+        "integration": iid,
+        "action": action,
+        "auth_method": "git_none",
+        "failed_step": "clone",
+        "error": "git could not reach the repo with any stored credential",
+        "attempts": attempts,
+        "hint_ar": "محتاج مفتاح SSH على اللاب أو توكن API",
+    }
+
+
 def _github_auth_method():
     if _gh_cli_authed():
         return "gh_cli"
     if _env_present("GITHUB_TOKEN", "GH_TOKEN"):
         return "env_token"
+    if _git_ssh_authed():
+        return "git_ssh"
+    if _git_credential_present():
+        return "git_https"
     return "none"
 
 
@@ -9658,7 +9887,7 @@ def _github_read(action, args):
     owner = quote(str(args.get("owner") or "otc5552"), safe="")
     repo = quote(str(args.get("repo") or ""), safe="")
     # Account/private reads need a real login; never fake them.
-    if action in ("account", "my_repos") and method == "none":
+    if action in ("account", "my_repos") and method not in ("gh_cli", "env_token"):
         return _setup_required("github", action)
     if action == "account":
         path = "user"
@@ -10183,6 +10412,23 @@ def _integration_execute(iid, action, args, level):
                 "integration": iid,
                 "action": action,
                 "error": "writes are limited to repos he owns",
+            }
+        git_auth = _github_auth_method()
+        if action in ("create_branch", "put_file") and git_auth not in ("gh_cli", "env_token"):
+            return _git_write(action, args, git_auth)
+        if action in ("create_issue", "create_comment", "create_pull") and git_auth in (
+            "git_ssh",
+            "git_https",
+        ):
+            return 409, {
+                "status": "setup_required",
+                "integration": iid,
+                "action": action,
+                "auth_method": git_auth,
+                "connected": True,
+                "detail_ar": "الكتابة على الكود شغالة عبر git، لكن الـissue/الـPR مالهمش طريق غير GitHub API، "
+                "فمحتاجين توكن أو gh login على اللاب.",
+                "note": "ما اتنفذش حاجة.",
             }
         owner = quote(str(args.get("owner") or GITHUB_OWNER_LOGIN), safe="")
         repo = quote(str(args.get("repo") or ""), safe="")

@@ -10,6 +10,7 @@ Runs with plain python3:  python3 test_github_write.py
 """
 import base64
 import json
+import os
 import sys
 from pathlib import Path
 
@@ -184,6 +185,158 @@ def check_a_write_to_someone_elses_repo_is_refused_at_the_executor():
     assert "limited to repos he owns" in json.dumps(out), out
 
 
+# --- git over SSH: the write path that needs no token at all -----------------
+
+
+def with_git(auth, fake_git, fn):
+    real = (pb._run_git, pb._api_json, pb._github_auth_method)
+    pb._run_git = fake_git
+    pb._api_json = fake_api
+    pb._github_auth_method = lambda: auth
+    CALLS.clear()
+    try:
+        return fn()
+    finally:
+        pb._run_git, pb._api_json, pb._github_auth_method = real
+
+
+def git_ok(argv, cwd, timeout=180):
+    if argv[0] == "rev-parse":
+        return 0, "a" * 40, ""
+    return 0, "", ""
+
+
+def check_a_branch_goes_over_git_when_there_is_no_token():
+    """auth_method git_ssh means clone -> checkout -> commit -> push, and the
+    GitHub API is never touched."""
+    calls = []
+
+    def fake(argv, cwd, timeout=180):
+        calls.append(list(argv))
+        return git_ok(argv, cwd, timeout)
+
+    def run():
+        code, out = pb._integration_execute(
+            "github", "create_branch",
+            {"owner": "otc5552", "repo": "demo", "branch": "ssh-1"}, "C")
+        assert code < 400, out
+        assert out["auth_method"] == "git_ssh", out
+        assert out["data"]["sha"] == "a" * 40, out
+        assert out["data"]["ref"] == "refs/heads/ssh-1", out
+        assert out["data"]["pushed"] is True, out
+        assert CALLS == [], "the API must not be called for a git write: %s" % CALLS
+        verbs = []
+        for c in calls:
+            i = 0
+            while i + 1 < len(c) and c[i] == "-c":
+                i += 2
+            verbs.append(c[i])
+        assert verbs == ["clone", "checkout", "commit", "rev-parse", "push"], calls
+        assert calls[-1][-1] == "HEAD:refs/heads/ssh-1", calls[-1]
+        assert calls[0][-2].startswith("git@github.com:otc5552/demo.git"), calls[0]
+    return with_git("git_ssh", fake, run)
+
+
+def check_put_file_over_git_writes_the_real_content():
+    seen = {}
+
+    def fake(argv, cwd, timeout=180):
+        if argv[0] == "add":
+            path = os.path.join(cwd, argv[-1])
+            with open(path, encoding="utf-8") as fh:
+                seen["content"] = fh.read()
+            seen["argv"] = list(argv)
+        return git_ok(argv, cwd, timeout)
+
+    def run():
+        code, out = pb._integration_execute(
+            "github", "put_file",
+            {"owner": "otc5552", "repo": "demo", "path": "notes/ssh.txt",
+             "content": "written by git, no token", "branch": "ssh-1"}, "C")
+        assert code < 400, out
+        assert seen.get("content") == "written by git, no token", seen
+        assert seen["argv"][-1] == "notes/ssh.txt", seen
+        assert out["data"]["path"] == "notes/ssh.txt", out
+        assert CALLS == [], "the API must not be called for a git write"
+    return with_git("git_ssh", fake, run)
+
+
+def check_a_failing_key_is_reported_not_hidden():
+    """No key: the honest answer is the git error, never a fake success."""
+    def fake(argv, cwd, timeout=180):
+        if argv[0] == "clone":
+            return 128, "", "git@github.com: Permission denied (publickey)."
+        return git_ok(argv, cwd, timeout)
+
+    def run():
+        code, out = pb._integration_execute(
+            "github", "create_branch",
+            {"owner": "otc5552", "repo": "demo", "branch": "ssh-2"}, "C")
+        assert code >= 400, out
+        assert out["failed_step"] == "clone", out
+        assert out["auth_method"] == "git_none", out
+        assert len(out["attempts"]) == 2, out
+        assert "publickey" in out["attempts"][0]["detail"], out
+        assert CALLS == [], "no API call may go out when git cannot reach the repo"
+    return with_git("none", fake, run)
+
+
+def check_a_path_outside_the_repo_is_refused():
+    calls = []
+
+    def fake(argv, cwd, timeout=180):
+        calls.append(list(argv))
+        return git_ok(argv, cwd, timeout)
+
+    def run():
+        for bad in ("../secrets.txt", "/etc/passwd", "a/../../b"):
+            code, out = pb._integration_execute(
+                "github", "put_file",
+                {"owner": "otc5552", "repo": "demo", "path": bad, "content": "x"}, "C")
+            assert code == 400, (bad, out)
+        assert calls == [], "nothing may run for a path outside the repo"
+    return with_git("git_ssh", fake, run)
+
+
+def check_issues_still_need_an_api_login():
+    """SSH writes code; an issue or a PR has no git route, and says so."""
+    def fake(argv, cwd, timeout=180):
+        return git_ok(argv, cwd, timeout)
+
+    def run():
+        for action, args in (
+            ("create_issue", {"title": "x"}),
+            ("create_pull", {"head": "b"}),
+        ):
+            code, out = pb._integration_execute(
+                "github", action, dict(args, owner="otc5552", repo="demo"), "C")
+            assert code == 409, (action, out)
+            assert out["auth_method"] == "git_ssh", out
+            assert CALLS == [], "no API call may go out without a token"
+    return with_git("git_ssh", fake, run)
+
+
+def check_https_is_tried_first_when_that_is_what_works():
+    """On his laptop git holds an HTTPS credential and no SSH key: the order
+    must follow the detected method, not a hardcoded SSH URL."""
+    order = []
+
+    def fake(argv, cwd, timeout=180):
+        if argv[0] == "clone":
+            order.append(argv[-2])
+        return git_ok(argv, cwd, timeout)
+
+    def run():
+        code, out = pb._integration_execute(
+            "github", "create_branch",
+            {"owner": "otc5552", "repo": "demo", "branch": "h-1"}, "C")
+        assert code < 400, out
+        assert order and order[0].startswith("https://github.com/otc5552/demo.git"), order
+        assert out["data"]["transport"] == "https", out
+        assert out["auth_method"] == "git_https", out
+    return with_git("git_https", fake, run)
+
+
 CHECKS = [check_create_branch, check_put_file, check_create_pull,
           check_missing_branch_is_refused, check_not_connected_says_so,
           check_the_agent_routes_a_branch_request_to_the_write,
@@ -191,7 +344,13 @@ CHECKS = [check_create_branch, check_put_file, check_create_pull,
           check_the_agent_routes_a_pull_request_request,
           check_a_commit_question_is_still_a_read,
           check_his_own_repo_runs_without_a_card,
-          check_a_write_to_someone_elses_repo_is_refused_at_the_executor]
+          check_a_write_to_someone_elses_repo_is_refused_at_the_executor,
+          check_a_branch_goes_over_git_when_there_is_no_token,
+          check_put_file_over_git_writes_the_real_content,
+          check_a_failing_key_is_reported_not_hidden,
+          check_a_path_outside_the_repo_is_refused,
+          check_issues_still_need_an_api_login,
+          check_https_is_tried_first_when_that_is_what_works]
 
 
 def main():
