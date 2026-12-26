@@ -125,6 +125,11 @@ Log 'supervisor started'
 
 $fails = 0
 $published = $false
+# ntfy drops a topic's messages after a few hours, and a topic with no message
+# is a phone that cannot find the laptop (measured 26 Dec 02:38: the topic
+# answered 200 with zero bytes while the tunnel itself was healthy). So the
+# address is re-published on a clock, not only when it changes.
+$lastPublish = Get-Date
 while ($true) {
     $proc = Get-Process cloudflared -ErrorAction SilentlyContinue
     if (-not $proc) {
@@ -146,7 +151,12 @@ while ($true) {
                 # Publish the address even when the tunnel was already healthy
                 # when the supervisor started, otherwise a restart of this
                 # script alone would leave the repo pointing at an old address.
-                if (-not $published) { Publish $url; $published = $true }
+                if (-not $published) { Publish $url; $published = $true; $lastPublish = Get-Date }
+                elseif (((Get-Date) - $lastPublish).TotalHours -ge 3) {
+                    Publish $url
+                    $lastPublish = Get-Date
+                    Log 're-published the address (keep-alive)'
+                }
             }
             else {
                 $fails++
